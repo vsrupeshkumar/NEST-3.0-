@@ -41,13 +41,27 @@ export interface AnalysisInput {
   now?: Date;
 }
 
-let findingCounter = 0;
-function nextFindingId(): string {
-  findingCounter += 1;
-  return `finding_${findingCounter.toString(36).padStart(8, '0')}`;
+/**
+ * Finding ids are derived from what the finding rests on — tenant, detection
+ * type and the evidence pair — so they are unique across issues (a module
+ * counter restarts with every cold start and collided across analyses:
+ * PAY-143's first finding overwrote PAY-142's stored one) and stable when the
+ * same pair is analyzed again. 64-bit FNV-1a keeps this synchronous.
+ */
+function nextFindingId(tenantId: string, type: string, evidenceIds: string[]): string {
+  const key = `${tenantId}|${type}|${[...evidenceIds].sort().join('|')}`;
+  let h1 = 0x811c9dc5;
+  let h2 = 0xcbf29ce4;
+  for (let i = 0; i < key.length; i++) {
+    const c = key.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x01000193 + i) >>> 0;
+  }
+  return `finding_${h1.toString(36).padStart(7, '0')}${h2.toString(36).padStart(7, '0')}`;
 }
+/** Kept for callers that reset per-process state; ids no longer depend on any. */
 export function resetFindingIds(): void {
-  findingCounter = 0;
+  /* no process state to reset */
 }
 
 // ---------------------------------------------------------------------------
@@ -462,7 +476,7 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
 
       const failing = status === 'POTENTIAL_CONTRADICTION' && failedStep;
       findings.push({
-        findingId: nextFindingId(),
+        findingId: nextFindingId(input.tenantId, type, [c.a.evidenceId, c.b.evidenceId]),
         tenantId: input.tenantId,
         type,
         status,

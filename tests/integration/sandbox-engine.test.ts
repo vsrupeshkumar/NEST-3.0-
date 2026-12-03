@@ -146,6 +146,7 @@ describe('sandbox engine (dynamic demo, real code)', () => {
 describe('sandbox demo issues (one per detector)', () => {
   it.each([
     ['PAY-142', 'VERIFIED_CONTRADICTION', 'direct_semantic_contradiction'],
+    ['PAY-143', 'VERIFIED_CONTRADICTION', 'direct_semantic_contradiction'],
     ['REL-88', 'VERIFIED_CONTRADICTION', 'release_readiness_discrepancy'],
     ['OPS-12', 'VERIFIED_CONTRADICTION', 'ownership_inconsistency'],
     ['FIN-300', 'VERIFIED_CONTRADICTION', 'incompatible_requirements'],
@@ -163,7 +164,7 @@ describe('sandbox demo issues (one per detector)', () => {
   it('every listed demo key has a pinned expectation above', async () => {
     const { SANDBOX_DEMO_KEYS } = await import('../../src/frontend/sandbox/sandboxEngine');
     expect(SANDBOX_DEMO_KEYS.map((d) => d.key).sort()).toEqual(
-      ['DOC-7', 'EPIC-3', 'FIN-300', 'OPS-12', 'PAY-142', 'PAY-150', 'POL-24', 'REL-88'].sort(),
+      ['DOC-7', 'EPIC-3', 'FIN-300', 'OPS-12', 'PAY-142', 'PAY-143', 'PAY-150', 'POL-24', 'REL-88'].sort(),
     );
   });
 

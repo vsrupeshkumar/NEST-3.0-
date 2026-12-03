@@ -3,6 +3,7 @@ import { invoke } from '../bridge';
 import type { AnalysisView, HealthStatus } from '../types';
 import { StatusPill, SeverityPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
+import { MemoryPanels } from '../components/MemoryPanels';
 import {
   runSandboxAnalysis,
   sandboxStoreCounts,
@@ -305,6 +306,13 @@ export function AnalysisResult({ result }: { result: AnalysisView }) {
         </ul>
       )}
       {result.sources && <EvidenceSources sources={result.sources} />}
+      {result.memory && (
+        <MemoryPanels
+          key={result.memory.available ? result.memory.traceId : 'x'}
+          memory={result.memory}
+          issueKey={result.issue?.key}
+        />
+      )}
     </div>
   );
 }

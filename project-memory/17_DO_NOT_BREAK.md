@@ -21,3 +21,7 @@ If you must change one, record the decision in [10](10_GIT_HISTORY_AND_DECISIONS
 | 14 | Resolver inputs are zod-validated; issue keys regex-validated before route building. | `resolvers/index.ts` schemas |
 | 15 | Statuses in docs are truthful: never claim live/verified without executing it. | process rule ([00 §4](00_MASTER_CONTEXT.md)) |
 | 16 | No external assets in Custom UI (Forge CSP, no egress): fonts and 3D renders are bundled locally; no CDN URLs. | `styles.css`, `art.tsx`, `assets/3d/`, `film/*` |
+| 17 | **Memory never changes a verdict.** Recall annotates next to the verdict; the context pack is used only if the verdict on it equals the verdict on the full context. | `core/memory.ts`, `core/contextPack.ts`; `context-memory.test.ts`, `context-efficiency-gate.test.ts` |
+| 18 | A precedent is **shared** only after a second person decided it and the outcome is not `fixed_unverified`; recall never crosses tenants and never recalls the issue it was learned on. | `core/memory.ts` (`visibleTo`, `recallPrecedents`); `collective-memory.test.ts` |
+| 19 | A verdict needs **two distinct evidence records that carry claims**; chatter alone can never produce CONSISTENT or a contradiction. | `core/contradiction.ts`; `context-efficiency-gate.test.ts` |
+| 20 | Finding ids are **content-derived** (tenant, type, evidence pair), never a process counter. | `core/contradiction.ts`; `context-memory.test.ts` |

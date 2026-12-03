@@ -4,6 +4,44 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session F: team memory (ContextCon concepts, native to Forge) (commits `2300dc9` + this one)
+**Goal:** bring the ContextCon "context engine" ideas into the Atlassian app itself, with
+no external memory service: shared memory, search before solving, gap detection,
+decision traces with replay, fewer tokens at equal quality, learning from fixes and people.
+**Did:**
+- Core: `contextPack.ts` (relevance by role, threshold 0.4, 2000-token budget,
+  `verdictPreserved` re-check), `gaps.ts` (missing reference, unreadable, stale,
+  one-sided, unavailable), `memory.ts` (precedents; private → shared only when
+  decidedBy ≠ drafter and not `fixed_unverified`; recall = 0.7·Jaccard + 0.3·same type ≥ 0.45;
+  never recalls the issue it was learned on), `trace.ts` (steps with actor kind
+  engine/agent/human/system, snapshot + sha256, replay detects tampering; `drift` step).
+- Engine: a verdict needs ≥ 2 distinct evidence records that carry claims (chatter had
+  flipped 20 INSUFFICIENT → CONSISTENT). Finding ids are content-derived (FNV-1a 64-bit
+  over tenant, type, evidence pair): the module counter collided across issues after a
+  cold start (PAY-143's finding overwrote PAY-142's).
+- Wiring: `memory/service.ts`, `storage/memoryStore.ts`, resolvers `searchMemory`,
+  `memoryOverview`, `getDecisionTrace`, `replayDecisionTrace`; trace steps in prepare,
+  decide (reject → learn) and execute (execute, read-back, learn); Rovo actions + MCP tools
+  `contextcourt-search-memory`, `contextcourt-get-decision-trace` (8 tools, none can act);
+  `trigger` on `avi:jira:commented:issue` / `avi:jira:updated:issue` marks drift;
+  `jira:dashboardGadget` renders the compact Memory view.
+- Sandbox parity: in-memory `MapKvs` runs the production `MemoryService`; PAY-142 gained
+  4 chatter comments; new PAY-143 (same drift, another issue) demonstrates recall.
+- UI: Memory tab (totals, search, precedents, drift watch); under every analysis the
+  "Seen before", "Context sent" (sent/rejected with reasons), "Gaps" and "Why" panels
+  (trace, replay, simulate a Jira comment in sandbox). Fixed a stale-trace bug when
+  switching issues (panels keyed by trace id).
+- Benchmark `npm run bench:context`; README section with math, chart and screenshots.
+**Measured:** benchmark 32,556 → 8,381 tokens (74.3% fewer), 260/260 same verdict, chatter
+changed 0 verdicts, FPR 0.000 on the pack; unseen probe 2,853 → 660 (76.9%), 24/24.
+**Checks run:** format:check, lint, typecheck, 272 tests, build, bench (P 1.000, R 0.867,
+FPR 0.000), bench:context (both datasets), demo 6/6, registers, manifest validate
+(success), `npm audit --audit-level=high` (0 high/critical; 2 moderate) — all passed.
+Playwright (1360×900, sandbox): PAY-142 → prepare → approve → execute → PAY-143 shows the
+recall at 68%, replay "same verdict, snapshot intact", drift step after a simulated comment;
+0 page errors.
+**Not verified live:** trigger, gadget, new Rovo tools (need the Forge deployment).
+
 ## 2026-12-03 — Session E: "glass court" redesign with 3D renders
 **Goal:** redesign every surface after the reference product film (teal-to-sky field,
 light type with a serif italic accent, glass objects, phone mockup, deep green cards).

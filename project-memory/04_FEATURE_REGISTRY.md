@@ -42,6 +42,13 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 | F29 | Issue panel auto-context | Open on an issue → analyze it | `jira:issuePanel` | `App.tsx:63-66` (`extension.issue.key`) | n/a | UNVERIFIED | — |
 | F30 | Severity, supersession, impact core | Prioritize | engine | `core/severity.ts`, `core/supersession.ts`, `core/impact.ts` | IMPLEMENTED | IMPLEMENTED | `severity`, `impact-remediation` |
 | F31 | Marketplace listing | Distribution / bonus | — | — | — | **PLANNED / not started** | — |
+| F32 | Team memory: precedents + recall | Never solve the same drift twice | "Seen before" panel; Memory tab | `core/memory.ts`, `memory/service.ts`, `storage/memoryStore.ts` | IMPLEMENTED (PAY-142 → PAY-143) | UNVERIFIED | `context-memory`, `collective-memory`, `sandbox-memory` |
+| F33 | Search memory before solving | Has the team handled this? | Memory tab; Rovo `contextcourt-search-memory` | `core/memory.ts` (`searchMemory`), `resolvers/index.ts` | IMPLEMENTED | UNVERIFIED | `collective-memory` |
+| F34 | Context pack (token efficiency) | Fewer tokens, same verdict | "Context sent" panel; `npm run bench:context` | `core/contextPack.ts`, `benchmarks/context-efficiency.ts` | IMPLEMENTED | UNVERIFIED | `context-efficiency-gate` |
+| F35 | Gap detection | Know what is missing | "Gaps" panel; agent prompt | `core/gaps.ts` | IMPLEMENTED | UNVERIFIED | `context-memory` |
+| F36 | Decision trace + replay | Why did it decide this, and can we prove it? | "Why" panel; Rovo `contextcourt-get-decision-trace` | `core/trace.ts`, `memory/service.ts` | IMPLEMENTED | UNVERIFIED | `context-memory`, `collective-memory` |
+| F37 | Drift trigger | Don't act on a stale verdict | Forge `trigger` (comment / update events) | `events/index.ts` | simulated button | UNVERIFIED | `collective-memory` |
+| F38 | Team-memory dashboard gadget | Memory on a Jira dashboard | `jira:dashboardGadget` | `App.tsx` (gadget mode), `views/Memory.tsx` | compact view renders | UNVERIFIED | — |
 
 ## Missing connections (frontend ↔ backend)
 - ReviewQueue "prepare" in live mode returns a hard-coded `UNSUPPORTED` (`views/ReviewQueue.tsx:142`); live preparation only works from CaseDetail. [FACT]

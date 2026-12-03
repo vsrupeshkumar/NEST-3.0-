@@ -20,7 +20,8 @@ The seed plan is in `scripts/seed-site.md`. P0-1, P0-2, P1-1 and P1-2 are done
 | CC-P0-4 | Deploy + install on user's dev site; live smoke test; log Rovo payload shape | P0-1..3 | **yes — Atlassian account, `forge login`** |
 | CC-P1-1 | ✅ DONE `53f295b` Linked-issue + parent evidence (depth 1, ≤10) | P0-1 | no |
 | CC-P1-2 | ✅ DONE `53f295b` Confluence linked-page evidence (≤5 pages, `read:page:confluence`) | P1-1 | live check pending |
-| CC-P1-3 | Continuous watch trigger + issue-panel badge | P0-4 | live test needs site |
+| CC-P1-3 | ✅ IMPLEMENTED Session F: drift trigger (comment/update) + Memory tab drift watch; issue-panel badge not done | P0-4 | live test needs site |
+| CC-P1-4 | ✅ DONE Session F: team memory, context pack, gaps, decision trace + replay, dashboard gadget, 2 Rovo tools | — | live test needs site |
 | CC-P2-1 | Decision Experiments: labels + shadow A/B + Experiments tab | P0-1 | no |
 | CC-P2-2 | Remediation A/B arm | P1-3, P2-1 | no |
 | CC-P3-1 | Demo video, Devpost text, production install link | P0-4 | **yes** |

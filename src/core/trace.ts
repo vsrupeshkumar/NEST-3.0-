@@ -34,7 +34,8 @@ export type TraceStepKind =
   | 'execute'
   | 'readback'
   | 'learn'
-  | 'replay';
+  | 'replay'
+  | 'drift';
 
 export interface TraceStep {
   seq: number;

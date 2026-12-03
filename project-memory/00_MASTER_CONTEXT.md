@@ -26,7 +26,7 @@ contradiction**; verification steps may only *downgrade* a verdict.
 
 | Area | Status | Evidence |
 |---|---|---|
-| Contradiction engine (5 detection types + "stay quiet") | IMPLEMENTED, tested | `src/core/contradiction.ts`, `src/core/normalizer.ts`; 248/248 tests pass; bench P=1.000 R=0.867 F1=0.929 FPR=0 (synthetic, author-generated) |
+| Contradiction engine (5 detection types + "stay quiet") | IMPLEMENTED, tested | `src/core/contradiction.ts`, `src/core/normalizer.ts`; 272/272 tests pass; bench P=1.000 R=0.867 F1=0.929 FPR=0 (synthetic, author-generated) |
 | Cross-source evidence (parent + linked issues, Confluence pages) | IMPLEMENTED, tested, **not yet run live** | `src/integrations/{context,confluence}.ts`; `tests/integration/cross-source-evidence.test.ts`; sandbox DOC-7 / EPIC-3 |
 | Approval / execution / verification / audit **logic** | IMPLEMENTED, unit-tested | `src/core/{approval,execution,verification}.ts`, `src/audit/auditLog.ts` |
 | Standalone browser sandbox + landing page + film | IMPLEMENTED, browser-verified | `src/frontend/**`, Playwright runs 2026-12-03, no console errors |

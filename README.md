@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`248 / 248 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
+`272 / 272 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -29,6 +29,7 @@ Built for Codegeist 2026 (Apps for Software Teams).
 - [The film](#the-film)
 - [How it decides: the math](#how-it-decides-the-math)
 - [Measured, not claimed](#measured-not-claimed)
+- [Team memory: never solve it twice](#team-memory-never-solve-it-twice)
 - [Architecture](#architecture)
 - [Status](#status)
 - [Run it](#run-it)
@@ -275,6 +276,84 @@ npm run bench
 npm run bench -- benchmarks/unseen-probe.json
 ```
 
+## Team memory: never solve it twice
+
+Every analysis leaves a **decision trace**. Every fix a second person approves,
+and every verdict a reviewer rejects, becomes a **precedent**. The next
+analysis, run by anyone on the team or by the Rovo agent, recalls it. All of it
+runs inside the Forge app on Forge storage, with no external memory service.
+
+<img src="docs/images/memory-recall.webp" alt="PAY-143 recalls the verified fix from PAY-142; context pack and decision trace with replay" width="860">
+
+| What it does | Where you see it |
+|---|---|
+| **Recall.** A new contradiction is matched against what the team already resolved, and you see the fix that worked, who decided it and when | "Seen before" panel under every analysis; the Rovo agent's investigate tool |
+| **Search before solving.** Ask "has the team handled this?" and get ranked precedents with the words that matched, or an honest "nothing known" | Memory tab; Rovo action / MCP tool `contextcourt-search-memory` |
+| **Context pack.** Only the records that matter are sent to the detectors; chatter is rejected and the reason is shown | "Context sent" panel; `npm run bench:context` |
+| **Gaps.** What the engine needed but could not see: a referenced page that isn't linked, a source it couldn't read, stale or one-sided evidence | "Gaps" panel; reported by the agent |
+| **Decision trace + replay.** Every step (retrieve, select, detect, verify, recall, verdict, propose, decide, execute, read-back, learn) records whether an engine, an agent or a person did it; replay re-runs the engine on the stored snapshot and detects tampering | "Why" panel; `contextcourt-get-decision-trace` |
+| **Drift watch.** A Jira comment or edit after an analysis marks the issue as changed, so nobody acts on a stale verdict | Forge product-event trigger (`avi:jira:commented:issue`, `avi:jira:updated:issue`); Memory tab |
+| **Team dashboard.** Memory totals and precedent search on a Jira dashboard | `jira:dashboardGadget` |
+
+<img src="docs/images/memory-trace.webp" alt="Decision trace with actor kinds and a drift step after a new Jira comment" width="860">
+
+**Memory annotates; it never decides.** A recall is shown next to the verdict,
+never folded into it, so a stale or wrong precedent can't create or suppress a
+contradiction. A precedent is **private** to its author until a *second*
+person decided it, and a fix counts as "verified" only after the read-back
+found it in Jira. A precedent is never "recalled" by the issue it was learned
+on. Everything is tenant-scoped in Forge KVS.
+
+### The math
+
+A record's relevance $r$ comes from its role. Records outside the budget, or
+with $r$ below the threshold, are rejected:
+
+```math
+r(x) = \begin{cases}
+1.0 & x \text{ is cited by a finding}\\
+0.8 & x \text{ holds a claim that pairs with another}\\
+0.6 & x \text{ holds a claim}\\
+\min\!\left(0.35,\ J(x, \text{claims})\right) & \text{otherwise}
+\end{cases}
+\qquad
+\text{sent} = \{x : r(x) \ge 0.4\},\ \ \sum_{x\in\text{sent}} \left\lceil \tfrac{|x|}{4} \right\rceil \le 2000
+```
+
+The pack is checked, not trusted: the engine re-runs on the pack alone, and the
+analysis records `verdictPreserved` only if both verdicts match. A precedent
+$p$ is recalled for a finding $f$ when
+
+```math
+\text{sim}(f, p) = 0.7\, J(T_f, T_p) + 0.3\, [\text{type}_f = \text{type}_p] \ \ge\ 0.45,
+\qquad J(A,B) = \frac{|A \cap B|}{|A \cup B|}
+```
+
+where $T$ is the set of meaning words of the two competing claims.
+
+### Measured
+
+<img src="docs/images/chart-context.png" alt="Average tokens per analysis: 125 in scope vs 32 sent on the benchmark, 119 vs 28 on the unseen probe" width="760">
+
+| Dataset | Tokens in scope → sent | Reduction | Same verdict on the pack | Chatter changed a verdict | FPR on the pack |
+|---|---|---|---|---|---|
+| Benchmark (260) | 32,556 → 8,381 | 74.3% | 260 / 260 | 0 / 260 | 0.000 |
+| Unseen probe (24) | 2,853 → 660 | 76.9% | 24 / 24 | 0 / 24 | 0.000 |
+
+Each scenario gets 12 realistic chatter comments ("+1", "moved to In Progress",
+"can someone review?"). CI fails if a verdict on the pack differs from the full
+context (`tests/unit/context-efficiency-gate.test.ts`).
+
+```bash
+npm run bench:context
+```
+
+<img src="docs/images/memory-view.webp" alt="Memory tab: totals, search, what the team learned, drift watch" width="860">
+
+**Try it in the sandbox:** analyze `PAY-142` → Cases → *Prepare remediation
+proposal* → Review → *Approve* → *Execute* → analyze `PAY-143`. The second
+issue recalls the verified fix from the first.
+
 ---
 
 ## Architecture
@@ -287,7 +366,8 @@ flowchart TD
     C[Confluence pages<br/>linked from the issue]
   end
   J & E & C --> EV[Evidence layer<br/>sanitize · provenance · injection flags]
-  EV --> N[Normalizer<br/>claims · polarity · conditions · subjects]
+  EV --> CP[Context pack<br/>relevance · token budget · gaps]
+  CP --> N[Normalizer<br/>claims · polarity · conditions · subjects]
   N --> D[Detectors<br/>5 types]
   D --> V{8 verification gates<br/>downgrade only}
   V -->|VERIFIED| F[Finding + case]
@@ -297,6 +377,9 @@ flowchart TD
   H -->|approved| X[Execute once<br/>Jira write]
   X --> RB[Independent read-back]
   EV & F & P & H & X & RB -.-> L[(Audit ledger<br/>SHA-256 chain)]
+  RB --> M[(Team memory<br/>precedents · decision traces)]
+  M -.->|recall: annotates, never decides| F
+  JE[Jira comment / edit event] -.->|drift| M
 ```
 
 | Folder | Contents |
@@ -306,6 +389,8 @@ flowchart TD
 | `src/resolvers/` | Forge resolvers (analysis, cases, proposals, decisions, execution, health) |
 | `src/rovo/` | Rovo agent actions and MCP tools: agents investigate and draft, **never approve or execute** |
 | `src/storage/` | tenant-isolated Forge KVS repositories |
+| `src/memory/`, `src/core/{contextPack,gaps,memory,trace}.ts` | context pack, gap detection, precedents, decision traces and replay |
+| `src/events/` | Forge product-event trigger: marks drift when an analyzed issue changes |
 | `src/frontend/` | Custom UI (React); the sandbox runs the real `src/core` engine in the browser |
 | `tests/` | unit, security, integration (full approval → execution loop), sandbox engine, contract tests |
 
@@ -318,7 +403,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream | Status |
 |---|---|
-| Core engine, Jira adapter, tests, CI | VERIFIED LOCALLY (248 / 248 tests) |
+| Core engine, Jira adapter, tests, CI | VERIFIED LOCALLY (272 / 272 tests) |
 | Five detection types + language-aware normalizer | VERIFIED LOCALLY (`detectors.test.ts`, `normalizer-language.test.ts`) |
 | Cross-source evidence: parent epic, linked issues, Confluence pages | VERIFIED LOCALLY (`cross-source-evidence.test.ts`, sandbox DOC-7 / EPIC-3) |
 | Benchmark: 260 scenarios, P 1.000, R 0.867, F1 0.929, FPR 0.000, CI gate | VERIFIED LOCALLY (`npm run bench`) |
@@ -326,11 +411,13 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 | Independent post-execution read-back verification | VERIFIED LOCALLY |
 | Digest-chained audit ledger | VERIFIED LOCALLY |
 | Documented queue ordering | VERIFIED LOCALLY (`queue-ordering.test.ts`) |
+| Team memory: recall, search, context pack, gaps, decision trace + replay | VERIFIED LOCALLY (`collective-memory.test.ts`, `sandbox-memory.test.ts`, `npm run bench:context`) |
+| Drift trigger + dashboard gadget | IMPLEMENTED — manifest valid; UNVERIFIED live (needs the deployment) |
 | Forge manifest | VERIFIED LOCALLY (`@forge/manifest` validate: 0 errors) |
 | Custom UI + sandbox + film | VERIFIED LOCALLY (build, Playwright, 0 page errors) |
 | Live demo data on a Jira site (9 issues, label `contextcourt-demo`) | SEEDED; Confluence pages pending (Confluence not yet on the site) |
 | Live Forge deployment | BLOCKED — EXTERNAL ACTION REQUIRED (Atlassian API token) |
-| Rovo agent + actions + MCP tools | IMPLEMENTED — UNVERIFIED (needs the live deployment) |
+| Rovo agent + 8 actions + MCP tools (read-only or draft) | IMPLEMENTED — UNVERIFIED (needs the live deployment) |
 | Teamwork Graph adapter | IMPLEMENTED — UNVERIFIED (not wired) |
 | Marketplace listing | NOT STARTED |
 
@@ -378,7 +465,7 @@ npm run validate:registers
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 248 / 248 tests including the benchmark gate, 6 / 6 deterministic demo
+gives 272 / 272 tests including the benchmark gate, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
