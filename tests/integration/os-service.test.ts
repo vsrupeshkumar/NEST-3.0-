@@ -9,7 +9,7 @@ import { memoryDeps } from '../../src/os/memoryDeps';
 import { fictionalCorpus } from '../../src/os/corpus';
 import { InMemoryOsKvs } from '../../src/os/memoryKvs';
 import { KvsAuditRepository } from '../../src/storage/auditStore';
-import { forgeOsDeps, type OsCore } from '../../src/resolvers/os';
+import { forgeOsDeps, withBackoff, type OsCore } from '../../src/resolvers/os';
 import { scan } from '../../src/os/store';
 
 const T = 'tenant-s';
@@ -313,5 +313,41 @@ describe('permission checks are complete (finding 18)', () => {
     expect(peak).toBeLessThanOrEqual(6);
     expect(ok.size).toBe(50);
     expect(ok.has('PAY-100')).toBe(true);
+  });
+});
+
+describe('tenant-wide limits and backoff (finding 25)', () => {
+  it('fails closed when the shared tenant budget is spent', async () => {
+    const store = new InMemoryOsKvs();
+    const deps = forgeOsDeps({} as OsCore, store as never, async () => true);
+    const ids = Array.from({ length: 320 }, (_, i) => `OPS-${i + 1}`);
+    const ok = await deps.canRead('t', 'u', ids);
+    expect(ok.size).toBeLessThanOrEqual(305);
+    expect(ok.size).toBeGreaterThanOrEqual(300);
+  });
+
+  it('retries 429 with backoff honoring Retry-After, then gives up', async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const r = await withBackoff(
+      async () => {
+        calls += 1;
+        return { ok: false, status: 429, headers: { get: () => '2' } };
+      },
+      async (ms) => {
+        waits.push(ms);
+      },
+      () => 1,
+    );
+    expect(calls).toBe(3);
+    expect(r.status).toBe(429);
+    expect(waits).toEqual([2000, 2000]);
+    let n = 0;
+    const ok = await withBackoff(
+      async () => (++n < 2 ? { ok: false, status: 503 } : { ok: true, status: 200 }),
+      async () => undefined,
+      () => 0,
+    );
+    expect(ok.status).toBe(200);
   });
 });

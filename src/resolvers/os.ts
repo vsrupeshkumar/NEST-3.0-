@@ -17,6 +17,7 @@ import { osService } from '../os/service';
 import type { OsDeps, AnalysisOutcome } from '../os/skills';
 import type { OsKvs } from '../os/store';
 import { InMemoryOsKvs } from '../os/memoryKvs';
+import { consumeRateLimitToken, type RateLimitStore } from '../core/rateLimit';
 
 type Ctx = { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
 
@@ -43,18 +44,35 @@ export interface OsCore {
 }
 
 /** Can the user read this Jira issue / Confluence page right now (asUser)? */
+/** GET with retries on 429/503: exponential backoff with full jitter, honoring Retry-After (max 2 retries). */
+export async function withBackoff(
+  call: () => Promise<{ ok: boolean; status: number; headers?: { get(n: string): string | null } }>,
+  sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+  random: () => number = Math.random,
+) {
+  for (let attempt = 0; ; attempt++) {
+    const r = await call();
+    if (![429, 503].includes(r.status) || attempt >= 2) return r;
+    const retryAfter = Number(r.headers?.get('retry-after'));
+    const base = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 500 * 2 ** attempt;
+    await sleep(Math.min(5000, base) * (0.5 + random() / 2));
+  }
+}
+
 export async function sourceReadable(id: string): Promise<boolean> {
   try {
     const page = /^confluence:page:(\d{1,20})$/.exec(id);
     if (page) {
-      const r = await api.asUser().requestConfluence(assumeTrustedRoute(`/wiki/api/v2/pages/${page[1]}`));
+      const r = await withBackoff(() =>
+        api.asUser().requestConfluence(assumeTrustedRoute(`/wiki/api/v2/pages/${page[1]}`)),
+      );
       return r.ok;
     }
     const issue = /^([A-Z][A-Z0-9]{0,9}-\d{1,7})(?::|$)/.exec(id);
     if (!issue) return false;
-    const r = await api
-      .asUser()
-      .requestJira(assumeTrustedRoute(`/rest/api/3/issue/${issue[1]}?fields=summary`));
+    const r = await withBackoff(() =>
+      api.asUser().requestJira(assumeTrustedRoute(`/rest/api/3/issue/${issue[1]}?fields=summary`)),
+    );
     return r.ok;
   } catch {
     return false;
@@ -113,15 +131,30 @@ export function forgeOsDeps(core: OsCore, store: OsKvs, readable = sourceReadabl
     },
     verifyAudit: (t) => core.verifyAudit(t),
     flagDebt: (t) => labs.flagDebt(t),
-    async canRead(_t, _u, ids) {
+    async canRead(tenantId, _u, ids) {
       // One check per underlying issue/page, not per comment.
       const root = (id: string) => (/^confluence:page:\d+$/.test(id) ? id : id.split(':')[0]!);
       // Every source is checked (no silent cap), at most 6 at a time to respect Jira's rate limits.
       // A source whose check fails is withheld, and callers report withheld counts.
       const roots = [...new Set(ids.map(root))];
       const ok = new Set<string>();
-      for (let i = 0; i < roots.length; i += 6)
-        await Promise.all(roots.slice(i, i + 6).map(async (r) => (await readable(r)) && ok.add(r)));
+      for (let i = 0; i < roots.length; i += 6) {
+        // Tenant-wide budget shared by every user on the site. Tokens are taken one at a time
+        // (the bucket is read-modify-write), then up to 6 checks run at once. Spent budget fails
+        // closed: the source is withheld and reported as such.
+        const batch: string[] = [];
+        for (const r of roots.slice(i, i + 6)) {
+          const budget = await consumeRateLimitToken({
+            store: store as unknown as RateLimitStore,
+            tenantId,
+            userId: '__tenant__',
+            action: 'tenantRead',
+            clock: { now: () => Date.now() },
+          });
+          if (budget.allowed) batch.push(r);
+        }
+        await Promise.all(batch.map(async (r) => (await readable(r)) && ok.add(r)));
+      }
       return new Set(ids.filter((id) => ok.has(root(id))));
     },
   };

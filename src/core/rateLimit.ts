@@ -36,7 +36,9 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   decide: { capacity: 30, refillPerSecond: 0.5 },
   execute: { capacity: 10, refillPerSecond: 0.05 },
   labs: { capacity: 30, refillPerSecond: 0.5 }, // experiments, rooms
-  scan: { capacity: 3, refillPerSecond: 0.01 }, // knowledge scans (JQL, up to 50 issues)
+  scan: { capacity: 3, refillPerSecond: 0.01 },
+  // Shared by every user on a site: live permission checks against Jira/Confluence.
+  tenantRead: { capacity: 300, refillPerSecond: 5 }, // knowledge scans (JQL, up to 50 issues)
 };
 
 /**
