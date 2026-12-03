@@ -12,7 +12,7 @@ import { binomial, mulberry32 } from '../../core/stats';
 import { simulateTraffic } from '../../core/experiments';
 import type { AuthoredRecord } from '../../core/continuity';
 import type { EvidenceRecord } from '../../core/types';
-import { getSandboxCase, runSandboxAnalysis } from './sandboxEngine';
+import { getSandboxCase, listSandboxCases, runSandboxAnalysis } from './sandboxEngine';
 
 export const LABS_TENANT = 'sandbox';
 
@@ -256,6 +256,16 @@ const HANDLERS: Record<string, Handler> = {
   postRoomMessage: (u, p) => core.postRoom(LABS_TENANT, u, p),
   fileRoomMotion: (u, p) => core.fileMotion(LABS_TENANT, u, p),
   ruleRoomMotion: (u, p) => core.ruleMotion(LABS_TENANT, u, p),
+  labelFinding: async (u, p) => {
+    // Sandbox findings live in the sandbox engine; mirror the one being labeled.
+    const id = (p as { findingId?: unknown })?.findingId;
+    for (const c of listSandboxCases()) {
+      const f = getSandboxCase(c.caseId)?.findings.find((x) => x.findingId === id);
+      if (f) await store.set(`finding:${LABS_TENANT}:${f.findingId}`, { ...f, tenantId: LABS_TENANT });
+    }
+    return core.labelFinding(LABS_TENANT, u, p);
+  },
+  getLabelStats: (u) => core.labelStats(LABS_TENANT, u),
 };
 
 export async function sandboxLabsCall(name: string, user: string, payload: unknown): Promise<unknown> {

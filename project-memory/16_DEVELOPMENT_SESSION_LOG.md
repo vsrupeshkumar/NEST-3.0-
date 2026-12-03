@@ -4,7 +4,18 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session H: hygiene bugs, labels, skills
+
+Fixed B-06 (execution claim lock), B-09 (audit tail pointer), B-11 (issue type from project).
+**B-13 found while testing:** finding ids came from a per-runtime counter and collided across
+issues (sandbox and production); ids are now derived. Added finding labels with Wilson-bounded
+measured precision (UI + resolvers + sandbox) and two Rovo skills. Checks: typecheck, lint,
+format, 333/333 tests (43 files), build, bench FPR 0, bench:compare unseen F1 0.909, demo 6/6,
+registers passed, audit (high) exit 0. Playwright: 2 labeled findings → 50 % (9–91 %); Labs,
+Review and landing flows re-run; 0 page errors.
+
 ## 2026-12-03 — Session G: remove remaining static paths
+
 Review "prepare" was stubbed in live mode (`UNSUPPORTED`) and no button triggered it: now a
 "Verified cases without a proposal" section drafts via `prepareProposal` / sandbox engine.
 Landing-page metrics were literals: now computed on load by the real harness over

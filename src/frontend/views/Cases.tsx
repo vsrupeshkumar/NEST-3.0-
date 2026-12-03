@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { invoke } from '../bridge';
+import { LabelStatsCard } from './labs/Labels';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { listSandboxCases } from '../sandbox/sandboxEngine';
 
@@ -179,6 +180,7 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
           </>
         )}
       </section>
+      <LabelStatsCard />
     </div>
   );
 }

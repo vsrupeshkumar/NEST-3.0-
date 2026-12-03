@@ -8,6 +8,7 @@ import { orderAuditEvents } from '../audit/auditLog';
 export interface AuditSinkLike {
   set(key: string, value: unknown): Promise<unknown>;
   get(key: string): Promise<unknown>;
+  delete?(key: string): Promise<unknown>;
   query(): {
     where(
       property: 'key',
@@ -28,6 +29,14 @@ export interface AuditSinkLike {
 }
 
 const PREFIX = 'audit:';
+/** Tail pointer: last event + chain length. Not under PREFIX, so readAll never sees it. */
+const TAIL = 'audit-tail:';
+
+interface TailRecord {
+  tenantId: string;
+  event: AuditEvent;
+  count: number;
+}
 
 /**
  * KVS-backed audit event repository. Keys are tenant-prefixed so cross-tenant
@@ -39,8 +48,31 @@ const PREFIX = 'audit:';
 export class KvsAuditRepository {
   constructor(private readonly kvs: AuditSinkLike) {}
 
-  async append(event: AuditEvent): Promise<void> {
+  async append(event: AuditEvent, count?: number): Promise<void> {
     await this.kvs.set(`${PREFIX}${event.tenantId}:${event.id}`, event);
+    if (count === undefined) return;
+    try {
+      await this.kvs.set(`${TAIL}${event.tenantId}`, {
+        tenantId: event.tenantId,
+        event,
+        count,
+      } satisfies TailRecord);
+    } catch (err) {
+      // A stale pointer would fork the chain; drop it so the next write
+      // falls back to reading the full chain, then surface the failure.
+      await this.kvs.delete?.(`${TAIL}${event.tenantId}`).catch(() => undefined);
+      throw err;
+    }
+  }
+
+  async readTail(tenantId: string): Promise<{ event: AuditEvent; count: number } | null> {
+    validateTenant(tenantId);
+    const t = (await this.kvs.get(`${TAIL}${tenantId}`)) as TailRecord | undefined;
+    if (!t || t.tenantId !== tenantId || t.event?.tenantId !== tenantId || !Number.isInteger(t.count))
+      return null;
+    // The pointer must name an event that is really stored; otherwise rebuild from the chain.
+    const stored = (await this.kvs.get(`${PREFIX}${tenantId}:${t.event.id}`)) as AuditEvent | undefined;
+    return stored && stored.id === t.event.id ? { event: stored, count: t.count } : null;
   }
 
   async readAll(tenantId: string): Promise<AuditEvent[]> {

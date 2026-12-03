@@ -1755,3 +1755,6 @@ tr:last-child td {
 .labs-scroll {
   overflow-x: auto;
 }
+.labs-labeler {
+  margin: 10px 0;
+}

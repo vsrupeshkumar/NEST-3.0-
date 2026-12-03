@@ -150,9 +150,48 @@ describe('executeProposal', () => {
     });
     expect(out.state).toBe('EXECUTED');
     expect(out.resultRef).toBe('PAY-200');
-    const call = calls[0] as { path: string; init?: { body?: { fields?: { project?: { key?: string } } } } };
+    // First the project's issue types are read, then the issue is created.
+    expect((calls[0] as { path: string }).path).toBe('/rest/api/3/issue/createmeta/PAY/issuetypes');
+    const call = calls[1] as {
+      path: string;
+      init?: { body?: { fields?: { project?: { key?: string }; issuetype?: unknown } } };
+    };
     expect(call.path).toBe('/rest/api/3/issue');
     expect(call.init?.body?.fields?.project?.key).toBe('PAY');
+    // The lookup returned no types, so it falls back to Task by name.
+    expect(call.init?.body?.fields?.issuetype).toEqual({ name: 'Task' });
+  });
+
+  it('picks the project’s own issue type: Task, then Story, then the first non-subtask', async () => {
+    const { pickIssueType } = await import('../../src/core/execution');
+    const meta = (issueTypes: unknown[]) => async () => ({ ok: true, status: 200, json: { issueTypes } });
+    expect(
+      await pickIssueType(
+        meta([
+          { id: '1', name: 'Bug' },
+          { id: '2', name: 'Task' },
+        ]),
+        'PAY',
+      ),
+    ).toEqual({ id: '2' });
+    expect(
+      await pickIssueType(
+        meta([
+          { id: '3', name: 'Sub-task', subtask: true },
+          { id: '4', name: 'Story' },
+        ]),
+        'PAY',
+      ),
+    ).toEqual({ id: '4' });
+    expect(await pickIssueType(meta([{ id: '5', name: 'Work item' }]), 'PAY')).toEqual({ id: '5' });
+    expect(await pickIssueType(async () => ({ ok: false, status: 403, json: {} }), 'PAY')).toEqual({
+      name: 'Task',
+    });
+    expect(
+      await pickIssueType(async () => {
+        throw new Error('down');
+      }, 'PAY'),
+    ).toEqual({ name: 'Task' });
   });
 
   it('rejects execution by anyone other than the approver on record', async () => {

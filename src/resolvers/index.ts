@@ -22,6 +22,7 @@ import { verifyExecutionOutcome } from '../core/verification';
 import { orderReviewQueue } from '../core/queue';
 import { isValidFinding } from '../core/findingValidation';
 import { consumeRateLimitToken } from '../core/rateLimit';
+import { claimExecution, type LockKvs } from '../storage/execLock';
 import { createCircuitBreaker, resilientJiraFetcher } from '../core/reliability';
 import { draftProposal } from '../core/remediation';
 
@@ -788,8 +789,26 @@ resolver.define('executeProposal', async (ctx: unknown) => {
     };
   }
 
+  // B-06: claim the proposal before reading state, so two concurrent clicks
+  // cannot both pass the executed-digest check and write twice.
+  const claim = await claimExecution(kvs as unknown as LockKvs, cloudId, proposalId.data, accountId);
+  if (!claim.ok) {
+    return {
+      status: 'CONFLICT',
+      error: `this proposal is already being executed — retry in ${claim.retryAfterSeconds}s`,
+      retryAfterSeconds: claim.retryAfterSeconds,
+    };
+  }
+  try {
+    return await executeClaimed(cloudId, accountId, proposalId.data);
+  } finally {
+    await claim.release().catch(() => undefined);
+  }
+});
+
+async function executeClaimed(cloudId: string, accountId: string, proposalIdValue: string) {
   const repo = new KvsProposalRepository(kvs as unknown as KvsLike);
-  const proposal = await repo.get(cloudId, proposalId.data);
+  const proposal = await repo.get(cloudId, proposalIdValue);
   if (!proposal) return { status: 'NOT_FOUND', error: 'proposal not found for this tenant' };
 
   const executed = await repo.executedDigests(cloudId, proposal.id);
@@ -893,7 +912,7 @@ resolver.define('executeProposal', async (ctx: unknown) => {
       .catch(() => undefined);
   }
   return { status: 'OK', outcome, proposal: publicProposal(updated, accountId) };
-});
+}
 
 /** The first stored, valid finding a proposal rests on (tenant-checked). */
 async function loadStoredFinding(kvsClient: KvsLike, tenantId: string, proposal: RemediationProposal) {

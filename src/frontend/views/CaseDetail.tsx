@@ -9,6 +9,7 @@ import { invoke } from '../bridge';
 import { StatusPill, SeverityPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { getSandboxCase, getSandboxCaseTimeline, prepareSandboxProposal } from '../sandbox/sandboxEngine';
+import { FindingLabeler } from './labs/Labels';
 
 interface CaseRecordView {
   caseId: string;
@@ -224,6 +225,7 @@ export function CaseDetail(props: { caseId: string | null; onBack: () => void })
                   Copy citation
                 </button>
               </div>
+              <FindingLabeler findingId={f.findingId} />
               {(f.status === 'VERIFIED_CONTRADICTION' || f.status === 'POTENTIAL_CONTRADICTION') && (
                 <button
                   className="button"

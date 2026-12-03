@@ -10,9 +10,15 @@ import { sha256Hex } from '../core/digest';
 import type { AuditEvent } from '../core/types';
 
 export interface AuditSink {
-  append(event: AuditEvent): Promise<void>;
+  /** Store the event. `count` is its 1-based position, for sinks that keep a tail pointer. */
+  append(event: AuditEvent, count?: number): Promise<void>;
   /** In-order read of the tenant's chain. */
   readAll(tenantId: string): Promise<AuditEvent[]>;
+  /**
+   * Optional O(1) tail: the last event and the chain length. Sinks without it
+   * (or with no pointer yet) fall back to reading the whole chain.
+   */
+  readTail?(tenantId: string): Promise<{ event: AuditEvent; count: number } | null>;
 }
 
 export interface AuditWriteRequest {
@@ -31,8 +37,18 @@ export async function recordAuditEvent(
   req: AuditWriteRequest,
   now: Date,
 ): Promise<AuditEvent> {
-  const existing = orderAuditEvents(await sink.readAll(req.tenantId));
-  const tail = existing[existing.length - 1];
+  // O(1) append when the sink keeps a tail pointer (B-09); otherwise read the chain.
+  const pointer = sink.readTail ? await sink.readTail(req.tenantId) : null;
+  let tail: AuditEvent | undefined;
+  let length: number;
+  if (pointer) {
+    tail = pointer.event;
+    length = pointer.count;
+  } else {
+    const existing = orderAuditEvents(await sink.readAll(req.tenantId));
+    tail = existing[existing.length - 1];
+    length = existing.length;
+  }
   const precedingDigest = tail ? await sha256Hex(JSON.stringify(tail)) : null;
   // Monotonic ledger clock (CC-029): the chain is built in insertion order and
   // read in (timestamp, id) order, so an event whose wall clock reads EARLIER
@@ -47,7 +63,7 @@ export async function recordAuditEvent(
   // (timestamp, id) sort order match insertion order even when several events
   // land in the same millisecond — otherwise the chain would be built in one
   // order and verified in another (CC-003 regression class).
-  const id = `audit_${req.tenantId}_${effective.getTime()}_${String(existing.length).padStart(6, '0')}_${crypto.randomUUID().slice(0, 8)}`;
+  const id = `audit_${req.tenantId}_${effective.getTime()}_${String(length).padStart(6, '0')}_${crypto.randomUUID().slice(0, 8)}`;
   const event: AuditEvent = {
     id,
     tenantId: req.tenantId,
@@ -60,7 +76,7 @@ export async function recordAuditEvent(
     linkedEvidenceIds: req.linkedEvidenceIds,
     precedingEventDigest: precedingDigest,
   };
-  await sink.append(event);
+  await sink.append(event, length + 1);
   return event;
 }
 

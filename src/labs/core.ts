@@ -238,6 +238,27 @@ export function labsCore(
         return fail(e);
       }
     },
+    async labelFinding(t: string, u: string, payload: unknown) {
+      const p = z
+        .object({
+          findingId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/),
+          label: z.enum(['correct', 'false_alarm']),
+        })
+        .safeParse(payload);
+      if (!p.success)
+        return { status: 'INVALID_INPUT', error: 'findingId and label (correct | false_alarm) required' };
+      const rl = await limited(store, t, u, 'labs');
+      if (rl) return rl;
+      try {
+        const label = await svc.labelFinding(t, u, p.data.findingId, p.data.label);
+        return { status: 'OK', label, stats: await svc.labelStats(t, u) };
+      } catch (e) {
+        return fail(e);
+      }
+    },
+    async labelStats(t: string, u: string) {
+      return { status: 'OK', stats: await svc.labelStats(t, u) };
+    },
     async ruleMotion(t: string, u: string, payload: unknown) {
       const p = z
         .object({

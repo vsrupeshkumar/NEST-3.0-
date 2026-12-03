@@ -184,12 +184,13 @@ async function createRemediationIssue(
     `Supported by findings: ${proposal.supportingFindingIds.join(', ')}`,
     proposalTraceMarker(proposal.id),
   ].join('\n');
+  const issueType = await pickIssueType(fetcher, projectKey);
   const res = await fetcher('/rest/api/3/issue', {
     method: 'POST',
     body: {
       fields: {
         project: { key: projectKey },
-        issuetype: { name: 'Task' },
+        issuetype: issueType,
         summary,
         description: textToAdfDoc(description),
       },
@@ -282,4 +283,44 @@ export function cancelProposal(args: {
     `proposal is ${proposal.state}; only PENDING_APPROVAL or APPROVED proposals can be cancelled`,
     'INVALID_STATE',
   );
+}
+
+/**
+ * Issue type for a remediation issue. Projects do not all have "Task"
+ * (team-managed or customised schemes): ask the project which standard types
+ * it offers and prefer Task, then Story, then the first non-subtask type.
+ * If the lookup fails, fall back to "Task" and let Jira report the error.
+ */
+export async function pickIssueType(
+  fetcher: (
+    path: string,
+    init?: { method?: string; body?: unknown },
+  ) => Promise<{ ok: boolean; status: number; json: unknown }>,
+  projectKey: string,
+): Promise<{ id: string } | { name: string }> {
+  try {
+    const res = await fetcher(`/rest/api/3/issue/createmeta/${encodeURIComponent(projectKey)}/issuetypes`);
+    if (!res.ok) return { name: 'Task' };
+    const body = res.json as { issueTypes?: unknown; values?: unknown };
+    const list = (
+      Array.isArray(body?.issueTypes) ? body.issueTypes : Array.isArray(body?.values) ? body.values : []
+    ) as Array<{
+      id?: unknown;
+      name?: unknown;
+      subtask?: unknown;
+    }>;
+    const types = list.filter(
+      (t) => typeof t.id === 'string' && typeof t.name === 'string' && t.subtask !== true,
+    ) as Array<{
+      id: string;
+      name: string;
+    }>;
+    const pick =
+      types.find((t) => t.name.toLowerCase() === 'task') ??
+      types.find((t) => t.name.toLowerCase() === 'story') ??
+      types[0];
+    return pick ? { id: pick.id } : { name: 'Task' };
+  } catch {
+    return { name: 'Task' };
+  }
 }

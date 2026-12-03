@@ -104,6 +104,14 @@ export function registerLabsResolvers(resolver: Resolver, jiraFetcher: JiraFetch
     withUser((c, t, u, p) => c.fileMotion(t, u, p)),
   );
   resolver.define(
+    'labelFinding',
+    withUser((c, t, u, p) => c.labelFinding(t, u, p)),
+  );
+  resolver.define(
+    'getLabelStats',
+    withUser((c, t, u) => c.labelStats(t, u)),
+  );
+  resolver.define(
     'ruleRoomMotion',
     withUser((c, t, u, p) => c.ruleMotion(t, u, p)),
   );

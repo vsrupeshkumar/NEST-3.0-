@@ -41,14 +41,39 @@ export interface AnalysisInput {
   now?: Date;
 }
 
-let findingCounter = 0;
-function nextFindingId(): string {
-  findingCounter += 1;
-  return `finding_${findingCounter.toString(36).padStart(8, '0')}`;
+/**
+ * Finding ids are derived from what the finding IS (tenant, affected work,
+ * detection type, the two cited evidence ids), not from a process counter.
+ * A counter restarts in every fresh Forge runtime, so findings from different
+ * issues collided on `finding:{tenant}:{id}` and overwrote each other.
+ * Derived ids are unique across issues and stable across re-analysis.
+ */
+function fnv1a(input: string, seed: number): number {
+  let h = seed >>> 0;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
 }
-export function resetFindingIds(): void {
-  findingCounter = 0;
+export function findingIdFor(parts: {
+  tenantId: string;
+  affectedKeys: string[];
+  type: string;
+  evidenceIds: string[];
+}): string {
+  const key = [
+    parts.tenantId,
+    [...parts.affectedKeys].sort().join(','),
+    parts.type,
+    [...parts.evidenceIds].sort().join(','),
+  ].join('|');
+  const a = fnv1a(key, 0x811c9dc5).toString(36).padStart(7, '0');
+  const b = fnv1a(key, 0x01234567).toString(36).padStart(7, '0');
+  return `finding_${a}${b}`;
 }
+/** Kept for callers that reset state between runs; ids no longer depend on it. */
+export function resetFindingIds(): void {}
 
 // ---------------------------------------------------------------------------
 // Verification pipeline (Layer D)
@@ -461,8 +486,17 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
       );
 
       const failing = status === 'POTENTIAL_CONTRADICTION' && failedStep;
+      let findingId = findingIdFor({
+        tenantId: input.tenantId,
+        affectedKeys: input.affectedWork.map((w) => w.key),
+        type,
+        evidenceIds: [c.a.evidenceId, c.b.evidenceId],
+      });
+      // Same pair and type twice in one run (different propositions): keep ids unique.
+      for (let n = 2; findings.some((f) => f.findingId === findingId); n++)
+        findingId = `${findingId.replace(/-\d+$/, '')}-${n}`;
       findings.push({
-        findingId: nextFindingId(),
+        findingId,
         tenantId: input.tenantId,
         type,
         status,

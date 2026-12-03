@@ -133,6 +133,8 @@ modules:
       actions:
         - contextcourt-design-experiment
         - contextcourt-get-experiment-readout
+      skills:
+        - contextcourt-skill-experiment-governance
 
     - key: contextcourt-continuity-steward
       name: ContextCourt Continuity
@@ -161,6 +163,8 @@ modules:
       actions:
         - contextcourt-get-continuity-radar
         - contextcourt-simulate-handover
+      skills:
+        - contextcourt-skill-knowledge-handover
 
   action:
     - key: contextcourt-investigate-issue
@@ -400,6 +404,22 @@ modules:
         tools:
           - contextcourt-get-impact
           - contextcourt-prepare-remediation
+
+    - key: contextcourt-skill-experiment-governance
+      source:
+        dir: skills/experiment-governance
+      dependencies:
+        tools:
+          - contextcourt-design-experiment
+          - contextcourt-get-experiment-readout
+
+    - key: contextcourt-skill-knowledge-handover
+      source:
+        dir: skills/knowledge-handover
+      dependencies:
+        tools:
+          - contextcourt-get-continuity-radar
+          - contextcourt-simulate-handover
 
   function:
     - key: main-resolver

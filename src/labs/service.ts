@@ -46,6 +46,7 @@ import { KvsCaseRepository, type KvsLike } from '../storage/caseStore';
 import { KvsLabRepository, type StoredObservations } from '../storage/labStore';
 import { InAppFlagProvider, type FlagLaunchPlan, type FlagsmithAdapter } from '../integrations/flags';
 import type { EvidenceRecord, Finding } from '../core/types';
+import { labelStats, type FindingLabel, type LabelStats, type StoredLabel } from '../core/labels';
 import type { JiraIssue } from '../integrations/jira';
 
 export class LabsError extends Error {
@@ -584,6 +585,59 @@ export class LabsService {
       ruled.motion.citations,
     );
     return ruled.room;
+  }
+
+  // -------------------------------------------------------------------------
+  // Finding labels: the team's own precision measurement
+  // -------------------------------------------------------------------------
+
+  /** Record (or change) this person's label on a stored finding. */
+  async labelFinding(
+    tenantId: string,
+    userId: string,
+    findingId: string,
+    label: FindingLabel,
+  ): Promise<StoredLabel> {
+    const f = (await this.deps.kvs.get(`finding:${tenantId}:${findingId}`)) as Finding | undefined;
+    if (!f || f.tenantId !== tenantId) throw new LabsError('NOT_FOUND', 'finding not found for this tenant');
+    const stored: StoredLabel = {
+      tenantId,
+      findingId,
+      type: f.type,
+      status: f.status,
+      label,
+      labeledBy: userId,
+      labeledAt: this.now().toISOString(),
+    };
+    await this.deps.kvs.set(`label:${tenantId}:${findingId}:${await sha256Hex(userId)}`, stored);
+    await this.log(tenantId, userId, 'finding_labeled', findingId, { label, type: f.type });
+    return stored;
+  }
+
+  async labels(tenantId: string): Promise<StoredLabel[]> {
+    const out: StoredLabel[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await this.deps.kvs
+        .query()
+        .where('key', { beginsWith: `label:${tenantId}:` })
+        .cursor(cursor)
+        .limit(50)
+        .getMany<StoredLabel>();
+      for (const it of page.results) if (it.value?.tenantId === tenantId) out.push(it.value);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return out;
+  }
+
+  async labelStats(
+    tenantId: string,
+    userId?: string,
+  ): Promise<LabelStats & { mine: Record<string, FindingLabel> }> {
+    const all = await this.labels(tenantId);
+    const mine: Record<string, FindingLabel> = {};
+    for (const l of all) if (userId && l.labeledBy === userId) mine[l.findingId] = l.label;
+    return { ...labelStats(all), mine };
   }
 
   async verifyRoom(tenantId: string, topic: string) {
