@@ -136,3 +136,26 @@ describe('sandbox engine (dynamic demo, real code)', () => {
     });
   });
 });
+
+describe('sandbox demo issues (one per detector)', () => {
+  it.each([
+    ['PAY-142', 'VERIFIED_CONTRADICTION', 'direct_semantic_contradiction'],
+    ['REL-88', 'VERIFIED_CONTRADICTION', 'release_readiness_discrepancy'],
+    ['OPS-12', 'VERIFIED_CONTRADICTION', 'ownership_inconsistency'],
+    ['FIN-300', 'VERIFIED_CONTRADICTION', 'incompatible_requirements'],
+    ['POL-24', 'VERIFIED_CONTRADICTION', 'decision_supersession_conflict'],
+    ['PAY-150', 'CONSISTENT', null],
+  ])('%s → %s (%s)', async (key, status, type) => {
+    const result = await runSandboxAnalysis(key);
+    expect(result.status).toBe(status);
+    if (type) expect(result.findings.map((f) => f.type)).toContain(type);
+    else expect(result.findings).toHaveLength(0);
+  });
+
+  it('every listed demo key has a pinned expectation above', async () => {
+    const { SANDBOX_DEMO_KEYS } = await import('../../src/frontend/sandbox/sandboxEngine');
+    expect(SANDBOX_DEMO_KEYS.map((d) => d.key).sort()).toEqual(
+      ['FIN-300', 'OPS-12', 'PAY-142', 'PAY-150', 'POL-24', 'REL-88'].sort(),
+    );
+  });
+});

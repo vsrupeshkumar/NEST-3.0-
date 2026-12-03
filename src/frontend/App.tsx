@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { view } from '@forge/bridge';
 import { Sidebar, type NavItem } from './components/Sidebar';
 import { Overview } from './views/Overview';
 import { Cases } from './views/Cases';
@@ -10,7 +9,7 @@ import { Integrations } from './views/Integrations';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
 import { listSandboxProposals } from './sandbox/sandboxEngine';
-import { invoke } from '@forge/bridge';
+import { forgeBridgeAvailable, invoke, view } from './bridge';
 import type { HealthStatus } from './types';
 
 const NAV: NavItem[] = [
@@ -29,16 +28,17 @@ const NAV: NavItem[] = [
  * product clickable with zero Atlassian credentials.
  */
 export function App() {
+  const standalone = !forgeBridgeAvailable();
   return (
-    <SandboxProvider>
-      <Shell />
+    <SandboxProvider initialSandbox={standalone}>
+      <Shell standaloneAtBoot={standalone} />
     </SandboxProvider>
   );
 }
 
-function Shell() {
+function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
   const [active, setActive] = useState('overview');
-  const [standalone, setStandalone] = useState(false);
+  const [standalone, setStandalone] = useState(standaloneAtBoot);
   const [issueKey, setIssueKey] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
@@ -46,19 +46,21 @@ function Shell() {
   const { sandbox, setSandbox, setOverlayStep } = useSandbox();
 
   useEffect(() => {
+    // No Forge panel context → standalone browser preview: enable the
+    // in-browser engine (sandbox) so every control is live and clickable.
+    const goStandalone = () => {
+      setIssueKey(null);
+      setStandalone(true);
+      setSandbox(true);
+    };
+    if (standaloneAtBoot) return;
     view
       .getContext()
       .then((ctx) => {
         const key = (ctx as { extension?: { issue?: { key?: string } } })?.extension?.issue?.key ?? null;
         setIssueKey(key);
       })
-      .catch(() => {
-        // No Forge panel context → standalone browser preview: enable the
-        // in-browser engine (sandbox) so every control is live and clickable.
-        setIssueKey(null);
-        setStandalone(true);
-        setSandbox(true);
-      });
+      .catch(goStandalone);
   }, []);
 
   // The review badge shows real pending proposals, refreshed when views change.
@@ -107,7 +109,8 @@ function Shell() {
         {sandbox && (
           <div className="sandbox-banner" role="status">
             Sandbox mode — every value below is computed by the real engine over deterministic fixtures.
-            Nothing calls live Jira. Try issue key PAY-142 to see a verified contradiction.
+            Nothing calls live Jira. Pick a demo issue on Overview (e.g. PAY-142) to see each detector at
+            work.
           </div>
         )}
         {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}

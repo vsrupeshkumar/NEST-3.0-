@@ -95,11 +95,93 @@ const INJECTION: Scenario = {
 };
 
 /**
+ * Named demo issues — one per detection capability, so every detector can be
+ * exercised from the preview with one click. Like every other sandbox value,
+ * the results are computed by the real engine from this fixture text.
+ */
+const NAMED_SCENARIOS: Record<string, Scenario & { label: string }> = {
+  'PAY-142': { ...CONTRADICTION, label: 'Policy vs. comment (direct contradiction)' },
+  'REL-88': {
+    label: 'Release-ready while blocked',
+    summary: 'Ship the checkout redesign',
+    status: 'In Review',
+    description: 'The checkout redesign is ready for release.',
+    comments: [
+      {
+        author: 'Quinn QA',
+        created: '2026-10-22T15:30:00Z',
+        body: 'Heads up: an open critical defect blocks the release of the checkout redesign.',
+      },
+    ],
+  },
+  'OPS-12': {
+    label: 'Two owners for one service',
+    summary: 'Payments service on-call rotation',
+    status: 'In Progress',
+    description: 'The payments service is owned by @alice.',
+    comments: [
+      {
+        author: 'Morgan Manager',
+        created: '2026-10-19T08:15:00Z',
+        body: 'After the re-org, owner of the payments service is @bob.',
+      },
+    ],
+  },
+  'FIN-300': {
+    label: 'Conflicting approval thresholds',
+    summary: 'Vendor payment approvals',
+    status: 'To Do',
+    description: 'The approval threshold for vendor payments is $10,000.',
+    comments: [
+      {
+        author: 'Fin Ops',
+        created: '2026-10-23T11:00:00Z',
+        body: 'Per the finance sync, the approval threshold for vendor payments is $25k.',
+      },
+    ],
+  },
+  'POL-24': {
+    label: 'Work follows a superseded policy',
+    summary: 'Refund approval flow',
+    status: 'In Progress',
+    description:
+      'Refunds must be additionally approved by finance. This policy supersedes the 2024 refund policy.',
+    comments: [
+      {
+        author: 'Dana Dev',
+        created: '2026-10-24T13:45:00Z',
+        body: 'Refunds follow the 2024 refund policy and do not require additional approval.',
+      },
+    ],
+  },
+  'PAY-150': {
+    label: 'Disjoint amount ranges (no false alarm)',
+    summary: 'Small-transfer fast path',
+    status: 'In Progress',
+    description: 'Transfers above $10,000 must be additionally approved by the controller.',
+    comments: [
+      {
+        author: 'Dana Dev',
+        created: '2026-10-25T10:00:00Z',
+        body: 'Transfers below $1,000 do not require additional approval.',
+      },
+    ],
+  },
+};
+
+/** One-click demo keys shown in the sandbox UI. */
+export const SANDBOX_DEMO_KEYS: Array<{ key: string; label: string }> = Object.entries(NAMED_SCENARIOS).map(
+  ([key, s]) => ({ key, label: s.label }),
+);
+
+/**
  * Deterministic scenario per issue key — same key, same result, every run.
- * The canonical demo key PAY-142 maps to the contradiction scenario; other
- * keys distribute across consistent / injection scenarios by character sum.
+ * Named demo keys map to their fixtures; other keys distribute across the
+ * contradiction / consistent / injection scenarios by character sum.
  */
 function scenarioForKey(key: string): Scenario {
+  const named = NAMED_SCENARIOS[key];
+  if (named) return named;
   const sum = Array.from(key).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const variant = sum % 3;
   return variant === 1 ? CONTRADICTION : variant === 0 ? CONSISTENT : INJECTION;

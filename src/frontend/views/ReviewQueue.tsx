@@ -9,7 +9,7 @@
  * the sandbox stores — nothing is hardcoded.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke } from '../bridge';
 import { StatusPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
 import {

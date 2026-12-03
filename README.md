@@ -15,17 +15,20 @@ Built for Codegeist 2026 (Apps for Software Teams).
 
 | Workstream | Status |
 |---|---|
-| Forge app scaffold, core engine, Jira adapter, tests, CI | VERIFIED LOCALLY (87/87 tests; live Forge deployment BLOCKED — credentials) |
+| Forge app scaffold, core engine, Jira adapter, tests, CI | VERIFIED LOCALLY (215/215 tests; live Forge deployment BLOCKED — credentials) |
 | Evidence + contradiction engine (deterministic, evidence-cited) | VERIFIED LOCALLY |
+| **Five live detection types**: direct contradiction, release-readiness discrepancy, ownership inconsistency, incompatible requirements (thresholds, limits, retention, deadlines), decision-supersession conflict | VERIFIED LOCALLY (`tests/unit/detectors.test.ts`) |
+| **Language-aware normalizer**: contractions/negation polarity, numeric conditions (`> $10k` vs `< $1k` are not a conflict), subject scope, questions skipped | VERIFIED LOCALLY (`tests/unit/normalizer-language.test.ts`) |
+| **Benchmark**: 260 labeled scenarios, precision 1.000 / recall 0.867 / F1 0.929 / FPR 0.000; CI fails on any false verified contradiction | VERIFIED LOCALLY (`npm run bench`, `benchmarks/RESULTS.md`) |
 | **Human approval loop: prepare → review → approve/reject → execute (Jira write, replay-proof, approver-only)** | VERIFIED LOCALLY (integration + unit tests) |
 | Audit ledger (digest-chained: analysis, preparation, decision, execution) | VERIFIED LOCALLY |
 | Custom UI — fully dynamic: analysis, cases, review queue, audit ledger | VERIFIED LOCALLY (build + contract tests) |
 | **Independent post-execution verification** (VERIFIED / MISMATCH / UNVERIFIED read-back) | VERIFIED LOCALLY (`tests/unit/verification.test.ts`) |
 | **Documented queue ordering** (review utility: severity × risk × age, per-item explanations) | VERIFIED LOCALLY (`tests/unit/queue-ordering.test.ts`) |
 | One-command demo of Scenarios A–F | VERIFIED LOCALLY (`npm run demo`, deterministic 6/6) |
-| Dynamics: cancel/revocation, rejection rationale, case timeline, search/sort/paging, live countdown | VERIFIED LOCALLY (116/116 tests) |
+| Dynamics: cancel/revocation, rejection rationale, case timeline, search/sort/paging, live countdown | VERIFIED LOCALLY |
 | Capability registers: 468 features + 459 engineering tasks, validated | VERIFIED LOCALLY (`npm run validate:registers`) |
-| Sandbox demo — the real engine running in-browser over deterministic fixtures | VERIFIED LOCALLY |
+| Sandbox demo — the real engine running in-browser over deterministic fixtures; one-click demo issue per detector | VERIFIED LOCALLY (`tests/integration/sandbox-engine.test.ts`, `tests/security/standalone-bridge.test.ts`) |
 | Teamwork Graph adapter | IMPLEMENTED — UNVERIFIED (adapter tested; not wired, needs graph scopes + dev site) |
 | Rovo agent + 6 actions + 2 skills + MCP tools | IMPLEMENTED — UNVERIFIED (live invocation BLOCKED) |
 | Marketplace listing | NOT STARTED |
@@ -41,9 +44,10 @@ Requirements: Node `>=24.22.1` (see `.nvmrc`).
 npm ci
 npm run typecheck
 npm run lint
-npm test                  # 105 tests (engine, governance, verification, queue, isolation)
+npm test                  # 215 tests (engine, detectors, governance, verification, queue, isolation, benchmark gate)
 npm run build             # builds src/frontend/dist for the Forge resource
 npm run demo              # Scenarios A–F, deterministic, exits non-zero on failure
+npm run bench             # benchmark: precision/recall/F1 per split, suite and template
 npm run validate:registers # validates the 468-feature + 459-task registers
 ```
 
@@ -59,13 +63,23 @@ The app detects it is running outside the Forge panel and starts in **sandbox
 mode**: the REAL ContextCourt engine (evidence → contradiction → proposal →
 human approval → authorized execution → independent verification → audit
 chain) runs in your browser over deterministic fixtures. Every control is
-live. Try issue key `PAY-142` for a verified contradiction, then walk the
-proposal through the Review queue. Live Jira integration activates after the
+live. On Overview, one click runs a demo issue for each detector:
+
+| Key | What the engine finds |
+|---|---|
+| `PAY-142` | Policy vs. Jira comment — direct contradiction |
+| `REL-88` | Declared release-ready while a critical defect blocks it |
+| `OPS-12` | Two different owners stated for one service |
+| `FIN-300` | Approval threshold stated as $10,000 and as $25k |
+| `POL-24` | Work follows a policy that the current policy supersedes |
+| `PAY-150` | `> $10,000` needs approval, `< $1,000` does not — correctly **no** conflict |
+
+Then walk a proposal through the Review queue. Live Jira integration activates after the
 Forge deployment below — the sandbox is clearly labeled and never touches
 live Jira.
 
 For judges / a 5-minute check: `npm ci && npm test && npm run demo && npm run preview`
-(153/153 tests · 6/6 deterministic demo scenarios · clickable UI).
+(215/215 tests incl. the benchmark gate · 6/6 deterministic demo scenarios · clickable UI).
 
 ## Deploying to Forge
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke } from '../bridge';
 import type { AnalysisView, HealthStatus } from '../types';
 import { StatusPill, SeverityPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
@@ -8,6 +8,7 @@ import {
   sandboxStoreCounts,
   listSandboxCases,
   listSandboxProposals,
+  SANDBOX_DEMO_KEYS,
 } from '../sandbox/sandboxEngine';
 
 interface CaseSummary {
@@ -106,8 +107,8 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
     loadStats();
   }, [sandbox]);
 
-  const runAnalysis = async () => {
-    const rawKey = inputKey || props.issueKey || '';
+  const runAnalysis = async (overrideKey?: string) => {
+    const rawKey = overrideKey || inputKey || props.issueKey || '';
     if (!rawKey.trim()) return;
     const key = rawKey.toUpperCase();
     setBusy(true);
@@ -151,10 +152,29 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
             onChange={(e) => setInputKey(e.target.value)}
             aria-label="Jira issue key"
           />
-          <button className="button primary" onClick={runAnalysis} disabled={busy}>
+          <button className="button primary" onClick={() => runAnalysis()} disabled={busy}>
             {busy ? 'Analyzing…' : 'Analyze issue'}
           </button>
         </div>
+        {sandbox && (
+          <div className="demo-keys" role="group" aria-label="Sandbox demo issues">
+            <span className="muted">Try a demo issue:</span>
+            {SANDBOX_DEMO_KEYS.map((d) => (
+              <button
+                key={d.key}
+                className="button subtle demo-key"
+                disabled={busy}
+                title={d.label}
+                onClick={() => {
+                  setInputKey(d.key);
+                  void runAnalysis(d.key);
+                }}
+              >
+                <span className="mono">{d.key}</span> {d.label}
+              </button>
+            ))}
+          </div>
+        )}
         {analysis && <AnalysisResult result={analysis} />}
       </section>
 
@@ -270,6 +290,7 @@ function AnalysisResult({ result }: { result: AnalysisView }) {
             <li key={f.findingId} className="finding">
               <SeverityPill severity={f.severity} />
               <StatusPill state={f.status.toLowerCase().replace(/_/g, '-') as never} />
+              <span className="mono muted">{f.type.replace(/_/g, ' ')}</span>
               <span>{f.explanation}</span>
             </li>
           ))}

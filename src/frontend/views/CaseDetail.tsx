@@ -5,7 +5,7 @@
  * prepare a proposal directly (agent-independent path into the Review queue).
  */
 import { useCallback, useEffect, useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke } from '../bridge';
 import { StatusPill, SeverityPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { getSandboxCase, getSandboxCaseTimeline, prepareSandboxProposal } from '../sandbox/sandboxEngine';

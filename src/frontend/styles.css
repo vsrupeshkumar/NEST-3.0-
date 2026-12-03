@@ -208,6 +208,18 @@ body {
   flex-wrap: wrap;
 }
 
+.demo-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0 16px;
+}
+.demo-key {
+  font-size: 13px;
+  padding: 4px 10px;
+}
+
 .input {
   padding: 8px 10px;
   border: 2px solid var(--border);

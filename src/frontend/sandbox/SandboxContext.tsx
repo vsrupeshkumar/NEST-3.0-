@@ -9,9 +9,15 @@ interface SandboxState {
 
 const SandboxContext = createContext<SandboxState | null>(null);
 
-export function SandboxProvider({ children }: { children: ReactNode }) {
-  const [sandbox, setSandbox] = useState(false);
-  const [overlayStep, setOverlayStep] = useState<number | null>(null);
+export function SandboxProvider({
+  children,
+  initialSandbox = false,
+}: {
+  children: ReactNode;
+  initialSandbox?: boolean;
+}) {
+  const [sandbox, setSandbox] = useState(initialSandbox);
+  const [overlayStep, setOverlayStep] = useState<number | null>(initialSandbox ? 0 : null);
 
   const enable = (on: boolean) => {
     setSandbox(on);
