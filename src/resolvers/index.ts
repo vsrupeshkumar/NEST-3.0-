@@ -31,6 +31,8 @@ import { KvsProposalRepository } from '../storage/proposalStore';
 import { recordAuditEvent, verifyAuditChain, type AuditSink } from '../audit/auditLog';
 import { kvs } from '@forge/kvs';
 import { MemoryService } from '../memory/service';
+import { LabsService } from '../labs/service';
+import { registerLabsResolvers } from './labs';
 import type { EvidenceRecord, Finding, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
 
@@ -280,7 +282,11 @@ export async function investigateIssueCore(
       confluenceFetcher ? new ConfluenceAdapter(confluenceFetcher) : null,
     );
     const contextual = await buildContextEvidence(cloudId, userId, context);
-    evidence = [...own, ...contextual].map((b) => b.evidence);
+    // Experiment decisions linked to this issue are decision evidence too: a
+    // comment that ships the losing variant is drift like any other.
+    const labs = new LabsService({ kvs: kvsClient, audit: auditSink });
+    const decided = await labs.decisionEvidence(cloudId, issue.key, userId).catch(() => []);
+    evidence = [...own, ...contextual].map((b) => b.evidence).concat(decided);
 
     const propositions = normalizeAll(evidence);
     const result = analyze({
@@ -319,6 +325,16 @@ export async function investigateIssueCore(
         },
       })
       .catch((err: unknown) => ({ error: err instanceof Error ? err.message : 'memory unavailable' }));
+
+    // Knowledge continuity: who stated which claim, from the same reads.
+    // Never affects the verdict; a failure here is swallowed.
+    await labs
+      .captureKnowledge(
+        cloudId,
+        issue.key,
+        LabsService.authoredRecords(evidence, [issue, ...context.linkedIssues.map((l) => l.issue)]),
+      )
+      .catch(() => 0);
 
     await recordAnalysisAuditEvent(auditSink, cloudId, userId, issue.key, {
       result: 'success',
@@ -1135,5 +1151,8 @@ resolver.define('replayDecisionTrace', async (ctx: unknown) => {
   if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
   return replayTraceCore(kvs as unknown as KvsLike, id.cloudId, id.accountId, id.payload);
 });
+
+// Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
+registerLabsResolvers(resolver, resilientProductionJiraFetcher);
 
 export const handler = resolver.getDefinitions();

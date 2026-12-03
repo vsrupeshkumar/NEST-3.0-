@@ -7,6 +7,9 @@ import { CaseDetail } from './views/CaseDetail';
 import { ReviewQueue } from './views/ReviewQueue';
 import { AuditLedger } from './views/AuditLedger';
 import { Integrations } from './views/Integrations';
+import { Experiments } from './views/labs/Experiments';
+import { Continuity } from './views/labs/Continuity';
+import { CaseRoom } from './views/labs/CaseRoom';
 import { Film } from './film/Film';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
@@ -19,6 +22,9 @@ const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
   { id: 'cases', label: 'Cases' },
   { id: 'review', label: 'Review' },
+  { id: 'experiments', label: 'Experiments' },
+  { id: 'continuity', label: 'Continuity' },
+  { id: 'room', label: 'Room' },
   { id: 'audit', label: 'Audit' },
   { id: 'integrations', label: 'Integrations' },
 ];
@@ -129,6 +135,9 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}
         {active === 'cases' && <Cases onOpen={openCase} />}
         {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
+        {active === 'experiments' && <Experiments />}
+        {active === 'continuity' && <Continuity />}
+        {active === 'room' && <CaseRoom />}
         {active === 'audit' && <AuditLedger />}
         {active === 'integrations' && <Integrations health={health} />}
         {active === 'case-detail' && <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} />}

@@ -15,6 +15,10 @@
  * is proposal-only and never executes a change.
  */
 import {
+  designExperimentAction,
+  getContinuityRadarAction,
+  getExperimentReadoutAction,
+  simulateHandoverAction,
   getCase,
   getApprovalStatus,
   getDecisionTrace,
@@ -79,3 +83,7 @@ export const prepareRemediationHandler = wrap(prepareRemediation);
 export const getApprovalStatusHandler = wrap(getApprovalStatus);
 export const searchMemoryHandler = wrap(searchMemoryAction);
 export const getDecisionTraceHandler = wrap(getDecisionTrace);
+export const designExperimentHandler = wrap(designExperimentAction);
+export const getExperimentReadoutHandler = wrap(getExperimentReadoutAction);
+export const getContinuityRadarHandler = wrap(getContinuityRadarAction);
+export const simulateHandoverHandler = wrap(simulateHandoverAction);
