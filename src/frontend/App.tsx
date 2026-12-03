@@ -1,22 +1,25 @@
-import { useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Masthead, type NavItem } from './components/Masthead';
-import { Home } from './views/Home';
-import { Overview } from './views/Overview';
-import { Cases } from './views/Cases';
-import { CaseDetail } from './views/CaseDetail';
-import { ReviewQueue } from './views/ReviewQueue';
-import { AuditLedger } from './views/AuditLedger';
-import { Integrations } from './views/Integrations';
-import { Experiments } from './views/labs/Experiments';
-import { Continuity } from './views/labs/Continuity';
-import { CaseRoom } from './views/labs/CaseRoom';
-import { Film } from './film/Film';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
 import { listSandboxProposals } from './sandbox/sandboxEngine';
 import { forgeBridgeAvailable, invoke, view } from './bridge';
 import { version } from '../../package.json';
 import type { HealthStatus } from './types';
+
+// Views load on first use: the shell paints fast and Forge panels stay light.
+const Home = lazy(() => import('./views/Home').then((m) => ({ default: m.Home })));
+const Overview = lazy(() => import('./views/Overview').then((m) => ({ default: m.Overview })));
+const Cases = lazy(() => import('./views/Cases').then((m) => ({ default: m.Cases })));
+const CaseDetail = lazy(() => import('./views/CaseDetail').then((m) => ({ default: m.CaseDetail })));
+const ReviewQueue = lazy(() => import('./views/ReviewQueue').then((m) => ({ default: m.ReviewQueue })));
+const AuditLedger = lazy(() => import('./views/AuditLedger').then((m) => ({ default: m.AuditLedger })));
+const Integrations = lazy(() => import('./views/Integrations').then((m) => ({ default: m.Integrations })));
+const Experiments = lazy(() => import('./views/labs/Experiments').then((m) => ({ default: m.Experiments })));
+const Continuity = lazy(() => import('./views/labs/Continuity').then((m) => ({ default: m.Continuity })));
+const CaseRoom = lazy(() => import('./views/labs/CaseRoom').then((m) => ({ default: m.CaseRoom })));
+const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
@@ -112,6 +115,22 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         <div className="top-banner" role="status">
           ContextCourt · sandbox · the real engine running in your browser, nothing calls live Jira · v
           {version}
+          {standalone && (
+            <>
+              {' · '}saved in this browser{' · '}
+              <button
+                className="link-button banner-reset"
+                onClick={() => {
+                  if (
+                    window.confirm('Reset the sandbox? Cases, proposals, experiments and labels are cleared.')
+                  )
+                    void import('./sandbox/persist').then((m) => m.resetSandbox());
+                }}
+              >
+                Reset sandbox
+              </button>
+            </>
+          )}
         </div>
       )}
       <Masthead
@@ -125,22 +144,28 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         onToggleSandbox={standalone ? undefined : () => setSandbox(!sandbox)}
       />
       <main className="app-main" role="main" data-view={active}>
-        {active === 'home' && (
-          <Home
-            onOpenApp={() => navigate('overview')}
-            onOpenReview={() => navigate('review')}
-            onWatchFilm={() => setFilmOpen(true)}
-          />
-        )}
-        {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}
-        {active === 'cases' && <Cases onOpen={openCase} />}
-        {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
-        {active === 'experiments' && <Experiments />}
-        {active === 'continuity' && <Continuity />}
-        {active === 'room' && <CaseRoom />}
-        {active === 'audit' && <AuditLedger />}
-        {active === 'integrations' && <Integrations health={health} />}
-        {active === 'case-detail' && <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} />}
+        <ErrorBoundary label="This view" resetKey={`${active}:${sandbox}`}>
+          <Suspense fallback={<p className="muted view-loading">Loading…</p>}>
+            {active === 'home' && (
+              <Home
+                onOpenApp={() => navigate('overview')}
+                onOpenReview={() => navigate('review')}
+                onWatchFilm={() => setFilmOpen(true)}
+              />
+            )}
+            {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}
+            {active === 'cases' && <Cases onOpen={openCase} />}
+            {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
+            {active === 'experiments' && <Experiments />}
+            {active === 'continuity' && <Continuity />}
+            {active === 'room' && <CaseRoom />}
+            {active === 'audit' && <AuditLedger />}
+            {active === 'integrations' && <Integrations health={health} />}
+            {active === 'case-detail' && (
+              <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} />
+            )}
+          </Suspense>
+        </ErrorBoundary>
       </main>
       {sandbox && (
         <button className="help-fab" onClick={() => setOverlayStep(0)} aria-label="Open the guided workflow">
@@ -149,13 +174,15 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
       )}
       <WorkflowOverlay onGoto={navigate} />
       {filmOpen && (
-        <Film
-          onClose={() => setFilmOpen(false)}
-          onOpenApp={() => {
-            setFilmOpen(false);
-            navigate('overview');
-          }}
-        />
+        <Suspense fallback={null}>
+          <Film
+            onClose={() => setFilmOpen(false)}
+            onOpenApp={() => {
+              setFilmOpen(false);
+              navigate('overview');
+            }}
+          />
+        </Suspense>
       )}
     </div>
   );

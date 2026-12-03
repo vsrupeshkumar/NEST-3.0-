@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Experiment, ExperimentReadout } from '../../../core/experiments';
 import type { StoredObservations } from '../../../storage/labStore';
 import { simulateSandboxTraffic, type TrafficScenario } from '../../sandbox/labsSandbox';
+import { downloadJson } from '../../download';
 import { ErrorNote, PersonaPicker, errorOf, useLabs } from './useLabs';
 
 const VERDICT_CLASS: Record<string, string> = {
@@ -259,6 +260,21 @@ export function Experiments() {
             <h2>
               {e.contract.flagKey} · {e.state.replace(/_/g, ' ').toLowerCase()}
             </h2>
+            {readout?.experiment.id === e.id && (
+              <button
+                className="button subtle"
+                onClick={() =>
+                  downloadJson(`experiment-${e.contract.flagKey}-readout.json`, {
+                    exportedAt: new Date().toISOString(),
+                    experiment: readout.experiment,
+                    readout: readout.readout,
+                    observations: readout.observations,
+                  })
+                }
+              >
+                Export readout
+              </button>
+            )}
             <span className="mono muted" title={e.contractDigest}>
               contract {e.contractDigest.slice(0, 12)}…
             </span>

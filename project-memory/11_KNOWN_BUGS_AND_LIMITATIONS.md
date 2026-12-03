@@ -34,4 +34,4 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 - Benchmark is synthetic and author-generated (templates in `benchmarks/generate-dataset.mjs`); unseen probe is only 24 pairs. Treat 1.000 precision as "no regressions on known patterns", not real-world precision.
 - Drift watch exists (`trigger` on `avi:jira:commented|updated:issue` → `events/index.ts` marks the issue's context changed); no scheduled re-analysis, because analysis must read as a user, no notifications.
 - No i18n; English only.
-- Sandbox data resets on reload (in-memory by design).
+- Sandbox data persists in this browser's localStorage (`sandbox/persist.ts`, autosave 1.5 s + on hide; "Reset sandbox" in the banner). If storage is unavailable it stays in memory and logs a warning.

@@ -587,8 +587,12 @@ em {
   margin-top: 14px;
 }
 .demo-key {
-  height: 34px;
-  padding: 0 14px;
+  height: auto;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 6px 14px;
+  white-space: normal;
+  text-align: left;
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -1757,4 +1761,13 @@ tr:last-child td {
 }
 .labs-labeler {
   margin: 10px 0;
+}
+.view-loading {
+  padding: 48px 0;
+  text-align: center;
+}
+.banner-reset {
+  color: inherit;
+  text-decoration: underline;
+  font-size: inherit;
 }

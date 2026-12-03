@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { invoke } from '../bridge';
+import { downloadFile, downloadJson, toCsv } from '../download';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { listSandboxAuditEvents, verifySandboxChainAsync } from '../sandbox/sandboxEngine';
 
@@ -96,6 +97,37 @@ function LedgerBody() {
         <button className="button" disabled={chainBusy} onClick={verifyChain}>
           {chainBusy ? 'Verifying…' : 'Verify chain integrity'}
         </button>
+        <button
+          className="button subtle"
+          onClick={() =>
+            downloadJson(`contextcourt-audit-${new Date().toISOString().slice(0, 10)}.json`, {
+              exportedAt: new Date().toISOString(),
+              chainVerification: chain,
+              events: filtered ?? events,
+            })
+          }
+        >
+          Export JSON
+        </button>
+        <button
+          className="button subtle"
+          onClick={() =>
+            downloadFile(
+              `contextcourt-audit-${new Date().toISOString().slice(0, 10)}.csv`,
+              toCsv((filtered ?? events) as unknown as Array<Record<string, unknown>>, [
+                'timestamp',
+                'actor',
+                'action',
+                'target',
+                'result',
+                'id',
+              ]),
+              'text/csv',
+            )
+          }
+        >
+          Export CSV
+        </button>
         {chain && (
           <span className={`pill status-${chain.valid ? 'available' : 'analysis-failed'}`}>
             {chain.valid
@@ -105,28 +137,30 @@ function LedgerBody() {
         )}
       </div>
       {filtered !== null && filtered.length === 0 && <p className="muted">No events match “{query}”.</p>}
-      <table>
-        <thead>
-          <tr>
-            <th>When</th>
-            <th>Actor</th>
-            <th>Action</th>
-            <th>Target</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          {(filtered ?? events).map((e) => (
-            <tr key={e.id}>
-              <td>{new Date(e.timestamp).toLocaleString()}</td>
-              <td>{e.actor}</td>
-              <td>{e.action}</td>
-              <td>{e.target}</td>
-              <td>{e.result}</td>
+      <div className="labs-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>When</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Result</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {(filtered ?? events).map((e) => (
+              <tr key={e.id}>
+                <td>{new Date(e.timestamp).toLocaleString()}</td>
+                <td>{e.actor}</td>
+                <td>{e.action}</td>
+                <td>{e.target}</td>
+                <td>{e.result}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

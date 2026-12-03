@@ -207,6 +207,17 @@ const SEED_CONTRACT = {
 
 let seeded: Promise<void> | null = null;
 
+export function snapshotLabs(): Array<[string, unknown]> {
+  return [...store.data];
+}
+
+/** Restore a saved labs store; a non-empty store is already seeded. */
+export function restoreLabs(entries: Array<[string, unknown]>): void {
+  store.data.clear();
+  for (const [k, v] of entries ?? []) store.data.set(k, v);
+  if (store.data.size > 0) seeded = Promise.resolve();
+}
+
 /** Seed once per page: the org's knowledge, one experiment awaiting launch, and the PAY-142 case. */
 export function seedLabsSandbox(): Promise<void> {
   seeded ??= (async () => {

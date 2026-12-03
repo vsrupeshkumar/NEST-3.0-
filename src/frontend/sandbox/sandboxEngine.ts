@@ -46,6 +46,42 @@ const auditSink: AuditSink = {
   },
 };
 
+/** Everything the sandbox engine holds, as plain data (for persistence across reloads). */
+export interface SandboxEngineSnapshot {
+  cases: Array<[string, CaseRecordLite]>;
+  findings: Array<[string, Finding]>;
+  proposals: Array<[string, RemediationProposal]>;
+  executedDigests: Array<[string, string[]]>;
+  jiraWrites: Array<{ path: string; body: string }>;
+  auditEvents: AuditEvent[];
+}
+
+export function snapshotSandboxEngine(): SandboxEngineSnapshot {
+  return {
+    cases: [...cases],
+    findings: [...findings],
+    proposals: [...proposals],
+    executedDigests: [...executedDigests],
+    jiraWrites: [...jiraWrites],
+    auditEvents: [...auditEvents],
+  };
+}
+
+export function restoreSandboxEngine(s: SandboxEngineSnapshot): void {
+  cases.clear();
+  findings.clear();
+  proposals.clear();
+  executedDigests.clear();
+  jiraWrites.length = 0;
+  auditEvents.length = 0;
+  for (const [k, v] of s.cases ?? []) cases.set(k, v);
+  for (const [k, v] of s.findings ?? []) findings.set(k, v);
+  for (const [k, v] of s.proposals ?? []) proposals.set(k, v);
+  for (const [k, v] of s.executedDigests ?? []) executedDigests.set(k, v);
+  jiraWrites.push(...(s.jiraWrites ?? []));
+  auditEvents.push(...(s.auditEvents ?? []));
+}
+
 const SANDBOX_ACTOR = 'sandbox-analyst';
 const SANDBOX_APPROVER = 'sandbox-reviewer';
 

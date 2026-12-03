@@ -4,6 +4,15 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session I: lighter, persistent, exportable, audited
+
+Code-split all views and the film (main chunk 416 KB → 198 KB), error boundary with retry,
+sandbox persistence in localStorage with Reset (bug found and fixed: page-hide autosave
+re-saved state during reset), audit JSON/CSV and readout JSON export (CSV-injection safe).
+Accessibility/mobile audit over 9 views at 1280 and 390 px: no unnamed controls, unlabeled
+inputs, missing alt or duplicate ids; one overflow (demo keys at 390 px) fixed. Checks:
+typecheck, lint, format, 335/335 tests (45 files), build; all Playwright flows 0 page errors.
+
 ## 2026-12-03 — Session H: hygiene bugs, labels, skills
 
 Fixed B-06 (execution claim lock), B-09 (audit tail pointer), B-11 (issue type from project).
