@@ -140,15 +140,17 @@ Every number below is the one in the code (`src/core/`), not a description of it
 For two claims $a$ and $b$ backed by evidence records $e_a$ and $e_b$:
 
 ```math
-\text{VERIFIED}(a,b) \iff
-\underbrace{e_a, e_b \text{ exist}}_{\text{availability}} \;\wedge\;
-\underbrace{\neg\,\text{restricted}(e_a, e_b)}_{\text{permission}} \;\wedge\;
-\underbrace{\neg\,\text{stale}(e_a, e_b)}_{\text{temporal}} \;\wedge\;
-\underbrace{\neg\,\text{superseded}(a, b)}_{\text{supersession}} \;\wedge\;
-\underbrace{\text{explicit}(a) \wedge \text{explicit}(b)}_{\text{claims}} \;\wedge\;
-\underbrace{\text{subj}(a) = \text{subj}(b)}_{\text{scope}} \;\wedge\;
-\underbrace{C_a \cap C_b \neq \varnothing}_{\text{conditions}} \;\wedge\;
-\underbrace{e_a \neq e_b}_{\text{two sides}}
+\begin{aligned}
+\text{VERIFIED}(a,b) \iff\;
+& \underbrace{e_a, e_b \text{ exist}}_{\text{availability}}
+\;\wedge\; \underbrace{\neg\,\text{restricted}(e_a, e_b)}_{\text{permission}}
+\;\wedge\; \underbrace{\neg\,\text{stale}(e_a, e_b)}_{\text{temporal}} \\
+\wedge\; & \underbrace{\neg\,\text{superseded}(a, b)}_{\text{supersession}}
+\;\wedge\; \underbrace{\text{explicit}(a) \wedge \text{explicit}(b)}_{\text{claims}}
+\;\wedge\; \underbrace{\text{subj}(a) = \text{subj}(b)}_{\text{scope}} \\
+\wedge\; & \underbrace{C_a \cap C_b \neq \varnothing}_{\text{conditions}}
+\;\wedge\; \underbrace{e_a \neq e_b}_{\text{two sides}}
+\end{aligned}
 ```
 
 A failed gate can only **downgrade** the verdict (to `STALE_EVIDENCE`,
@@ -220,7 +222,13 @@ Editing any stored event changes its digest and breaks every link after it
 ### 5. Approval is bound to a digest and spent once
 
 ```math
-\text{execute}(p) \iff \text{approver}(p) \neq \text{author}(p) \;\wedge\; t - t_{\text{approved}} < 1\,\text{h} \;\wedge\; \operatorname{digest}(\text{payload}) = \operatorname{digest}_{\text{approved}} \;\wedge\; \neg\,\text{spent}(\operatorname{digest})
+\begin{aligned}
+\text{execute}(p) \iff\;
+& \text{approver}(p) \neq \text{author}(p)
+\;\wedge\; t - t_{\text{approved}} < 1\,\text{h} \\
+\wedge\; & \operatorname{digest}(\text{payload}) = \operatorname{digest}_{\text{approved}}
+\;\wedge\; \neg\,\text{spent}(\operatorname{digest})
+\end{aligned}
 ```
 
 An agent can draft but never approve or execute (`src/core/approval.ts`,
@@ -272,7 +280,7 @@ npm run bench -- benchmarks/unseen-probe.json
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
   subgraph Sources["Atlassian sources (read as the user)"]
     J[Jira issue<br/>description + comments]
     E[Parent epic +<br/>linked issues]
