@@ -118,12 +118,14 @@ export function recallPrecedents(
   precedents: ReadonlyArray<Precedent>,
   viewerId: string,
   limitPerFinding = 3,
+  /** The issue being analyzed: its own precedents are history, not reuse. */
+  excludeIssueKey?: string,
 ): Recall[] {
   const out: Recall[] = [];
   for (const f of findings) {
     const terms = precedentTerms(f.competingClaims.map((c) => c.statement));
     const matches = precedents
-      .filter((p) => visibleTo(p, viewerId))
+      .filter((p) => visibleTo(p, viewerId) && p.issueKey !== excludeIssueKey)
       .map((p) => ({ p, s: similarity(terms, f.type, p) }))
       .filter(({ s }) => s >= RECALL_THRESHOLD)
       .sort((a, b) => b.s - a.s || b.p.learnedAt.localeCompare(a.p.learnedAt))

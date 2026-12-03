@@ -235,6 +235,8 @@ describe('precedent memory', () => {
     expect(suggestedRemedy(recalls, r2.findings[0]!.findingId)?.remedy?.operation).toBe(
       'add_decision_reference',
     );
+    // The issue a precedent was learned on does not "recall" itself.
+    expect(recallPrecedents(r2.findings, [precedent], 'new-user', 3, precedent.issueKey)).toEqual([]);
   });
 
   it('does not recall an unrelated precedent', () => {
@@ -324,5 +326,20 @@ describe('decision trace', () => {
     expect(explainTrace(later)).toMatch(
       /PAY-142: verified contradiction\. 1 pair\(s\) passed every gate\..*Decided by reviewer\./,
     );
+  });
+});
+
+describe('finding ids (regression: collided across issues after a counter reset)', () => {
+  it('differ across issues and repeat for the same pair', () => {
+    const pair = (k: string) => [
+      ev(`${k}-d`, 'High-value transfers require approval from the controller.'),
+      ev(`${k}-c`, 'This high-value transfer does not require approval.'),
+    ];
+    const a = run(pair('PAY-142')).result.findings[0]!.findingId;
+    const b = run(pair('PAY-143')).result.findings[0]!.findingId;
+    const again = run(pair('PAY-142')).result.findings[0]!.findingId;
+    expect(a).not.toBe(b);
+    expect(again).toBe(a);
+    expect(a).toMatch(/^finding_[0-9a-z]{14}$/);
   });
 });
