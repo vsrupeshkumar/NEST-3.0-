@@ -116,9 +116,12 @@ export function forgeOsDeps(core: OsCore, store: OsKvs, readable = sourceReadabl
     async canRead(_t, _u, ids) {
       // One check per underlying issue/page, not per comment.
       const root = (id: string) => (/^confluence:page:\d+$/.test(id) ? id : id.split(':')[0]!);
-      const roots = [...new Set(ids.map(root))].slice(0, 40);
+      // Every source is checked (no silent cap), at most 6 at a time to respect Jira's rate limits.
+      // A source whose check fails is withheld, and callers report withheld counts.
+      const roots = [...new Set(ids.map(root))];
       const ok = new Set<string>();
-      await Promise.all(roots.map(async (r) => (await readable(r)) && ok.add(r)));
+      for (let i = 0; i < roots.length; i += 6)
+        await Promise.all(roots.slice(i, i + 6).map(async (r) => (await readable(r)) && ok.add(r)));
       return new Set(ids.filter((id) => ok.has(root(id))));
     },
   };

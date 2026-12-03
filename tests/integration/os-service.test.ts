@@ -292,3 +292,26 @@ describe('retention and storage (finding 24)', () => {
     expect(st.totalBytes).toBeGreaterThan(0);
   });
 });
+
+describe('permission checks are complete (finding 18)', () => {
+  it('checks every source, never stopping at a cap, with bounded concurrency', async () => {
+    let inFlight = 0;
+    let peak = 0;
+    const checked: string[] = [];
+    const readable = async (id: string) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((r) => setTimeout(r, 1));
+      inFlight -= 1;
+      checked.push(id);
+      return Number(id.split('-')[1]) % 2 === 0;
+    };
+    const deps = forgeOsDeps({} as OsCore, new InMemoryOsKvs() as never, readable);
+    const ids = Array.from({ length: 100 }, (_, i) => `PAY-${i + 1}`);
+    const ok = await deps.canRead('t', 'u', ids);
+    expect(checked.length).toBe(100);
+    expect(peak).toBeLessThanOrEqual(6);
+    expect(ok.size).toBe(50);
+    expect(ok.has('PAY-100')).toBe(true);
+  });
+});
