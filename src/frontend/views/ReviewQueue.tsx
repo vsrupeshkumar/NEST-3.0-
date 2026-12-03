@@ -8,6 +8,7 @@
  * Sandbox mode: the same core decision/execution modules run in-browser over
  * the sandbox stores — nothing is hardcoded.
  */
+import { InlineConfirm } from '../components/InlineConfirm';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { invoke } from '../bridge';
 import { StatusPill } from '../components/Pills';
@@ -176,21 +177,15 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
       } else if (action === 'prepare') {
         res = (await invoke('prepareProposal', { caseId: opts.caseId, findingId: opts.findingId })) as never;
       } else if (action === 'execute') {
-        if (
-          !window.confirm(
-            'Execute this approved proposal against Jira? The result will be independently verified.',
-          )
-        ) {
-          setBusyId(null);
-          return;
-        }
         res = (await invoke('executeProposal', { proposalId })) as never;
       } else if (action === 'cancel') {
         res = (await invoke('cancelProposal', { proposalId, rationale: opts.rationale })) as never;
       } else if (action === 'reject') {
-        const rationale =
-          window.prompt('Rejection rationale (stored with the decision and visible to the team):') ?? '';
-        res = (await invoke('decideProposal', { proposalId, decision: 'reject', rationale })) as never;
+        res = (await invoke('decideProposal', {
+          proposalId,
+          decision: 'reject',
+          rationale: opts.rationale ?? '',
+        })) as never;
       } else {
         res = (await invoke('decideProposal', { proposalId, decision: 'approve' })) as never;
       }
@@ -392,30 +387,34 @@ function ProposalCard(props: {
               >
                 Approve
               </button>
-              <button className="button" disabled={props.busy} onClick={() => props.onAct(p.id, 'reject')}>
-                Reject
-              </button>
+              <InlineConfirm
+                label="Reject"
+                prompt="Why are you rejecting it? Stored with the decision and visible to the team."
+                confirmLabel="Reject"
+                note="required"
+                disabled={props.busy}
+                onConfirm={(rationale) => props.onAct(p.id, 'reject', { rationale })}
+              />
               {p.viewerIsActor && (
-                <button
-                  className="button"
+                <InlineConfirm
+                  label="Withdraw"
+                  prompt="Withdraw this proposal?"
+                  confirmLabel="Withdraw"
+                  note="optional"
                   disabled={props.busy}
-                  onClick={() =>
-                    props.onAct(p.id, 'cancel', {
-                      rationale: window.prompt('Withdrawal note (optional):'),
-                    })
-                  }
-                >
-                  Withdraw
-                </button>
+                  onConfirm={(rationale) => props.onAct(p.id, 'cancel', { rationale: rationale || null })}
+                />
               )}
             </>
           )}
           {approved && (
             <>
-              <button
-                className="button primary"
+              <InlineConfirm
+                label="Execute"
+                primary
+                prompt="Apply this approved change in Jira? The result is then checked independently."
+                confirmLabel="Execute"
                 disabled={props.busy || expired || !p.viewerIsApprover}
-                onClick={() => props.onAct(p.id, 'execute')}
                 title={
                   expired
                     ? 'The approval has expired'
@@ -423,21 +422,17 @@ function ProposalCard(props: {
                       ? 'Only the approver can execute'
                       : undefined
                 }
-              >
-                Execute
-              </button>
+                onConfirm={() => props.onAct(p.id, 'execute')}
+              />
               {p.viewerIsApprover && (
-                <button
-                  className="button"
+                <InlineConfirm
+                  label="Revoke approval"
+                  prompt="Why are you revoking it? Stored with the cancellation."
+                  confirmLabel="Revoke"
+                  note="required"
                   disabled={props.busy}
-                  onClick={() =>
-                    props.onAct(p.id, 'cancel', {
-                      rationale: window.prompt('Revocation reason (stored with the cancellation):'),
-                    })
-                  }
-                >
-                  Revoke approval
-                </button>
+                  onConfirm={(rationale) => props.onAct(p.id, 'cancel', { rationale })}
+                />
               )}
             </>
           )}

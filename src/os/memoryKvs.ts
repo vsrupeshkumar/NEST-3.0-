@@ -8,7 +8,9 @@ export class InMemoryOsKvs {
   private data = new Map<string, string>();
   constructor(private readonly onChange?: (key: string) => void) {}
 
-  async set(key: string, value: unknown): Promise<unknown> {
+  async set(key: string, value: unknown, options?: { keyPolicy?: string }): Promise<unknown> {
+    // Same contract as @forge/kvs: create-if-absent fails when the key exists.
+    if (options?.keyPolicy === 'FAIL_IF_EXISTS' && this.data.has(key)) throw new Error('KEY_ALREADY_EXISTS');
     this.data.set(key, JSON.stringify(value));
     this.onChange?.(key);
     return value;

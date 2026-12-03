@@ -13,6 +13,7 @@ import { recordAuditEvent } from '../audit/auditLog';
 import { sha256Hex } from '../core/digest';
 import { OperatingLoop, LoopError, type Run } from './engine';
 import { parseIntent } from './planner';
+import { eraseDerived } from './erasure';
 import { composeView } from './views';
 import { loopMetrics, toOtlpJson } from './telemetry';
 import { EVAL_CASES, fictionalCorpus } from './corpus';
@@ -282,6 +283,9 @@ export function osService(o: OsServiceOptions) {
         .object({ factId: z.string().regex(/^fact_[a-z0-9]{2,30}$/), reason: z.string().min(3).max(300) })
         .safeParse(payload);
       if (!p.success) return { status: 'INVALID_INPUT', error: 'factId and reason required' };
+      // Correcting a fact changes the shared record for everyone: administrators only.
+      const deniedFix = await admin(t, u);
+      if (deniedFix) return deniedFix;
       const f = await loop.graph.correct(t, p.data.factId, u, p.data.reason);
       if (!f) return { status: 'NOT_FOUND', error: 'fact not found' };
       await recordAuditEvent(
@@ -316,7 +320,9 @@ export function osService(o: OsServiceOptions) {
           status: 'INVALID_INPUT',
           error: 'a Jira issue, comment or Confluence page id and a reason are required',
         };
+      const factsBefore = await loop.graph.facts(t);
       const tomb = await loop.graph.forget(t, p.data.sourceObjectId, u, p.data.reason);
+      const erasure = await eraseDerived(o.kvs, t, p.data.sourceObjectId, factsBefore);
       await recordAuditEvent(
         o.audit,
         {
@@ -330,7 +336,7 @@ export function osService(o: OsServiceOptions) {
         },
         now(),
       );
-      return { status: 'OK', tombstone: tomb };
+      return { status: 'OK', tombstone: tomb, erasure };
     },
 
     async governance(t: string, u: string): Promise<Out> {

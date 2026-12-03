@@ -18,8 +18,8 @@ import { SKILL_BY_NAME, type Skill } from '../../src/os/skills';
 
 /** KVS that clones on read and write, like the real store (no shared references). */
 class Kvs extends FakeKvs {
-  override async set(k: string, v: unknown) {
-    return super.set(k, JSON.parse(JSON.stringify(v)));
+  override async set(k: string, v: unknown, o?: { keyPolicy?: string }) {
+    return super.set(k, JSON.parse(JSON.stringify(v)), o);
   }
   override async get(k: string) {
     const v = await super.get(k);

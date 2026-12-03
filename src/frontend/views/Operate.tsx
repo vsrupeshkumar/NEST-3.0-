@@ -8,6 +8,7 @@
  * forgetting a source are refused by the server, not hidden here.
  */
 import { useCallback, useEffect, useState } from 'react';
+import { InlineConfirm } from '../components/InlineConfirm';
 import type { Run, RunEvent, StepState } from '../../os/engine';
 import type { ViewComponent, ViewSpec } from '../../os/views';
 import type { LoopMetrics } from '../../os/telemetry';
@@ -360,6 +361,19 @@ function ConflictsCard({
   );
 }
 
+function CorrectFact({ factId, act, busy }: { factId: string; act: Act; busy: boolean }) {
+  return (
+    <InlineConfirm
+      label="Mark as wrong"
+      prompt="Why is this wrong? Recorded in the audit log. Only administrators can correct the shared record."
+      confirmLabel="Mark as wrong"
+      note="required"
+      disabled={busy}
+      onConfirm={(reason) => act('osCorrectFact', { factId, reason })}
+    />
+  );
+}
+
 function FactList({ facts, act, busy }: { facts: ContextFact[]; act: Act; busy: boolean }) {
   return (
     <ul className="finding-list">
@@ -376,17 +390,7 @@ function FactList({ facts, act, busy }: { facts: ContextFact[]; act: Act; busy: 
               valid {f.validFrom.slice(0, 10)} → {f.validTo ? f.validTo.slice(0, 10) : 'now'}
             </span>
           </p>
-          <button
-            className="button subtle"
-            disabled={busy}
-            onClick={() => {
-              const reason = window.prompt('Why is this fact wrong? (recorded in the audit log)');
-              if (reason && reason.trim().length >= 3)
-                void act('osCorrectFact', { factId: f.id, reason: reason.trim() });
-            }}
-          >
-            Mark as wrong
-          </button>
+          <CorrectFact factId={f.id} act={act} busy={busy} />
         </li>
       ))}
     </ul>

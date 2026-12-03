@@ -1,17 +1,22 @@
 /**
- * Execution claim lock (B-06).
+ * Execution claim lock.
  *
- * Forge KVS offers conditional writes only for custom entities, so this is a
- * claim-then-verify lock on a plain key: refuse if another unexpired claim
- * exists, write our claim, read it back, and proceed only if it is still ours.
- * Together with the executed-digest check it shrinks the double-execution
- * window to two claims landing between each other's write and read-back. The
- * claim expires so a crashed execution never blocks a proposal forever.
+ * Atomic on Forge: a claim is created with `keyPolicy: 'FAIL_IF_EXISTS'`
+ * (create-if-absent, enforced by the store) and a TTL, so two concurrent
+ * claimants cannot both win. An expired claim the store has not yet purged is
+ * taken over by atomically creating a takeover marker named after that claim's
+ * nonce: only one contender can create it, so only one replaces the claim.
+ * A read-back check stays as a second layer for stores without key policies.
  */
 export interface LockKvs {
   get(key: string): Promise<unknown>;
-  set(key: string, value: unknown): Promise<unknown>;
+  set(key: string, value: unknown, options?: LockSetOptions): Promise<unknown>;
   delete(key: string): Promise<unknown>;
+}
+
+export interface LockSetOptions {
+  keyPolicy?: 'FAIL_IF_EXISTS' | 'OVERRIDE';
+  ttl?: { value: number; unit: 'SECONDS' };
 }
 
 interface Claim {
@@ -25,6 +30,17 @@ export type ClaimResult =
   { ok: true; release: () => Promise<void> } | { ok: false; heldBy: string; retryAfterSeconds: number };
 
 export const EXEC_LOCK_TTL_MS = 120_000;
+const TTL = { value: Math.ceil(EXEC_LOCK_TTL_MS / 1000), unit: 'SECONDS' as const };
+
+/** Create-if-absent. False when the key exists (or the store refused the write). */
+async function createIfAbsent(kvs: LockKvs, key: string, value: unknown): Promise<boolean> {
+  try {
+    await kvs.set(key, value, { keyPolicy: 'FAIL_IF_EXISTS', ttl: TTL });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export async function claimExecution(
   kvs: LockKvs,
@@ -35,20 +51,28 @@ export async function claimExecution(
   nonce: string = crypto.randomUUID(),
 ): Promise<ClaimResult> {
   const key = `execlock:${tenantId}:${proposalId}`;
-  const held = (await kvs.get(key)) as Claim | undefined;
-  if (held && held.tenantId === tenantId && held.expiresAt > now() && held.nonce !== nonce) {
-    return { ok: false, heldBy: held.holder, retryAfterSeconds: Math.ceil((held.expiresAt - now()) / 1000) };
-  }
   const mine: Claim = { tenantId, nonce, holder, expiresAt: now() + EXEC_LOCK_TTL_MS };
-  await kvs.set(key, mine);
-  const check = (await kvs.get(key)) as Claim | undefined;
-  if (!check || check.nonce !== nonce) {
-    return {
-      ok: false,
-      heldBy: check?.holder ?? 'unknown',
-      retryAfterSeconds: Math.ceil(EXEC_LOCK_TTL_MS / 1000),
-    };
+  const busy = (c: Claim | undefined): ClaimResult => ({
+    ok: false,
+    heldBy: c?.holder ?? 'unknown',
+    retryAfterSeconds: Math.max(1, Math.ceil(((c?.expiresAt ?? now() + EXEC_LOCK_TTL_MS) - now()) / 1000)),
+  });
+
+  if (!(await createIfAbsent(kvs, key, mine))) {
+    const held = (await kvs.get(key)) as Claim | undefined;
+    if (held && held.nonce === nonce) {
+      // Re-entrant: our own claim.
+    } else if (held && held.expiresAt > now()) {
+      return busy(held);
+    } else {
+      // Expired (or vanished) claim: exactly one contender may take it over.
+      const marker = `${key}:takeover:${held?.nonce ?? 'none'}`;
+      if (!(await createIfAbsent(kvs, marker, { by: nonce }))) return busy(held);
+      await kvs.set(key, mine);
+    }
   }
+  const check = (await kvs.get(key)) as Claim | undefined;
+  if (!check || check.nonce !== nonce) return busy(check);
   return {
     ok: true,
     release: async () => {

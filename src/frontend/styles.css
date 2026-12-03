@@ -1997,3 +1997,16 @@ tr:last-child td {
 .os-review > .card:first-of-type {
   border-color: var(--accent, #c58b00);
 }
+
+.inline-confirm {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: 1px solid var(--glass-edge);
+  border-radius: 12px;
+  background: var(--glass-strong);
+}
+.inline-confirm p {
+  margin: 0;
+}

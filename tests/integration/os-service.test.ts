@@ -113,7 +113,9 @@ describe('osService', () => {
     );
 
     const fid = all.facts[0].id;
-    expect((await svc.correctFact(T, 'alice', { factId: fid, reason: 'misread' })).status).toBe('OK');
+    // Finding 12: correcting the shared record is an administrator action, enforced server-side.
+    expect((await svc.correctFact(T, 'alice', { factId: fid, reason: 'misread' })).status).toBe('FORBIDDEN');
+    expect((await svc.correctFact(T, 'admin', { factId: fid, reason: 'misread' })).status).toBe('OK');
 
     const f = (await svc.forget(T, 'admin', {
       sourceObjectId: 'PAY-142:comment:0',
@@ -143,6 +145,31 @@ describe('osService', () => {
     const d = (await fresh.svc.evaluateCapability(T, 'admin', { key: 'repair.exact' })) as any;
     expect(d.status).toBe('OK');
     expect(d.capability.history.at(-1).change).toMatch(/^evaluation /);
+  });
+});
+
+describe('erasure (finding 13)', () => {
+  it('forgetting a source removes every derived record that quotes it', async () => {
+    const { svc, kvs } = setup();
+    const r = (await svc.start(T, 'alice', { text: 'investigate PAY-142' })) as any;
+    await svc.approve(T, 'bob', { runId: r.run.id, stepId: 'draft', approve: true });
+    const quote = 'High-value transfers';
+    const holding = () =>
+      kvs
+        .dump()
+        .filter(([k, v]) => !k.startsWith('audit') && v.includes(quote))
+        .map(([k]) => k.split(':')[0]);
+    expect(holding().length).toBeGreaterThan(3);
+
+    const f = (await svc.forget(T, 'admin', { sourceObjectId: 'PAY-142', reason: 'erasure request' })) as any;
+    expect(f.status).toBe('OK');
+    expect(f.erasure.removed.finding).toBeGreaterThan(0);
+    expect(f.erasure.removed.cert).toBeGreaterThan(0);
+    expect(f.erasure.removed.proposal).toBeGreaterThan(0);
+    expect(f.erasure.removed.osrun).toBe(1);
+    expect(holding()).toEqual([]);
+    // The audit ledger still verifies: it was never rewritten, and holds no source text.
+    expect(kvs.dump().filter(([k, v]) => k.startsWith('audit') && v.includes(quote))).toEqual([]);
   });
 });
 
