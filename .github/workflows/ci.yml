@@ -30,8 +30,8 @@ jobs:
       - name: Format check
         run: npm run format:check
 
-      - name: Unit tests
-        run: npm run test
+      - name: Tests with coverage thresholds
+        run: npm run test:coverage
 
       - name: Frontend build
         run: npm run build:frontend
