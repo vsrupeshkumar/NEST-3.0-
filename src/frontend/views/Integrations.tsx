@@ -5,6 +5,8 @@ const STATES: Record<string, string> = {
   degraded: 'Degraded',
   'not-wired': 'Not wired yet',
   unavailable: 'Unavailable',
+  declared: 'Declared in the manifest — live wherever Rovo is enabled on the site',
+  'not-installed': 'Not installed on this site — ContextCourt still analyzes Jira on its own',
 };
 
 export function Integrations({ health }: { health: HealthStatus | null }) {
@@ -18,6 +20,12 @@ export function Integrations({ health }: { health: HealthStatus | null }) {
         {health ? (
           <ul className="health-list">
             <li>Jira REST API: {STATES[health.integrations.jira] ?? health.integrations.jira}</li>
+            {health.integrations.confluence && (
+              <li>
+                Confluence (decision pages):{' '}
+                {STATES[health.integrations.confluence] ?? health.integrations.confluence}
+              </li>
+            )}
             <li>
               Teamwork Graph: {STATES[health.integrations.teamworkGraph] ?? health.integrations.teamworkGraph}
             </li>

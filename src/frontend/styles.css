@@ -1110,3 +1110,43 @@ tr:last-child td {
 .persona-note .eyebrow {
   margin-right: 6px;
 }
+
+.source-chip {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--surface);
+}
+.source-chip.jira {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.source-chip.confluence {
+  border-color: var(--green);
+  color: var(--green);
+}
+.source-chip.skipped {
+  border-style: dashed;
+}
+.evidence-sources {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border: 1px dashed var(--rule);
+}
+.evidence-sources ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+}
+.sources-note {
+  margin-top: 10px;
+  font-size: 13px;
+}

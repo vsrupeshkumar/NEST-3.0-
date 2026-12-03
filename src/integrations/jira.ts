@@ -26,6 +26,16 @@ export interface JiraIssue {
   comments: Array<{ author: string; created: string; body: string }>;
   /** Verified Jira issue links, used as impact-graph edges with Jira provenance. */
   issuelinks: Array<{ key: string; summary: string | null; direction: 'blocks' | 'dependsOn' | 'related' }>;
+  /** Parent issue (epic / parent task) — decisions often live there. */
+  parentKey: string | null;
+}
+
+/** A Jira remote (web) link — used to find linked Confluence decision pages. */
+export interface JiraRemoteLink {
+  url: string;
+  title: string;
+  /** e.g. "com.atlassian.confluence" for Confluence page links. */
+  applicationType: string | null;
 }
 
 export interface JiraSearchPage {
@@ -75,9 +85,27 @@ export class JiraAdapter {
   async getIssue(key: string): Promise<JiraIssue> {
     validateIssueKey(key);
     const res = await this.requestWithRetry(
-      `/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description,status,updated,labels,comment,issuelinks`,
+      `/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description,status,updated,labels,comment,issuelinks,parent`,
     );
     return mapIssue(res);
+  }
+
+  /** GET the issue's remote (web) links. Empty list when none. */
+  async getRemoteLinks(key: string): Promise<JiraRemoteLink[]> {
+    validateIssueKey(key);
+    const res = await this.requestWithRetry(`/rest/api/3/issue/${encodeURIComponent(key)}/remotelink`);
+    if (!Array.isArray(res)) return [];
+    return res.flatMap((l: any) =>
+      typeof l?.object?.url === 'string'
+        ? [
+            {
+              url: String(l.object.url),
+              title: String(l.object.title ?? ''),
+              applicationType: l.application?.type ? String(l.application.type) : null,
+            },
+          ]
+        : [],
+    );
   }
 
   /** Search issues via JQL, returning one page. */
@@ -85,7 +113,7 @@ export class JiraAdapter {
     const body = {
       jql,
       maxResults: 25,
-      fields: ['summary', 'description', 'status', 'updated', 'labels', 'comment', 'issuelinks'],
+      fields: ['summary', 'description', 'status', 'updated', 'labels', 'comment', 'issuelinks', 'parent'],
       ...(nextPageToken ? { nextPageToken } : {}),
     };
     const res = await this.requestWithRetry('/rest/api/3/search/jql', { method: 'POST', body });
@@ -228,5 +256,6 @@ function mapIssue(raw: unknown): JiraIssue {
           return [outward, inward].filter((e): e is LinkEdge => e !== null);
         })
       : [],
+    parentKey: typeof fields.parent?.key === 'string' ? fields.parent.key : null,
   };
 }

@@ -11,7 +11,9 @@ import Resolver from '@forge/resolver';
 import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
 import { JiraAdapter } from '../integrations/jira';
-import { buildIssueEvidence } from '../integrations/evidence';
+import { buildContextEvidence, buildIssueEvidence } from '../integrations/evidence';
+import { ConfluenceAdapter, type ConfluenceFetcher } from '../integrations/confluence';
+import { gatherIssueContext } from '../integrations/context';
 import { normalizeAll } from '../core/normalizer';
 import { analyze, type AnalysisResult } from '../core/contradiction';
 import { digestPayload, sha256Hex } from '../core/digest';
@@ -42,6 +44,23 @@ export const productionJiraFetcher: JiraFetcher = async (path, init) => {
     method: init?.method ?? 'GET',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
+  });
+  let json: unknown = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  return { ok: res.ok, status: res.status, json };
+};
+
+/**
+ * Production Confluence transport — user-scoped (asUser), so linked decision
+ * pages are read with exactly the invoking user's Confluence permissions.
+ */
+export const productionConfluenceFetcher: ConfluenceFetcher = async (path) => {
+  const res = await api.asUser().requestConfluence(assumeTrustedRoute(path), {
+    headers: { accept: 'application/json' },
   });
   let json: unknown = null;
   try {
@@ -84,14 +103,26 @@ const resolver = new Resolver();
  * the result of an actual authorized probe call, not a hardcoded value.
  */
 resolver.define('health', async () => {
+  return healthCore(resilientProductionJiraFetcher, productionConfluenceFetcher);
+});
+
+type ProbeState = 'available' | 'degraded' | 'unavailable' | 'not-installed';
+
+/**
+ * Probe each product as the invoking user. Rovo agent and MCP server are
+ * manifest modules the platform hosts — a resolver cannot probe them, so they
+ * are reported as `declared`, never as `available`.
+ */
+export async function healthCore(jiraFetcher: JiraFetcher, confluenceFetcher: ConfluenceFetcher) {
   const integrations = {
-    jira: 'unavailable' as 'available' | 'degraded' | 'unavailable' | 'not-wired',
+    jira: 'unavailable' as ProbeState | 'not-wired',
+    confluence: 'unavailable' as ProbeState,
     teamworkGraph: 'not-wired' as const,
-    rovoAgent: 'not-wired' as const,
-    mcp: 'not-wired' as const,
+    rovoAgent: 'declared' as const,
+    mcp: 'declared' as const,
   };
   try {
-    const res = await resilientProductionJiraFetcher('/rest/api/3/myself');
+    const res = await jiraFetcher('/rest/api/3/myself');
     integrations.jira = res.ok
       ? 'available'
       : res.status === 401 || res.status === 403
@@ -100,13 +131,26 @@ resolver.define('health', async () => {
   } catch {
     integrations.jira = 'unavailable';
   }
+  try {
+    // One page, no body: cheapest call that proves Confluence answers this user.
+    const res = await confluenceFetcher('/wiki/api/v2/spaces?limit=1');
+    integrations.confluence = res.ok
+      ? 'available'
+      : res.status === 404
+        ? 'not-installed'
+        : res.status === 401 || res.status === 403
+          ? 'unavailable'
+          : 'degraded';
+  } catch {
+    integrations.confluence = 'unavailable';
+  }
   return {
     app: 'contextcourt-ai',
     version: '0.1.0',
     integrations,
     checkedAt: new Date().toISOString(),
   };
-});
+}
 
 resolver.define('listCases', async (ctx: unknown) => {
   const c = ctx as { context?: { cloudId?: string } };
@@ -181,6 +225,11 @@ export interface InvestigateDeps {
   kvs?: KvsLike & AuditSinkLike;
   /** Injected audit sink (tests pass a fake). */
   auditSink?: AuditSink;
+  /**
+   * Injected Confluence transport. `null` disables Confluence context (e.g.
+   * a site without Confluence); undefined uses the production asUser fetcher.
+   */
+  confluenceFetcher?: ConfluenceFetcher | null;
 }
 
 export async function investigateIssueCore(
@@ -215,8 +264,20 @@ export async function investigateIssueCore(
   try {
     const issue = await adapter.getIssue(issueKey);
 
-    // Build evidence from authorized Jira content (description + comments).
-    evidence = (await buildIssueEvidence(cloudId, userId, issue)).map((b) => b.evidence);
+    // Build evidence from authorized Jira content (description + comments)…
+    const own = await buildIssueEvidence(cloudId, userId, issue);
+    // …and from the issue's context: parent / linked issues and linked
+    // Confluence decision pages, each read as the invoking user. Unreadable
+    // sources are skipped and reported, never guessed.
+    const confluenceFetcher =
+      deps.confluenceFetcher === undefined ? productionConfluenceFetcher : deps.confluenceFetcher;
+    const context = await gatherIssueContext(
+      issue,
+      adapter,
+      confluenceFetcher ? new ConfluenceAdapter(confluenceFetcher) : null,
+    );
+    const contextual = await buildContextEvidence(cloudId, userId, context);
+    evidence = [...own, ...contextual].map((b) => b.evidence);
 
     const propositions = normalizeAll(evidence);
     const result = analyze({
@@ -242,6 +303,15 @@ export async function investigateIssueCore(
       issue: { key: issue.key, summary: issue.summary, status: issue.status },
       findings: result.findings,
       evidenceCount: evidence.length,
+      sources: {
+        linkedIssues: context.linkedIssues.map(({ issue: li, relation }) => ({
+          key: li.key,
+          summary: li.summary,
+          relation,
+        })),
+        confluencePages: context.pages.map((pg) => ({ id: pg.id, title: pg.title, webPath: pg.webPath })),
+        skipped: context.skipped,
+      },
       evaluatedAt: result.evaluatedAt,
       ...(stored ? { caseId: stored.caseId } : {}),
     };

@@ -82,6 +82,7 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
         version: 'sandbox',
         integrations: {
           jira: 'not-wired',
+          confluence: 'not-wired',
           teamworkGraph: 'not-wired',
           rovoAgent: 'not-wired',
           mcp: 'not-wired',
@@ -186,6 +187,11 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
             <li>
               Jira: <StatusPill state={health.integrations.jira} />
             </li>
+            {health.integrations.confluence && (
+              <li>
+                Confluence: <StatusPill state={health.integrations.confluence} />
+              </li>
+            )}
             <li>
               Teamwork Graph: <StatusPill state={health.integrations.teamworkGraph} />
             </li>
@@ -292,11 +298,57 @@ export function AnalysisResult({ result }: { result: AnalysisView }) {
               <SeverityPill severity={f.severity} />
               <StatusPill state={f.status.toLowerCase().replace(/_/g, '-') as never} />
               <span className="mono muted">{f.type.replace(/_/g, ' ')}</span>
+              {crossSource(f) && <span className="source-chip">cross-source</span>}
               <span>{f.explanation}</span>
             </li>
           ))}
         </ul>
       )}
+      {result.sources && <EvidenceSources sources={result.sources} />}
+    </div>
+  );
+}
+
+/** A finding whose two sides come from different objects or systems. */
+function crossSource(f: AnalysisView['findings'] extends Array<infer F> | undefined ? F : never): boolean {
+  const p = f.provenance ?? [];
+  const systems = new Set(p.map((x) => x.sourceSystem));
+  const roots = new Set(p.map((x) => x.sourceObjectId.split(':')[0]));
+  return systems.size > 1 || roots.size > 1;
+}
+
+function EvidenceSources({ sources }: { sources: NonNullable<AnalysisView['sources']> }) {
+  const { linkedIssues, confluencePages, skipped } = sources;
+  if (!linkedIssues.length && !confluencePages.length && !skipped.length) {
+    return (
+      <p className="muted sources-note">
+        Weighed the issue itself. Link a parent issue, related issues or a Confluence decision page to weigh
+        where the team decided, too.
+      </p>
+    );
+  }
+  return (
+    <div className="evidence-sources" aria-label="Evidence sources">
+      <span className="eyebrow">also weighed</span>
+      <ul>
+        {linkedIssues.map((l) => (
+          <li key={`j-${l.key}`}>
+            <span className="source-chip jira">Jira</span> <b className="mono">{l.key}</b> {l.summary}{' '}
+            <span className="muted">({l.relation})</span>
+          </li>
+        ))}
+        {confluencePages.map((pg) => (
+          <li key={`c-${pg.id}`}>
+            <span className="source-chip confluence">Confluence</span> <b>{pg.title}</b>{' '}
+            <span className="muted mono">page {pg.id}</span>
+          </li>
+        ))}
+        {skipped.map((sk) => (
+          <li key={`s-${sk.source}-${sk.id}`} className="muted">
+            <span className="source-chip skipped">skipped</span> {sk.source} {sk.id}: {sk.reason}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

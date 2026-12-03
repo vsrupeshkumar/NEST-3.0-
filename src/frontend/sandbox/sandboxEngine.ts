@@ -65,6 +65,20 @@ interface Scenario {
   status: string;
   description: string;
   comments: Array<{ author: string; created: string; body: string }>;
+  /**
+   * Where the team decided, outside the issue itself — the same shape the
+   * production resolver gathers (parent / linked issues, Confluence pages).
+   */
+  context?: {
+    linkedIssues?: Array<{
+      key: string;
+      summary: string;
+      relation: string;
+      description: string;
+      updated: string;
+    }>;
+    pages?: Array<{ id: string; title: string; text: string; updated: string }>;
+  };
 }
 
 const CONTRADICTION: Scenario = {
@@ -161,6 +175,53 @@ const NAMED_SCENARIOS: Record<string, Scenario & { label: string }> = {
       },
     ],
   },
+  'DOC-7': {
+    label: 'Confluence decision vs. Jira comment (cross-source)',
+    summary: 'Vendor refund flow',
+    status: 'In Progress',
+    description: 'Implement the vendor refund flow. Decision: see the linked Confluence page.',
+    comments: [
+      {
+        author: 'Dana Dev',
+        created: '2026-10-26T09:30:00Z',
+        body: 'Clarification from the team: refunds over $500 do not require finance approval.',
+      },
+    ],
+    context: {
+      pages: [
+        {
+          id: '98765',
+          title: 'Refund policy 2026 (decision record)',
+          text: 'Decision.\nRefunds over $500 require finance approval.',
+          updated: '2026-10-12T00:00:00Z',
+        },
+      ],
+    },
+  },
+  'EPIC-3': {
+    label: 'Parent epic decision vs. child work (cross-issue)',
+    summary: 'Ship the transfer screen',
+    status: 'In Progress',
+    description: 'Ship the transfer screen for the payments epic.',
+    comments: [
+      {
+        author: 'Riley Eng',
+        created: '2026-10-27T16:00:00Z',
+        body: 'This high-value transfer does not require approval.',
+      },
+    ],
+    context: {
+      linkedIssues: [
+        {
+          key: 'EPIC-1',
+          summary: 'Payments controls epic',
+          relation: 'parent of EPIC-3',
+          description: 'High-value transfers require approval from the controller.',
+          updated: '2026-10-05T00:00:00Z',
+        },
+      ],
+    },
+  },
   'PAY-150': {
     label: 'Disjoint amount ranges (no false alarm)',
     summary: 'Small-transfer fast path',
@@ -232,6 +293,42 @@ function fixtureEvidence(key: string, scenario: Scenario): EvidenceRecord[] {
       tenantId: 'sandbox',
     });
   });
+  for (const li of scenario.context?.linkedIssues ?? []) {
+    ev.push({
+      id: `ev_${li.key.replace(/[^a-zA-Z0-9]/g, '-')}`,
+      sourceSystem: 'jira',
+      sourceObjectId: li.key,
+      canonicalUrl: null,
+      extractedText: li.description,
+      sourceVersion: li.updated,
+      observedAt: new Date().toISOString(),
+      sourceUpdatedAt: li.updated,
+      contentDigest: '',
+      accessContext: { userId: SANDBOX_ACTOR, retrievedVia: 'jira' },
+      extractionMethod: 'api_field',
+      verification: 'unverified',
+      staleness: 'current',
+      tenantId: 'sandbox',
+    });
+  }
+  for (const pg of scenario.context?.pages ?? []) {
+    ev.push({
+      id: `ev_conf-${pg.id}`,
+      sourceSystem: 'confluence',
+      sourceObjectId: `confluence:page:${pg.id}`,
+      canonicalUrl: null,
+      extractedText: pg.text,
+      sourceVersion: pg.updated,
+      observedAt: new Date().toISOString(),
+      sourceUpdatedAt: pg.updated,
+      contentDigest: '',
+      accessContext: { userId: SANDBOX_ACTOR, retrievedVia: 'confluence' },
+      extractionMethod: 'api_field',
+      verification: 'unverified',
+      staleness: 'current',
+      tenantId: 'sandbox',
+    });
+  }
   return ev;
 }
 
@@ -245,7 +342,7 @@ export async function runSandboxAnalysis(issueKey: string) {
   const evidence = fixtureEvidence(key, scenario);
   // Real sanitization + digests run in-browser over the fixture text.
   for (const e of evidence) {
-    e.extractedText = sanitizeUntrusted(e.extractedText, `jira ${e.sourceObjectId}`).safeText;
+    e.extractedText = sanitizeUntrusted(e.extractedText, `${e.sourceSystem} ${e.sourceObjectId}`).safeText;
     e.contentDigest = await sha256Hex(`${e.sourceObjectId}:${e.extractedText}`);
   }
 
@@ -299,6 +396,19 @@ export async function runSandboxAnalysis(issueKey: string) {
     findings: result.findings,
     evidenceCount: evidence.length,
     evaluatedAt: result.evaluatedAt,
+    sources: {
+      linkedIssues: (scenario.context?.linkedIssues ?? []).map(({ key: k, summary, relation }) => ({
+        key: k,
+        summary,
+        relation,
+      })),
+      confluencePages: (scenario.context?.pages ?? []).map(({ id, title }) => ({
+        id,
+        title,
+        webPath: `/spaces/CC/pages/${id}`,
+      })),
+      skipped: [] as Array<{ source: 'jira' | 'confluence'; id: string; reason: string }>,
+    },
     ...(caseId ? { caseId } : {}),
   };
 }

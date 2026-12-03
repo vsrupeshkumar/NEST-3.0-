@@ -55,6 +55,20 @@ const DETECTORS: Array<{ key: string; title: string; type: string; quote: string
     body: 'The current policy supersedes 2024; the work still relies on it.',
   },
   {
+    key: 'DOC-7',
+    title: 'Decided in Confluence, undone in Jira',
+    type: 'cross-source',
+    quote: '“…refunds over $500 do not require finance approval.”',
+    body: 'The decision page linked to the issue says finance approves. A comment says otherwise. One side is cited from Confluence and one from Jira.',
+  },
+  {
+    key: 'EPIC-3',
+    title: 'The epic decided; the child drifted',
+    type: 'cross-issue',
+    quote: '“This high-value transfer does not require approval.”',
+    body: 'The parent epic requires controller approval. The child issue’s comment contradicts it.',
+  },
+  {
     key: 'PAY-150',
     title: 'And when to stay quiet',
     type: 'no conflict',
@@ -62,6 +76,11 @@ const DETECTORS: Array<{ key: string; title: string; type: string; quote: string
     body: 'Disjoint amount ranges are not a contradiction. No false alarm is raised.',
   },
 ];
+
+/** Quick-run chips: the headline cross-source case first. */
+const QUICK_KEYS = ['DOC-7', 'PAY-142', 'REL-88', 'FIN-300']
+  .map((k) => SANDBOX_DEMO_KEYS.find((d) => d.key === k))
+  .filter((d): d is (typeof SANDBOX_DEMO_KEYS)[number] => Boolean(d));
 
 interface Counts {
   cases: number;
@@ -174,7 +193,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
                 {busy ? 'Weighing…' : 'Weigh evidence'}
               </button>
               <span className="muted">or try:</span>
-              {SANDBOX_DEMO_KEYS.slice(0, 4).map((d) => (
+              {QUICK_KEYS.map((d) => (
                 <button
                   key={d.key}
                   type="button"

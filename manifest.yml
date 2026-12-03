@@ -211,4 +211,7 @@ permissions:
     # remediation issue. Agents can never trigger these writes — execution
     # requires an approval binding from a second human (see docs/).
     - write:jira-work
+    # Linked Confluence decision pages are read as evidence, user-scoped
+    # (asUser): a page the user cannot read is skipped, never fetched as app.
+    - read:page:confluence
     - storage:app

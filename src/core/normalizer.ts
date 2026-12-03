@@ -55,6 +55,16 @@ const OWNER = String.raw`(?:the\s+)?(?<val>@?[\w.-]+(?:\s+(?:team|squad|guild|gr
 const APPROVAL_QUALIFIER = String.raw`(?:any\s+)?(?:additional\s+|further\s+|extra\s+|secondary\s+|second\s+)?`;
 
 /**
+ * Who approves, when named before the noun: "finance approval", "legal
+ * sign-off". A closed list — an open "\w+" would let any adjective turn a
+ * sentence into an approval rule.
+ */
+const APPROVER_ROLE = String.raw`(?:(?:finance|financial|controller|manager|management|managerial|legal|security|compliance|risk|cfo|ceo|cto|director|executive|board|lead|owner|customer|qa|product|budget|dual|two-person)\s+)?`;
+
+/** The approval noun and its synonyms ("sign-off" was a documented miss). */
+const APPROVAL_NOUN = String.raw`(?:approvals?|sign-?offs?|sign\s+offs?)`;
+
+/**
  * Ordered pattern table — first match per sentence wins. Negations come
  * before affirmatives so "does not require additional approval" can never be
  * captured by "require additional approval".
@@ -76,7 +86,7 @@ const PATTERNS: Pattern[] = [
     predicate: 'requiresAdditionalApproval',
     polarity: 'false',
     re: new RegExp(
-      String.raw`\b(?:does|do|did|will|should|would)\s+not\s+(?:require|need)\s+${APPROVAL_QUALIFIER}approvals?\b`,
+      String.raw`\b(?:does|do|did|will|should|would)\s+not\s+(?:require|need)\s+(?:an?\s+)?${APPROVAL_QUALIFIER}${APPROVER_ROLE}${APPROVAL_NOUN}\b`,
       'i',
     ),
   },
@@ -84,7 +94,7 @@ const PATTERNS: Pattern[] = [
     predicate: 'requiresAdditionalApproval',
     polarity: 'false',
     re: new RegExp(
-      String.raw`\b(?:never|no\s+longer)\s+(?:requires?|needs?)\s+${APPROVAL_QUALIFIER}approvals?\b`,
+      String.raw`\b(?:never|no\s+longer)\s+(?:requires?|needs?)\s+(?:an?\s+)?${APPROVAL_QUALIFIER}${APPROVER_ROLE}${APPROVAL_NOUN}\b`,
       'i',
     ),
   },
@@ -153,6 +163,13 @@ const PATTERNS: Pattern[] = [
     predicate: 'requiresAdditionalApproval',
     polarity: 'true',
     re: /\b(?:requires?|needs?)\s+approvals?\s+from\b/i,
+    affirmative: true,
+  },
+  {
+    // "require finance approval", "requires approval.", "need legal sign-off"
+    predicate: 'requiresAdditionalApproval',
+    polarity: 'true',
+    re: new RegExp(String.raw`\b(?:requires?|needs?)\s+(?:an?\s+)?${APPROVER_ROLE}${APPROVAL_NOUN}\b`, 'i'),
     affirmative: true,
   },
 

@@ -161,3 +161,31 @@ describe('normalizer: owners and attribute values', () => {
     expect(normalizeValue('@Alice')).toBe('alice');
   });
 });
+
+describe('approval phrasing: approver roles and sign-off synonyms', () => {
+  const props = (text: string) =>
+    normalizeEvidence(ev(text)).filter((p) => p.predicate === 'requiresAdditionalApproval');
+
+  it.each([
+    ['Refunds over $500 require finance approval.', 'true'],
+    ['Refunds over $500 require approval.', 'true'],
+    ['This change needs legal sign-off.', 'true'],
+    ['Vendor payments require a controller sign off.', 'true'],
+    ['Refunds over $500 do not require finance approval.', 'false'],
+    ["This change doesn't need legal sign-off.", 'false'],
+    ['Small refunds no longer require manager approval.', 'false'],
+  ])('%s → requiresAdditionalApproval = %s', (text, polarity) => {
+    const found = props(text);
+    expect(found).toHaveLength(1);
+    expect(found[0]!.object).toBe(polarity);
+  });
+
+  it.each([
+    'The approval rate for refunds improved last quarter.',
+    'Read the approval process document before starting.',
+    'Does this refund require finance approval?',
+    'Requires careful review of the vendor list.',
+  ])('does not invent an approval rule: %s', (text) => {
+    expect(props(text)).toEqual([]);
+  });
+});

@@ -11,6 +11,7 @@ import type { EvidenceRecord } from '../core/types';
 import { sha256Hex } from '../core/digest';
 import { sanitizeUntrusted } from '../security/injection';
 import type { JiraIssue } from './jira';
+import type { ConfluencePage } from './confluence';
 
 export interface BuiltEvidence {
   evidence: EvidenceRecord;
@@ -24,7 +25,7 @@ export interface BuiltEvidence {
 export async function buildEvidenceRecord(args: {
   tenantId: string;
   userId: string;
-  source: 'jira';
+  source: 'jira' | 'confluence';
   objectId: string;
   text: string;
   sourceUpdatedAt: string;
@@ -34,7 +35,7 @@ export async function buildEvidenceRecord(args: {
 }): Promise<BuiltEvidence> {
   const contentDigest = await sha256Hex(`${args.objectId}:${args.text}`);
   // Untrusted source content is sanitized before it ever becomes evidence.
-  const { safeText, flags } = sanitizeUntrusted(args.text, `jira ${args.objectId}`);
+  const { safeText, flags } = sanitizeUntrusted(args.text, `${args.source} ${args.objectId}`);
   const evidence: EvidenceRecord = {
     id: `ev_${args.key.replace(/[^a-zA-Z0-9]/g, '-')}`,
     tenantId: args.tenantId,
@@ -87,6 +88,45 @@ export async function buildIssueEvidence(
         sourceUpdatedAt: comment.created,
         key: `${issue.key}-c${i}`,
         citation: `Jira issue ${issue.key}, comment #${i} by ${comment.author} at ${comment.created}`,
+      }),
+    );
+  }
+  return out;
+}
+
+/**
+ * Evidence from an issue's CONTEXT — the places where the team decided:
+ * the parent / linked Jira issues and linked Confluence pages. Each record
+ * keeps its own provenance (source system, object id, citation), so a
+ * finding can say "the Confluence decision page says X, the Jira comment
+ * says not-X".
+ */
+export async function buildContextEvidence(
+  tenantId: string,
+  userId: string,
+  context: {
+    linkedIssues: Array<{ issue: JiraIssue; relation: string }>;
+    pages: ConfluencePage[];
+  },
+): Promise<BuiltEvidence[]> {
+  const out: BuiltEvidence[] = [];
+  for (const { issue, relation } of context.linkedIssues) {
+    for (const built of await buildIssueEvidence(tenantId, userId, issue)) {
+      out.push({ ...built, citation: `${built.citation} — ${relation}` });
+    }
+  }
+  for (const page of context.pages) {
+    if (!page.text) continue;
+    out.push(
+      await buildEvidenceRecord({
+        tenantId,
+        userId,
+        source: 'confluence',
+        objectId: `confluence:page:${page.id}`,
+        text: page.text,
+        sourceUpdatedAt: page.updatedAt,
+        key: `conf-${page.id}`,
+        citation: `Confluence page “${page.title}” (${page.id})${page.updatedAt ? `, updated ${page.updatedAt}` : ''}`,
       }),
     );
   }

@@ -5,6 +5,8 @@ const LABELS: Record<string, string> = {
   degraded: 'Degraded',
   'not-wired': 'Not wired',
   unavailable: 'Unavailable',
+  declared: 'Declared (needs Rovo)',
+  'not-installed': 'Not on this site',
   'verified-contradiction': 'Verified contradiction',
   'potential-contradiction': 'Potential contradiction',
   consistent: 'Consistent',
