@@ -17,6 +17,8 @@ import {
   decideSandboxProposal,
   executeSandboxProposal,
   listSandboxProposals,
+  listSandboxCases,
+  getSandboxCase,
   SANDBOX_PERSONAS,
   prepareSandboxProposal,
 } from '../sandbox/sandboxEngine';
@@ -95,21 +97,54 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
     return () => clearInterval(t);
   }, []);
 
+  /** Cases with a verified finding that no live proposal covers yet. */
+  const [drafts, setDrafts] = useState<Array<{ caseId: string; title: string; findingId: string }>>([]);
+
+  const loadDrafts = useCallback(
+    async (existing: ProposalView[]) => {
+      const covered = new Set(
+        existing.filter((p) => !['REJECTED', 'CANCELLED'].includes(p.state)).map((p) => p.caseId),
+      );
+      const out: Array<{ caseId: string; title: string; findingId: string }> = [];
+      try {
+        const cases = sandbox
+          ? listSandboxCases()
+          : (((await invoke('listCases')) as { cases?: Array<{ caseId: string; title: string }> }).cases ??
+            []);
+        for (const c of cases.filter((x) => !covered.has(x.caseId)).slice(0, 10)) {
+          const detail = sandbox
+            ? getSandboxCase(c.caseId)
+            : ((await invoke('getCase', { caseId: c.caseId })) as {
+                findings?: Array<{ findingId: string; status: string }>;
+              });
+          const f = detail?.findings?.find((x) => x.status === 'VERIFIED_CONTRADICTION');
+          if (f) out.push({ caseId: c.caseId, title: c.title, findingId: f.findingId });
+        }
+        setDrafts(out);
+      } catch (e) {
+        setError(`Could not load cases awaiting a proposal: ${String(e)}`);
+      }
+    },
+    [sandbox],
+  );
+
   const refresh = useCallback(async () => {
     try {
       if (sandbox) {
         const list = listSandboxProposals();
+        void loadDrafts(list);
         setProposals(list);
         props.onPendingCount?.(list.filter((p) => p.state === 'PENDING_APPROVAL').length);
         return;
       }
       const res = (await invoke('listProposals')) as { proposals: ProposalView[] };
       setProposals(res.proposals);
+      void loadDrafts(res.proposals);
       props.onPendingCount?.(res.proposals.filter((p) => p.state === 'PENDING_APPROVAL').length);
     } catch (e) {
       setError(String(e));
     }
-  }, [sandbox]);
+  }, [sandbox, loadDrafts]);
 
   useEffect(() => {
     refresh();
@@ -139,7 +174,7 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
           res = await decideSandboxProposal(proposalId, action, opts.rationale);
         }
       } else if (action === 'prepare') {
-        res = { status: 'UNSUPPORTED' };
+        res = (await invoke('prepareProposal', { caseId: opts.caseId, findingId: opts.findingId })) as never;
       } else if (action === 'execute') {
         if (
           !window.confirm(
@@ -165,12 +200,12 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
             ? `Executed: ${res.outcome?.detail ?? 'done'}`
             : action === 'cancel'
               ? 'Proposal cancelled.'
-              : `Proposal ${action === 'approve' ? 'approved' : 'rejected'}.`,
+              : action === 'prepare'
+                ? 'Proposal drafted — a second person must approve it.'
+                : `Proposal ${action === 'approve' ? 'approved' : 'rejected'}.`,
         );
       } else if (res.status === 'DECISION_REJECTED' || res.status === 'DECISION_FAILED') {
         setFeedback(`Decision rejected: ${res.error ?? 'not permitted'}`);
-      } else if (res.status === 'UNSUPPORTED') {
-        setFeedback('Proposals are prepared by the investigator agent — run an analysis first.');
       } else {
         setFeedback(`Action failed: ${res.status}${res.error ? ` — ${res.error}` : ''}`);
       }
@@ -204,7 +239,10 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
       {feedback && (
         <div
           className={
-            feedback.startsWith('Executed') || feedback.includes('approved') || feedback.includes('cancelled')
+            feedback.startsWith('Executed') ||
+            feedback.includes('approved') ||
+            feedback.includes('cancelled') ||
+            feedback.startsWith('Proposal drafted')
               ? 'alert ok'
               : 'alert error'
           }
@@ -252,6 +290,26 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
             {(filtered ?? []).length} / {proposals.length} proposal(s)
           </span>
         </div>
+      )}
+      {drafts.length > 0 && (
+        <section className="card" aria-label="Cases awaiting a proposal">
+          <h2>Verified cases without a proposal</h2>
+          <ul className="finding-list">
+            {drafts.map((d) => (
+              <li key={d.caseId} className="row">
+                <span className="mono">{d.caseId}</span>
+                <span>{d.title}</span>
+                <button
+                  className="button primary"
+                  disabled={busyId === `${d.caseId}:${d.findingId}`}
+                  onClick={() => act('', 'prepare', { caseId: d.caseId, findingId: d.findingId })}
+                >
+                  Draft remediation
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
       {proposals && proposals.length === 0 && (
         <section className="card">

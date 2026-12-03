@@ -8,6 +8,7 @@
  * numbers from benchmarks/RESULTS.md.
  */
 import { useEffect, useRef, useState } from 'react';
+import { runLiveBenchmark, type LiveBenchmark } from '../sandbox/liveBenchmark';
 import type { AnalysisView } from '../types';
 import { AnalysisResult } from './Overview';
 import { Art } from '../art';
@@ -109,6 +110,16 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setCounts(readCounts()), []);
+  const [bench, setBench] = useState<LiveBenchmark | null>(null);
+  const [benchError, setBenchError] = useState<string | null>(null);
+  const loadBench = () => {
+    setBenchError(null);
+    runLiveBenchmark()
+      .then(setBench)
+      .catch((e: unknown) => setBenchError(e instanceof Error ? e.message : String(e)));
+  };
+  useEffect(loadBench, []);
+  const f3 = (x: number | undefined) => (x === undefined ? '…' : x.toFixed(3));
 
   const run = async (k: string, scroll = false) => {
     const issueKey = k.trim().toUpperCase();
@@ -234,7 +245,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <Stat value={counts.pending} label="awaiting review" />
               <Stat value={counts.executed} label="executed" />
               <Stat value={counts.verified} label="verified by read-back" />
-              <Stat value="1.000" label="bench precision" />
+              <Stat value={f3(bench?.overall.precision)} label="bench precision (live)" />
             </div>
 
             <form
@@ -418,26 +429,46 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
           </h2>
           <span className="eyebrow">reproduce with npm run bench</span>
         </div>
-        <div className="metric-grid">
+        {benchError && (
+          <div className="alert error" role="alert">
+            Benchmark failed to run in this browser: {benchError}{' '}
+            <button className="link-button" onClick={loadBench}>
+              Retry
+            </button>
+          </div>
+        )}
+        <div className="metric-grid" aria-busy={!bench}>
           <Metric
-            value="0.000"
+            value={f3(bench?.overall.fpr)}
             label="false-alarm rate"
-            text="No false verified contradiction across 260 labeled scenarios."
+            text={
+              bench
+                ? `${bench.overall.fp} false verified contradiction(s) across ${bench.overall.n} labeled scenarios.`
+                : 'Running the benchmark in your browser…'
+            }
           />
           <Metric
-            value="0.929"
+            value={f3(bench?.overall.f1)}
             label="F1 · benchmark"
-            text="Recall 0.867. The misses are stale or restricted evidence, refused by design."
+            text={
+              bench
+                ? `Recall ${f3(bench.overall.recall)}. The misses are stale or restricted evidence, refused by design.`
+                : 'Running…'
+            }
           />
           <Metric
-            value="0.86"
+            value={f3(bench?.probe.f1)}
             label="F1 · unseen probe"
-            text="24 realistic pairs labeled before the first run. Precision 1.00, no false alarm."
+            text={
+              bench
+                ? `${bench.probe.n} realistic pairs labeled before the first run. Precision ${f3(bench.probe.precision)}, ${bench.probe.fp} false alarm(s).`
+                : 'Running…'
+            }
           />
           <Metric
             value="CI"
             label="regression gate"
-            text="Any false verified contradiction fails the build."
+            text={`Any false verified contradiction fails the build.${bench ? ` Computed here in ${bench.ms} ms by the same engine.` : ''}`}
           />
         </div>
       </section>

@@ -4,6 +4,14 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session G: remove remaining static paths
+Review "prepare" was stubbed in live mode (`UNSUPPORTED`) and no button triggered it: now a
+"Verified cases without a proposal" section drafts via `prepareProposal` / sandbox engine.
+Landing-page metrics were literals: now computed on load by the real harness over
+`benchmarks/dataset.json` + `unseen-probe.json` (`sandbox/liveBenchmark.ts`, test
+`live-benchmark.test.ts`). Checks: see commit message. Playwright: metrics 0.000 / 0.929 / 0.909,
+draft → "Proposal drafted", 0 page errors.
+
 ## 2026-12-03 — Session F: Decision Labs + competitive benchmarks
 
 **Goal:** add the Codegeist plan's features (experiments with approval gates and

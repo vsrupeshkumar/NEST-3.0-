@@ -50,8 +50,9 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 
 ## Missing connections (frontend ↔ backend)
 
-- ReviewQueue "prepare" in live mode returns a hard-coded `UNSUPPORTED` (`views/ReviewQueue.tsx:142`); live preparation only works from CaseDetail. [FACT]
-- `execute` rate-limit policy exists but `executeProposal` never consumes it. [FACT]
+- ✅ FIXED 2026-12-03: Review lists verified cases without a proposal and drafts one via `prepareProposal` (live) or the sandbox engine. [FACT]
+- ✅ FIXED 2026-12-03: landing-page benchmark figures are computed in the browser by `benchmarks/harness.ts` (`sandbox/liveBenchmark.ts`), not typed in. [FACT]
+- ✅ `executeProposal` consumes the `execute` rate-limit bucket. [FACT]
 - `health` always reports Teamwork Graph / Rovo / MCP as `not-wired` regardless of manifest. [FACT]
 
 ## Looks complete but is not (live)
