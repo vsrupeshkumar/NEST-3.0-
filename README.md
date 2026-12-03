@@ -2,7 +2,7 @@
 
 # ContextCourt AI
 
-### Your team *decided.* We notice when it drifts.
+### Your team _decided._ We notice when it drifts.
 
 **Evidence-driven decision intelligence for Jira and Confluence, built on Atlassian Forge.**
 
@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`248 / 248 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
+`323 / 323 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -28,6 +28,7 @@ Built for Codegeist 2026 (Apps for Software Teams).
 - [See it](#see-it)
 - [The film](#the-film)
 - [How it decides: the math](#how-it-decides-the-math)
+- [Decision Labs](#decision-labs)
 - [Measured, not claimed](#measured-not-claimed)
 - [Architecture](#architecture)
 - [Status](#status)
@@ -43,28 +44,28 @@ Built for Codegeist 2026 (Apps for Software Teams).
 A refund policy says finance approves anything over \$500. Three weeks later a
 Jira comment says it doesn't. Nobody lied; the context just drifted.
 
-| Step | What happens | Who |
-|---|---|---|
-| 1. **Evidence** | Reads the issue, its parent epic, linked issues and linked Confluence pages, sanitized and permission-scoped (it reads as you) | engine |
-| 2. **Detect** | Normalizes each sentence into a claim and pairs claims that cannot both hold | engine |
-| 3. **Verify** | Eight checks can only *downgrade* a verdict; a verified contradiction needs evidence on both sides | engine |
-| 4. **Propose** | Drafts one remediation: one target, one operation, digest-bound | agent (Rovo) |
-| 5. **Approve** | A second person approves; the drafter never can | **human** |
-| 6. **Execute** | Writes exactly what was approved, once | engine |
-| 7. **Prove** | Reads back to verify it landed; every step is chained in a tamper-evident ledger | engine |
+| Step            | What happens                                                                                                                   | Who          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| 1. **Evidence** | Reads the issue, its parent epic, linked issues and linked Confluence pages, sanitized and permission-scoped (it reads as you) | engine       |
+| 2. **Detect**   | Normalizes each sentence into a claim and pairs claims that cannot both hold                                                   | engine       |
+| 3. **Verify**   | Eight checks can only _downgrade_ a verdict; a verified contradiction needs evidence on both sides                             | engine       |
+| 4. **Propose**  | Drafts one remediation: one target, one operation, digest-bound                                                                | agent (Rovo) |
+| 5. **Approve**  | A second person approves; the drafter never can                                                                                | **human**    |
+| 6. **Execute**  | Writes exactly what was approved, once                                                                                         | engine       |
+| 7. **Prove**    | Reads back to verify it landed; every step is chained in a tamper-evident ledger                                               | engine       |
 
 Five detection types run live, over a single issue or across sources:
 
-| Demo key | Detection | Example |
-|---|---|---|
-| `PAY-142` | Direct contradiction | Policy needs approval, a comment says it does not |
-| `REL-88` | Release-readiness discrepancy | Declared ready while a critical defect blocks it |
-| `OPS-12` | Ownership inconsistency | Two owners stated for one service |
-| `FIN-300` | Incompatible requirements | Threshold stated as \$10,000 and as \$25k |
-| `POL-24` | Decision supersession | Work follows a policy that a newer one supersedes |
-| `DOC-7` | **Cross-source** (Jira + Confluence) | Decision page vs. a Jira comment |
-| `EPIC-3` | **Cross-issue** (epic + child) | The epic decided; the child issue drifted |
-| `PAY-150` | Correctly **no** conflict | `> $10,000` needs approval, `< $1,000` does not |
+| Demo key  | Detection                            | Example                                           |
+| --------- | ------------------------------------ | ------------------------------------------------- |
+| `PAY-142` | Direct contradiction                 | Policy needs approval, a comment says it does not |
+| `REL-88`  | Release-readiness discrepancy        | Declared ready while a critical defect blocks it  |
+| `OPS-12`  | Ownership inconsistency              | Two owners stated for one service                 |
+| `FIN-300` | Incompatible requirements            | Threshold stated as \$10,000 and as \$25k         |
+| `POL-24`  | Decision supersession                | Work follows a policy that a newer one supersedes |
+| `DOC-7`   | **Cross-source** (Jira + Confluence) | Decision page vs. a Jira comment                  |
+| `EPIC-3`  | **Cross-issue** (epic + child)       | The epic decided; the child issue drifted         |
+| `PAY-150` | Correctly **no** conflict            | `> $10,000` needs approval, `< $1,000` does not   |
 
 ---
 
@@ -173,13 +174,13 @@ so `PAY-150` correctly raises no alarm, and `$10k` normalizes to `$10,000`
 s = 0.35\,w_{\text{type}} + 0.30\,e + 0.15\,\min\!\Big(1, \tfrac{\log_2(1+n)}{3}\Big) + 0.10\,\max\!\Big(0,\ 1 - \tfrac{a}{90}\Big) + 0.10\,d
 ```
 
-| Symbol | Meaning |
-|---|---|
+| Symbol            | Meaning                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------- |
 | $w_{\text{type}}$ | base weight of the detection type, e.g. direct contradiction $0.85$, ownership $0.40$ |
-| $e \in [0,1]$ | evidence strength ($1$ for verified, $0.5$ for potential) |
-| $n$ | number of affected work items |
-| $a$ | age of the newest evidence in days (zero credit after 90) |
-| $d \in \{0,1\}$ | a verified dependency exists |
+| $e \in [0,1]$     | evidence strength ($1$ for verified, $0.5$ for potential)                             |
+| $n$               | number of affected work items                                                         |
+| $a$               | age of the newest evidence in days (zero credit after 90)                             |
+| $d \in \{0,1\}$   | a verified dependency exists                                                          |
 
 ```math
 \text{severity}(s) =
@@ -236,6 +237,45 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 
 ---
 
+## Decision Labs
+
+Three features that extend the same rules (cite evidence, a second person
+approves, everything chained in the ledger) to the decisions around the work.
+
+| Feature                  | What it does                                                                                                                                                                                                     | Rule it enforces                                                                                                                            |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Decision Experiments** | A/B tests with a sealed contract and a second-person launch. The readout is an always-valid sequential test (mSPRT) with sample-ratio, guardrail and spec-integrity gates. The decision is recorded as evidence. | A later claim that ships the losing variant is flagged as a **verified contradiction** on the linked issue.                                 |
+| **Knowledge Continuity** | Shows who holds each decision or rule, the bus factor and truck factor, and simulates a handover.                                                                                                                | Counts stated decisions, not comment volume. Labeled **not a performance measure**.                                                         |
+| **Case Rooms**           | People and three read-only agents (investigator, analyst, steward) work a case together.                                                                                                                         | Cite-or-reject: an uncited agent claim becomes a gap. Only a person who did not sponsor a motion can rule on it. The log is digest-chained. |
+
+Rovo gets two more agents, **ContextCourt Experiments** and **ContextCourt
+Continuity**, and four more actions; all are on the MCP server too. The only
+CREATE action drafts an experiment, and a second person must approve its launch.
+
+Flagsmith is optional: set `FLAGSMITH_API_KEY` and `FLAGSMITH_PROJECT_ID` as
+Forge variables. Approving a launch then reads the flag and seals a plan, and
+only the approver can apply it. The write path is implemented but not verified
+live.
+
+**Against the alternatives** ([full write-up and sources](docs/COMPETITIVE_BENCHMARKS.md)):
+
+| Benchmark                                              | ContextCourt      | Best baseline                                      |
+| ------------------------------------------------------ | ----------------- | -------------------------------------------------- |
+| Contradictions, unseen probe: F1 / false-positive rate | **0.909 / 0.000** | 0.692 / 0.417                                      |
+| Experiments: false winners when people peek            | **1.0 %**         | 1.5 % (Bonferroni); a naive dashboard gives 23.4 % |
+| Experiments: false winners with an assignment bug      | **3.5 %**         | 15.7 %                                             |
+| Continuity: single-holder F1 on held-out orgs          | **0.839**         | 0.314 (activity share)                             |
+
+Two costs come with this. Always-valid monitoring needs about 1.9× the sample
+for the same power. Statsig and GrowthBook already offer sequential testing, so
+our edge there is governance, not statistics.
+
+```bash
+npm run bench:compare
+```
+
+---
+
 ## Measured, not claimed
 
 ```math
@@ -247,13 +287,13 @@ F_1 = \frac{2PR}{P+R} = 0.929, \quad
 
 <img src="docs/images/chart-bench.png" alt="Benchmark precision, recall and F1 by split" width="820">
 
-| Split | n | TP | FP | FN | TN | Precision | Recall | F1 | FPR |
-|---|---|---|---|---|---|---|---|---|---|
-| overall | 260 | 130 | 0 | 20 | 110 | 1.000 | 0.867 | 0.929 | 0.000 |
-| dev | 208 | 104 | 0 | 16 | 88 | 1.000 | 0.867 | 0.929 | 0.000 |
-| held-out | 52 | 26 | 0 | 4 | 22 | 1.000 | 0.867 | 0.929 | 0.000 |
-| v1 suite | 120 | 50 | 0 | 20 | 50 | 1.000 | 0.714 | 0.833 | 0.000 |
-| v2 suite | 140 | 80 | 0 | 0 | 60 | 1.000 | 1.000 | 1.000 | 0.000 |
+| Split    | n   | TP  | FP  | FN  | TN  | Precision | Recall | F1    | FPR   |
+| -------- | --- | --- | --- | --- | --- | --------- | ------ | ----- | ----- |
+| overall  | 260 | 130 | 0   | 20  | 110 | 1.000     | 0.867  | 0.929 | 0.000 |
+| dev      | 208 | 104 | 0   | 16  | 88  | 1.000     | 0.867  | 0.929 | 0.000 |
+| held-out | 52  | 26  | 0   | 4   | 22  | 1.000     | 0.867  | 0.929 | 0.000 |
+| v1 suite | 120 | 50  | 0   | 20  | 50  | 1.000     | 0.714  | 0.833 | 0.000 |
+| v2 suite | 140 | 80  | 0   | 0   | 60  | 1.000     | 1.000  | 1.000 | 0.000 |
 
 The 20 misses are the stale-evidence and access-restricted templates: the
 engine refuses to verify them by design. Detection-type accuracy on verified
@@ -264,7 +304,7 @@ contradiction** (`tests/unit/benchmark-gate.test.ts`).
 
 The unseen probe is 24 realistic Jira/Confluence pairs, labeled before either
 engine ran on them. **0.86 is the honest unseen number**; 0.91 is after fixing
-the one bug the probe found ("owned by *the* Core team"). Details:
+the one bug the probe found ("owned by _the_ Core team"). Details:
 [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md).
 
 ```bash
@@ -299,15 +339,17 @@ flowchart TD
   EV & F & P & H & X & RB -.-> L[(Audit ledger<br/>SHA-256 chain)]
 ```
 
-| Folder | Contents |
-|---|---|
-| `src/core/` | domain model, normalizer, contradiction engine, severity, queue, approval state machine, execution, verification |
-| `src/integrations/` | Jira adapter (user-scoped REST, ADF), linked-issue and Confluence evidence, Teamwork Graph (not wired) |
-| `src/resolvers/` | Forge resolvers (analysis, cases, proposals, decisions, execution, health) |
-| `src/rovo/` | Rovo agent actions and MCP tools: agents investigate and draft, **never approve or execute** |
-| `src/storage/` | tenant-isolated Forge KVS repositories |
-| `src/frontend/` | Custom UI (React); the sandbox runs the real `src/core` engine in the browser |
-| `tests/` | unit, security, integration (full approval → execution loop), sandbox engine, contract tests |
+| Folder              | Contents                                                                                                         |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `src/core/`         | domain model, normalizer, contradiction engine, severity, queue, approval state machine, execution, verification |
+| `src/integrations/` | Jira adapter (user-scoped REST, ADF), linked-issue and Confluence evidence, Teamwork Graph (not wired)           |
+| `src/resolvers/`    | Forge resolvers (analysis, cases, proposals, decisions, execution, health)                                       |
+| `src/rovo/`         | Rovo agent actions and MCP tools: agents investigate and draft, **never approve or execute**                     |
+| `src/labs/`         | Decision Labs service and its Forge-free core (experiments, continuity, rooms); the sandbox runs the same core   |
+| `benchmarks/`       | contradiction benchmark, unseen probe, approach-class baselines (`bench:compare`)                                |
+| `src/storage/`      | tenant-isolated Forge KVS repositories                                                                           |
+| `src/frontend/`     | Custom UI (React); the sandbox runs the real `src/core` engine in the browser                                    |
+| `tests/`            | unit, security, integration (full approval → execution loop), sandbox engine, contract tests                     |
 
 ---
 
@@ -316,23 +358,26 @@ flowchart TD
 Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 `BLOCKED — EXTERNAL ACTION REQUIRED`.
 
-| Workstream | Status |
-|---|---|
-| Core engine, Jira adapter, tests, CI | VERIFIED LOCALLY (248 / 248 tests) |
-| Five detection types + language-aware normalizer | VERIFIED LOCALLY (`detectors.test.ts`, `normalizer-language.test.ts`) |
-| Cross-source evidence: parent epic, linked issues, Confluence pages | VERIFIED LOCALLY (`cross-source-evidence.test.ts`, sandbox DOC-7 / EPIC-3) |
-| Benchmark: 260 scenarios, P 1.000, R 0.867, F1 0.929, FPR 0.000, CI gate | VERIFIED LOCALLY (`npm run bench`) |
-| Human approval loop, replay-proof execution, separation of duties | VERIFIED LOCALLY |
-| Independent post-execution read-back verification | VERIFIED LOCALLY |
-| Digest-chained audit ledger | VERIFIED LOCALLY |
-| Documented queue ordering | VERIFIED LOCALLY (`queue-ordering.test.ts`) |
-| Forge manifest | VERIFIED LOCALLY (`@forge/manifest` validate: 0 errors) |
-| Custom UI + sandbox + film | VERIFIED LOCALLY (build, Playwright, 0 page errors) |
-| Live demo data on a Jira site (9 issues, label `contextcourt-demo`) | SEEDED; Confluence pages pending (Confluence not yet on the site) |
-| Live Forge deployment | BLOCKED — EXTERNAL ACTION REQUIRED (Atlassian API token) |
-| Rovo agent + actions + MCP tools | IMPLEMENTED — UNVERIFIED (needs the live deployment) |
-| Teamwork Graph adapter | IMPLEMENTED — UNVERIFIED (not wired) |
-| Marketplace listing | NOT STARTED |
+| Workstream                                                                        | Status                                                                                                   |
+| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (323 / 323 tests)                                                                       |
+| Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
+| Competitive benchmarks vs approach-class baselines + CI gate                      | VERIFIED LOCALLY (`npm run bench:compare`, `competitive-gate.test.ts`)                                   |
+| Flagsmith launch plan / apply                                                     | IMPLEMENTED — UNVERIFIED LIVE (read shape checked against a real response)                               |
+| Five detection types + language-aware normalizer                                  | VERIFIED LOCALLY (`detectors.test.ts`, `normalizer-language.test.ts`)                                    |
+| Cross-source evidence: parent epic, linked issues, Confluence pages               | VERIFIED LOCALLY (`cross-source-evidence.test.ts`, sandbox DOC-7 / EPIC-3)                               |
+| Benchmark: 260 scenarios, P 1.000, R 0.867, F1 0.929, FPR 0.000, CI gate          | VERIFIED LOCALLY (`npm run bench`)                                                                       |
+| Human approval loop, replay-proof execution, separation of duties                 | VERIFIED LOCALLY                                                                                         |
+| Independent post-execution read-back verification                                 | VERIFIED LOCALLY                                                                                         |
+| Digest-chained audit ledger                                                       | VERIFIED LOCALLY                                                                                         |
+| Documented queue ordering                                                         | VERIFIED LOCALLY (`queue-ordering.test.ts`)                                                              |
+| Forge manifest                                                                    | VERIFIED LOCALLY (`@forge/manifest` validate: 0 errors)                                                  |
+| Custom UI + sandbox + film                                                        | VERIFIED LOCALLY (build, Playwright, 0 page errors)                                                      |
+| Live demo data on a Jira site (9 issues, label `contextcourt-demo`)               | SEEDED; Confluence pages pending (Confluence not yet on the site)                                        |
+| Live Forge deployment                                                             | BLOCKED — EXTERNAL ACTION REQUIRED (Atlassian API token)                                                 |
+| Rovo agents (3) + actions (12) + MCP tools                                        | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
+| Teamwork Graph adapter                                                            | IMPLEMENTED — UNVERIFIED (not wired)                                                                     |
+| Marketplace listing                                                               | NOT STARTED                                                                                              |
 
 See `docs/` and `project-memory/` for the full verification trail.
 
@@ -377,8 +422,12 @@ npm run demo
 npm run validate:registers
 ```
 
+```bash
+npm run bench:compare
+```
+
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 248 / 248 tests including the benchmark gate, 6 / 6 deterministic demo
+gives 323 / 323 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---

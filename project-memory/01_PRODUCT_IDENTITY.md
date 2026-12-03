@@ -6,7 +6,7 @@ Back to [00_MASTER_CONTEXT](00_MASTER_CONTEXT.md).
 
 - **Product name:** ContextCourt (package name `contextcourt-ai`, Forge global page title "ContextCourt AI" — `manifest.yml:5`). [FACT]
 - **Tagline (UI):** "Evidence-driven decision intelligence for Jira" / "no evidence, no verdict" — `src/frontend/views/Home.tsx`, `src/frontend/film/Film.tsx`. [FACT]
-- **Hero copy:** "Your team decided. *We notice when reality disagrees.*" [FACT]
+- **Hero copy:** "Your team decided. _We notice when reality disagrees._" [FACT]
 - **Hackathon theme fit:** Codegeist 2026's theme is reported as "Build with context. Ship with confidence." (secondary sources; Devpost blocked automated fetch) — ContextCourt is literally about context drift. [INFERENCE, high]
 
 ## The problem

@@ -4,33 +4,36 @@ Back to [00](00_MASTER_CONTEXT.md).
 
 ## Truth table
 
-| Integration | In repo? | SDK / API | Auth | Scopes | Runs today? | Tested? |
-|---|---|---|---|---|---|---|
-| Forge app (Custom UI global page + issue panel) | yes | `manifest.yml`, `@forge/resolver`, `@forge/bridge` | Forge platform | — | **No — manifest invalid (11 errors)** | build only |
-| Jira REST v3 reads | yes | `@forge/api` top-level `requestJira` | **`provider:'none'`** (anonymous) — code comments wrongly say asUser | `read:jira-work`, `read:jira-user` | No | with fake fetcher |
-| Jira REST v3 writes (comment / issue) | yes | same | same (anonymous) | `write:jira-work` | No | with fake fetcher |
-| Forge KVS | yes | `@forge/kvs` | app | `storage:app` | cases/proposals: code correct; **audit: broken** | with thenable fake |
-| Rovo agent + 6 actions | yes | `rovo:agent`, `action` | `(payload, context)` | — | **No** (handler shape + key length) | logic only |
-| Rovo MCP (`rovo:mcp`) | yes | manifest | — | — | No (same functions) | no |
-| Rovo skills | yes | `skills/*/SKILL.md` | — | — | No (`allowed-tools` format) | no |
-| Teamwork Graph | adapter only | intended `api.asUser().requestTeamworkGraph` | user | not declared | **Not wired** | adapter w/ fake |
-| Confluence | no (type only) | — | — | — | — | — |
-| Bitbucket, JSM, webhooks/triggers, OAuth 2.0 3LO, Atlaskit/UI Kit | no | — | — | — | — | — |
-| Marketplace packaging | no | — | — | — | — | — |
+| Integration                                                       | In repo?       | SDK / API                                          | Auth                                                                 | Scopes                             | Runs today?                                      | Tested?            |
+| ----------------------------------------------------------------- | -------------- | -------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------ | ------------------ |
+| Forge app (Custom UI global page + issue panel)                   | yes            | `manifest.yml`, `@forge/resolver`, `@forge/bridge` | Forge platform                                                       | —                                  | **No — manifest invalid (11 errors)**            | build only         |
+| Jira REST v3 reads                                                | yes            | `@forge/api` top-level `requestJira`               | **`provider:'none'`** (anonymous) — code comments wrongly say asUser | `read:jira-work`, `read:jira-user` | No                                               | with fake fetcher  |
+| Jira REST v3 writes (comment / issue)                             | yes            | same                                               | same (anonymous)                                                     | `write:jira-work`                  | No                                               | with fake fetcher  |
+| Forge KVS                                                         | yes            | `@forge/kvs`                                       | app                                                                  | `storage:app`                      | cases/proposals: code correct; **audit: broken** | with thenable fake |
+| Rovo agent + 6 actions                                            | yes            | `rovo:agent`, `action`                             | `(payload, context)`                                                 | —                                  | **No** (handler shape + key length)              | logic only         |
+| Rovo MCP (`rovo:mcp`)                                             | yes            | manifest                                           | —                                                                    | —                                  | No (same functions)                              | no                 |
+| Rovo skills                                                       | yes            | `skills/*/SKILL.md`                                | —                                                                    | —                                  | No (`allowed-tools` format)                      | no                 |
+| Teamwork Graph                                                    | adapter only   | intended `api.asUser().requestTeamworkGraph`       | user                                                                 | not declared                       | **Not wired**                                    | adapter w/ fake    |
+| Confluence                                                        | no (type only) | —                                                  | —                                                                    | —                                  | —                                                | —                  |
+| Bitbucket, JSM, webhooks/triggers, OAuth 2.0 3LO, Atlaskit/UI Kit | no             | —                                                  | —                                                                    | —                                  | —                                                | —                  |
+| Marketplace packaging                                             | no             | —                                                  | —                                                                    | —                                  | —                                                | —                  |
 
 ## Confirmed blockers (with evidence)
 
 ### B-05 Manifest fails Forge validation [FACT]
+
 Command (mirrors `forge lint`): see [00 §5](00_MASTER_CONTEXT.md). Output:
+
 1. `The function key exceeds 23 characters: 'agent-prepare-remediation'` and `'agent-get-approval-status'`.
 2. 7× `function handler property 'src/…' cannot find associated file` — Forge resolves handlers **relative to `src/`**; must be `resolvers/index.handler`, `rovo/index.getCaseHandler`, ….
 3. 2× `Skill … frontmatter field 'allowed-tools' does not match manifest dependencies.tools` — the value must be **space-delimited** (`skills/*/SKILL.md` line 4 uses a comma).
-Verified fix: a scratch copy with (handler prefix removed, keys shortened to ≤23
-chars, space-delimited `allowed-tools`) validates with **0 errors** and 1 warning
-("SKILL.md should document how it uses each tool").
-`docs/ENGINEERING_COMPLETION_REPORT.md:264` ("ET-317 Forge lint guidance — app-id note only") is **wrong**.
+   Verified fix: a scratch copy with (handler prefix removed, keys shortened to ≤23
+   chars, space-delimited `allowed-tools`) validates with **0 errors** and 1 warning
+   ("SKILL.md should document how it uses each tool").
+   `docs/ENGINEERING_COMPLETION_REPORT.md:264` ("ET-317 Forge lint guidance — app-id note only") is **wrong**.
 
 ### B-02 Anonymous Jira requests [FACT for SDK behaviour; runtime INFERENCE high]
+
 `src/resolvers/index.ts:9` imports top-level `requestJira`;
 `node_modules/@forge/api/out/api/fetch.js:193` defines it as
 `__fetchProduct({ provider: 'none', remote: 'jira' })`, while `asUser()` uses
@@ -41,6 +44,7 @@ decide explicitly whether writes run asUser (approver identity in Jira history;
 recommended) or asApp.
 
 ### B-03 Rovo handler argument shape [FACT from official docs]
+
 Docs (developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/):
 handler is `fn(payload, context)`; action **inputs are top-level keys of
 `payload`**; `payload.context` holds `cloudId`, `moduleKey`, and `jira.{issueKey,
@@ -50,6 +54,7 @@ Current code: `investigateIssueHandler = async (req) => investigateIssue({ paylo
 and `tenantContext` reads `context.context.cloudId` → always `UNAUTHENTICATED`.
 
 ### B-01 Audit store query (affects every write path) — see [11](11_KNOWN_BUGS_AND_LIMITATIONS.md).
+
 ### B-04 Live Execute never enabled — see [11](11_KNOWN_BUGS_AND_LIMITATIONS.md).
 
 ## Atlassian-native value proposition (recommendation)
