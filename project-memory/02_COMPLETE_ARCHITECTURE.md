@@ -31,13 +31,13 @@ A single **Forge app** (modular monolith) on the Atlassian-hosted runtime
 
 ## Layers and rules
 
-| Layer        | Files                                                                          | Rule                                                                                                              |
-| ------------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| Core domain  | `src/core/*.ts`, `src/audit/auditLog.ts`, `src/security/injection.ts`          | Pure TS, no Forge imports, deterministic, injected clocks/fetchers. Shared by backend, sandbox, benchmarks, demo. |
-| Adapters     | `src/integrations/{jira,evidence,adf,teamworkGraph}.ts`                        | Transport injected as `JiraFetcher` / `GraphFetcher`; never call Forge directly.                                  |
-| Storage      | `src/storage/{case,proposal,audit}Store.ts`                                    | Structural `KvsLike` interfaces; tenant (cloudId) prefix on every key.                                            |
-| Entry points | `src/resolvers/index.ts` (Custom UI), `src/rovo/{index,actions}.ts` (Rovo/MCP) | zod validation → tenant context → core → store → audit.                                                           |
-| Frontend     | `src/frontend/**`                                                              | React 18 + Vite; `bridge.ts` lazily imports `@forge/bridge`; `sandbox/` provides a full in-browser backend.       |
+| Layer | Files | Rule |
+|---|---|---|
+| Core domain | `src/core/*.ts`, `src/audit/auditLog.ts`, `src/security/injection.ts` | Pure TS, no Forge imports, deterministic, injected clocks/fetchers. Shared by backend, sandbox, benchmarks, demo. |
+| Adapters | `src/integrations/{jira,evidence,adf,teamworkGraph}.ts` | Transport injected as `JiraFetcher` / `GraphFetcher`; never call Forge directly. |
+| Storage | `src/storage/{case,proposal,audit}Store.ts` | Structural `KvsLike` interfaces; tenant (cloudId) prefix on every key. |
+| Entry points | `src/resolvers/index.ts` (Custom UI), `src/rovo/{index,actions}.ts` (Rovo/MCP) | zod validation → tenant context → core → store → audit. |
+| Frontend | `src/frontend/**` | React 18 + Vite; `bridge.ts` lazily imports `@forge/bridge`; `sandbox/` provides a full in-browser backend. |
 
 ## Startup sequences
 
