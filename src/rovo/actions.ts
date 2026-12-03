@@ -30,6 +30,7 @@ import { recordAuditEvent, type AuditSink } from '../audit/auditLog';
 import { digestPayload } from '../core/digest';
 import type { RemediationProposal } from '../core/types';
 import type { ProposalDraft } from '../core/remediation';
+import { labsCore } from '../resolvers/labs';
 
 // ---------------------------------------------------------------------------
 // Shared plumbing
@@ -310,6 +311,132 @@ export async function getDecisionTrace({ payload, context }: { payload: unknown;
   });
 }
 
+// ---------------------------------------------------------------------------
+// Decision Labs actions (Experiment Analyst, Continuity Steward)
+// ---------------------------------------------------------------------------
+
+const labs = () => labsCore(kvs as unknown as Parameters<typeof labsCore>[0]);
+
+/**
+ * contextcourt-design-experiment — DRAFT ONLY. Creates an experiment awaiting
+ * a second person's launch approval, authored by the invoking user. An agent
+ * can never approve a launch, record observations or declare a winner.
+ */
+export async function designExperimentAction({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  const p = (payload ?? {}) as Record<string, unknown>;
+  const lift = Number(p.relativeMde ?? 0.1);
+  const contract = {
+    flagKey: String(p.flagKey ?? ''),
+    subject: String(p.subject ?? ''),
+    hypothesis: String(p.hypothesis ?? ''),
+    primaryMetric: String(p.primaryMetric ?? ''),
+    variants: [
+      { key: String(p.controlKey ?? 'A'), description: 'control', allocation: 0.5 },
+      { key: String(p.treatmentKey ?? 'B'), description: 'treatment', allocation: 0.5 },
+    ],
+    guardrails: [],
+    alpha: 0.05,
+    power: 0.8,
+    baselineRate: Number(p.baselineRate ?? 0.1),
+    relativeMde: lift,
+  };
+  const out = (await labs().designExperiment(tenant.tenantId, tenant.userId, {
+    contract,
+    linkedIssueKey: typeof p.issueKey === 'string' ? p.issueKey : null,
+  })) as {
+    status: string;
+    experiment?: { id: string; state: string; plannedSamplePerArm: number; fixedSamplePerArm: number };
+    error?: string;
+  };
+  if (out.status !== 'OK' || !out.experiment) return out;
+  return {
+    status: 'OK',
+    experimentId: out.experiment.id,
+    state: out.experiment.state,
+    plannedSamplePerArm: out.experiment.plannedSamplePerArm,
+    fixedSamplePerArm: out.experiment.fixedSamplePerArm,
+    note: 'Drafted. A second person must approve the launch in ContextCourt → Experiments; the agent cannot.',
+  };
+}
+
+/** contextcourt-get-experiment-readout — by experiment id or flag key. */
+export async function getExperimentReadoutAction({
+  payload,
+  context,
+}: {
+  payload: unknown;
+  context: unknown;
+}) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  const ref = String((payload as { experiment?: unknown })?.experiment ?? '').trim();
+  const core = labs();
+  const list = (await core.svc.list(tenant.tenantId)).filter(
+    (e) => e.id === ref || e.contract.flagKey === ref,
+  );
+  if (list.length === 0) return { status: 'NOT_FOUND', error: `no experiment "${ref}"` };
+  const r = (await core.readout(tenant.tenantId, { experimentId: list[0]!.id })) as {
+    status: string;
+    readout?: unknown;
+    experiment?: { id: string; state: string; contract: unknown; decision: unknown };
+    observations?: { source: string; recordedAt: string } | null;
+  };
+  if (r.status !== 'OK') return r;
+  return {
+    status: 'OK',
+    experiment: {
+      id: r.experiment!.id,
+      state: r.experiment!.state,
+      contract: r.experiment!.contract,
+      decision: r.experiment!.decision,
+    },
+    readout: r.readout,
+    dataSource: r.observations
+      ? `${r.observations.source} at ${r.observations.recordedAt}`
+      : 'no observations recorded',
+  };
+}
+
+/** contextcourt-get-continuity-radar — optionally narrowed to subjects read from one issue. */
+export async function getContinuityRadarAction({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  const issueKey = (payload as { issueKey?: unknown })?.issueKey;
+  const { radar } = (await labs().radar(tenant.tenantId)) as {
+    radar: Awaited<ReturnType<ReturnType<typeof labs>['svc']['radar']>>;
+  };
+  const subjects =
+    typeof issueKey === 'string' && issueKeySchema.safeParse(issueKey).success
+      ? radar.subjects.filter((s) => s.sources.includes(issueKey))
+      : radar.subjects;
+  return {
+    status: 'OK',
+    purpose: radar.purpose,
+    truckFactor: radar.truckFactor,
+    summary: radar.summary,
+    issuesRead: radar.issuesRead,
+    subjects: subjects.slice(0, 25).map((s) => ({
+      subject: s.subject,
+      busFactor: s.busFactor,
+      risk: s.risk,
+      documented: s.documented,
+      knowers: s.knowers.map((k) => k.person),
+      sources: s.sources,
+    })),
+  };
+}
+
+/** contextcourt-simulate-handover — what is orphaned if this person hands over today. */
+export async function simulateHandoverAction({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return labs().handover(tenant.tenantId, tenant.userId, {
+    person: (payload as { person?: unknown })?.person,
+  });
+}
+
 export const rovoActionHandlers = {
   'contextcourt-get-case': getCase,
   'contextcourt-investigate-issue': investigateIssue,
@@ -319,4 +446,8 @@ export const rovoActionHandlers = {
   'contextcourt-get-approval-status': getApprovalStatus,
   'contextcourt-search-memory': searchMemoryAction,
   'contextcourt-get-decision-trace': getDecisionTrace,
+  'contextcourt-design-experiment': designExperimentAction,
+  'contextcourt-get-experiment-readout': getExperimentReadoutAction,
+  'contextcourt-get-continuity-radar': getContinuityRadarAction,
+  'contextcourt-simulate-handover': simulateHandoverAction,
 };

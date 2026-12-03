@@ -14,31 +14,17 @@ official docs · **[INFERENCE]** evidence-based but not directly confirmed ·
 
 ContextCourt is an "evidence court" for Jira. It reads the text attached to a
 Jira issue (description + comments), turns sentences into normalized
-propositions (e.g. *approval required for high-value transfers* = true / false),
+propositions (e.g. _approval required for high-value transfers_ = true / false),
 detects pairs of claims that cannot both hold, cites both sides by evidence id,
 lets a human prepare **one** remediation (comment or new issue), requires a
 **second** human to approve it, executes exactly the approved payload once, reads
 the result back from Jira to prove it landed, and writes every step into a
 digest-chained audit ledger. Invariant: **no evidence → no verified
-contradiction**; verification steps may only *downgrade* a verdict.
+contradiction**; verification steps may only _downgrade_ a verdict.
 
 ## 2. State in one table (2026-12-03, after commit `53f295b`)
 
-| Area | Status | Evidence |
-|---|---|---|
-| Contradiction engine (5 detection types + "stay quiet") | IMPLEMENTED, tested | `src/core/contradiction.ts`, `src/core/normalizer.ts`; 272/272 tests pass; bench P=1.000 R=0.867 F1=0.929 FPR=0 (synthetic, author-generated) |
-| Cross-source evidence (parent + linked issues, Confluence pages) | IMPLEMENTED, tested, **not yet run live** | `src/integrations/{context,confluence}.ts`; `tests/integration/cross-source-evidence.test.ts`; sandbox DOC-7 / EPIC-3 |
-| Approval / execution / verification / audit **logic** | IMPLEMENTED, unit-tested | `src/core/{approval,execution,verification}.ts`, `src/audit/auditLog.ts` |
-| Standalone browser sandbox + landing page + film | IMPLEMENTED, browser-verified | `src/frontend/**`, Playwright runs 2026-12-03, no console errors |
-| Forge manifest | VALID (0 errors) | `tests/contract/forge-contract.test.ts` runs `@forge/manifest` validate |
-| Live audit ledger (KVS) | FIXED (B-01) | `.getMany()`; contract test uses the real `KvsQueryBuilder` |
-| Rovo actions (6) | FIXED (B-03); accountId path still unconfirmed live | `src/rovo/index.ts` `normalizeRovoInvocation` |
-| Live Jira / Confluence calls | FIXED (B-02): `api.asUser()` | `src/resolvers/index.ts` |
-| Live Execute button | FIXED (B-04) | `listProposalsCore` |
-| Health | Jira + Confluence probed as user; Rovo/MCP `declared` | `healthCore` |
-| Teamwork Graph | Adapter only, NOT WIRED | `src/integrations/teamworkGraph.ts` |
-| Atlassian site `ruphexstores.atlassian.net` | Connected via MCP; **0 Jira projects, Confluence not activated** | `listJiraProjects` → 0; Confluence search → 404 |
-| Never deployed to a real Atlassian site | FACT | needs Forge credentials |
+
 
 **Bottom line:** the Forge path is now valid and contract-tested. What remains
 is live: the site needs a Jira space (key `CC`) and Confluence, then
@@ -47,18 +33,18 @@ is live: the site needs a Jira space (key `CC`) and Confluence, then
 
 ## 3. Where to go next
 
-| Need | Read |
-|---|---|
-| Today's task list + exact next step | [15_ACTIVE_TASKS.md](15_ACTIVE_TASKS.md) |
-| What must never break | [17_DO_NOT_BREAK.md](17_DO_NOT_BREAK.md) |
-| Architecture + request lifecycles | [02](02_COMPLETE_ARCHITECTURE.md), [06](06_API_AND_DATA_FLOW.md) |
-| Every feature + status | [04_FEATURE_REGISTRY.md](04_FEATURE_REGISTRY.md) |
-| File-by-file map | [05_SOURCE_CODE_MAP.md](05_SOURCE_CODE_MAP.md) |
-| Forge/Jira/Rovo truth + how to connect the user's site | [07_ATLASSIAN_INTEGRATIONS.md](07_ATLASSIAN_INTEGRATIONS.md) |
-| Bugs & audit findings | [09](09_SECURITY_AND_CODE_QUALITY.md), [11](11_KNOWN_BUGS_AND_LIMITATIONS.md) |
-| Codegeist rules / deadline (2026-12-22) | [13_CODEGEIST_REQUIREMENTS.md](13_CODEGEIST_REQUIREMENTS.md) |
-| Roadmap incl. the requested A/B-testing capability | [14_PRODUCT_ROADMAP.md](14_PRODUCT_ROADMAP.md) |
-| Unverified claims | [18_UNVERIFIED_ASSUMPTIONS.md](18_UNVERIFIED_ASSUMPTIONS.md) |
+| Need                                                   | Read                                                                          |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| Today's task list + exact next step                    | [15_ACTIVE_TASKS.md](15_ACTIVE_TASKS.md)                                      |
+| What must never break                                  | [17_DO_NOT_BREAK.md](17_DO_NOT_BREAK.md)                                      |
+| Architecture + request lifecycles                      | [02](02_COMPLETE_ARCHITECTURE.md), [06](06_API_AND_DATA_FLOW.md)              |
+| Every feature + status                                 | [04_FEATURE_REGISTRY.md](04_FEATURE_REGISTRY.md)                              |
+| File-by-file map                                       | [05_SOURCE_CODE_MAP.md](05_SOURCE_CODE_MAP.md)                                |
+| Forge/Jira/Rovo truth + how to connect the user's site | [07_ATLASSIAN_INTEGRATIONS.md](07_ATLASSIAN_INTEGRATIONS.md)                  |
+| Bugs & audit findings                                  | [09](09_SECURITY_AND_CODE_QUALITY.md), [11](11_KNOWN_BUGS_AND_LIMITATIONS.md) |
+| Codegeist rules / deadline (2026-12-22)                | [13_CODEGEIST_REQUIREMENTS.md](13_CODEGEIST_REQUIREMENTS.md)                  |
+| Roadmap incl. the requested A/B-testing capability     | [14_PRODUCT_ROADMAP.md](14_PRODUCT_ROADMAP.md)                                |
+| Unverified claims                                      | [18_UNVERIFIED_ASSUMPTIONS.md](18_UNVERIFIED_ASSUMPTIONS.md)                  |
 
 ## 4. Session protocol (mandatory)
 
@@ -71,7 +57,7 @@ no static `@forge/bridge` import in the frontend (test-enforced); no rewrites
 without a reason; run the affected tests.
 
 **After coding:** append to [16_DEVELOPMENT_SESSION_LOG.md](16_DEVELOPMENT_SESSION_LOG.md)
-(files changed, commands run *with real results*, decisions); update statuses in
+(files changed, commands run _with real results_, decisions); update statuses in
 [04](04_FEATURE_REGISTRY.md) and [15](15_ACTIVE_TASKS.md); record new bugs in
 [11](11_KNOWN_BUGS_AND_LIMITATIONS.md); write the exact next step.
 

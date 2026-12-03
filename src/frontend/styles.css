@@ -1921,6 +1921,5 @@ tr:last-child td {
     transform: none;
   }
 }
-.trace-steps li.k-drift::before {
-  background: var(--gold);
+
 }

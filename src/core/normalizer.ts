@@ -27,6 +27,9 @@ export function resetPropositionIds(): void {
   propositionCounter = 0;
 }
 
+/** Every "… variant" attribute is one canonical attribute: which variant ships. */
+const VARIANT_ATTR = /\bvariant$/i;
+
 /** Subject used when a claim does not name what it is about. */
 export const UNSPECIFIED_SUBJECT = 'unspecified-subject';
 
@@ -73,7 +76,15 @@ const PATTERNS: Pattern[] = [
   // --- Single-valued attributes ("the approval threshold for X is $10,000") ---
   {
     predicate: 'value',
-    re: /\b(?<attr>approval\s+threshold|approval\s+limit|spending\s+limit|threshold|limit|retention\s+period|deadline|due\s+date|target\s+date|release\s+date|sla)\s+(?:for|of)\s+(?<subj>[^;:]+?)\s+(?:is|will\s+be|=)\s+(?<val>[^;]+?)\s*$/i,
+    re: /\b(?<attr>approval\s+threshold|approval\s+limit|spending\s+limit|threshold|limit|retention\s+period|deadline|due\s+date|target\s+date|release\s+date|sla|(?:winning|rollout|default|shipped|chosen|selected)\s+variant)\s+(?:for|of)\s+(?<subj>[^;:]+?)\s+(?:is|will\s+be|=)\s+(?<val>[^;]+?)\s*$/i,
+  },
+  // Experiment decisions in action form: "we are shipping variant A of the
+  // checkout button". Same canonical attribute as "the winning variant for X
+  // is B" (see VARIANT_ATTR), so shipping the loser is a value conflict.
+  {
+    predicate: 'value:variant',
+    re: /\b(?:ship(?:s|ping)?|roll(?:s|ing)?\s+out|launch(?:es|ing)?|go(?:es|ing)?\s+with|keep(?:s|ing)?)\s+variant\s+(?<val>[a-z0-9_-]{1,24})\s+(?:of|for)\s+(?<subj>[^;:]+?)\s*$/i,
+    affirmative: true,
   },
 
   // --- Ownership ---
@@ -411,7 +422,9 @@ export function normalizeEvidence(evidence: EvidenceRecord): Proposition[] {
 
       const predicate =
         p.predicate === 'value' && groups.attr
-          ? `value:${groups.attr.toLowerCase().replace(/\s+/g, '-')}`
+          ? VARIANT_ATTR.test(groups.attr)
+            ? 'value:variant'
+            : `value:${groups.attr.toLowerCase().replace(/\s+/g, '-')}`
           : p.predicate;
       const object = groups.val !== undefined ? normalizeValue(groups.val) : (p.polarity ?? 'true');
 

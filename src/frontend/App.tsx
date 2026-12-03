@@ -7,7 +7,7 @@ import { CaseDetail } from './views/CaseDetail';
 import { ReviewQueue } from './views/ReviewQueue';
 import { AuditLedger } from './views/AuditLedger';
 import { Integrations } from './views/Integrations';
-import { Memory } from './views/Memory';
+
 import { Film } from './film/Film';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
@@ -20,7 +20,7 @@ const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
   { id: 'cases', label: 'Cases' },
   { id: 'review', label: 'Review' },
-  { id: 'memory', label: 'Memory' },
+
   { id: 'audit', label: 'Audit' },
   { id: 'integrations', label: 'Integrations' },
 ];
@@ -144,7 +144,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}
         {active === 'cases' && <Cases onOpen={openCase} />}
         {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
-        {active === 'memory' && <Memory />}
+
         {active === 'audit' && <AuditLedger />}
         {active === 'integrations' && <Integrations health={health} />}
         {active === 'case-detail' && <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} />}
