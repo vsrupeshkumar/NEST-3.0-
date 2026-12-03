@@ -20,4 +20,4 @@ If you must change one, record the decision in [10](10_GIT_HISTORY_AND_DECISIONS
 | 13 | Sandbox separation of duties stays visible (`SANDBOX_PERSONAS`: drafter ≠ viewer). | `sandbox-engine.test.ts` (viewerIsActor false, viewerIsApprover true) |
 | 14 | Resolver inputs are zod-validated; issue keys regex-validated before route building. | `resolvers/index.ts` schemas |
 | 15 | Statuses in docs are truthful: never claim live/verified without executing it. | process rule ([00 §4](00_MASTER_CONTEXT.md)) |
-| 16 | System fonts only; no external assets in Custom UI (Forge CSP, no egress). | `styles.css`, `film/*` |
+| 16 | No external assets in Custom UI (Forge CSP, no egress): fonts and 3D renders are bundled locally; no CDN URLs. | `styles.css`, `art.tsx`, `assets/3d/`, `film/*` |

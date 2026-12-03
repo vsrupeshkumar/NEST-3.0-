@@ -1,8 +1,10 @@
 /**
  * "The film" — a self-playing product demo told in kinetic scenes.
  *
- * Everything is drawn with HTML/CSS/SVG (no video file, no external assets),
- * so it runs inside the Forge iframe as well as the standalone preview. One
+ * Told in the language of a product film: big light type on a teal-to-sky
+ * field, a phone running the product, and 3D objects (coin, scale, seal,
+ * lock) rendered offline and bundled locally. No video file and no external
+ * assets, so it runs inside the Forge iframe as well as the standalone preview. One
  * requestAnimationFrame clock drives auto-advance AND the progress bar, and
  * pausing also pauses every CSS animation, so the three never drift apart.
  *
@@ -12,6 +14,7 @@
  */
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { BrandMark } from '../components/Masthead';
+import { Art, type ArtName } from '../art';
 import './film.css';
 
 type Theme = 'verdigris' | 'docket';
@@ -29,94 +32,14 @@ interface Scene {
 const d = (ms: number): CSSProperties => ({ ['--d' as string]: `${ms}ms` });
 
 // ---------------------------------------------------------------------------
-// Illustrations (pure SVG)
+// Objects: 3D renders (see src/frontend/art.tsx)
 // ---------------------------------------------------------------------------
 
-function starburst(points = 14, outer = 24, inner = 21.2): string {
-  const parts: string[] = [];
-  for (let i = 0; i < points * 2; i++) {
-    const r = i % 2 === 0 ? outer : inner;
-    const a = (Math.PI * i) / points - Math.PI / 2;
-    parts.push(`${(25 + r * Math.cos(a)).toFixed(2)},${(25 + r * Math.sin(a)).toFixed(2)}`);
-  }
-  return parts.join(' ');
-}
-const SEAL_POINTS = starburst();
-
-function Seal({ tone, children }: { tone: 'green' | 'red' | 'gold'; children: ReactNode }) {
+function Obj({ name, className = '', style }: { name: ArtName; className?: string; style?: CSSProperties }) {
   return (
-    <svg className={`seal seal-${tone}`} viewBox="0 0 50 50" aria-hidden="true">
-      <polygon points={SEAL_POINTS} />
-      {children}
-    </svg>
-  );
-}
-const Check = () => <path d="M16 25.5l6 6 12-13" className="seal-glyph" />;
-const Bang = () => (
-  <>
-    <path d="M25 15v13" className="seal-glyph" />
-    <circle cx="25" cy="34.5" r="2.2" fill="#fff" />
-  </>
-);
-
-/** A gold "coin" carrying the scale — the film's recurring object. */
-function ScaleCoin() {
-  return (
-    <svg className="coin" viewBox="0 0 64 64" aria-hidden="true">
-      <defs>
-        <radialGradient id="coin-g" cx="35%" cy="30%" r="75%">
-          <stop offset="0" stopColor="#fff3b8" />
-          <stop offset="0.45" stopColor="#f6c53a" />
-          <stop offset="1" stopColor="#c98a06" />
-        </radialGradient>
-      </defs>
-      <circle cx="32" cy="32" r="29" fill="url(#coin-g)" />
-      <circle cx="32" cy="32" r="23.5" fill="none" stroke="#fff6cf" strokeOpacity="0.7" strokeWidth="1.5" />
-      <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M32 18v26M24 44h16M20 24h24M20 24l-4.5 10h9zM44 24l-4.5 10h9z" />
-      </g>
-    </svg>
-  );
-}
-
-/** The balance that tilts while a conflict exists and levels once it is fixed. */
-function Balance() {
-  return (
-    <svg className="balance" viewBox="0 0 260 150" aria-hidden="true">
-      <g className="balance-beam">
-        <line x1="40" y1="40" x2="220" y2="40" />
-        <circle cx="130" cy="40" r="6" />
-        <g className="pan pan-l">
-          <path d="M40 40 L18 92 M40 40 L62 92" />
-          <path d="M8 92 H72 Q70 112 40 112 Q10 112 8 92Z" className="pan-dish" />
-          <text x="40" y="128">
-            policy
-          </text>
-        </g>
-        <g className="pan pan-r">
-          <path d="M220 40 L198 92 M220 40 L242 92" />
-          <path d="M188 92 H252 Q250 112 220 112 Q190 112 188 92Z" className="pan-dish" />
-          <text x="220" y="128">
-            practice
-          </text>
-        </g>
-      </g>
-      <line x1="130" y1="40" x2="130" y2="132" />
-      <rect x="100" y="132" width="60" height="10" rx="5" className="pan-dish" />
-    </svg>
-  );
-}
-
-function ChainIcon() {
-  return (
-    <svg className="glyph-tile" viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="2" y="2" width="60" height="60" rx="16" className="tile" />
-      <g fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round">
-        <path d="M27 37l10-10" />
-        <path d="M24 30l-4 4a7 7 0 0 0 10 10l4-4" />
-        <path d="M40 34l4-4a7 7 0 0 0-10-10l-4 4" />
-      </g>
-    </svg>
+    <span className={`obj obj-${name} ${className}`} style={style}>
+      <Art name={name} />
+    </span>
   );
 }
 
@@ -124,16 +47,30 @@ function ChainIcon() {
 // Product mock (a Jira issue panel running ContextCourt)
 // ---------------------------------------------------------------------------
 
-function Device({ children, className = '' }: { children: ReactNode; className?: string }) {
+function Device({
+  children,
+  className = '',
+  title = 'PAY-142',
+}: {
+  children: ReactNode;
+  className?: string;
+  title?: string;
+}) {
   return (
     <div className={`device ${className}`}>
-      <div className="device-bar">
-        <i />
-        <i />
-        <i />
-        <span>jira · PAY-142 · ContextCourt</span>
+      <div className="device-screen">
+        <div className="device-bar">
+          <span className="device-time">9:41</span>
+          <i className="island" />
+          <span className="device-sig" />
+        </div>
+        <div className="device-nav">
+          <span>‹ Jira</span>
+          <b>{title}</b>
+          <span className="cc-dot" />
+        </div>
+        <div className="device-body">{children}</div>
       </div>
-      <div className="device-body">{children}</div>
     </div>
   );
 }
@@ -185,17 +122,15 @@ const SCENES: Scene[] = [
     id: 'hook',
     theme: 'verdigris',
     duration: 4200,
-    caption: 'Your team already decided.',
+    caption: 'Your team decided.',
     render: () => (
       <div className="kinetic">
         <span className="w" style={d(0)}>
           Your
         </span>
-        <span className="coin-slot" style={d(500)}>
-          <ScaleCoin />
-        </span>
-        <span className="w" style={d(1000)}>
-          team decided.
+        <Obj name="coin" className="coin-slot spin-in" style={d(450)} />
+        <span className="w" style={d(950)}>
+          team <em>decided.</em>
         </span>
       </div>
     ),
@@ -204,15 +139,17 @@ const SCENES: Scene[] = [
     id: 'drift',
     theme: 'verdigris',
     duration: 5600,
-    caption: 'Then reality drifted: the policy requires approval, a comment says it does not.',
+    caption: 'Then the work drifted: the policy requires approval, a comment says it does not.',
     render: () => (
       <>
         <h2 className="headline top-left w" style={d(0)}>
-          Then reality drifted.
+          Then the work
+          <br />
+          <em>drifted.</em>
         </h2>
-        <Device className="rise-in tilt-l">
+        <Device className="rise-in">
           <div className="issue-title">High-value transfer to vendor</div>
-          <div className="issue-meta">PAY-142 · In progress</div>
+          <div className="issue-meta">In progress · Payments</div>
           <div className="issue-label">Description</div>
           <p className="issue-text">
             <mark className="hl" style={d(1500)}>
@@ -233,9 +170,30 @@ const SCENES: Scene[] = [
           status="Live"
           value="2"
           foot="sources · description + comment"
-          style={{ ...d(2900), right: '10%', top: '20%' }}
+          style={{ ...d(2900), right: '9%', top: '24%' }}
         />
       </>
+    ),
+  },
+  {
+    id: 'cross',
+    theme: 'verdigris',
+    duration: 5200,
+    caption: 'Decided in Confluence. Undone in Jira. ContextCourt reads both, as you.',
+    render: () => (
+      <div className="split">
+        <span className="w" style={d(100)}>
+          Decided in
+          <br />
+          <em>Confluence.</em>
+        </span>
+        <Obj name="cards" className="pop big" style={d(500)} />
+        <span className="w right" style={d(1000)}>
+          Undone
+          <br />
+          in <em>Jira.</em>
+        </span>
+      </div>
     ),
   },
   {
@@ -251,13 +209,9 @@ const SCENES: Scene[] = [
           </span>
           <Device className="rise-in compact">
             <div className="verdict">
-              <div className="pop" style={d(500)}>
-                <Seal tone="red">
-                  <Bang />
-                </Seal>
-              </div>
+              <Obj name="coin" className="pop verdict-obj" style={d(500)} />
               <div className="verdict-kicker">Verified contradiction</div>
-              <div className="verdict-title">direct semantic contradiction</div>
+              <div className="verdict-title">Policy vs. comment</div>
               <dl className="kv">
                 <dt>Policy</dt>
                 <dd>ev_PAY-142</dd>
@@ -269,7 +223,9 @@ const SCENES: Scene[] = [
             </div>
           </Device>
           <span className="w right" style={d(900)}>
-            Both sides.
+            Both
+            <br />
+            <em>sides.</em>
           </span>
         </div>
         <Chips />
@@ -280,24 +236,22 @@ const SCENES: Scene[] = [
     id: 'propose',
     theme: 'docket',
     duration: 5600,
-    caption: 'It proposes one safe fix, scored low risk, and waits for a human.',
+    caption: 'It proposes one safe fix, scored low risk, and waits for a person.',
     render: () => (
       <>
         <h2 className="headline top-left w" style={d(0)}>
           Propose one
           <br />
-          safe fix.
+          <em>safe fix.</em>
         </h2>
-        <div className="balance-slot fade-in" style={d(400)}>
-          <Balance />
-        </div>
+        <Obj name="balanced" className="balance-slot fade-in" style={d(400)} />
         <FloatCard
           label="Risk"
           status="Low"
           value="18%"
           bar={18}
           foot="1 target · 1 operation · digest-bound"
-          style={{ ...d(1300), left: '37%', top: '44%' }}
+          style={{ ...d(1300), left: '30%', top: '58%' }}
         />
         <Device className="rise-in right-side">
           <div className="issue-label">Proposal · awaiting review</div>
@@ -324,21 +278,17 @@ const SCENES: Scene[] = [
     id: 'approved',
     theme: 'docket',
     duration: 5000,
-    caption: 'Approved by a human, executed exactly, verified by read-back. No agent acts alone.',
+    caption: 'Approved by a person, executed exactly, verified by read-back. No agent acts alone.',
     render: () => (
       <div className="split split-left">
         <Device className="rise-in compact">
           <div className="verdict">
-            <div className="pop" style={d(400)}>
-              <Seal tone="green">
-                <Check />
-              </Seal>
-            </div>
-            <div className="verdict-kicker">Executed after approval</div>
+            <Obj name="seal" className="pop verdict-obj small" style={d(400)} />
+            <div className="verdict-kicker ok">Executed after approval</div>
             <div className="verdict-title count">+1 comment on PAY-142</div>
             <dl className="kv">
               <dt>Approved by</dt>
-              <dd>a human reviewer</dd>
+              <dd>a second person</dd>
               <dt>Read-back</dt>
               <dd className="ok">Verified</dd>
             </dl>
@@ -347,60 +297,53 @@ const SCENES: Scene[] = [
         <span className="w right" style={d(800)}>
           No agent
           <br />
-          acts alone.
+          <em>acts alone.</em>
         </span>
+        <Obj name="lock" className="pop lock-float" style={d(1300)} />
       </div>
     ),
   },
   {
     id: 'verify',
     theme: 'docket',
-    duration: 2500,
+    duration: 2600,
     caption: 'Verify it.',
     render: () => (
       <div className="kinetic">
         <span className="w" style={d(0)}>
           Verify it.
         </span>
-        <span className="pop inline-glyph" style={d(350)}>
-          <Seal tone="green">
-            <Check />
-          </Seal>
-        </span>
+        <Obj name="seal" className="pop inline-glyph" style={d(350)} />
       </div>
     ),
   },
   {
     id: 'chain',
     theme: 'docket',
-    duration: 2700,
-    caption: 'Chain every step in a tamper-evident audit ledger.',
+    duration: 2800,
+    caption: 'Seal every step in a tamper-evident audit ledger.',
     render: () => (
       <div className="kinetic">
         <span className="w" style={d(0)}>
-          Chain every step.
+          Seal every <em>step.</em>
         </span>
-        <span className="pop inline-glyph" style={d(350)}>
-          <ChainIcon />
-        </span>
+        <Obj name="lock" className="pop inline-glyph" style={d(350)} />
       </div>
     ),
   },
   {
     id: 'outro',
-    theme: 'docket',
-    duration: 5200,
+    theme: 'verdigris',
+    duration: 5600,
     caption: 'ContextCourt. Evidence-driven decision intelligence for Jira.',
     render: () => (
       <div className="outro">
-        <div className="pop" style={d(0)}>
-          <BrandMark className="outro-mark" />
-        </div>
+        <Obj name="scale" className="pop outro-obj" style={d(0)} />
         <div className="outro-line w" style={d(700)}>
-          Evidence-driven decision intelligence for Jira.
+          <BrandMark className="outro-mark" /> ContextCourt
         </div>
         <div className="outro-sub w" style={d(1100)}>
-          contextcourt · no evidence, no verdict
+          Evidence-driven decision intelligence for Jira. <em>No evidence, no verdict.</em>
         </div>
       </div>
     ),

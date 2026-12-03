@@ -1,7 +1,8 @@
 /**
  * Home — the landing page of the standalone preview.
  *
- * Nothing on this page is a screenshot: the framed "stage" is the live
+ * Told like a product film: big light type on a teal-to-sky field, one 3D
+ * object per scene. Nothing on this page is a screenshot: the framed "stage" is the live
  * sandbox. Its counters read the in-memory stores, the quick-run box and
  * every detector card call the real engine, and the metrics are the measured
  * numbers from benchmarks/RESULTS.md.
@@ -9,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AnalysisView } from '../types';
 import { AnalysisResult } from './Overview';
+import { Art } from '../art';
 import {
   listSandboxProposals,
   runSandboxAnalysis,
@@ -124,39 +126,99 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
     }
   };
 
+  const rootRef = useReveal();
+
   return (
-    <div className="home">
+    <div className="home" ref={rootRef}>
       <section className="hero">
-        <div className="eyebrow">ContextCourt</div>
-        <h1>
-          Your team decided.
-          <br />
-          <em>
-            We notice when
+        <div>
+          <span className="hero-chip reveal">
+            <i aria-hidden="true" />
+            Evidence court for Jira and Confluence
+          </span>
+          <h1 className="reveal d1">
+            Your team <em>decided.</em>
             <br />
-            reality disagrees.
-          </em>
-        </h1>
-        <p className="hero-lede">
-          An evidence court for Jira. It finds where decisions, requirements and delivery contradict each
-          other, cites both sides, proposes one safe fix, acts only on a human’s approval, and then proves the
-          fix landed.
-        </p>
-        <div className="hero-actions">
-          <button className="button primary cta" onClick={props.onOpenApp}>
-            Open the courtroom
-          </button>
-          <button className="button ghost" onClick={props.onWatchFilm}>
-            <span aria-hidden="true">▶</span> Watch the film
-          </button>
-          <a className="text-link" href={REPO_URL} target="_blank" rel="noreferrer">
-            Code on GitHub
-          </a>
+            We notice
+            <br />
+            when it drifts.
+          </h1>
+          <p className="hero-lede reveal d2">
+            ContextCourt weighs what your team decided against what the work now says. It cites both sides,
+            proposes one safe fix, acts only after a person approves, then proves the fix landed.
+          </p>
+          <div className="hero-actions reveal d3">
+            <button className="button primary cta" onClick={props.onOpenApp}>
+              Open the courtroom
+            </button>
+            <button className="button ghost" onClick={props.onWatchFilm}>
+              <span aria-hidden="true">▶</span> Watch the film
+            </button>
+            <a className="text-link" href={REPO_URL} target="_blank" rel="noreferrer">
+              Code on GitHub
+            </a>
+          </div>
+          <div className="hero-note reveal d3">
+            No Atlassian account needed. The real engine runs in this tab.
+          </div>
         </div>
-        <div className="hero-note">no Atlassian account needed · the real engine runs in this tab</div>
+        <div className="hero-art reveal d2" aria-hidden="true">
+          <Art name="coin" />
+          <Art name="scale" />
+          <div className="glass-tag dark tag-verdict">
+            <div className="tag-head">
+              <span>Verdict</span>
+              <b>Verified</b>
+            </div>
+            <div className="tag-value">Contradiction</div>
+            <div className="tag-bar">
+              <i />
+            </div>
+            <div className="tag-foot">2 sources cited · high severity</div>
+          </div>
+          <div className="glass-tag tag-sources">
+            <div className="tag-head">
+              <span>Weighed</span>
+              <b>2 systems</b>
+            </div>
+            <div className="tag-foot" style={{ opacity: 1, fontSize: 13 }}>
+              Confluence decision page
+              <br />
+              Jira comment
+            </div>
+          </div>
+        </div>
       </section>
 
-      <div className="stage" ref={stageRef}>
+      <section className="scene-band">
+        <div>
+          <h2 className="reveal">
+            Decided in <em>Confluence.</em>
+            <br />
+            Undone in a <em>comment.</em>
+          </h2>
+          <p className="reveal d1">
+            The refund policy says finance approves anything over $500. Three weeks later a Jira comment says
+            it doesn’t. Nobody lied. The context just drifted. ContextCourt reads the issue, its parent epic,
+            its linked issues and the Confluence pages they point to, as you, with your permissions.
+          </p>
+        </div>
+        <div className="scene-visual reveal d1">
+          <Art name="cards" />
+          <div className="glass-tag">
+            <div className="tag-head">
+              <span>Evidence</span>
+              <b>Live</b>
+            </div>
+            <div className="tag-value">2</div>
+            <div className="tag-foot" style={{ opacity: 1 }}>
+              sources · page 98765 + comment
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="stage reveal" ref={stageRef}>
         <div className="stage-frame">
           <div className="stage-bar">
             <span className="dots" aria-hidden="true">
@@ -164,7 +226,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <i />
               <i />
             </span>
-            <span>contextcourt · sandbox session · in-memory, nothing calls live Jira</span>
+            <span>contextcourt · sandbox session · in memory, nothing calls live Jira</span>
           </div>
           <div className="stage-body">
             <div className="stat-strip" aria-label="Sandbox session counters">
@@ -184,7 +246,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             >
               <input
                 className="input"
-                placeholder="issue key, e.g. PAY-142"
+                placeholder="issue key, e.g. DOC-7"
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
                 aria-label="Jira issue key"
@@ -230,8 +292,8 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <span className="eyebrow">How to judge this in 90 seconds</span>
               <ol>
                 <li>
-                  <b>Weigh PAY-142.</b> A verified contradiction, with the policy and the comment that
-                  disagree cited by evidence id.
+                  <b>Weigh DOC-7.</b> A decision in Confluence against a comment in Jira, a verified
+                  contradiction with each side cited from its own system.
                 </li>
                 <li>
                   <b>Weigh PAY-150.</b> Two rules on different amount ranges, so it correctly finds no
@@ -247,18 +309,35 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
         </div>
       </div>
 
+      <section className="scene-band flip">
+        <div>
+          <h2 className="reveal">
+            It weighs.
+            <br />
+            <em>Both sides.</em>
+          </h2>
+          <p className="reveal d1">
+            A verdict needs evidence on each side and conditions that actually overlap. “Over $10,000” and
+            “under $1,000” are not a conflict, so ContextCourt stays quiet. No evidence, no verdict.
+          </p>
+        </div>
+        <div className="scene-visual reveal d1">
+          <Art name="balanced" />
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="detectors-h">
         <div className="section-head">
-          <h2 id="detectors-h">
-            Five kinds of drift, <em>and when to stay quiet</em>
+          <h2 id="detectors-h" className="reveal">
+            Seven kinds of drift. <em>And when to stay quiet.</em>
           </h2>
           <span className="eyebrow">click any card to run it</span>
         </div>
         <div className="detector-grid">
-          {DETECTORS.map((det) => (
+          {DETECTORS.map((det, i) => (
             <button
               key={det.key}
-              className="detector"
+              className={`detector reveal d${(i % 3) + 1}${/^cross/.test(det.type) ? ' cross' : ''}`}
               onClick={() => void run(det.key, true)}
               disabled={busy}
             >
@@ -269,23 +348,41 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <h3>{det.title}</h3>
               <span className="quote">{det.quote}</span>
               <p>{det.body}</p>
-              <span className="detector-run">run on the real engine →</span>
+              <span className="detector-run">Run it on the real engine →</span>
             </button>
           ))}
         </div>
       </section>
 
+      <section className="scene-band">
+        <div>
+          <h2 className="reveal">
+            Agents draft.
+            <br />
+            <em>People decide.</em>
+          </h2>
+          <p className="reveal d1">
+            The fix is one target, one operation, bound by digest to exactly what was shown. A second person
+            approves it. The person who drafted it never can. Then it executes once, is read back to prove it
+            landed, and every step is chained in a tamper-evident ledger.
+          </p>
+        </div>
+        <div className="scene-visual reveal d1">
+          <Art name="lock" />
+        </div>
+      </section>
+
       <section className="section" aria-labelledby="loop-h">
         <div className="section-head">
-          <h2 id="loop-h">
+          <h2 id="loop-h" className="reveal">
             One loop. <em>One human decision in it.</em>
           </h2>
-          <span className="eyebrow">agents draft · people decide</span>
+          <span className="eyebrow">evidence to proof</span>
         </div>
-        <ol className="loop loop-wrap">
+        <ol className="loop reveal">
           <li>
             <b>Evidence</b>
-            <span>Jira text, sanitized, permission-scoped</span>
+            <span>Jira and Confluence, sanitized, permission-scoped</span>
           </li>
           <li>
             <b>Detect</b>
@@ -316,7 +413,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
 
       <section className="section" aria-labelledby="metrics-h">
         <div className="section-head">
-          <h2 id="metrics-h">
+          <h2 id="metrics-h" className="reveal">
             Measured, <em>not claimed.</em>
           </h2>
           <span className="eyebrow">reproduce with npm run bench</span>
@@ -335,7 +432,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
           <Metric
             value="0.86"
             label="F1 · unseen probe"
-            text="24 realistic pairs labeled before the first run. The old engine scored 0.00."
+            text="24 realistic pairs labeled before the first run. Precision 1.00, no false alarm."
           />
           <Metric
             value="CI"
@@ -346,13 +443,13 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
       </section>
 
       <section className="closing">
-        <div className="eyebrow">no evidence, no verdict</div>
-        <h2>
+        <Art name="seal" className="reveal" />
+        <h2 className="reveal d1">
           The decision was made once.
           <br />
           <em>Keep it true.</em>
         </h2>
-        <div className="hero-actions">
+        <div className="hero-actions reveal d2">
           <button className="button primary cta" onClick={props.onOpenApp}>
             Open the courtroom
           </button>
@@ -368,6 +465,34 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
       </footer>
     </div>
   );
+}
+
+/** Adds `in` to every `.reveal` element as it scrolls into view. */
+function useReveal() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('.reveal'));
+    if (typeof IntersectionObserver === 'undefined') {
+      items.forEach((el) => el.classList.add('in'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('in');
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return ref;
 }
 
 function Stat({ value, label }: { value: number | string; label: string }) {

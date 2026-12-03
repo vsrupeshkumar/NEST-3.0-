@@ -4,6 +4,27 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session E: "glass court" redesign with 3D renders
+**Goal:** redesign every surface after the reference product film (teal-to-sky field,
+light type with a serif italic accent, glass objects, phone mockup, deep green cards).
+**Did:**
+- 3D objects (glass scale ×2, gold coin, emerald seal, glass padlock, evidence cards)
+  rendered offline with three.js in headless Chromium (`scripts/render-3d/`), bundled
+  as WebP in `src/frontend/assets/3d/`, mapped by `src/frontend/art.tsx`.
+- `styles.css` rewritten: drifting gradient field, frosted glass cards, pill controls,
+  floating glass masthead with a segmented tab bar, per-view 3D object in each header
+  (`.app-main[data-view]`), deep green finding cards, scroll reveal, reduced motion.
+- Fonts bundled locally: Inter variable and Instrument Serif (`@fontsource*`).
+- Landing (`Home.tsx`) rebuilt as scenes; unseen-probe metric corrected to the honest
+  0.86 (was 0.91, the post-fix number).
+- Film rebuilt: phone device, 3D objects in place of SVGs, new cross-source scene
+  ("Decided in Confluence. Undone in Jira."), pill CTA.
+- Audit and Cases wrapped in glass cards; mobile tab bar fades to hint scrolling.
+**Checks run:** format:check, lint, typecheck, 248 tests, build, bench (260 scenarios,
+P 1.000, FPR 0.000), unseen probe (F1 0.909), demo 6/6, registers,
+`npm audit --audit-level=high` (exit 0, 2 moderate). Playwright at 2× on every view,
+the landing, all 9 film scenes and an iPhone 14 Pro viewport: 0 page errors.
+
 ## 2026-12-03 — Session C: "Project God Mode" investigation (no app code changed)
 **Goal:** build persistent engineering memory; no source modifications.
 **Did:** read resolvers, Rovo handlers, adapters, storage, core; compared SDK

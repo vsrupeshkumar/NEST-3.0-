@@ -19,8 +19,11 @@ Back to [00](00_MASTER_CONTEXT.md). Source: `package.json`, `npm ls`, `npm outda
 ## Dev / build
 React 18.3.1 + react-dom (bundled into Custom UI), Vite 8.3.5 + `@vitejs/plugin-react`,
 vitest 5.0.5 (+ vite-node for `demo`/`bench`), eslint 9 flat config +
-typescript-eslint 8, prettier 3. No CSS framework, **system fonts only**
-(web fonts unreliable inside the Forge iframe).
+typescript-eslint 8, prettier 3. No CSS framework. Fonts are bundled locally
+(`@fontsource-variable/inter`, `@fontsource/instrument-serif`) and imported from
+`styles.css`; never load fonts or images from a CDN (the Forge CSP blocks them).
+3D objects are pre-rendered WebP files (`scripts/render-3d/`); three.js is not an
+app dependency.
 
 Not present: database/ORM, auth library, UI kit / Atlaskit, Forge CLI
 (`@forge/cli` is not a dependency — install globally to deploy), Playwright

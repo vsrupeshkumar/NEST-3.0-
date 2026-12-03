@@ -12,7 +12,7 @@ interface AuditEventView {
   result: string;
 }
 
-export function AuditLedger() {
+function LedgerBody() {
   const { sandbox } = useSandbox();
   const [events, setEvents] = useState<AuditEventView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -128,5 +128,24 @@ export function AuditLedger() {
         </tbody>
       </table>
     </>
+  );
+}
+
+/** The ledger view: header with its 3D coin, the events in one glass card. */
+export function AuditLedger() {
+  return (
+    <div className="view">
+      <header className="view-header">
+        <div className="eyebrow">Audit</div>
+        <h1>Every step, sealed.</h1>
+        <p className="muted">
+          Each analysis, approval and execution is recorded with a digest that chains to the one before it, so
+          any edit to history breaks the chain and shows.
+        </p>
+      </header>
+      <section className="card">
+        <LedgerBody />
+      </section>
+    </div>
   );
 }

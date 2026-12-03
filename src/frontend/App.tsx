@@ -118,7 +118,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         sandbox={sandbox}
         onToggleSandbox={standalone ? undefined : () => setSandbox(!sandbox)}
       />
-      <main className="app-main" role="main">
+      <main className="app-main" role="main" data-view={active}>
         {active === 'home' && (
           <Home
             onOpenApp={() => navigate('overview')}
