@@ -54,7 +54,8 @@ describe('contradiction engine invariants', () => {
       evidence({
         id: 'e2',
         sourceSystem: 'jira',
-        extractedText: 'This transfer does not require additional approval and was approved yesterday.',
+        extractedText:
+          'This high-value transfer does not require additional approval and was approved yesterday.',
       }),
     ];
     const result = analyze({
@@ -70,6 +71,32 @@ describe('contradiction engine invariants', () => {
       expect(f.supportingEvidenceIds.length).toBeGreaterThanOrEqual(2);
       expect(new Set(f.supportingEvidenceIds).size).toBeGreaterThanOrEqual(2);
     }
+  });
+
+  it('downgrades to POTENTIAL when subjects overlap but differ in scope', () => {
+    // The policy covers HIGH-VALUE transfers; the claim is about "this
+    // transfer". The engine cannot know the transfer is high-value, so it
+    // surfaces the conflict for review but refuses to call it verified.
+    const ev = [
+      evidence({
+        id: 'e1',
+        extractedText: 'High-value transfers must be additionally approved by the finance controller.',
+      }),
+      evidence({
+        id: 'e2',
+        sourceSystem: 'jira',
+        extractedText: 'This transfer does not require additional approval.',
+      }),
+    ];
+    const result = analyze({
+      tenantId: 'tenant-a',
+      evidence: ev,
+      propositions: normalizeAll(ev),
+      affectedWork: [],
+    });
+    expect(result.status).toBe('POTENTIAL_CONTRADICTION');
+    expect(result.findings).toHaveLength(1);
+    expect(result.findings[0]!.explanation).toContain('differ in scope');
   });
 
   it('downgrades to POTENTIAL when one side is inferred or unavailable', () => {

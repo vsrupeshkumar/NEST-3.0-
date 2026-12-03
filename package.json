@@ -21,7 +21,8 @@
     "demo": "vite-node scripts/demo-scenarios.ts",
     "validate:registers": "node scripts/validate-registers.mjs",
     "build:registers": "node scripts/author-registers.mjs && node scripts/validate-registers.mjs",
-    "preview": "vite build && vite preview --port 4173 --strictPort"
+    "preview": "vite build && vite preview --port 4173 --strictPort",
+    "bench": "vite-node benchmarks/evaluate.ts"
   },
   "dependencies": {
     "@forge/api": "^8.4.0",
