@@ -30,8 +30,11 @@ export function memoryDeps(opts: {
   corpus: Record<string, CorpusIssue>;
   /** Test seam: make the next N analyses fail (transient outage). */
   failNext?: { count: number };
+  /** Injected clock (deterministic tests and replay). */
+  now?: () => Date;
 }): OsDeps {
   const { kvs, audit, corpus } = opts;
+  const now = opts.now ?? (() => new Date());
   return {
     async analyzeIssue(tenantId, user, issueKey) {
       if (opts.failNext && opts.failNext.count > 0) {
@@ -97,9 +100,9 @@ export function memoryDeps(opts: {
           target: issueKey,
           result: 'success',
           linkedEvidenceIds: evidence.map((e) => e.id),
-          requestFingerprint: `os-${issueKey}-${Date.now()}`,
+          requestFingerprint: `os-${issueKey}-${now().getTime()}`,
         },
-        new Date(),
+        now(),
       );
       return {
         status: result.status,
@@ -130,7 +133,7 @@ export function memoryDeps(opts: {
         operation: 'add_decision_reference',
         expectedChange: `Proposed by the operating loop for ${input.caseId}`,
         actor: user,
-        now: new Date(),
+        now: now(),
       });
       const proposal = { ...draft.proposal, state: 'PENDING_APPROVAL' as const, binding: null };
       await kvs.set(`proposal:${tenantId}:${proposal.id}`, proposal);
@@ -145,7 +148,7 @@ export function memoryDeps(opts: {
           linkedEvidenceIds: proposal.supportingFindingIds,
           requestFingerprint: proposal.payloadDigest,
         },
-        new Date(),
+        now(),
       );
       return { status: 'OK', proposalId: proposal.id };
     },

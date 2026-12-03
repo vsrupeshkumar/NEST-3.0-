@@ -129,6 +129,8 @@ export interface LoopOptions {
   audit: AuditSink;
   deps: OsDeps;
   now?: () => Date;
+  /** Monotonic milliseconds for step durations (injectable for deterministic tests). */
+  clockMs?: () => number;
   policy?: PolicyRule[];
   /** Override skill implementations (tests, evaluation of a candidate version). */
   skills?: Skill[];
@@ -690,7 +692,7 @@ export class OperatingLoop {
     const variantOn = skill.variantCapability
       ? await this.enabledFor(run.tenantId, run.requestedBy, skill.variantCapability)
       : false;
-    const t0 = Date.now();
+    const t0 = (this.o.clockMs ?? Date.now)();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const out = await Promise.race([
@@ -765,7 +767,7 @@ export class OperatingLoop {
     } finally {
       if (timer) clearTimeout(timer);
       s.endedAt = this.now().toISOString();
-      s.durationMs = Date.now() - t0;
+      s.durationMs = (this.o.clockMs ?? Date.now)() - t0;
     }
   }
 

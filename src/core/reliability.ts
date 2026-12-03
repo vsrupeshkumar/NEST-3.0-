@@ -138,9 +138,13 @@ export class CircuitOpenError extends Error {
 }
 
 /** Wrap a fetcher with a circuit breaker (fail fast while the provider is down). */
-export function withCircuitBreaker(fetcher: TimedFetcher, breaker: CircuitBreaker): TimedFetcher {
+export function withCircuitBreaker(
+  fetcher: TimedFetcher,
+  breaker: CircuitBreaker,
+  clock: () => number = Date.now,
+): TimedFetcher {
   return async (path, init) => {
-    const nowMs = Date.now();
+    const nowMs = clock();
     if (breaker.beforeCall(nowMs) === 'REJECT') {
       const st = breaker.state();
       const retryInMs = Math.max(0, st.openUntilMs - nowMs);
@@ -148,11 +152,11 @@ export function withCircuitBreaker(fetcher: TimedFetcher, breaker: CircuitBreake
     }
     try {
       const res = await fetcher(path, init);
-      if (res.status >= 500 || res.status === 429) breaker.onFailure(Date.now());
+      if (res.status >= 500 || res.status === 429) breaker.onFailure(clock());
       else breaker.onSuccess();
       return res;
     } catch (err) {
-      breaker.onFailure(Date.now());
+      breaker.onFailure(clock());
       throw err;
     }
   };
