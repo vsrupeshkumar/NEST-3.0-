@@ -24,7 +24,8 @@
     "preview": "vite build && vite preview --port 4173 --strictPort",
     "bench": "vite-node benchmarks/evaluate.ts",
     "bench:context": "vite-node benchmarks/context-efficiency-cli.ts",
-    "bench:compare": "vite-node benchmarks/compare.ts"
+    "bench:compare": "vite-node benchmarks/compare.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",
@@ -36,6 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.4",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
