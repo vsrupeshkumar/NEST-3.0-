@@ -17,6 +17,7 @@ import { orderReviewQueue } from '../../core/queue';
 import { verifyExecutionOutcome } from '../../core/verification';
 import { recordAuditEvent, orderAuditEvents, verifyAuditChain, type AuditSink } from '../../audit/auditLog';
 import { sanitizeUntrusted } from '../../security/injection';
+import { redactPii } from '../../security/pii';
 import { sha256Hex } from '../../core/digest';
 import { certifyFindings, type VerdictCertificate } from '../../core/certificate';
 import type {
@@ -384,7 +385,10 @@ export async function runSandboxAnalysis(issueKey: string) {
   const evidence = fixtureEvidence(key, scenario);
   // Real sanitization + digests run in-browser over the fixture text.
   for (const e of evidence) {
-    e.extractedText = sanitizeUntrusted(e.extractedText, `${e.sourceSystem} ${e.sourceObjectId}`).safeText;
+    e.extractedText = redactPii(
+      sanitizeUntrusted(e.extractedText, `${e.sourceSystem} ${e.sourceObjectId}`).safeText,
+      'sandbox',
+    ).text;
     e.contentDigest = await sha256Hex(`${e.sourceObjectId}:${e.extractedText}`);
   }
 

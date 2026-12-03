@@ -264,6 +264,9 @@ export function labsCore(
         ? { status: 'OK', ...c }
         : { status: 'NOT_FOUND', error: 'no certificate: only verified contradictions are certified' };
     },
+    async flagDebt(t: string) {
+      return { status: 'OK', debt: await svc.flagDebt(t) };
+    },
     async proofs(t: string) {
       const [repair, survival, certs] = await Promise.all([
         svc.repairPlan(t),

@@ -50,10 +50,13 @@ interface Pattern {
 }
 
 /**
- * An owner reference: "@alice", "alice.smith", "the Core team", "Platform team".
+ * An owner reference: "@alice", "alice.smith", "the Core team", "Platform team",
+ * or a PII pseudonym.
  * A leading article is never captured as the owner's name.
  */
-const OWNER = String.raw`(?:the\s+)?(?<val>@?[\w.-]+(?:\s+(?:team|squad|guild|group))?)`;
+// A PII pseudonym ("[email:1a2b3c]", see security/pii.ts) is an owner too:
+// redaction must not hide who owns what.
+const OWNER = String.raw`(?:the\s+)?(?<val>\[[a-z]+:[0-9a-f]{6}\]|@?[\w.-]+(?:\s+(?:team|squad|guild|group))?)`;
 
 const APPROVAL_QUALIFIER = String.raw`(?:any\s+)?(?:additional\s+|further\s+|extra\s+|secondary\s+|second\s+)?`;
 

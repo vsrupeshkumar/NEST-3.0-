@@ -4,6 +4,7 @@ import type { StoredObservations } from '../../../storage/labStore';
 import { simulateSandboxTraffic, type TrafficScenario } from '../../sandbox/labsSandbox';
 import { downloadJson } from '../../download';
 import { ErrorNote, PersonaPicker, errorOf, useLabs } from './useLabs';
+import { FlagDebtCard } from './FlagDebt';
 
 const VERDICT_CLASS: Record<string, string> = {
   VERIFIED_WINNER: 'status-consistent',
@@ -166,6 +167,7 @@ export function Experiments() {
         </div>
       </header>
       <ErrorNote error={error} />
+      <FlagDebtCard version={list} />
 
       <section className="card">
         <div className="row labs-between">

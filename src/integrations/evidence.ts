@@ -10,6 +10,7 @@
 import type { EvidenceRecord } from '../core/types';
 import { sha256Hex } from '../core/digest';
 import { sanitizeUntrusted } from '../security/injection';
+import { redactPii, type PiiKind } from '../security/pii';
 import type { JiraIssue } from './jira';
 import type { ConfluencePage } from './confluence';
 
@@ -19,6 +20,8 @@ export interface BuiltEvidence {
   citation: string;
   /** Prompt-injection flags detected while sanitizing the source text. */
   injectionFlags: string[];
+  /** Personal data replaced by pseudonyms before the text became evidence. */
+  piiRedacted: Partial<Record<PiiKind, number>>;
 }
 
 /** Sanitize + digest one untrusted text span into an evidence record. */
@@ -36,13 +39,15 @@ export async function buildEvidenceRecord(args: {
   const contentDigest = await sha256Hex(`${args.objectId}:${args.text}`);
   // Untrusted source content is sanitized before it ever becomes evidence.
   const { safeText, flags } = sanitizeUntrusted(args.text, `${args.source} ${args.objectId}`);
+  // Personal data never reaches stored findings, certificates or knowledge.
+  const pii = redactPii(safeText, args.tenantId);
   const evidence: EvidenceRecord = {
     id: `ev_${args.key.replace(/[^a-zA-Z0-9]/g, '-')}`,
     tenantId: args.tenantId,
     sourceSystem: args.source,
     sourceObjectId: args.objectId,
     canonicalUrl: null,
-    extractedText: safeText,
+    extractedText: pii.text,
     sourceVersion: args.sourceUpdatedAt,
     observedAt: new Date().toISOString(),
     sourceUpdatedAt: args.sourceUpdatedAt,
@@ -52,7 +57,7 @@ export async function buildEvidenceRecord(args: {
     verification: 'unverified',
     staleness: 'current',
   };
-  return { evidence, citation: args.citation, injectionFlags: flags };
+  return { evidence, citation: args.citation, injectionFlags: flags, piiRedacted: pii.counts };
 }
 
 /** Build the full evidence set for one issue: description + all comments. */

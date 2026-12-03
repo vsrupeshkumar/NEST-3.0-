@@ -54,6 +54,7 @@ import {
   type VerdictCertificate,
 } from '../core/certificate';
 import { planRepair, type RepairPlan } from '../core/repair';
+import { scanFlagDebt, type FlagDebtReport } from '../core/flagDebt';
 import { survivalObservations, survivalReport, type SurvivalReport } from '../core/survival';
 
 export class LabsError extends Error {
@@ -672,6 +673,19 @@ export class LabsService {
   async repairPlan(tenantId: string): Promise<RepairPlan & { verifiedFindings: number }> {
     const fs = (await this.findings(tenantId)).filter((f) => f.status === 'VERIFIED_CONTRADICTION');
     return { ...planRepair(fs), verifiedFindings: fs.length };
+  }
+
+  /** Flags that outlived their decision, from the register and recorded exposures. */
+  async flagDebt(tenantId: string): Promise<FlagDebtReport> {
+    const experiments = await this.repo.listExperiments(tenantId);
+    const samples: Record<string, number> = {};
+    for (const e of experiments) {
+      if (e.state !== 'RUNNING') continue;
+      const o = await this.repo.getObservations(tenantId, e.id);
+      const arms = o ? Object.values(o.observations.primary.arms) : [];
+      if (arms.length) samples[e.id] = Math.min(...arms.map((a) => a.n));
+    }
+    return scanFlagDebt(experiments, this.now(), samples);
   }
 
   async survival(tenantId: string): Promise<SurvivalReport> {

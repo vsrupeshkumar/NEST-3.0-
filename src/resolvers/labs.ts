@@ -112,6 +112,10 @@ export function registerLabsResolvers(resolver: Resolver, jiraFetcher: JiraFetch
     withUser((c, t, _u, p) => c.certificate(t, p)),
   );
   resolver.define(
+    'getFlagDebt',
+    withUser((c, t) => c.flagDebt(t)),
+  );
+  resolver.define(
     'getProofs',
     withUser((c, t) => c.proofs(t)),
   );

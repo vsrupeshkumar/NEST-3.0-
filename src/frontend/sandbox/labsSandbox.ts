@@ -355,6 +355,7 @@ const HANDLERS: Record<string, Handler> = {
   getLabelStats: (u) => core.labelStats(LABS_TENANT, u),
   getVerdictCertificate: (_u, p) => core.certificate(LABS_TENANT, p),
   getProofs: () => core.proofs(LABS_TENANT),
+  getFlagDebt: () => core.flagDebt(LABS_TENANT),
 };
 
 export async function sandboxLabsCall(name: string, user: string, payload: unknown): Promise<unknown> {

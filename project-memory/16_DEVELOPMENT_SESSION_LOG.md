@@ -4,6 +4,19 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session K: hackathon theme map, PII governance, flag debt
+
+The owner supplied the 36 WeMakeDevs archive entries; mapped all of them in
+`docs/HACKATHON_THEME_COVERAGE.md` (covered / partial / gap / out of scope, ranked
+build queue). Built `security/pii.ts` (validated detectors, equality-preserving
+pseudonyms) applied to live + sandbox evidence; normalizer owner pattern accepts
+pseudonyms (found by test: redaction had hidden an ownership contradiction). Built
+`core/flagDebt.ts` + `getFlagDebt` + Experiments card. Dropped IP detection: it
+matched 4-part version numbers. Checks: typecheck, lint, format, 361/361 tests
+(48 files), build; bench P=1.000 FPR=0, unseen F1 0.909 (unchanged).
+
+---
+
 ## 2026-12-03 — Session J: proofs (certificates, minimal repair, survival)
 
 Added `core/certificate.ts` (sealed verdict certificates, independent verifier),
