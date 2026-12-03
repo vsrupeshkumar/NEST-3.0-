@@ -4,12 +4,16 @@
  * Thin layer: validate input (zod), enforce tenant context, delegate to core
  * modules and the Jira adapter. In the Forge runtime the Jira fetcher uses
  * api.asUser().requestJira, so calls run with the invoking user's permissions.
+ * (The top-level `requestJira` export of @forge/api is provider 'none' —
+ * anonymous — and must never be used here; a contract test enforces this.)
  */
 import Resolver from '@forge/resolver';
-import { assumeTrustedRoute, requestJira } from '@forge/api';
+import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
 import { JiraAdapter } from '../integrations/jira';
-import { buildIssueEvidence } from '../integrations/evidence';
+import { buildContextEvidence, buildIssueEvidence } from '../integrations/evidence';
+import { ConfluenceAdapter, type ConfluenceFetcher } from '../integrations/confluence';
+import { gatherIssueContext } from '../integrations/context';
 import { normalizeAll } from '../core/normalizer';
 import { analyze, type AnalysisResult } from '../core/contradiction';
 import { digestPayload, sha256Hex } from '../core/digest';
@@ -36,10 +40,27 @@ import type { JiraFetcher } from '../integrations/jira';
 export const productionJiraFetcher: JiraFetcher = async (path, init) => {
   // Paths are constructed internally from regex-validated issue keys only, so
   // they qualify as trusted routes. Never pass raw user input here.
-  const res = await requestJira(assumeTrustedRoute(path), {
+  const res = await api.asUser().requestJira(assumeTrustedRoute(path), {
     method: init?.method ?? 'GET',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
+  });
+  let json: unknown = null;
+  try {
+    json = await res.json();
+  } catch {
+    json = null;
+  }
+  return { ok: res.ok, status: res.status, json };
+};
+
+/**
+ * Production Confluence transport — user-scoped (asUser), so linked decision
+ * pages are read with exactly the invoking user's Confluence permissions.
+ */
+export const productionConfluenceFetcher: ConfluenceFetcher = async (path) => {
+  const res = await api.asUser().requestConfluence(assumeTrustedRoute(path), {
+    headers: { accept: 'application/json' },
   });
   let json: unknown = null;
   try {
@@ -82,14 +103,26 @@ const resolver = new Resolver();
  * the result of an actual authorized probe call, not a hardcoded value.
  */
 resolver.define('health', async () => {
+  return healthCore(resilientProductionJiraFetcher, productionConfluenceFetcher);
+});
+
+type ProbeState = 'available' | 'degraded' | 'unavailable' | 'not-installed';
+
+/**
+ * Probe each product as the invoking user. Rovo agent and MCP server are
+ * manifest modules the platform hosts — a resolver cannot probe them, so they
+ * are reported as `declared`, never as `available`.
+ */
+export async function healthCore(jiraFetcher: JiraFetcher, confluenceFetcher: ConfluenceFetcher) {
   const integrations = {
-    jira: 'unavailable' as 'available' | 'degraded' | 'unavailable' | 'not-wired',
+    jira: 'unavailable' as ProbeState | 'not-wired',
+    confluence: 'unavailable' as ProbeState,
     teamworkGraph: 'not-wired' as const,
-    rovoAgent: 'not-wired' as const,
-    mcp: 'not-wired' as const,
+    rovoAgent: 'declared' as const,
+    mcp: 'declared' as const,
   };
   try {
-    const res = await resilientProductionJiraFetcher('/rest/api/3/myself');
+    const res = await jiraFetcher('/rest/api/3/myself');
     integrations.jira = res.ok
       ? 'available'
       : res.status === 401 || res.status === 403
@@ -98,13 +131,26 @@ resolver.define('health', async () => {
   } catch {
     integrations.jira = 'unavailable';
   }
+  try {
+    // One page, no body: cheapest call that proves Confluence answers this user.
+    const res = await confluenceFetcher('/wiki/api/v2/spaces?limit=1');
+    integrations.confluence = res.ok
+      ? 'available'
+      : res.status === 404
+        ? 'not-installed'
+        : res.status === 401 || res.status === 403
+          ? 'unavailable'
+          : 'degraded';
+  } catch {
+    integrations.confluence = 'unavailable';
+  }
   return {
     app: 'contextcourt-ai',
     version: '0.1.0',
     integrations,
     checkedAt: new Date().toISOString(),
   };
-});
+}
 
 resolver.define('listCases', async (ctx: unknown) => {
   const c = ctx as { context?: { cloudId?: string } };
@@ -179,6 +225,11 @@ export interface InvestigateDeps {
   kvs?: KvsLike & AuditSinkLike;
   /** Injected audit sink (tests pass a fake). */
   auditSink?: AuditSink;
+  /**
+   * Injected Confluence transport. `null` disables Confluence context (e.g.
+   * a site without Confluence); undefined uses the production asUser fetcher.
+   */
+  confluenceFetcher?: ConfluenceFetcher | null;
 }
 
 export async function investigateIssueCore(
@@ -213,8 +264,20 @@ export async function investigateIssueCore(
   try {
     const issue = await adapter.getIssue(issueKey);
 
-    // Build evidence from authorized Jira content (description + comments).
-    evidence = (await buildIssueEvidence(cloudId, userId, issue)).map((b) => b.evidence);
+    // Build evidence from authorized Jira content (description + comments)…
+    const own = await buildIssueEvidence(cloudId, userId, issue);
+    // …and from the issue's context: parent / linked issues and linked
+    // Confluence decision pages, each read as the invoking user. Unreadable
+    // sources are skipped and reported, never guessed.
+    const confluenceFetcher =
+      deps.confluenceFetcher === undefined ? productionConfluenceFetcher : deps.confluenceFetcher;
+    const context = await gatherIssueContext(
+      issue,
+      adapter,
+      confluenceFetcher ? new ConfluenceAdapter(confluenceFetcher) : null,
+    );
+    const contextual = await buildContextEvidence(cloudId, userId, context);
+    evidence = [...own, ...contextual].map((b) => b.evidence);
 
     const propositions = normalizeAll(evidence);
     const result = analyze({
@@ -240,6 +303,15 @@ export async function investigateIssueCore(
       issue: { key: issue.key, summary: issue.summary, status: issue.status },
       findings: result.findings,
       evidenceCount: evidence.length,
+      sources: {
+        linkedIssues: context.linkedIssues.map(({ issue: li, relation }) => ({
+          key: li.key,
+          summary: li.summary,
+          relation,
+        })),
+        confluencePages: context.pages.map((pg) => ({ id: pg.id, title: pg.title, webPath: pg.webPath })),
+        skipped: context.skipped,
+      },
       evaluatedAt: result.evaluatedAt,
       ...(stored ? { caseId: stored.caseId } : {}),
     };
@@ -451,18 +523,32 @@ resolver.define('prepareProposal', async (ctx: unknown) => {
  * rank and its independent post-execution verification state.
  */
 resolver.define('listProposals', async (ctx: unknown) => {
-  const c = ctx as { context?: { cloudId?: string } };
+  const c = ctx as { context?: { cloudId?: string; accountId?: string } };
   if (!c.context?.cloudId) return { proposals: [] };
-  const repo = new KvsProposalRepository(kvs as unknown as KvsLike);
-  const ranked = orderReviewQueue(await repo.list(c.context.cloudId));
+  return listProposalsCore(c.context.cloudId, c.context.accountId ?? '');
+});
+
+/**
+ * Ranked queue as seen by one viewer. `viewerId` MUST be the invoking user's
+ * accountId: it drives viewerIsActor / viewerIsApprover, which the UI uses to
+ * enable Approve (non-authors) and Execute (approver on record). Passing ''
+ * made Execute permanently disabled in the live product (B-04).
+ */
+export async function listProposalsCore(
+  cloudId: string,
+  viewerId: string,
+  kvsClient: KvsLike = kvs as unknown as KvsLike,
+) {
+  const repo = new KvsProposalRepository(kvsClient);
+  const ranked = orderReviewQueue(await repo.list(cloudId));
   return {
     proposals: ranked.map((r) => ({
-      ...publicProposal(r.proposal, ''),
+      ...publicProposal(r.proposal, viewerId),
       priorityExplanation: r.priorityExplanation,
       verification: r.proposal.verification ?? null,
     })),
   };
-});
+}
 
 /**
  * Human decision on a pending proposal. The approver is the authenticated
@@ -586,6 +672,21 @@ resolver.define('executeProposal', async (ctx: unknown) => {
   const proposalId = proposalIdResolverSchema.safeParse((c.payload as { proposalId?: unknown })?.proposalId);
   if (!proposalId.success) {
     return { status: 'INVALID_INPUT', error: 'valid proposalId required' };
+  }
+
+  const rl = await consumeRateLimitToken({
+    store: kvs as unknown as import('../core/rateLimit').RateLimitStore,
+    tenantId: cloudId,
+    userId: accountId,
+    action: 'execute',
+    clock: { now: () => Date.now() },
+  });
+  if (!rl.allowed) {
+    return {
+      status: 'RATE_LIMITED',
+      error: `too many executions — retry in ${rl.retryAfterSeconds}s`,
+      retryAfterSeconds: rl.retryAfterSeconds,
+    };
   }
 
   const repo = new KvsProposalRepository(kvs as unknown as KvsLike);

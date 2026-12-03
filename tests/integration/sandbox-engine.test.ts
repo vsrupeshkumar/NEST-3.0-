@@ -18,6 +18,7 @@ import {
   sandboxJiraWrites,
   getSandboxCaseTimeline,
   sandboxStoreCounts,
+  SANDBOX_PERSONAS,
 } from '../../src/frontend/sandbox/sandboxEngine';
 import { verifyAuditChain } from '../../src/audit/auditLog';
 
@@ -58,11 +59,16 @@ describe('sandbox engine (dynamic demo, real code)', () => {
     expect(prepared.status).toBe('OK');
     const proposal = listSandboxProposals().find((p) => p.state === 'PENDING_APPROVAL');
     expect(proposal).toBeDefined();
+    // The UI must let the sandbox viewer act on it: the viewer is the reviewer
+    // persona, not the drafting analyst (otherwise Approve is a dead end).
+    expect(proposal!.actor).toBe(SANDBOX_PERSONAS.drafter);
+    expect(proposal!.viewerIsActor).toBe(false);
 
     // The sandbox reviewer is a different actor from the analyst — approval succeeds.
     const approved = await decideSandboxProposal(proposal!.id, 'approve');
     expect(approved.status).toBe('OK');
     expect(listSandboxProposals().find((p) => p.id === proposal!.id)?.state).toBe('APPROVED');
+    expect(listSandboxProposals().find((p) => p.id === proposal!.id)?.viewerIsApprover).toBe(true);
 
     const writesBefore = sandboxJiraWrites().length;
     const executed = await executeSandboxProposal(proposal!.id);
@@ -134,5 +140,43 @@ describe('sandbox engine (dynamic demo, real code)', () => {
       expect(actions).toContain('prepare_remediation');
       expect(actions).toContain('proposal_cancelled');
     });
+  });
+});
+
+describe('sandbox demo issues (one per detector)', () => {
+  it.each([
+    ['PAY-142', 'VERIFIED_CONTRADICTION', 'direct_semantic_contradiction'],
+    ['REL-88', 'VERIFIED_CONTRADICTION', 'release_readiness_discrepancy'],
+    ['OPS-12', 'VERIFIED_CONTRADICTION', 'ownership_inconsistency'],
+    ['FIN-300', 'VERIFIED_CONTRADICTION', 'incompatible_requirements'],
+    ['POL-24', 'VERIFIED_CONTRADICTION', 'decision_supersession_conflict'],
+    ['PAY-150', 'CONSISTENT', null],
+    ['DOC-7', 'VERIFIED_CONTRADICTION', 'direct_semantic_contradiction'],
+    ['EPIC-3', 'VERIFIED_CONTRADICTION', 'direct_semantic_contradiction'],
+  ])('%s → %s (%s)', async (key, status, type) => {
+    const result = await runSandboxAnalysis(key);
+    expect(result.status).toBe(status);
+    if (type) expect(result.findings.map((f) => f.type)).toContain(type);
+    else expect(result.findings).toHaveLength(0);
+  });
+
+  it('every listed demo key has a pinned expectation above', async () => {
+    const { SANDBOX_DEMO_KEYS } = await import('../../src/frontend/sandbox/sandboxEngine');
+    expect(SANDBOX_DEMO_KEYS.map((d) => d.key).sort()).toEqual(
+      ['DOC-7', 'EPIC-3', 'FIN-300', 'OPS-12', 'PAY-142', 'PAY-150', 'POL-24', 'REL-88'].sort(),
+    );
+  });
+
+  it('cross-source demos cite both systems and list the weighed sources', async () => {
+    const doc = await runSandboxAnalysis('DOC-7');
+    const systems = new Set(doc.findings[0]!.provenance.map((p) => p.sourceSystem));
+    expect(systems).toEqual(new Set(['jira', 'confluence']));
+    expect(doc.sources.confluencePages.map((p) => p.id)).toEqual(['98765']);
+
+    const epic = await runSandboxAnalysis('EPIC-3');
+    expect(epic.findings[0]!.provenance.map((p) => p.sourceObjectId)).toContain('EPIC-1');
+    expect(epic.sources.linkedIssues).toEqual([
+      { key: 'EPIC-1', summary: 'Payments controls epic', relation: 'parent of EPIC-3' },
+    ]);
   });
 });

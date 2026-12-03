@@ -9,8 +9,15 @@ interface SandboxState {
 
 const SandboxContext = createContext<SandboxState | null>(null);
 
-export function SandboxProvider({ children }: { children: ReactNode }) {
-  const [sandbox, setSandbox] = useState(false);
+export function SandboxProvider({
+  children,
+  initialSandbox = false,
+}: {
+  children: ReactNode;
+  initialSandbox?: boolean;
+}) {
+  const [sandbox, setSandbox] = useState(initialSandbox);
+  // The guided workflow opens on demand (the ? button), never over the landing page.
   const [overlayStep, setOverlayStep] = useState<number | null>(null);
 
   const enable = (on: boolean) => {

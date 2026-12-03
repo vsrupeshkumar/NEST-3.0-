@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke } from '../bridge';
 import type { AnalysisView, HealthStatus } from '../types';
 import { StatusPill, SeverityPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
@@ -8,6 +8,7 @@ import {
   sandboxStoreCounts,
   listSandboxCases,
   listSandboxProposals,
+  SANDBOX_DEMO_KEYS,
 } from '../sandbox/sandboxEngine';
 
 interface CaseSummary {
@@ -81,6 +82,7 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
         version: 'sandbox',
         integrations: {
           jira: 'not-wired',
+          confluence: 'not-wired',
           teamworkGraph: 'not-wired',
           rovoAgent: 'not-wired',
           mcp: 'not-wired',
@@ -106,8 +108,8 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
     loadStats();
   }, [sandbox]);
 
-  const runAnalysis = async () => {
-    const rawKey = inputKey || props.issueKey || '';
+  const runAnalysis = async (overrideKey?: string) => {
+    const rawKey = overrideKey || inputKey || props.issueKey || '';
     if (!rawKey.trim()) return;
     const key = rawKey.toUpperCase();
     setBusy(true);
@@ -135,7 +137,8 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
   return (
     <div className="view">
       <header className="view-header">
-        <h1>Overview</h1>
+        <div className="eyebrow">Courtroom</div>
+        <h1>Weigh the evidence on an issue.</h1>
         <p className="muted">
           Evidence-driven contradiction analysis. No evidence → no verified contradiction.
         </p>
@@ -151,10 +154,29 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
             onChange={(e) => setInputKey(e.target.value)}
             aria-label="Jira issue key"
           />
-          <button className="button primary" onClick={runAnalysis} disabled={busy}>
+          <button className="button primary" onClick={() => runAnalysis()} disabled={busy}>
             {busy ? 'Analyzing…' : 'Analyze issue'}
           </button>
         </div>
+        {sandbox && (
+          <div className="demo-keys" role="group" aria-label="Sandbox demo issues">
+            <span className="muted">Try a demo issue:</span>
+            {SANDBOX_DEMO_KEYS.map((d) => (
+              <button
+                key={d.key}
+                className="button subtle demo-key"
+                disabled={busy}
+                title={d.label}
+                onClick={() => {
+                  setInputKey(d.key);
+                  void runAnalysis(d.key);
+                }}
+              >
+                <span className="mono">{d.key}</span> {d.label}
+              </button>
+            ))}
+          </div>
+        )}
         {analysis && <AnalysisResult result={analysis} />}
       </section>
 
@@ -165,6 +187,11 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
             <li>
               Jira: <StatusPill state={health.integrations.jira} />
             </li>
+            {health.integrations.confluence && (
+              <li>
+                Confluence: <StatusPill state={health.integrations.confluence} />
+              </li>
+            )}
             <li>
               Teamwork Graph: <StatusPill state={health.integrations.teamworkGraph} />
             </li>
@@ -241,7 +268,7 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
   );
 }
 
-function AnalysisResult({ result }: { result: AnalysisView }) {
+export function AnalysisResult({ result }: { result: AnalysisView }) {
   if (result.status === 'ANALYSIS_FAILED') {
     return (
       <div className="alert error" role="alert">
@@ -270,11 +297,58 @@ function AnalysisResult({ result }: { result: AnalysisView }) {
             <li key={f.findingId} className="finding">
               <SeverityPill severity={f.severity} />
               <StatusPill state={f.status.toLowerCase().replace(/_/g, '-') as never} />
+              <span className="mono muted">{f.type.replace(/_/g, ' ')}</span>
+              {crossSource(f) && <span className="source-chip">cross-source</span>}
               <span>{f.explanation}</span>
             </li>
           ))}
         </ul>
       )}
+      {result.sources && <EvidenceSources sources={result.sources} />}
+    </div>
+  );
+}
+
+/** A finding whose two sides come from different objects or systems. */
+function crossSource(f: AnalysisView['findings'] extends Array<infer F> | undefined ? F : never): boolean {
+  const p = f.provenance ?? [];
+  const systems = new Set(p.map((x) => x.sourceSystem));
+  const roots = new Set(p.map((x) => x.sourceObjectId.split(':')[0]));
+  return systems.size > 1 || roots.size > 1;
+}
+
+function EvidenceSources({ sources }: { sources: NonNullable<AnalysisView['sources']> }) {
+  const { linkedIssues, confluencePages, skipped } = sources;
+  if (!linkedIssues.length && !confluencePages.length && !skipped.length) {
+    return (
+      <p className="muted sources-note">
+        Weighed the issue itself. Link a parent issue, related issues or a Confluence decision page to weigh
+        where the team decided, too.
+      </p>
+    );
+  }
+  return (
+    <div className="evidence-sources" aria-label="Evidence sources">
+      <span className="eyebrow">also weighed</span>
+      <ul>
+        {linkedIssues.map((l) => (
+          <li key={`j-${l.key}`}>
+            <span className="source-chip jira">Jira</span> <b className="mono">{l.key}</b> {l.summary}{' '}
+            <span className="muted">({l.relation})</span>
+          </li>
+        ))}
+        {confluencePages.map((pg) => (
+          <li key={`c-${pg.id}`}>
+            <span className="source-chip confluence">Confluence</span> <b>{pg.title}</b>{' '}
+            <span className="muted mono">page {pg.id}</span>
+          </li>
+        ))}
+        {skipped.map((sk) => (
+          <li key={`s-${sk.source}-${sk.id}`} className="muted">
+            <span className="source-chip skipped">skipped</span> {sk.source} {sk.id}: {sk.reason}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

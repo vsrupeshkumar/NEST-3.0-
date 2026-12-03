@@ -15,6 +15,8 @@ import type {
   SeverityAssessment,
 } from './types';
 import { assessSeverity } from './severity';
+import { conditionsOverlap } from './conditions';
+import { UNSPECIFIED_SUBJECT } from './normalizer';
 
 export interface AnalysisFailure {
   reason: string;
@@ -58,12 +60,23 @@ export interface VerificationStep {
   detail: string;
 }
 
+export interface CandidateVerification {
+  status: ContradictionStatus;
+  steps: VerificationStep[];
+  /**
+   * Set when verification establishes a more specific detection type than
+   * candidate generation could — e.g. one side relies on a decision the
+   * other side explicitly supersedes.
+   */
+  reclassifiedAs?: DetectionType;
+}
+
 /** Run the full verification pipeline for a candidate pair of propositions. */
 export function verifyCandidate(
   a: Proposition,
   b: Proposition,
   evidenceById: Map<string, EvidenceRecord>,
-): { status: ContradictionStatus; steps: VerificationStep[] } {
+): CandidateVerification {
   const steps: VerificationStep[] = [];
   const evA = evidenceById.get(a.evidenceId);
   const evB = evidenceById.get(b.evidenceId);
@@ -90,18 +103,35 @@ export function verifyCandidate(
   }
   steps.push({ step: 'temporal_validity', passed: true, detail: 'evidence is current' });
 
-  // Supersession: a proposition citing a superseded decision cannot verify a
-  // contradiction against the superseding decision — the conflict may just be
-  // an out-of-date reference. Re-check via explicit supersededBy markers.
-  if (hasSupersessionMarker(evA) || hasSupersessionMarker(evB)) {
+  // Supersession is directional. A record that is ITSELF superseded cannot
+  // verify anything (the conflict may just be an out-of-date reference). A
+  // record that supersedes an earlier decision is the current authority —
+  // and if the other side still relies on that earlier decision, that is a
+  // decision-supersession conflict with evidence on both sides.
+  const supA = supersessionInfo(evA.extractedText);
+  const supB = supersessionInfo(evB.extractedText);
+  if (supA.selfSuperseded || supB.selfSuperseded || supA.ambiguous || supB.ambiguous) {
     steps.push({
       step: 'supersession_check',
       passed: false,
-      detail: 'decision superseded; conflict may be temporal',
+      detail:
+        supA.selfSuperseded || supB.selfSuperseded
+          ? 'one side is itself marked superseded; conflict may be temporal'
+          : 'decision superseded; conflict may be temporal',
     });
     return { status: 'POTENTIAL_CONTRADICTION', steps };
   }
-  steps.push({ step: 'supersession_check', passed: true, detail: 'no supersession markers' });
+  const reliesOnSuperseded =
+    supA.supersedes.find((ref) => mentions(evB.extractedText, ref)) ??
+    supB.supersedes.find((ref) => mentions(evA.extractedText, ref)) ??
+    null;
+  steps.push({
+    step: 'supersession_check',
+    passed: true,
+    detail: reliesOnSuperseded
+      ? `one side relies on "${reliesOnSuperseded}", which the other side explicitly supersedes`
+      : 'no side is superseded',
+  });
 
   // Claim compatibility: both propositions must make genuinely opposing
   // claims about the same subject. If either is inferred or low-context we
@@ -117,6 +147,42 @@ export function verifyCandidate(
   }
   steps.push({ step: 'claim_compatibility', passed: true, detail: 'both claims explicit' });
 
+  // Subject scope: "high-value transfers need approval" and "transfers do
+  // not" overlap but are not the same claim — the engine cannot know this
+  // transfer is high-value. Only identical scopes can verify.
+  const scope = compareScope(a.subject, b.subject);
+  if (scope !== 'same') {
+    steps.push({
+      step: 'subject_scope',
+      passed: false,
+      detail:
+        scope === 'unspecified'
+          ? 'one claim does not name its subject'
+          : `claims overlap but differ in scope ("${a.subject}" vs "${b.subject}")`,
+    });
+    return { status: 'POTENTIAL_CONTRADICTION', steps };
+  }
+  steps.push({ step: 'subject_scope', passed: true, detail: `same subject "${a.subject}"` });
+
+  // Conditions: disjoint numeric ranges never reach verification (candidate
+  // generation drops them); an unparseable condition cannot be verified.
+  if (conditionsOverlap(a.condition, b.condition) === 'unknown') {
+    steps.push({
+      step: 'condition_compatibility',
+      passed: false,
+      detail: 'conditions could not be compared',
+    });
+    return { status: 'POTENTIAL_CONTRADICTION', steps };
+  }
+  steps.push({
+    step: 'condition_compatibility',
+    passed: true,
+    detail:
+      a.condition || b.condition
+        ? `conditions overlap (${a.condition ?? 'unconditional'} / ${b.condition ?? 'unconditional'})`
+        : 'both claims unconditional',
+  });
+
   // Evidence sufficiency: contradiction needs evidence on BOTH sides.
   if (a.evidenceId === b.evidenceId) {
     steps.push({ step: 'evidence_sufficiency', passed: false, detail: 'single-sided evidence' });
@@ -129,11 +195,72 @@ export function verifyCandidate(
     passed: true,
     detail: 'opposing explicit claims from distinct sources',
   });
-  return { status: 'VERIFIED_CONTRADICTION', steps };
+  return reliesOnSuperseded
+    ? { status: 'VERIFIED_CONTRADICTION', steps, reclassifiedAs: 'decision_supersession_conflict' }
+    : { status: 'VERIFIED_CONTRADICTION', steps };
 }
 
-function hasSupersessionMarker(ev: EvidenceRecord): boolean {
-  return /supersed/i.test(ev.extractedText);
+// ---------------------------------------------------------------------------
+// Supersession direction
+// ---------------------------------------------------------------------------
+
+interface SupersessionInfo {
+  /** References this record explicitly supersedes ("supersedes the 2024 policy"). */
+  supersedes: string[];
+  /** This record states that it is itself superseded. */
+  selfSuperseded: boolean;
+  /** A supersession mention whose direction could not be determined. */
+  ambiguous: boolean;
+}
+
+const SELF_REFERENCE = /(?:^|\s)(?:it|this(?:\s+[\w-]+)?)\s*$/i;
+
+function cleanRef(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/\s+(?:and|but|which|so)\b.*$/, '')
+    .replace(/^(?:the|a|an|our)\s+/, '')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 6)
+    .join(' ');
+}
+
+export function supersessionInfo(text: string): SupersessionInfo {
+  const info: SupersessionInfo = { supersedes: [], selfSuperseded: false, ambiguous: false };
+  if (!/supersed|supersession/i.test(text)) return info;
+  let explained = 0;
+  for (const m of text.matchAll(/\bsupersedes\s+([^.;,!?]+)/gi)) {
+    const ref = cleanRef(m[1]!);
+    if (ref.length >= 3) info.supersedes.push(ref);
+    explained += 1;
+  }
+  for (const m of text.matchAll(
+    /(?:^|[.;!?]\s*)([^.;!?]*?)\b(?:is|was|were|has\s+been|have\s+been)\s+superseded\b(?:\s+by\s+([^.;,!?]+))?/gi,
+  )) {
+    explained += 1;
+    const subj = (m[1] ?? '').trim();
+    if (!subj || SELF_REFERENCE.test(subj)) {
+      info.selfSuperseded = true;
+    } else if (m[2] && /^(?:this|the\s+(?:current|present|new))\b/i.test(m[2].trim())) {
+      const ref = cleanRef(subj);
+      if (ref.length >= 3) info.supersedes.push(ref);
+    } else {
+      info.ambiguous = true;
+    }
+  }
+  const bareSelf = text.match(/(?:^|[.;!?:]\s*)superseded\s+by\b/gi)?.length ?? 0;
+  if (bareSelf > 0) {
+    info.selfSuperseded = true;
+    explained += bareSelf;
+  }
+  const mentionCount = text.match(/supersed|supersession/gi)?.length ?? 0;
+  if (mentionCount > explained) info.ambiguous = true;
+  return info;
+}
+
+function mentions(text: string, ref: string): boolean {
+  return text.toLowerCase().replace(/\s+/g, ' ').includes(ref);
 }
 
 /** Age in days of the newest evidence record backing a candidate pair. */
@@ -171,9 +298,13 @@ const OPPOSING: Record<string, Record<string, string>> = {
   releaseReady: { true: 'false', false: 'true' },
 };
 
+/** Detection type for an opposing-polarity pair, by predicate. */
+const POLARITY_TYPE: Record<string, DetectionType> = {
+  releaseReady: 'release_readiness_discrepancy',
+};
+
 /** Content tokens of a subject, singularized and stopword-free. */
 const STOPWORDS = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those', 'is', 'are', 'was', 'were']);
-const WILDCARD = 'unspecified-subject';
 
 function subjectTokens(subject: string): Set<string> {
   return new Set(
@@ -181,12 +312,12 @@ function subjectTokens(subject: string): Set<string> {
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length > 2 && !STOPWORDS.has(w))
-      .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)),
+      .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)),
   );
 }
 
 function subjectsCompatible(a: string, b: string): boolean {
-  if (a === WILDCARD || b === WILDCARD) return true;
+  if (a === UNSPECIFIED_SUBJECT || b === UNSPECIFIED_SUBJECT) return true;
   const ta = subjectTokens(a);
   const tb = subjectTokens(b);
   for (const t of ta) {
@@ -195,15 +326,40 @@ function subjectsCompatible(a: string, b: string): boolean {
   return false;
 }
 
+/** Are two compatible subjects the same scope, or merely overlapping? */
+function compareScope(a: string, b: string): 'same' | 'overlap' | 'unspecified' {
+  if (a === UNSPECIFIED_SUBJECT || b === UNSPECIFIED_SUBJECT) return 'unspecified';
+  const ta = subjectTokens(a);
+  const tb = subjectTokens(b);
+  if (ta.size !== tb.size) return 'overlap';
+  for (const t of ta) if (!tb.has(t)) return 'overlap';
+  return 'same';
+}
+
+/**
+ * Generate candidate conflicts from normalized propositions:
+ *  - opposing polarity on the same predicate, unless explicit numeric
+ *    conditions put the two claims on disjoint ranges;
+ *  - two different named owners for the same subject;
+ *  - two different values for the same single-valued attribute
+ *    (thresholds, limits, retention periods, deadlines).
+ */
 export function generateCandidates(propositions: Proposition[]): Candidate[] {
   const candidates: Candidate[] = [];
   for (let i = 0; i < propositions.length; i++) {
     for (let j = i + 1; j < propositions.length; j++) {
       const a = propositions[i]!;
       const b = propositions[j]!;
+      if (a.predicate !== b.predicate) continue;
       if (!subjectsCompatible(a.subject, b.subject)) continue;
-      if (a.predicate === b.predicate && OPPOSING[a.predicate]?.[a.object] === b.object) {
-        candidates.push({ type: 'direct_semantic_contradiction', a, b });
+
+      if (OPPOSING[a.predicate]?.[a.object] === b.object) {
+        if (conditionsOverlap(a.condition, b.condition) === false) continue;
+        candidates.push({ type: POLARITY_TYPE[a.predicate] ?? 'direct_semantic_contradiction', a, b });
+      } else if (a.predicate === 'owner' && a.object !== b.object) {
+        candidates.push({ type: 'ownership_inconsistency', a, b });
+      } else if (a.predicate.startsWith('value:') && a.object !== b.object) {
+        candidates.push({ type: 'incompatible_requirements', a, b });
       }
     }
   }
@@ -213,6 +369,24 @@ export function generateCandidates(propositions: Proposition[]): Candidate[] {
 // ---------------------------------------------------------------------------
 // Full analysis pipeline
 // ---------------------------------------------------------------------------
+
+/** Short, type-specific clause explaining WHY a verified pair conflicts. */
+function describeConflict(type: DetectionType, c: Candidate, steps: VerificationStep[]): string {
+  switch (type) {
+    case 'ownership_inconsistency':
+      return ` — "${c.a.subject}" has two stated owners (${c.a.object} vs ${c.b.object})`;
+    case 'incompatible_requirements':
+      return ` — ${c.a.predicate.slice('value:'.length).replace(/-/g, ' ')} for "${c.a.subject}" stated as ${c.a.object} and ${c.b.object}`;
+    case 'decision_supersession_conflict':
+      return ` — ${steps.find((s) => s.step === 'supersession_check')?.detail ?? 'relies on a superseded decision'}`;
+    case 'release_readiness_discrepancy':
+      return ` — "${c.a.subject}" is declared release-ready while a blocker is recorded`;
+    default:
+      return c.a.condition || c.b.condition
+        ? ` — ${steps.find((s) => s.step === 'condition_compatibility')?.detail ?? ''}`
+        : '';
+  }
+}
 
 /**
  * Analyze an evidence set. If the caller reports an integration failure,
@@ -260,7 +434,8 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
   const statuses = new Set<ContradictionStatus>();
 
   for (const c of candidates) {
-    const { status, steps } = verifyCandidate(c.a, c.b, evidenceById);
+    const { status, steps, reclassifiedAs } = verifyCandidate(c.a, c.b, evidenceById);
+    const type: DetectionType = reclassifiedAs ?? c.type;
     statuses.add(status);
     if (status === 'VERIFIED_CONTRADICTION' || status === 'POTENTIAL_CONTRADICTION') {
       // Duplicate detection: same two evidence ids → one finding.
@@ -271,7 +446,7 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
       const failedStep = steps.find((s) => !s.passed);
       const assessment: SeverityAssessment = assessSeverity(
         {
-          detectionType: c.type,
+          detectionType: type,
           evidenceStrength: status === 'VERIFIED_CONTRADICTION' ? 1 : 0.5,
           affectedWorkCount: input.affectedWork.length,
           // Real age of the pair's evidence — a hardcoded 0 would make the
@@ -286,11 +461,11 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
       findings.push({
         findingId: nextFindingId(),
         tenantId: input.tenantId,
-        type: c.type,
+        type,
         status,
         explanation: failing
-          ? `${c.type.replace(/_/g, ' ')} candidate downgraded to ${status}: ${failedStep.detail}. Evidence: ${[c.a.evidenceId, c.b.evidenceId].join(', ')}`
-          : `${c.type.replace(/_/g, ' ')} verified between "${c.a.originalText}" and "${c.b.originalText}". Evidence: ${[c.a.evidenceId, c.b.evidenceId].join(', ')}`,
+          ? `${type.replace(/_/g, ' ')} candidate downgraded to ${status}: ${failedStep.detail}. Evidence: ${[c.a.evidenceId, c.b.evidenceId].join(', ')}`
+          : `${type.replace(/_/g, ' ')} verified between "${c.a.originalText}" and "${c.b.originalText}"${describeConflict(type, c, steps)}. Evidence: ${[c.a.evidenceId, c.b.evidenceId].join(', ')}`,
         supportingEvidenceIds: [c.a.evidenceId, c.b.evidenceId],
         competingClaims: [
           { statement: c.a.originalText, evidenceId: c.a.evidenceId },

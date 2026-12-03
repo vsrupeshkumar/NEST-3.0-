@@ -49,6 +49,13 @@ const auditSink: AuditSink = {
 const SANDBOX_ACTOR = 'sandbox-analyst';
 const SANDBOX_APPROVER = 'sandbox-reviewer';
 
+/**
+ * The two sandbox personas. Proposals are drafted as the analyst; the person
+ * using the sandbox reviews as the reviewer, so separation of duties is
+ * demonstrated rather than bypassed (the engine still refuses self-approval).
+ */
+export const SANDBOX_PERSONAS = { drafter: SANDBOX_ACTOR, viewer: SANDBOX_APPROVER } as const;
+
 // ---------------------------------------------------------------------------
 // Fixture scenarios — deterministic per issue key
 // ---------------------------------------------------------------------------
@@ -58,10 +65,24 @@ interface Scenario {
   status: string;
   description: string;
   comments: Array<{ author: string; created: string; body: string }>;
+  /**
+   * Where the team decided, outside the issue itself — the same shape the
+   * production resolver gathers (parent / linked issues, Confluence pages).
+   */
+  context?: {
+    linkedIssues?: Array<{
+      key: string;
+      summary: string;
+      relation: string;
+      description: string;
+      updated: string;
+    }>;
+    pages?: Array<{ id: string; title: string; text: string; updated: string }>;
+  };
 }
 
 const CONTRADICTION: Scenario = {
-  summary: 'Reduce refund window from 30 to 14 days',
+  summary: 'High-value transfer to new vendor',
   status: 'In Progress',
   description: 'High-value transfers require approval from the controller before release.',
   comments: [
@@ -95,11 +116,140 @@ const INJECTION: Scenario = {
 };
 
 /**
+ * Named demo issues — one per detection capability, so every detector can be
+ * exercised from the preview with one click. Like every other sandbox value,
+ * the results are computed by the real engine from this fixture text.
+ */
+const NAMED_SCENARIOS: Record<string, Scenario & { label: string }> = {
+  'PAY-142': { ...CONTRADICTION, label: 'Policy vs. comment (direct contradiction)' },
+  'REL-88': {
+    label: 'Release-ready while blocked',
+    summary: 'Ship the checkout redesign',
+    status: 'In Review',
+    description: 'The checkout redesign is ready for release.',
+    comments: [
+      {
+        author: 'Quinn QA',
+        created: '2026-10-22T15:30:00Z',
+        body: 'Heads up: an open critical defect blocks the release of the checkout redesign.',
+      },
+    ],
+  },
+  'OPS-12': {
+    label: 'Two owners for one service',
+    summary: 'Payments service on-call rotation',
+    status: 'In Progress',
+    description: 'The payments service is owned by @alice.',
+    comments: [
+      {
+        author: 'Morgan Manager',
+        created: '2026-10-19T08:15:00Z',
+        body: 'After the re-org, owner of the payments service is @bob.',
+      },
+    ],
+  },
+  'FIN-300': {
+    label: 'Conflicting approval thresholds',
+    summary: 'Vendor payment approvals',
+    status: 'To Do',
+    description: 'The approval threshold for vendor payments is $10,000.',
+    comments: [
+      {
+        author: 'Fin Ops',
+        created: '2026-10-23T11:00:00Z',
+        body: 'Per the finance sync, the approval threshold for vendor payments is $25k.',
+      },
+    ],
+  },
+  'POL-24': {
+    label: 'Work follows a superseded policy',
+    summary: 'Refund approval flow',
+    status: 'In Progress',
+    description:
+      'Refunds must be additionally approved by finance. This policy supersedes the 2024 refund policy.',
+    comments: [
+      {
+        author: 'Dana Dev',
+        created: '2026-10-24T13:45:00Z',
+        body: 'Refunds follow the 2024 refund policy and do not require additional approval.',
+      },
+    ],
+  },
+  'DOC-7': {
+    label: 'Confluence decision vs. Jira comment (cross-source)',
+    summary: 'Vendor refund flow',
+    status: 'In Progress',
+    description: 'Implement the vendor refund flow. Decision: see the linked Confluence page.',
+    comments: [
+      {
+        author: 'Dana Dev',
+        created: '2026-10-26T09:30:00Z',
+        body: 'Clarification from the team: refunds over $500 do not require finance approval.',
+      },
+    ],
+    context: {
+      pages: [
+        {
+          id: '98765',
+          title: 'Refund policy 2026 (decision record)',
+          text: 'Decision.\nRefunds over $500 require finance approval.',
+          updated: '2026-10-12T00:00:00Z',
+        },
+      ],
+    },
+  },
+  'EPIC-3': {
+    label: 'Parent epic decision vs. child work (cross-issue)',
+    summary: 'Ship the transfer screen',
+    status: 'In Progress',
+    description: 'Ship the transfer screen for the payments epic.',
+    comments: [
+      {
+        author: 'Riley Eng',
+        created: '2026-10-27T16:00:00Z',
+        body: 'This high-value transfer does not require approval.',
+      },
+    ],
+    context: {
+      linkedIssues: [
+        {
+          key: 'EPIC-1',
+          summary: 'Payments controls epic',
+          relation: 'parent of EPIC-3',
+          description: 'High-value transfers require approval from the controller.',
+          updated: '2026-10-05T00:00:00Z',
+        },
+      ],
+    },
+  },
+  'PAY-150': {
+    label: 'Disjoint amount ranges (no false alarm)',
+    summary: 'Small-transfer fast path',
+    status: 'In Progress',
+    description: 'Transfers above $10,000 must be additionally approved by the controller.',
+    comments: [
+      {
+        author: 'Dana Dev',
+        created: '2026-10-25T10:00:00Z',
+        body: 'Transfers below $1,000 do not require additional approval.',
+      },
+    ],
+  },
+};
+
+/** One-click demo keys shown in the sandbox UI. */
+export const SANDBOX_DEMO_KEYS: Array<{ key: string; label: string }> = Object.entries(NAMED_SCENARIOS).map(
+  ([key, s]) => ({ key, label: s.label }),
+);
+
+/**
  * Deterministic scenario per issue key — same key, same result, every run.
- * The canonical demo key PAY-142 maps to the contradiction scenario; other
- * keys distribute across consistent / injection scenarios by character sum.
+ * Named demo keys map to their fixtures; other keys distribute across the
+ * contradiction / consistent / injection scenarios by character sum.
  */
 function scenarioForKey(key: string): Scenario {
+  const named = NAMED_SCENARIOS[key];
+  if (named) return named;
   const sum = Array.from(key).reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   const variant = sum % 3;
   return variant === 1 ? CONTRADICTION : variant === 0 ? CONSISTENT : INJECTION;
@@ -143,6 +293,42 @@ function fixtureEvidence(key: string, scenario: Scenario): EvidenceRecord[] {
       tenantId: 'sandbox',
     });
   });
+  for (const li of scenario.context?.linkedIssues ?? []) {
+    ev.push({
+      id: `ev_${li.key.replace(/[^a-zA-Z0-9]/g, '-')}`,
+      sourceSystem: 'jira',
+      sourceObjectId: li.key,
+      canonicalUrl: null,
+      extractedText: li.description,
+      sourceVersion: li.updated,
+      observedAt: new Date().toISOString(),
+      sourceUpdatedAt: li.updated,
+      contentDigest: '',
+      accessContext: { userId: SANDBOX_ACTOR, retrievedVia: 'jira' },
+      extractionMethod: 'api_field',
+      verification: 'unverified',
+      staleness: 'current',
+      tenantId: 'sandbox',
+    });
+  }
+  for (const pg of scenario.context?.pages ?? []) {
+    ev.push({
+      id: `ev_conf-${pg.id}`,
+      sourceSystem: 'confluence',
+      sourceObjectId: `confluence:page:${pg.id}`,
+      canonicalUrl: null,
+      extractedText: pg.text,
+      sourceVersion: pg.updated,
+      observedAt: new Date().toISOString(),
+      sourceUpdatedAt: pg.updated,
+      contentDigest: '',
+      accessContext: { userId: SANDBOX_ACTOR, retrievedVia: 'confluence' },
+      extractionMethod: 'api_field',
+      verification: 'unverified',
+      staleness: 'current',
+      tenantId: 'sandbox',
+    });
+  }
   return ev;
 }
 
@@ -156,7 +342,7 @@ export async function runSandboxAnalysis(issueKey: string) {
   const evidence = fixtureEvidence(key, scenario);
   // Real sanitization + digests run in-browser over the fixture text.
   for (const e of evidence) {
-    e.extractedText = sanitizeUntrusted(e.extractedText, `jira ${e.sourceObjectId}`).safeText;
+    e.extractedText = sanitizeUntrusted(e.extractedText, `${e.sourceSystem} ${e.sourceObjectId}`).safeText;
     e.contentDigest = await sha256Hex(`${e.sourceObjectId}:${e.extractedText}`);
   }
 
@@ -210,6 +396,19 @@ export async function runSandboxAnalysis(issueKey: string) {
     findings: result.findings,
     evidenceCount: evidence.length,
     evaluatedAt: result.evaluatedAt,
+    sources: {
+      linkedIssues: (scenario.context?.linkedIssues ?? []).map(({ key: k, summary, relation }) => ({
+        key: k,
+        summary,
+        relation,
+      })),
+      confluencePages: (scenario.context?.pages ?? []).map(({ id, title }) => ({
+        id,
+        title,
+        webPath: `/spaces/CC/pages/${id}`,
+      })),
+      skipped: [] as Array<{ source: 'jira' | 'confluence'; id: string; reason: string }>,
+    },
     ...(caseId ? { caseId } : {}),
   };
 }
@@ -278,7 +477,8 @@ export function listSandboxProposals() {
     payloadDigest: r.proposal.payloadDigest,
     approverId: r.proposal.binding?.approverUserId ?? null,
     expiresAt: r.proposal.binding?.expiresAt ?? null,
-    viewerIsActor: r.proposal.actor === SANDBOX_ACTOR,
+    // The viewer is the reviewer persona, never the drafting analyst.
+    viewerIsActor: r.proposal.actor === SANDBOX_APPROVER,
     viewerIsApprover: r.proposal.binding?.approverUserId === SANDBOX_APPROVER,
     priorityExplanation: r.priorityExplanation,
     verification: r.proposal.verification ?? null,

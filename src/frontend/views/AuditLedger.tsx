@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '@forge/bridge';
+import { invoke } from '../bridge';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { listSandboxAuditEvents, verifySandboxChainAsync } from '../sandbox/sandboxEngine';
 

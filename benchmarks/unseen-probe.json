@@ -1,0 +1,247 @@
+{
+  "description": "Unseen realistic probe — 24 Jira/Confluence-style pairs. Labels were written BEFORE either engine was run on them; results recorded once in RESULTS.md. Not used for tuning, except that one bug it exposed (owner article capture) was fixed afterwards and is reported as such.",
+  "createdAt": "2026-12-03",
+  "count": 24,
+  "scenarios": [
+    {
+      "id": "un_001",
+      "template": "U1",
+      "suite": "unseen",
+      "note": "contraction",
+      "policy": "Vendor payments must be additionally approved by procurement.",
+      "implementation": "Heads up: vendor payments don't need approval anymore.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_002",
+      "template": "U2",
+      "suite": "unseen",
+      "note": "plural do not",
+      "policy": "Database migrations require a second approval from the DBA team.",
+      "implementation": "Database migrations do not require additional approval for hotfixes.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_003",
+      "template": "U3",
+      "suite": "unseen",
+      "note": "prohibit vs allow",
+      "policy": "Customer data exports are prohibited without a DPA.",
+      "implementation": "Customer data exports are allowed for analytics partners.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_004",
+      "template": "U4",
+      "suite": "unseen",
+      "note": "release blocked",
+      "policy": "The iOS app is ready for release.",
+      "implementation": "Release of the iOS app is blocked by APPSEC-221.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_005",
+      "template": "U5",
+      "suite": "unseen",
+      "note": "owner",
+      "policy": "The search service is owned by @priya.",
+      "implementation": "Owner of the search service is @marco.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_006",
+      "template": "U6",
+      "suite": "unseen",
+      "note": "value",
+      "policy": "The retention period for audit logs is 90 days.",
+      "implementation": "The retention period for audit logs is 30 days.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_007",
+      "template": "U7",
+      "suite": "unseen",
+      "note": "point in range",
+      "policy": "Refunds over $500 require approval from a team lead.",
+      "implementation": "This refund of $800 doesn't require additional approval.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_008",
+      "template": "U8",
+      "suite": "unseen",
+      "note": "approved neg",
+      "policy": "The Q3 pricing change was approved by the steering committee.",
+      "implementation": "The Q3 pricing change hasn't been approved by the steering committee.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_009",
+      "template": "U9",
+      "suite": "unseen",
+      "note": "disjoint",
+      "policy": "Refunds over $500 require approval from a team lead.",
+      "implementation": "Refunds under $50 do not require additional approval.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_010",
+      "template": "U10",
+      "suite": "unseen",
+      "note": "agreeing negations",
+      "policy": "Vendor payments do not require additional approval.",
+      "implementation": "Vendor payments don't need additional approval.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_011",
+      "template": "U11",
+      "suite": "unseen",
+      "note": "same owner",
+      "policy": "The search service is owned by @priya.",
+      "implementation": "The search service is owned by @Priya.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_012",
+      "template": "U12",
+      "suite": "unseen",
+      "note": "same value",
+      "policy": "The retention period for audit logs is 2 weeks.",
+      "implementation": "The retention period for audit logs is 14 days.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_013",
+      "template": "U13",
+      "suite": "unseen",
+      "note": "question",
+      "policy": "Database migrations require a second approval from the DBA team.",
+      "implementation": "Should database migrations require additional approval?",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_014",
+      "template": "U14",
+      "suite": "unseen",
+      "note": "scope differs",
+      "policy": "Enterprise contracts must be additionally approved by legal.",
+      "implementation": "This contract does not require additional approval.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_015",
+      "template": "U15",
+      "suite": "unseen",
+      "note": "different subject",
+      "policy": "Production deploys must be additionally approved by the on-call lead.",
+      "implementation": "Staging deploys do not require additional approval.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_016",
+      "template": "U16",
+      "suite": "unseen",
+      "note": "no subject",
+      "policy": "Production deploys must be additionally approved by the on-call lead.",
+      "implementation": "No additional approval required.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_017",
+      "template": "U17",
+      "suite": "unseen",
+      "note": "self superseded",
+      "policy": "Wire transfers must be additionally approved. This rule has been superseded by FIN-2026-04.",
+      "implementation": "Wire transfers do not require additional approval.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_018",
+      "template": "U18",
+      "suite": "unseen",
+      "note": "different releases",
+      "policy": "The mobile release is ready for release.",
+      "implementation": "The web release is not ready for release.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_019",
+      "template": "U19",
+      "suite": "unseen",
+      "note": "sentence negation",
+      "policy": "Wire transfers must be additionally approved by treasury.",
+      "implementation": "It is not true that wire transfers do not require additional approval.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_020",
+      "template": "U20",
+      "suite": "unseen",
+      "note": "different subject value",
+      "policy": "The approval threshold for wire transfers is $10,000.",
+      "implementation": "The approval threshold for card refunds is $2,000.",
+      "label": "CONSISTENT",
+      "split": "heldout"
+    },
+    {
+      "id": "un_021",
+      "template": "U21",
+      "suite": "unseen",
+      "note": "synonym sign-off (expected gap)",
+      "policy": "All production deploys need sign-off from the on-call lead.",
+      "implementation": "We shipped the production deploy without sign-off.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_022",
+      "template": "U22",
+      "suite": "unseen",
+      "note": "mandatory/skipped (expected gap)",
+      "policy": "Feature flags are mandatory for risky changes.",
+      "implementation": "This risky change skipped feature flags.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_023",
+      "template": "U23",
+      "suite": "unseen",
+      "note": "compound",
+      "policy": "Vendor payments must be additionally approved by procurement.",
+      "implementation": "Vendor payments are approved automatically and do not require additional approval.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    },
+    {
+      "id": "un_024",
+      "template": "U24",
+      "suite": "unseen",
+      "note": "team owner (expected gap?)",
+      "policy": "The payments API is owned by the Core team.",
+      "implementation": "The payments API is owned by the Platform team.",
+      "label": "CONTRADICTION",
+      "split": "heldout"
+    }
+  ]
+}

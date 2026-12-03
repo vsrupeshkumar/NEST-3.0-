@@ -123,7 +123,7 @@ modules:
 
     - key: contextcourt-prepare-remediation
       name: Prepare remediation
-      function: agent-prepare-remediation
+      function: agent-prepare-remed
       actionVerb: CREATE
       description: >-
         Draft a remediation proposal for a detected contradiction. Draft only:
@@ -137,7 +137,7 @@ modules:
 
     - key: contextcourt-get-approval-status
       name: Get approval status
-      function: agent-get-approval-status
+      function: agent-approval-status
       actionVerb: GET
       description: Retrieve the current approval state of a remediation proposal.
       inputs:
@@ -177,19 +177,19 @@ modules:
 
   function:
     - key: main-resolver
-      handler: src/resolvers/index.handler
+      handler: resolvers/index.handler
     - key: agent-get-case
-      handler: src/rovo/index.getCaseHandler
+      handler: rovo/index.getCaseHandler
     - key: agent-investigate-issue
-      handler: src/rovo/index.investigateIssueHandler
+      handler: rovo/index.investigateIssueHandler
     - key: agent-get-evidence
-      handler: src/rovo/index.getEvidenceHandler
+      handler: rovo/index.getEvidenceHandler
     - key: agent-get-impact
-      handler: src/rovo/index.getImpactHandler
-    - key: agent-prepare-remediation
-      handler: src/rovo/index.prepareRemediationHandler
-    - key: agent-get-approval-status
-      handler: src/rovo/index.getApprovalStatusHandler
+      handler: rovo/index.getImpactHandler
+    - key: agent-prepare-remed
+      handler: rovo/index.prepareRemediationHandler
+    - key: agent-approval-status
+      handler: rovo/index.getApprovalStatusHandler
 
 resources:
   - key: main
@@ -211,4 +211,7 @@ permissions:
     # remediation issue. Agents can never trigger these writes — execution
     # requires an approval binding from a second human (see docs/).
     - write:jira-work
+    # Linked Confluence decision pages are read as evidence, user-scoped
+    # (asUser): a page the user cannot read is skipped, never fetched as app.
+    - read:page:confluence
     - storage:app
