@@ -150,17 +150,37 @@ stateDiagram-v2
 | Rollout                                       | on iff $\mathrm{FNV1a}(key\Vert u) \bmod 100 < p$ ; roll back if any case regresses or $\bar s_{on} < \min(\bar s_{off}, s_{min})$            |
 | Error budget                                  | $B = 1 - (1-a)/(1-0.95)$ ; latency $p_q = x_{(\lceil qn \rceil)}$                                                                             |
 
+### Hardening (findings 11–37)
+
+The latest round fixed the weaknesses found in a self-review. Full table, with
+root cause, files, test and remaining limits for each: `docs/HARDENING_REPORT.md`.
+Privacy, residency, retention and erasure: `docs/PRIVACY_AND_DATA.md`.
+
+| Area               | What changed                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Concurrency        | Execution lock and run lease use Forge's atomic create-if-absent with an expiry; 20 concurrent claimants → exactly 1 winner                          |
+| Authorization      | Correcting a knowledge-graph fact needs a site administrator (server-side)                                                                           |
+| Erasure            | Forgetting a source removes every derived record that quotes it; the audit ledger holds no source text                                               |
+| Jira compatibility | Browser dialogs (blocked in the Forge iframe) replaced by an accessible inline confirmation in Review and Operate                                    |
+| Reliability        | Tenant-wide read budget (fails closed), jittered backoff on 429/503, injected clocks, complete paged run history, retention purge and storage report |
+| Supply chain       | 0 npm vulnerabilities (patched `glob` / `minimatch` via overrides)                                                                                   |
+| Testing            | Coverage across loop, handlers, integrations and storage with CI thresholds; Playwright browser tests in CI                                          |
+| Honesty            | Rovo agents and Teamwork Graph marked EXPERIMENTAL until verified on a live site                                                                     |
+
+Not yet done: translations, plainer wording, onboarding, approval notifications,
+an independently labeled benchmark, storage migrations and usage metering.
+
 ### Benchmarks and checks
 
-| Measure                                           | Result                                                             |
-| ------------------------------------------------- | ------------------------------------------------------------------ |
-| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000** |
-| Detection-type accuracy (verified true positives) | 80 / 80                                                            |
-| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                     |
-| Minimal repair vs brute force                     | matches on 300 random graphs                                       |
-| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                       |
-| Tests                                             | **394 / 394** (51 files) · typecheck, lint, format, build clean    |
-| Browser (Playwright)                              | full Operate flow, 0 page errors                                   |
+| Measure                                           | Result                                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                        |
+| Detection-type accuracy (verified true positives) | 80 / 80                                                                                   |
+| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
+| Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
+| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
+| Tests                                             | **404 / 404** (53 files) · coverage thresholds in CI · 2 Playwright tests · `npm audit` 0 |
+| Browser (Playwright)                              | full Operate flow, 0 page errors                                                          |
 
 ### What is in the box
 
@@ -480,7 +500,7 @@ flowchart LR
 
 ### Benchmarks (unchanged by this work)
 
-260 scenarios: precision 1.000, recall 0.867, F1 0.929, FPR 0.000; detection-type accuracy 80/80. Tests: 391/391.
+260 scenarios: precision 1.000, recall 0.867, F1 0.929, FPR 0.000; detection-type accuracy 80/80. Tests: 404/404.
 
 ### Scripts
 
