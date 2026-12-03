@@ -611,7 +611,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (391 / 391 tests)                                                                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (404 / 404 tests, coverage thresholds, 2 Playwright tests in CI)                        |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -628,8 +628,8 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 | Custom UI + sandbox + film                                                        | VERIFIED LOCALLY (build, Playwright, 0 page errors)                                                      |
 | Live demo data on a Jira site (9 issues, label `contextcourt-demo`)               | SEEDED; Confluence pages pending (Confluence not yet on the site)                                        |
 | Live Forge deployment                                                             | BLOCKED — EXTERNAL ACTION REQUIRED (Atlassian API token)                                                 |
-| Rovo agents (3) + actions (12) + MCP tools                                        | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
-| Teamwork Graph adapter                                                            | IMPLEMENTED — UNVERIFIED (not wired)                                                                     |
+| Rovo agents (3) + actions (12) + MCP tools                                        | EXPERIMENTAL — never invoked; needs the live deployment                                                  |
+| Teamwork Graph adapter                                                            | EXPERIMENTAL — not wired, not verified                                                                   |
 | Marketplace listing                                                               | NOT STARTED                                                                                              |
 
 See `docs/` and `project-memory/` for the full verification trail.
