@@ -22,26 +22,28 @@ the result back from Jira to prove it landed, and writes every step into a
 digest-chained audit ledger. Invariant: **no evidence → no verified
 contradiction**; verification steps may only *downgrade* a verdict.
 
-## 2. State in one table (2026-12-03)
+## 2. State in one table (2026-12-03, after commit `53f295b`)
 
 | Area | Status | Evidence |
 |---|---|---|
-| Contradiction engine (5 detection types + "stay quiet") | IMPLEMENTED, tested | `src/core/contradiction.ts`, `src/core/normalizer.ts`; 215/215 tests pass; bench P=1.000 R=0.867 F1=0.929 FPR=0 (synthetic, author-generated) |
+| Contradiction engine (5 detection types + "stay quiet") | IMPLEMENTED, tested | `src/core/contradiction.ts`, `src/core/normalizer.ts`; 248/248 tests pass; bench P=1.000 R=0.867 F1=0.929 FPR=0 (synthetic, author-generated) |
+| Cross-source evidence (parent + linked issues, Confluence pages) | IMPLEMENTED, tested, **not yet run live** | `src/integrations/{context,confluence}.ts`; `tests/integration/cross-source-evidence.test.ts`; sandbox DOC-7 / EPIC-3 |
 | Approval / execution / verification / audit **logic** | IMPLEMENTED, unit-tested | `src/core/{approval,execution,verification}.ts`, `src/audit/auditLog.ts` |
 | Standalone browser sandbox + landing page + film | IMPLEMENTED, browser-verified | `src/frontend/**`, Playwright runs 2026-12-03, no console errors |
-| **Forge deploy** | **BROKEN — 11 manifest validation errors** | `@forge/manifest` 13.8.0 `validate()` → see [07](07_ATLASSIAN_INTEGRATIONS.md) |
-| **Live audit ledger (KVS)** | **BROKEN in real Forge** — `await query().limit()` without `.getMany()` | `src/storage/auditStore.ts:47-53` vs `node_modules/@forge/kvs/out/query.js` |
-| **Rovo actions (6)** | **BROKEN** — handler reads wrong argument shape | `src/rovo/index.ts:20-31` vs official Rovo action docs |
-| **Live Jira calls** | **BROKEN (likely)** — top-level `requestJira` is `provider:'none'` (anonymous), not asUser | `src/resolvers/index.ts:9,39`; `node_modules/@forge/api/out/api/fetch.js:193` |
-| **Live Execute button** | **BROKEN** — `listProposals` passes viewerId `''` | `src/resolvers/index.ts:463` |
-| Teamwork Graph | Adapter only, NOT WIRED | `src/integrations/teamworkGraph.ts`; health reports `not-wired` |
-| Confluence / linked-issue evidence | NOT IMPLEMENTED (engine reads one issue only) | `src/integrations/evidence.ts:57-93` |
-| Never deployed to a real Atlassian site | FACT (no credentials so far) | README, docs, no forge CLI in repo |
+| Forge manifest | VALID (0 errors) | `tests/contract/forge-contract.test.ts` runs `@forge/manifest` validate |
+| Live audit ledger (KVS) | FIXED (B-01) | `.getMany()`; contract test uses the real `KvsQueryBuilder` |
+| Rovo actions (6) | FIXED (B-03); accountId path still unconfirmed live | `src/rovo/index.ts` `normalizeRovoInvocation` |
+| Live Jira / Confluence calls | FIXED (B-02): `api.asUser()` | `src/resolvers/index.ts` |
+| Live Execute button | FIXED (B-04) | `listProposalsCore` |
+| Health | Jira + Confluence probed as user; Rovo/MCP `declared` | `healthCore` |
+| Teamwork Graph | Adapter only, NOT WIRED | `src/integrations/teamworkGraph.ts` |
+| Atlassian site `ruphexstores.atlassian.net` | Connected via MCP; **0 Jira projects, Confluence not activated** | `listJiraProjects` → 0; Confluence search → 404 |
+| Never deployed to a real Atlassian site | FACT | needs Forge credentials |
 
-**Bottom line:** the product is excellent *in the sandbox* and *in unit tests*,
-but the Forge path has never run and contains four confirmed blockers. Fix
-them (task CC-P0-1…4 in [15](15_ACTIVE_TASKS.md)) **before** connecting the
-user's Atlassian site.
+**Bottom line:** the Forge path is now valid and contract-tested. What remains
+is live: the site needs a Jira space (key `CC`) and Confluence, then
+`forge deploy` + `forge install`, then the seed data in
+[15](15_ACTIVE_TASKS.md).
 
 ## 3. Where to go next
 

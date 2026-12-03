@@ -21,6 +21,20 @@ argument shape; B-04 viewerId `''`; B-05 manifest errors; fake KVS thenable mask
 **Files added:** `project-memory/00…18`. **App files changed:** none.
 **Next:** CC-P0-1 ([15](15_ACTIVE_TASKS.md)).
 
+## 2026-12-03 — Session D: P0 blockers + P1 cross-source (commits `e2ec42f`, `53f295b`)
+P0: B-01 (KVS `.getMany()`), B-02 (`api.asUser()`), B-03 (Rovo `(payload, context)`),
+B-04 (viewerId), B-05 (manifest: 0 errors), B-07 (execute rate limit), B-08 (audit).
+Contract tests pin the real `KvsQueryBuilder` and `@forge/manifest`.
+P1: parent/linked-issue and Confluence-page evidence (`src/integrations/context.ts`,
+`confluence.ts`), `read:page:confluence` scope, health probes Confluence, UI "also
+weighed" panel + cross-source chip, sandbox DOC-7/EPIC-3, landing cards.
+Normalizer: role-qualified approvals ("finance approval", "sign-off").
+Checks run: typecheck, lint, format:check, 248 tests, build, bench (FPR 0), demo 6/6,
+registers, manifest validate (0 errors), `npm audit --audit-level=high` — all passed.
+Playwright: DOC-7 renders the cross-source chip and Confluence source, 0 console errors.
+Site check via MCP: 0 Jira projects; Confluence 404 (not activated). No create-project
+operation exists in the connector.
+
 ## 2026-12-03 — Session B: UI/UX redesign (commit `0c62c64`)
 Landing page (`views/Home.tsx`), film (`film/*`), masthead tabs
 (`components/Masthead.tsx`, `Sidebar.tsx` deleted), theme rewrite
