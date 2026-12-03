@@ -4,43 +4,6 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
-## 2026-12-03 — Session G: remove remaining static paths
-Review "prepare" was stubbed in live mode (`UNSUPPORTED`) and no button triggered it: now a
-"Verified cases without a proposal" section drafts via `prepareProposal` / sandbox engine.
-Landing-page metrics were literals: now computed on load by the real harness over
-`benchmarks/dataset.json` + `unseen-probe.json` (`sandbox/liveBenchmark.ts`, test
-`live-benchmark.test.ts`). Checks: see commit message. Playwright: metrics 0.000 / 0.929 / 0.909,
-draft → "Proposal drafted", 0 page errors.
-
-## 2026-12-03 — Session F: Decision Labs + competitive benchmarks
-
-**Goal:** add the Codegeist plan's features (experiments with approval gates and
-Flagsmith, knowledge continuity / bus factor, multi-agent case room), study
-competitors, and prove the edge with reproducible benchmarks.
-**Did:**
-
-- Core: `stats.ts` (Wilson, Fleiss sample size, mSPRT always-valid p, SRM χ²),
-  `experiments.ts` (sealed contract, second-person launch, 6 downgrade-only gates,
-  decision statement), `continuity.ts` (decayed claim-weighted DOK, bus/truck factor,
-  handover), `room.ts` (cite-or-reject, motions, digest-chained log).
-- Normalizer: `value:variant` so a recorded winner and "shipping variant A" contradict.
-- `labs/core.ts` (Forge-free, zod) + `labs/service.ts` + `resolvers/labs.ts` (15 resolvers);
-  decisions feed `investigateIssueCore`; analysis captures authorship.
-- Optional Flagsmith (`integrations/flags.ts`): approval reads + seals plan; approver applies.
-- Rovo: agents ContextCourt Experiments + Continuity, 4 actions, MCP tools; egress `api.flagsmith.com`.
-- UI: Experiments, Continuity, Room tabs; sandbox runs the same core with 3 personas.
-- Benchmarks: `bench:compare` vs approach-class baselines, CI `competitive-gate.test.ts`;
-  `docs/COMPETITIVE_BENCHMARKS.md`.
-  **Checks run (real results):** typecheck OK · lint OK · format:check OK · 323/323 tests
-  (38 files) · build OK · bench overall P 1.000 R 0.867 F1 0.929 FPR 0.000 · demo 6/6 ·
-  validate:registers passed · manifest validate 0 errors (contract test) ·
-  `npm audit --audit-level=high` exit 0 (2 pre-existing moderate: glob/minimatch) ·
-  `bench:compare` matches the saved run · Playwright on `vite preview`: self-approval refused,
-  SRM → INVALID_SAMPLE_RATIO, treatment → VERIFIED_WINNER, decision recorded, handover
-  2 orphaned / 50 %, sponsor ruling refused, room log verified, **0 page errors**.
-  **Honest notes:** continuity knower threshold changed once (0.5 → 0.3) after the first
-  dev run; always-valid monitoring costs ~1.9× sample; Flagsmith write path and all Labs
-  resolvers are not yet run on a live site.
 
 ## 2026-12-03 — Session E: "glass court" redesign with 3D renders
 

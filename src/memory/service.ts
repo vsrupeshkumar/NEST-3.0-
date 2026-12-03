@@ -89,7 +89,7 @@ export class MemoryService {
       skipped: input.skipped,
     });
     const precedents = await this.repo.listPrecedents(input.tenantId);
-    const recalls = recallPrecedents(input.findings, precedents, input.userId);
+    const recalls = recallPrecedents(input.findings, precedents, input.userId, 3, input.issueKey);
     if (recalls.length)
       await this.repo.markRecalled(
         input.tenantId,
@@ -247,7 +247,7 @@ export class MemoryService {
       {
         actor: 'jira-event',
         actorKind: 'system',
-        kind: 'retrieve',
+        kind: 'drift',
         summary: `Context changed (${event}) after this analysis. Re-run to weigh it.`,
         refs: [issueKey],
       },

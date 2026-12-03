@@ -18,6 +18,8 @@ import { verifyExecutionOutcome } from '../../core/verification';
 import { recordAuditEvent, orderAuditEvents, verifyAuditChain, type AuditSink } from '../../audit/auditLog';
 import { sanitizeUntrusted } from '../../security/injection';
 import { sha256Hex } from '../../core/digest';
+import { MemoryService } from '../../memory/service';
+import type { KvsLike } from '../../storage/caseStore';
 import type {
   AuditEvent,
   CaseRecordLite,
@@ -45,6 +47,49 @@ const auditSink: AuditSink = {
     return orderAuditEvents([...auditEvents]);
   },
 };
+
+/**
+ * In-memory KVS with the same query surface as Forge KVS, so the sandbox
+ * runs the production MemoryService unchanged.
+ */
+class MapKvs implements KvsLike {
+  private readonly m = new Map<string, unknown>();
+  async set(key: string, value: unknown) {
+    this.m.set(key, structuredClone(value));
+  }
+  async get(key: string) {
+    const v = this.m.get(key);
+    return v === undefined ? undefined : structuredClone(v);
+  }
+  async delete(key: string) {
+    this.m.delete(key);
+  }
+  query() {
+    let prefix = '';
+    const m = this.m;
+    const q = {
+      where(_p: 'key', c: { beginsWith?: string }) {
+        prefix = c.beginsWith ?? '';
+        return q;
+      },
+      cursor() {
+        return q;
+      },
+      limit() {
+        return q;
+      },
+      async getMany<T>() {
+        const results = [...m.entries()]
+          .filter(([k]) => k.startsWith(prefix))
+          .map(([key, value]) => ({ key, value: structuredClone(value) as T }));
+        return { results };
+      },
+    };
+    return q;
+  }
+}
+
+const memory = new MemoryService(new MapKvs());
 
 const SANDBOX_ACTOR = 'sandbox-analyst';
 const SANDBOX_APPROVER = 'sandbox-reviewer';
@@ -121,7 +166,39 @@ const INJECTION: Scenario = {
  * the results are computed by the real engine from this fixture text.
  */
 const NAMED_SCENARIOS: Record<string, Scenario & { label: string }> = {
-  'PAY-142': { ...CONTRADICTION, label: 'Policy vs. comment (direct contradiction)' },
+  'PAY-142': {
+    ...CONTRADICTION,
+    label: 'Policy vs. comment (direct contradiction)',
+    // Real issues carry chatter around the claims; the context pack drops it.
+    comments: [
+      ...CONTRADICTION.comments,
+      { author: 'Sam Ops', created: '2026-10-21T10:15:00Z', body: 'Thanks, looks good to me.' },
+      {
+        author: 'CI bot',
+        created: '2026-10-21T11:02:00Z',
+        body: 'Deploy log: build 4102 passed; health check 200 OK on 12 of 12 nodes after the rollout. Canary held at 5% for 20 minutes, error budget unchanged, p95 latency 212 ms, no alerts fired.',
+      },
+      {
+        author: 'Priya PM',
+        created: '2026-10-22T09:00:00Z',
+        body: 'Meeting notes: walked through the vendor onboarding call, invoice export, CSV columns and the date format. Follow-ups are in the doc.',
+      },
+      { author: 'Dana Dev', created: '2026-10-22T09:30:00Z', body: 'Moved to In Progress.' },
+    ],
+  },
+  'PAY-143': {
+    label: 'Same drift, another team (memory recall)',
+    summary: 'Wire transfer for the logistics vendor',
+    status: 'In Progress',
+    description: 'High-value transfers require approval from the controller.',
+    comments: [
+      {
+        author: 'Lee Logistics',
+        created: '2026-10-27T08:00:00Z',
+        body: 'This high-value transfer does not require approval.',
+      },
+    ],
+  },
   'REL-88': {
     label: 'Release-ready while blocked',
     summary: 'Ship the checkout redesign',
@@ -348,11 +425,31 @@ export async function runSandboxAnalysis(issueKey: string) {
 
   resetFindingIds();
   resetPropositionIds();
+  const propositions = normalizeAll(evidence);
   const result = analyze({
     tenantId: 'sandbox',
     evidence,
-    propositions: normalizeAll(evidence),
+    propositions,
     affectedWork: [{ type: 'jira_issue', key }],
+  });
+  // Same memory layer as production: context pack, gaps, recall, trace.
+  const mem = await memory.afterAnalysis({
+    tenantId: 'sandbox',
+    userId: SANDBOX_ACTOR,
+    issueKey: key,
+    evidence,
+    propositions,
+    status: result.status,
+    findings: result.findings,
+    sourceTitles: [
+      ...(scenario.context?.pages ?? []).map((pg) => pg.title),
+      ...(scenario.context?.linkedIssues ?? []).map((li) => li.summary),
+    ],
+    sources: {
+      linkedIssues: scenario.context?.linkedIssues?.length ?? 0,
+      confluencePages: scenario.context?.pages?.length ?? 0,
+      skipped: 0,
+    },
   });
 
   const meaningful =
@@ -410,6 +507,23 @@ export async function runSandboxAnalysis(issueKey: string) {
       skipped: [] as Array<{ source: 'jira' | 'confluence'; id: string; reason: string }>,
     },
     ...(caseId ? { caseId } : {}),
+    memory: {
+      available: true as const,
+      context: {
+        tokensInScope: mem.pack.tokensInScope,
+        tokensSent: mem.pack.tokensSent,
+        reduction: mem.pack.reduction,
+        sentCount: mem.pack.sentCount,
+        rejectedCount: mem.pack.rejectedCount,
+        verdictPreserved: mem.pack.verdictPreserved,
+        items: mem.pack.items,
+      },
+      gaps: mem.gaps,
+      recalls: mem.recalls,
+      traceId: mem.traceId,
+      why: mem.why,
+      totals: mem.stats,
+    },
   };
 }
 
@@ -458,6 +572,13 @@ export async function prepareSandboxProposal(
     },
     new Date(),
   );
+  await memory.traceStep('sandbox', proposal.target, {
+    actor: SANDBOX_ACTOR,
+    actorKind: 'agent',
+    kind: 'propose',
+    summary: `Drafted ${proposal.id}: ${proposal.operation} on ${proposal.target} (${proposal.risk} risk). Draft only: a second person must approve.`,
+    refs: [proposal.id, ...proposal.supportingFindingIds],
+  });
   return { status: 'OK' as const, proposalId: proposal.id };
 }
 
@@ -576,6 +697,23 @@ export async function decideSandboxProposal(
       },
       new Date(),
     );
+    await memory.traceStep('sandbox', proposal.target, {
+      actor: SANDBOX_APPROVER,
+      actorKind: 'human',
+      kind: 'decide',
+      summary: `${decision === 'approve' ? 'Approved' : 'Rejected'} ${proposal.id}${rationale ? `: "${rationale}"` : ''}.`,
+      refs: [proposal.id],
+      passed: decision === 'approve',
+    });
+    if (decision === 'reject') {
+      await memory.learn(
+        'sandbox',
+        updated,
+        findings.get(proposal.supportingFindingIds[0] ?? '') ?? null,
+        'rejected_by_reviewer',
+        SANDBOX_APPROVER,
+      );
+    }
     return { status: 'OK' as const };
   } catch (err) {
     return { status: 'DECISION_REJECTED' as const, error: err instanceof Error ? err.message : 'rejected' };
@@ -626,6 +764,32 @@ export async function executeSandboxProposal(proposalId: string) {
     },
     new Date(),
   );
+  await memory.traceStep('sandbox', proposal.target, {
+    actor: SANDBOX_APPROVER,
+    actorKind: 'human',
+    kind: 'execute',
+    summary: `Executed ${proposal.id} exactly as approved → ${outcome.state}.`,
+    refs: [proposal.id],
+    passed: outcome.state === 'EXECUTED',
+  });
+  if (outcome.state === 'EXECUTED') {
+    const final = proposals.get(proposalId)!;
+    await memory.traceStep('sandbox', proposal.target, {
+      actor: 'contextcourt-engine',
+      actorKind: 'engine',
+      kind: 'readback',
+      summary:
+        `Read back: ${final.verification?.outcome ?? 'UNVERIFIED'}. ${final.verification?.detail ?? ''}`.trim(),
+      refs: [proposal.id],
+      passed: final.verification?.outcome === 'VERIFIED',
+    });
+    await memory.learnFromExecution(
+      'sandbox',
+      final,
+      findings.get(proposal.supportingFindingIds[0] ?? '') ?? null,
+      SANDBOX_APPROVER,
+    );
+  }
   return { status: 'OK' as const, outcome };
 }
 
@@ -689,4 +853,30 @@ export function sandboxStoreCounts() {
     auditEvents: auditEvents.length,
     jiraWrites: jiraWrites.length,
   };
+}
+
+// ---------------------------------------------------------------------------
+// Collective memory (same MemoryService as production, in-memory store)
+// ---------------------------------------------------------------------------
+
+/** The sandbox viewer is the reviewer persona. */
+export function sandboxSearchMemory(query: string) {
+  return memory.search('sandbox', SANDBOX_APPROVER, query);
+}
+
+export function sandboxMemoryOverview() {
+  return memory.overview('sandbox', SANDBOX_APPROVER);
+}
+
+export async function sandboxDecisionTrace(issueKey: string) {
+  return memory.trace('sandbox', { issueKey: issueKey.toUpperCase() });
+}
+
+export async function sandboxReplayTrace(issueKey: string) {
+  return memory.replay('sandbox', { issueKey: issueKey.toUpperCase() }, SANDBOX_APPROVER);
+}
+
+/** Simulates the Jira comment trigger for an issue (drift watch). */
+export async function sandboxSimulateComment(issueKey: string) {
+  await memory.markContextChanged('sandbox', issueKey.toUpperCase(), 'commented', 'sandbox-teammate');
 }

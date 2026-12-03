@@ -7,9 +7,7 @@ import { CaseDetail } from './views/CaseDetail';
 import { ReviewQueue } from './views/ReviewQueue';
 import { AuditLedger } from './views/AuditLedger';
 import { Integrations } from './views/Integrations';
-import { Experiments } from './views/labs/Experiments';
-import { Continuity } from './views/labs/Continuity';
-import { CaseRoom } from './views/labs/CaseRoom';
+
 import { Film } from './film/Film';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
@@ -22,9 +20,7 @@ const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
   { id: 'cases', label: 'Cases' },
   { id: 'review', label: 'Review' },
-  { id: 'experiments', label: 'Experiments' },
-  { id: 'continuity', label: 'Continuity' },
-  { id: 'room', label: 'Room' },
+
   { id: 'audit', label: 'Audit' },
   { id: 'integrations', label: 'Integrations' },
 ];
@@ -54,6 +50,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [pendingProposals, setPendingProposals] = useState(0);
   const [filmOpen, setFilmOpen] = useState(false);
+  const [gadget, setGadget] = useState(false);
   const { sandbox, setSandbox, setOverlayStep } = useSandbox();
 
   useEffect(() => {
@@ -68,8 +65,10 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
     view
       .getContext()
       .then((ctx) => {
-        const key = (ctx as { extension?: { issue?: { key?: string } } })?.extension?.issue?.key ?? null;
-        setIssueKey(key);
+        const ext = (ctx as { extension?: { type?: string; issue?: { key?: string } } })?.extension;
+        setIssueKey(ext?.issue?.key ?? null);
+        // On a Jira dashboard the same bundle renders the compact team-memory gadget.
+        if (ext?.type === 'jira:dashboardGadget') setGadget(true);
       })
       .catch(goStandalone);
   }, []);
@@ -97,6 +96,16 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
     setActive(id);
     window.scrollTo({ top: 0 });
   }, []);
+
+  if (gadget) {
+    return (
+      <div className="app-shell gadget-shell">
+        <main className="app-main" role="main" data-view="memory">
+          <Memory compact />
+        </main>
+      </div>
+    );
+  }
 
   const nav = standalone ? [HOME, ...APP_NAV] : APP_NAV;
   const mode: 'live' | 'sandbox' | 'offline' = sandbox
@@ -135,9 +144,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}
         {active === 'cases' && <Cases onOpen={openCase} />}
         {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
-        {active === 'experiments' && <Experiments />}
-        {active === 'continuity' && <Continuity />}
-        {active === 'room' && <CaseRoom />}
+
         {active === 'audit' && <AuditLedger />}
         {active === 'integrations' && <Integrations health={health} />}
         {active === 'case-detail' && <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} />}

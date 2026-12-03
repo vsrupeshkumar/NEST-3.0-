@@ -25,6 +25,11 @@ svg text{font-family:Inter,sans-serif}
 <div class="sub">Weights of the five factors in the severity score (they sum to 1)</div>
 <svg id="s" width="756" height="40"></svg>
 <div class="legend" style="margin:12px 0 0"><span><i style="background:var(--s1)"></i>Detection type</span><span><i style="background:var(--s2)"></i>Evidence strength</span><span><i style="background:var(--s3)"></i>Impact</span><span><i style="background:var(--s4)"></i>Recency</span><span><i style="background:var(--s5)"></i>Dependency</span></div></div>
+<div class="chart" id="context" style="width:760px"><h3>Context per analysis: everything in scope vs. the context pack</h3>
+<div class="sub">Average tokens per scenario, with 12 realistic chatter comments added to every issue · <code>npm run bench:context</code></div>
+<div class="legend"><span><i style="background:var(--s1)"></i>In scope (full context)</span><span><i style="background:var(--s2)"></i>Sent (context pack)</span></div>
+<svg id="c" width="696" height="128"></svg>
+<div class="note">Same verdict on the pack as on the full context in 260/260 and 24/24 scenarios; false-positive rate 0.000 on both.</div></div>
 <script>
 const NS='http://www.w3.org/2000/svg';
 function el(svg,t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;svg.appendChild(e);return e}
@@ -45,6 +50,14 @@ function hbar(svg,x0,y,w,h,fill){if(w<=0)return;const r=Math.min(4,w,h/2);el(svg
  const rows=[['Before the rewrite',0],['After, first run',.86],['After the owner fix',.91]];
  for(let t=0;t<=1.0001;t+=.25){const x=L+t*W;el(s,'line',{x1:x,x2:x,y1:0,y2:rows.length*rowH-14,stroke:'#e6e6e6'});el(s,'text',{x,y:rows.length*rowH+4,'text-anchor':'middle','font-size':12,fill:'#666'},t.toFixed(2))}
  rows.forEach((r,i)=>{const y=i*rowH+4;el(s,'text',{x:L-12,y:y+H/2+5,'text-anchor':'end','font-size':13.5,fill:'#191919'},r[0]);hbar(s,L,y,r[1]*W,H,'var(--s1)');el(s,'text',{x:L+r[1]*W+8,y:y+H/2+5,'font-size':13,'font-weight':600,fill:'#191919'},r[1].toFixed(2))});
+ el(s,'line',{x1:L,x2:L,y1:0,y2:rows.length*rowH-14,stroke:'#999'});})();
+// Context pack
+(()=>{const s=document.getElementById('c');const L=150,W=440,H=14,gap=2,rowH=58,max=140;
+ const rows=[['Benchmark (260)',32556/260,8381/260,'74% fewer'],['Unseen probe (24)',2853/24,660/24,'77% fewer']];
+ for(let t=0;t<=max;t+=35){const x=L+t/max*W;el(s,'line',{x1:x,x2:x,y1:0,y2:rows.length*rowH-14,stroke:'#e6e6e6'});el(s,'text',{x,y:rows.length*rowH+4,'text-anchor':'middle','font-size':12,fill:'#666'},t)}
+ rows.forEach((r,i)=>{const y=i*rowH+6;el(s,'text',{x:L-12,y:y+H+5,'text-anchor':'end','font-size':13.5,fill:'#191919'},r[0]);
+  hbar(s,L,y,r[1]/max*W,H,'var(--s1)');el(s,'text',{x:L+r[1]/max*W+8,y:y+H-2,'font-size':12,fill:'#191919'},r[1].toFixed(0)+' tokens');
+  hbar(s,L,y+H+gap,r[2]/max*W,H,'var(--s2)');el(s,'text',{x:L+r[2]/max*W+8,y:y+2*H+gap-2,'font-size':12,'font-weight':600,fill:'#191919'},r[2].toFixed(0)+' tokens · '+r[3]);});
  el(s,'line',{x1:L,x2:L,y1:0,y2:rows.length*rowH-14,stroke:'#999'});})();
 // Severity segmented bar (tall: 28px, 4px corners, 2px gaps, share inside)
 (()=>{const s=document.getElementById('sev').querySelector('svg');const W=756,H=28,g=2;
