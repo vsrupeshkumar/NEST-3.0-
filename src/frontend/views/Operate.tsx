@@ -18,6 +18,8 @@ import { downloadJson } from '../download';
 import { PersonaPicker, useLabs, type LabsResult } from './labs/useLabs';
 
 type RunPayload = {
+  eventsTotal?: number;
+  eventsTruncated?: boolean;
   run: Run;
   view: ViewSpec;
   events: RunEvent[];
@@ -556,8 +558,11 @@ function Component({
         <section className="card" aria-label="Trace">
           <h2>Trace</h2>
           <p className="muted">
-            {data.events.length} event(s), digest-chained. Spans follow the OpenTelemetry GenAI agent
-            conventions (still marked Development upstream).
+            {data.eventsTruncated
+              ? `Showing the latest ${data.events.length} of ${data.eventsTotal} events`
+              : `${data.events.length} event(s)`}
+            , digest-chained. Spans follow the OpenTelemetry GenAI agent conventions (still marked Development
+            upstream).
           </p>
           <div className="row">
             <button
@@ -568,6 +573,26 @@ function Component({
               }}
             >
               Export OTLP/JSON
+            </button>
+            <button
+              className="button subtle"
+              onClick={async () => {
+                // Complete history, page by page (the view shows the latest 300 only).
+                const all: RunEvent[] = [];
+                let cursor: string | undefined;
+                do {
+                  const r = await call<{ events: RunEvent[]; nextCursor: string | null }>('osEvents', {
+                    runId: data.run.id,
+                    ...(cursor ? { cursor } : {}),
+                  });
+                  if (r.status !== 'OK') return;
+                  all.push(...(r.events ?? []));
+                  cursor = r.nextCursor ?? undefined;
+                } while (cursor);
+                downloadJson(`events-${data.run.id}.json`, all);
+              }}
+            >
+              Export full event history
             </button>
           </div>
           <details>

@@ -82,7 +82,11 @@ export function osService(o: OsServiceOptions) {
     status: 'OK',
     run: r,
     view: composeView(r),
-    events: (await loop.events(t, r.id)).slice(-300),
+    // The latest 300 inline; `eventsTotal` says when there are more (page them with `events`).
+    ...(await (async () => {
+      const all = await loop.events(t, r.id);
+      return { events: all.slice(-300), eventsTotal: all.length, eventsTruncated: all.length > 300 };
+    })()),
     chain: await loop.verifyEvents(t, r.id),
   });
 
@@ -178,6 +182,24 @@ export function osService(o: OsServiceOptions) {
       if (!p.success) return { status: 'INVALID_INPUT', error: 'runId required' };
       try {
         return full(t, await loop.get(t, p.data.runId));
+      } catch (e) {
+        return fail(e);
+      }
+    },
+
+    /** Complete event history, page by page. */
+    async events(t: string, _u: string, payload: unknown): Promise<Out> {
+      const p = z
+        .object({
+          runId,
+          cursor: z.string().max(500).optional(),
+          limit: z.number().int().min(1).max(100).optional(),
+        })
+        .safeParse(payload);
+      if (!p.success) return { status: 'INVALID_INPUT', error: 'runId required' };
+      try {
+        await loop.get(t, p.data.runId);
+        return { status: 'OK', ...(await loop.eventPage(t, p.data.runId, p.data.cursor, p.data.limit)) };
       } catch (e) {
         return fail(e);
       }

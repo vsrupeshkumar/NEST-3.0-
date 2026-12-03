@@ -237,3 +237,25 @@ describe('forgeOsDeps', () => {
     expect(await deps.proposalExists('t', 'prop-x')).toBe(false);
   });
 });
+
+describe('event history (finding 23)', () => {
+  it('pages the complete history with cursors and reports truncation', async () => {
+    const { svc } = setup();
+    const r = (await svc.start(T, 'alice', { text: 'investigate PAY-142' })) as any;
+    for (let i = 0; i < 300; i++) await svc.comment(T, 'alice', { runId: r.run.id, text: `note ${i}` });
+    const g = (await svc.get(T, 'alice', { runId: r.run.id })) as any;
+    expect(g.eventsTruncated).toBe(true);
+    expect(g.events.length).toBe(300);
+    const all: any[] = [];
+    let cursor: string | undefined;
+    do {
+      const p = (await svc.events(T, 'alice', { runId: r.run.id, ...(cursor ? { cursor } : {}) })) as any;
+      expect(p.status).toBe('OK');
+      all.push(...p.events);
+      cursor = p.nextCursor ?? undefined;
+    } while (cursor);
+    expect(all.length).toBe(g.eventsTotal);
+    expect(all.map((e) => e.seq)).toEqual(Array.from({ length: all.length }, (_, i) => all[0].seq + i));
+    expect((await svc.events(T, 'alice', { runId: 'run_missing' })).status).toBe('NOT_FOUND');
+  });
+});

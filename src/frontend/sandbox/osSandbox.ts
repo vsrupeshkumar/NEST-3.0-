@@ -39,6 +39,7 @@ const HANDLERS: Record<string, Handler> = {
   osComment: (u, p) => service.comment(T, u, p),
   osAssign: (u, p) => service.assign(T, u, p),
   osGetRun: (u, p) => service.get(T, u, p),
+  osEvents: (u, p) => service.events(T, u, p),
   osListRuns: () => service.list(T),
   osMetrics: () => service.metrics(T),
   osExportTrace: (u, p) => service.trace(T, u, p),

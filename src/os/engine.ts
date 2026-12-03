@@ -185,6 +185,28 @@ export class OperatingLoop {
       .sort((a, b) => a.seq - b.seq);
   }
 
+  /** One page of a run's events in order, with the store's own cursor (complete history, any length). */
+  async eventPage(
+    tenantId: string,
+    runId: string,
+    cursor?: string,
+    limit = 100,
+  ): Promise<{ events: RunEvent[]; nextCursor: string | null }> {
+    const page = await this.o.kvs
+      .query()
+      .where('key', { beginsWith: `osev:${tenantId}:${runId}:` })
+      .cursor(cursor)
+      .limit(Math.max(1, Math.min(100, limit)))
+      .getMany<RunEvent>();
+    return {
+      events: page.results
+        .map((r) => r.value)
+        .filter(Boolean)
+        .sort((a, b) => a.seq - b.seq),
+      nextCursor: page.nextCursor ?? null,
+    };
+  }
+
   /** Re-derive every event digest; any edit, deletion or reorder breaks the chain. */
   async verifyEvents(
     tenantId: string,

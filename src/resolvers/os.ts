@@ -161,6 +161,7 @@ export function registerOsResolvers(resolver: Resolver, core: OsCore): void {
   on('osComment', (s, t, u, p) => s.comment(t, u, p));
   on('osAssign', (s, t, u, p) => s.assign(t, u, p));
   on('osGetRun', (s, t, u, p) => s.get(t, u, p));
+  on('osEvents', (s, t, u, p) => s.events(t, u, p));
   on('osListRuns', (s, t) => s.list(t));
   on('osMetrics', (s, t) => s.metrics(t));
   on('osExportTrace', (s, t, u, p) => s.trace(t, u, p));
