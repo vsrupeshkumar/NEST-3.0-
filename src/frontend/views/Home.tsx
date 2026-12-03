@@ -1,0 +1,371 @@
+/**
+ * Home — the landing page of the standalone preview.
+ *
+ * Nothing on this page is a screenshot: the framed "stage" is the live
+ * sandbox. Its counters read the in-memory stores, the quick-run box and
+ * every detector card call the real engine, and the metrics are the measured
+ * numbers from benchmarks/RESULTS.md.
+ */
+import { useEffect, useRef, useState } from 'react';
+import type { AnalysisView } from '../types';
+import { AnalysisResult } from './Overview';
+import {
+  listSandboxProposals,
+  runSandboxAnalysis,
+  sandboxStoreCounts,
+  SANDBOX_DEMO_KEYS,
+} from '../sandbox/sandboxEngine';
+
+const REPO_URL = 'https://github.com/victrvondoom/ContextCourt--Atlassian-teams';
+
+const DETECTORS: Array<{ key: string; title: string; type: string; quote: string; body: string }> = [
+  {
+    key: 'PAY-142',
+    title: 'The policy says one thing, the ticket another',
+    type: 'direct contradiction',
+    quote: '“…does not require additional approval.”',
+    body: 'A Jira comment contradicts the approval rule in the description. Both sides are cited.',
+  },
+  {
+    key: 'REL-88',
+    title: 'Release-ready, while something blocks it',
+    type: 'release readiness',
+    quote: '“An open critical defect blocks the release.”',
+    body: 'The issue is declared ready for release while a blocker is on record.',
+  },
+  {
+    key: 'OPS-12',
+    title: 'Two owners for one service',
+    type: 'ownership',
+    quote: '“…owner of the payments service is @bob.”',
+    body: 'Ownership stated as @alice in one place and @bob in another.',
+  },
+  {
+    key: 'FIN-300',
+    title: 'One threshold, two numbers',
+    type: 'incompatible requirements',
+    quote: '“…approval threshold … is $25k.”',
+    body: '$10,000 and $25k for the same rule. $10k and $10,000 would be correctly treated as equal.',
+  },
+  {
+    key: 'POL-24',
+    title: 'Work follows a superseded policy',
+    type: 'decision supersession',
+    quote: '“Refunds follow the 2024 refund policy…”',
+    body: 'The current policy supersedes 2024; the work still relies on it.',
+  },
+  {
+    key: 'PAY-150',
+    title: 'And when to stay quiet',
+    type: 'no conflict',
+    quote: '“> $10,000 needs approval · < $1,000 does not”',
+    body: 'Disjoint amount ranges are not a contradiction. No false alarm is raised.',
+  },
+];
+
+interface Counts {
+  cases: number;
+  pending: number;
+  executed: number;
+  verified: number;
+}
+
+function readCounts(): Counts {
+  const proposals = listSandboxProposals();
+  return {
+    cases: sandboxStoreCounts().cases,
+    pending: proposals.filter((p) => p.state === 'PENDING_APPROVAL').length,
+    executed: proposals.filter((p) => p.state === 'EXECUTED').length,
+    verified: proposals.filter((p) => p.verification?.outcome === 'VERIFIED').length,
+  };
+}
+
+export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; onOpenReview: () => void }) {
+  const [counts, setCounts] = useState<Counts>(readCounts);
+  const [key, setKey] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<AnalysisView | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setCounts(readCounts()), []);
+
+  const run = async (k: string, scroll = false) => {
+    const issueKey = k.trim().toUpperCase();
+    if (!issueKey) return;
+    setKey(issueKey);
+    setBusy(true);
+    try {
+      setResult((await runSandboxAnalysis(issueKey)) as AnalysisView);
+    } catch (err) {
+      setResult({ status: 'ANALYSIS_FAILED', error: String(err) });
+    } finally {
+      setBusy(false);
+      setCounts(readCounts());
+      if (scroll) stageRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="home">
+      <section className="hero">
+        <div className="eyebrow">ContextCourt</div>
+        <h1>
+          Your team decided.
+          <br />
+          <em>
+            We notice when
+            <br />
+            reality disagrees.
+          </em>
+        </h1>
+        <p className="hero-lede">
+          An evidence court for Jira. It finds where decisions, requirements and delivery contradict each
+          other, cites both sides, proposes one safe fix, acts only on a human’s approval, and then proves the
+          fix landed.
+        </p>
+        <div className="hero-actions">
+          <button className="button primary cta" onClick={props.onOpenApp}>
+            Open the courtroom
+          </button>
+          <button className="button ghost" onClick={props.onWatchFilm}>
+            <span aria-hidden="true">▶</span> Watch the film
+          </button>
+          <a className="text-link" href={REPO_URL} target="_blank" rel="noreferrer">
+            Code on GitHub
+          </a>
+        </div>
+        <div className="hero-note">no Atlassian account needed · the real engine runs in this tab</div>
+      </section>
+
+      <div className="stage" ref={stageRef}>
+        <div className="stage-frame">
+          <div className="stage-bar">
+            <span className="dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span>contextcourt · sandbox session · in-memory, nothing calls live Jira</span>
+          </div>
+          <div className="stage-body">
+            <div className="stat-strip" aria-label="Sandbox session counters">
+              <Stat value={counts.cases} label="open cases" />
+              <Stat value={counts.pending} label="awaiting review" />
+              <Stat value={counts.executed} label="executed" />
+              <Stat value={counts.verified} label="verified by read-back" />
+              <Stat value="1.000" label="bench precision" />
+            </div>
+
+            <form
+              className="quick-run"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void run(key);
+              }}
+            >
+              <input
+                className="input"
+                placeholder="issue key, e.g. PAY-142"
+                value={key}
+                onChange={(e) => setKey(e.target.value)}
+                aria-label="Jira issue key"
+              />
+              <button className="button primary" type="submit" disabled={busy}>
+                {busy ? 'Weighing…' : 'Weigh evidence'}
+              </button>
+              <span className="muted">or try:</span>
+              {SANDBOX_DEMO_KEYS.slice(0, 4).map((d) => (
+                <button
+                  key={d.key}
+                  type="button"
+                  className="button subtle demo-key mono"
+                  onClick={() => void run(d.key)}
+                  disabled={busy}
+                  title={d.label}
+                >
+                  {d.key}
+                </button>
+              ))}
+            </form>
+
+            {result && <AnalysisResult result={result} />}
+
+            {counts.cases > 0 && (
+              <p className="muted" style={{ marginTop: 12 }}>
+                A case was opened.{' '}
+                <button className="link-button" style={{ margin: 0 }} onClick={props.onOpenApp}>
+                  Draft a fix in the courtroom →
+                </button>
+                {counts.pending > 0 && (
+                  <>
+                    {' · '}
+                    <button className="link-button" style={{ margin: 0 }} onClick={props.onOpenReview}>
+                      {counts.pending} proposal(s) awaiting review →
+                    </button>
+                  </>
+                )}
+              </p>
+            )}
+
+            <div className="judge-box">
+              <span className="eyebrow">How to judge this in 90 seconds</span>
+              <ol>
+                <li>
+                  <b>Weigh PAY-142.</b> A verified contradiction, with the policy and the comment that
+                  disagree cited by evidence id.
+                </li>
+                <li>
+                  <b>Weigh PAY-150.</b> Two rules on different amount ranges, so it correctly finds no
+                  conflict.
+                </li>
+                <li>
+                  <b>Open the courtroom.</b> Draft a fix on the case, approve it in the Review queue, then
+                  watch the read-back verify it and the audit ledger chain it.
+                </li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section className="section" aria-labelledby="detectors-h">
+        <div className="section-head">
+          <h2 id="detectors-h">
+            Five kinds of drift, <em>and when to stay quiet</em>
+          </h2>
+          <span className="eyebrow">click any card to run it</span>
+        </div>
+        <div className="detector-grid">
+          {DETECTORS.map((det) => (
+            <button
+              key={det.key}
+              className="detector"
+              onClick={() => void run(det.key, true)}
+              disabled={busy}
+            >
+              <span className="detector-head">
+                <span className="detector-key">{det.key}</span>
+                <span className="eyebrow">{det.type}</span>
+              </span>
+              <h3>{det.title}</h3>
+              <span className="quote">{det.quote}</span>
+              <p>{det.body}</p>
+              <span className="detector-run">run on the real engine →</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section className="section" aria-labelledby="loop-h">
+        <div className="section-head">
+          <h2 id="loop-h">
+            One loop. <em>One human decision in it.</em>
+          </h2>
+          <span className="eyebrow">agents draft · people decide</span>
+        </div>
+        <ol className="loop loop-wrap">
+          <li>
+            <b>Evidence</b>
+            <span>Jira text, sanitized, permission-scoped</span>
+          </li>
+          <li>
+            <b>Detect</b>
+            <span>pairs of claims that cannot both hold</span>
+          </li>
+          <li>
+            <b>Verify</b>
+            <span>steps can only downgrade a verdict</span>
+          </li>
+          <li>
+            <b>Propose</b>
+            <span>one target, one operation, digest-bound</span>
+          </li>
+          <li className="human">
+            <b>Approve</b>
+            <span>a person, never an agent</span>
+          </li>
+          <li>
+            <b>Execute</b>
+            <span>exactly what was approved, once</span>
+          </li>
+          <li>
+            <b>Prove</b>
+            <span>read-back check, digest-chained ledger</span>
+          </li>
+        </ol>
+      </section>
+
+      <section className="section" aria-labelledby="metrics-h">
+        <div className="section-head">
+          <h2 id="metrics-h">
+            Measured, <em>not claimed.</em>
+          </h2>
+          <span className="eyebrow">reproduce with npm run bench</span>
+        </div>
+        <div className="metric-grid">
+          <Metric
+            value="0.000"
+            label="false-alarm rate"
+            text="No false verified contradiction across 260 labeled scenarios."
+          />
+          <Metric
+            value="0.929"
+            label="F1 · benchmark"
+            text="Recall 0.867. The misses are stale or restricted evidence, refused by design."
+          />
+          <Metric
+            value="0.86"
+            label="F1 · unseen probe"
+            text="24 realistic pairs labeled before the first run. The old engine scored 0.00."
+          />
+          <Metric
+            value="CI"
+            label="regression gate"
+            text="Any false verified contradiction fails the build."
+          />
+        </div>
+      </section>
+
+      <section className="closing">
+        <div className="eyebrow">no evidence, no verdict</div>
+        <h2>
+          The decision was made once.
+          <br />
+          <em>Keep it true.</em>
+        </h2>
+        <div className="hero-actions">
+          <button className="button primary cta" onClick={props.onOpenApp}>
+            Open the courtroom
+          </button>
+          <button className="button ghost" onClick={props.onWatchFilm}>
+            <span aria-hidden="true">▶</span> Watch the film
+          </button>
+        </div>
+      </section>
+
+      <footer className="site-footer">
+        <span>ContextCourt · evidence-driven decision intelligence for Jira</span>
+        <span>MIT · built for Codegeist 2026</span>
+      </footer>
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: number | string; label: string }) {
+  return (
+    <div className="stat">
+      <div className="stat-value">{value}</div>
+      <div className="stat-label">{label}</div>
+    </div>
+  );
+}
+
+function Metric({ value, label, text }: { value: string; label: string; text: string }) {
+  return (
+    <div className="metric">
+      <div className="metric-value">{value}</div>
+      <div className="metric-label">{label}</div>
+      <p>{text}</p>
+    </div>
+  );
+}

@@ -17,6 +17,7 @@ import {
   decideSandboxProposal,
   executeSandboxProposal,
   listSandboxProposals,
+  SANDBOX_PERSONAS,
   prepareSandboxProposal,
 } from '../sandbox/sandboxEngine';
 
@@ -191,6 +192,14 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
           target and payload digest — and the proposal author can never approve their own proposal.
         </p>
       </header>
+
+      {sandbox && (
+        <p className="persona-note" role="note">
+          <span className="eyebrow">sandbox personas</span> Proposals are drafted as{' '}
+          <code>{SANDBOX_PERSONAS.drafter}</code>; you are reviewing as <code>{SANDBOX_PERSONAS.viewer}</code>
+          . The engine still refuses any approval by a proposal’s own author.
+        </p>
+      )}
 
       {feedback && (
         <div

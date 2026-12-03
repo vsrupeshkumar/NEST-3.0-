@@ -17,7 +17,8 @@ export function SandboxProvider({
   initialSandbox?: boolean;
 }) {
   const [sandbox, setSandbox] = useState(initialSandbox);
-  const [overlayStep, setOverlayStep] = useState<number | null>(initialSandbox ? 0 : null);
+  // The guided workflow opens on demand (the ? button), never over the landing page.
+  const [overlayStep, setOverlayStep] = useState<number | null>(null);
 
   const enable = (on: boolean) => {
     setSandbox(on);

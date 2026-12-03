@@ -18,6 +18,7 @@ import {
   sandboxJiraWrites,
   getSandboxCaseTimeline,
   sandboxStoreCounts,
+  SANDBOX_PERSONAS,
 } from '../../src/frontend/sandbox/sandboxEngine';
 import { verifyAuditChain } from '../../src/audit/auditLog';
 
@@ -58,11 +59,16 @@ describe('sandbox engine (dynamic demo, real code)', () => {
     expect(prepared.status).toBe('OK');
     const proposal = listSandboxProposals().find((p) => p.state === 'PENDING_APPROVAL');
     expect(proposal).toBeDefined();
+    // The UI must let the sandbox viewer act on it: the viewer is the reviewer
+    // persona, not the drafting analyst (otherwise Approve is a dead end).
+    expect(proposal!.actor).toBe(SANDBOX_PERSONAS.drafter);
+    expect(proposal!.viewerIsActor).toBe(false);
 
     // The sandbox reviewer is a different actor from the analyst — approval succeeds.
     const approved = await decideSandboxProposal(proposal!.id, 'approve');
     expect(approved.status).toBe('OK');
     expect(listSandboxProposals().find((p) => p.id === proposal!.id)?.state).toBe('APPROVED');
+    expect(listSandboxProposals().find((p) => p.id === proposal!.id)?.viewerIsApprover).toBe(true);
 
     const writesBefore = sandboxJiraWrites().length;
     const executed = await executeSandboxProposal(proposal!.id);

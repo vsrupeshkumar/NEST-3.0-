@@ -49,6 +49,13 @@ const auditSink: AuditSink = {
 const SANDBOX_ACTOR = 'sandbox-analyst';
 const SANDBOX_APPROVER = 'sandbox-reviewer';
 
+/**
+ * The two sandbox personas. Proposals are drafted as the analyst; the person
+ * using the sandbox reviews as the reviewer, so separation of duties is
+ * demonstrated rather than bypassed (the engine still refuses self-approval).
+ */
+export const SANDBOX_PERSONAS = { drafter: SANDBOX_ACTOR, viewer: SANDBOX_APPROVER } as const;
+
 // ---------------------------------------------------------------------------
 // Fixture scenarios — deterministic per issue key
 // ---------------------------------------------------------------------------
@@ -61,7 +68,7 @@ interface Scenario {
 }
 
 const CONTRADICTION: Scenario = {
-  summary: 'Reduce refund window from 30 to 14 days',
+  summary: 'High-value transfer to new vendor',
   status: 'In Progress',
   description: 'High-value transfers require approval from the controller before release.',
   comments: [
@@ -360,7 +367,8 @@ export function listSandboxProposals() {
     payloadDigest: r.proposal.payloadDigest,
     approverId: r.proposal.binding?.approverUserId ?? null,
     expiresAt: r.proposal.binding?.expiresAt ?? null,
-    viewerIsActor: r.proposal.actor === SANDBOX_ACTOR,
+    // The viewer is the reviewer persona, never the drafting analyst.
+    viewerIsActor: r.proposal.actor === SANDBOX_APPROVER,
     viewerIsApprover: r.proposal.binding?.approverUserId === SANDBOX_APPROVER,
     priorityExplanation: r.priorityExplanation,
     verification: r.proposal.verification ?? null,

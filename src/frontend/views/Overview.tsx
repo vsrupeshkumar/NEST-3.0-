@@ -136,7 +136,8 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
   return (
     <div className="view">
       <header className="view-header">
-        <h1>Overview</h1>
+        <div className="eyebrow">Courtroom</div>
+        <h1>Weigh the evidence on an issue.</h1>
         <p className="muted">
           Evidence-driven contradiction analysis. No evidence → no verified contradiction.
         </p>
@@ -261,7 +262,7 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
   );
 }
 
-function AnalysisResult({ result }: { result: AnalysisView }) {
+export function AnalysisResult({ result }: { result: AnalysisView }) {
   if (result.status === 'ANALYSIS_FAILED') {
     return (
       <div className="alert error" role="alert">
