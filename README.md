@@ -24,6 +24,7 @@ Built for Codegeist 2026 (Apps for Software Teams).
 
 ## Contents
 
+- [The system today](#the-system-today)
 - [What it does](#what-it-does)
 - [See it](#see-it)
 - [The film](#the-film)
@@ -37,6 +38,140 @@ Built for Codegeist 2026 (Apps for Software Teams).
 - [Deploying to Forge](#deploying-to-forge)
 - [Design and 3D renders](#design-and-3d-renders)
 - [License](#license)
+
+---
+
+## The system today
+
+Everything ContextCourt is now, in one place. Each layer below runs the same
+code in Forge and in the browser sandbox.
+
+### System architecture
+
+```mermaid
+flowchart TB
+  subgraph UI["Custom UI (React + Vite)"]
+    CR[Courtroom] --- OP[Operate] --- RV[Review] --- EX[Experiments]
+    CO[Continuity] --- RM[Case Room] --- PR[Proofs] --- AU[Audit]
+  end
+  subgraph ROVO["Rovo"]
+    AG[3 agents] --- AC[actions + MCP tools]
+  end
+  UI --> RES[Resolvers: zod-validated, tenant from context]
+  ROVO --> RES
+  subgraph LOOP["Operating loop  src/os"]
+    PL[Planner] --> GV[Two-gate policy] --> EN[Durable engine]
+    EN --> SK[Versioned skills] --> KG[Bi-temporal graph]
+    EN --> TL[Telemetry + SLO] --> EV[Evaluation + rollout]
+  end
+  RES --> LOOP
+  RES --> CORE
+  SK --> CORE
+  subgraph CORE["Decision engine  src/core"]
+    NZ[Normalizer] --> CD[Contradiction detectors x5] --> CT[Certificates]
+    CD --> RP[Minimal repair] & SV[Survival] & QU[Review queue] & RMD[Remediation]
+    XP[Experiments: always-valid stats] --- CN[Continuity] --- RO[Room: cite-or-reject] --- FD[Flag debt]
+  end
+  subgraph SEC["Trust boundaries  src/security"]
+    INJ[Injection sanitizer] --- PII[PII redaction] --- RL[Rate limits]
+  end
+  CORE --- SEC
+  CORE --> ST[(Forge KVS: cases, findings, proposals, certs, runs, facts)]
+  CORE --> LED[(Digest-chained audit ledger)]
+  RES -. asUser .-> JIRA[(Jira)] & CONF[(Confluence)]
+  XP -. optional .-> FS[(Flagsmith)]
+```
+
+### One run, moment by moment
+
+```mermaid
+sequenceDiagram
+  actor A as Requester
+  actor B as Reviewer
+  participant L as Operating loop
+  participant P as Policy
+  participant J as Jira / Confluence (asUser)
+  participant G as Knowledge graph
+  participant K as Audit ledger
+  A->>L: "investigate PAY-142"
+  L->>L: parse intent, fix plan investigate@1
+  L->>P: policy, analyze (exposure + call decision)
+  P-->>L: allow
+  L->>J: read issue, comments, linked pages
+  J-->>L: evidence (sanitized, PII redacted)
+  L->>G: ingest dated facts
+  par context, quality, certify, repair
+    L->>G: retrieve (withhold unreadable)
+    L->>L: certify verdicts, solve min repair
+  end
+  L->>P: draft (write)
+  P-->>L: require approval
+  L-->>A: waiting for a second person
+  A->>L: approve
+  L-->>A: refused: requester cannot approve
+  B->>L: approve (bound to input digest)
+  L->>L: draft remediation, confirm it exists
+  L->>K: every step, chained
+  L-->>B: SUCCEEDED + metrics, trace, procedure stats
+```
+
+### Run lifecycle
+
+```mermaid
+stateDiagram-v2
+  [*] --> RUNNING
+  RUNNING --> AWAITING_APPROVAL: write step needs a person
+  AWAITING_APPROVAL --> RUNNING: approved (digest matches)
+  AWAITING_APPROVAL --> FAILED: rejected
+  RUNNING --> HALTED: kill switch
+  HALTED --> RUNNING: released + resume
+  RUNNING --> SUCCEEDED: all steps settled
+  RUNNING --> FAILED: dead letter, dependents blocked
+  RUNNING --> CANCELLED
+  AWAITING_APPROVAL --> CANCELLED
+```
+
+### Max, min and the rest of the math
+
+| What                                          | Equation                                                                                                                                      |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verified contradiction (conjunction of gates) | $V = \bigwedge_{i=1}^{6} g_i$ ; any failed gate only downgrades                                                                               |
+| Severity                                      | $S = \sum_k w_k x_k$, kept separate from confidence                                                                                           |
+| Review queue (max utility first)              | $\arg\max_p\; U(p) = \alpha\,S_p + \beta\,R_p + \gamma\,\log(1+\text{age}_p)$                                                                 |
+| Minimal repair (min cost)                     | $\min_x \sum_v w_v x_v$ s.t. $x_u + x_v \ge 1\ \forall (u,v)\in E,\ x\in\{0,1\}$ ; bound $\max_y \sum_e y_e$ s.t. $\sum_{e\ni v} y_e \le w_v$ |
+| Always-valid test (peeking safe)              | reject when $p_t = \min\!\big(1, 1/\Lambda_t\big) < \alpha$, $\Lambda_t$ mixture likelihood ratio                                             |
+| Sample-ratio check                            | $\chi^2 = \sum_i (n_i - N\pi_i)^2/(N\pi_i)$, fail if $p < 0.001$                                                                              |
+| Wilson interval                               | $\dfrac{\hat p + \frac{z^2}{2n} \pm z\sqrt{\frac{\hat p(1-\hat p)}{n} + \frac{z^2}{4n^2}}}{1+z^2/n}$                                          |
+| Decision survival                             | $\hat S(t) = \prod_{t_i \le t} (1 - d_i/n_i)$, Greenwood $\widehat{\mathrm{Var}} = \hat S^2 \sum d_i/(n_i(n_i-d_i))$                          |
+| Bus / truck factor                            | $\min                                                                                                                                         | P   | $ such that removing people $P$ leaves a decision with no remaining stater |
+| Fact holds                                    | $v_{from} \le t < v_{to}\ \wedge\ r_{at} \le k < x_{at}$                                                                                      |
+| Audit and event chains                        | $d_n = \mathrm{SHA256}(d_{n-1}\,\Vert\,e_n)$                                                                                                  |
+| Approval                                      | valid iff $\mathrm{SHA256}(\text{input}) = d_{approved}$, approver $\ne$ requester, single use                                                |
+| Rollout                                       | on iff $\mathrm{FNV1a}(key\Vert u) \bmod 100 < p$ ; roll back if any case regresses or $\bar s_{on} < \min(\bar s_{off}, s_{min})$            |
+| Error budget                                  | $B = 1 - (1-a)/(1-0.95)$ ; latency $p_q = x_{(\lceil qn \rceil)}$                                                                             |
+
+### Benchmarks and checks
+
+| Measure                                           | Result                                                             |
+| ------------------------------------------------- | ------------------------------------------------------------------ |
+| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000** |
+| Detection-type accuracy (verified true positives) | 80 / 80                                                            |
+| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                     |
+| Minimal repair vs brute force                     | matches on 300 random graphs                                       |
+| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                       |
+| Tests                                             | **394 / 394** (51 files) · typecheck, lint, format, build clean    |
+| Browser (Playwright)                              | full Operate flow, 0 page errors                                   |
+
+### What is in the box
+
+| Layer           | Modules                                                                                                                                                            |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Decision engine | `core/`: normalizer, 5 detectors, certificates, repair, survival, queue, remediation, execution + read-back verification, experiments, continuity, room, flag debt |
+| Operating loop  | `os/`: planner, governance, engine, skills, kg, telemetry, evaluation, views, service                                                                              |
+| Memory          | `memory/`: context packs, precedents, decision traces                                                                                                              |
+| Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                   |
+| Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                               |
+| Surfaces        | Custom UI (9 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
 
 ---
 
@@ -331,17 +466,17 @@ flowchart LR
 
 ### The math behind it
 
-| Piece | Equation |
-| --- | --- |
-| Fact validity (bi-temporal) | $\text{holds}(f,t,k) \iff v_{from}\le t < v_{to}\ \wedge\ r_{at}\le k < x_{at}$ |
-| Conflict | $f_a,f_b$ same subject and predicate, incompatible objects, $[v^a_{from},v^a_{to})\cap[v^b_{from},v^b_{to})\ne\emptyset$ |
-| Event chain | $d_n = \mathrm{SHA256}(d_{n-1}\,\Vert\,e_n)$, valid iff every link recomputes |
-| Approval binding | approve$(s)$ valid iff $\mathrm{SHA256}(\text{input}_s)=d_{approved}$ and approver $\ne$ requester |
-| Cheapest repair | $\min \sum_v w_v x_v$ s.t. $x_u+x_v\ge 1\ \forall (u,v)\in E$ (exact vertex cover, LP-dual bound) |
-| Rollout bucket | $b(u)=\mathrm{FNV1a}(key\Vert u)\bmod 100$, on iff $b(u)<p$ |
-| Rollback | any case passing off and failing on, or $\bar s_{on}<\bar s_{off}$, or $\bar s_{on}<s_{min}$ |
-| Error budget | $B = 1-\dfrac{1-a}{1-0.95}$, $a$ = succeeded / finished runs |
-| Latency | $p_q = x_{(\lceil q n\rceil)}$ over step durations |
+| Piece                       | Equation                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Fact validity (bi-temporal) | $\text{holds}(f,t,k) \iff v_{from}\le t < v_{to}\ \wedge\ r_{at}\le k < x_{at}$                                          |
+| Conflict                    | $f_a,f_b$ same subject and predicate, incompatible objects, $[v^a_{from},v^a_{to})\cap[v^b_{from},v^b_{to})\ne\emptyset$ |
+| Event chain                 | $d_n = \mathrm{SHA256}(d_{n-1}\,\Vert\,e_n)$, valid iff every link recomputes                                            |
+| Approval binding            | approve$(s)$ valid iff $\mathrm{SHA256}(\text{input}_s)=d_{approved}$ and approver $\ne$ requester                       |
+| Cheapest repair             | $\min \sum_v w_v x_v$ s.t. $x_u+x_v\ge 1\ \forall (u,v)\in E$ (exact vertex cover, LP-dual bound)                        |
+| Rollout bucket              | $b(u)=\mathrm{FNV1a}(key\Vert u)\bmod 100$, on iff $b(u)<p$                                                              |
+| Rollback                    | any case passing off and failing on, or $\bar s_{on}<\bar s_{off}$, or $\bar s_{on}<s_{min}$                             |
+| Error budget                | $B = 1-\dfrac{1-a}{1-0.95}$, $a$ = succeeded / finished runs                                                             |
+| Latency                     | $p_q = x_{(\lceil q n\rceil)}$ over step durations                                                                       |
 
 ### Benchmarks (unchanged by this work)
 
@@ -350,7 +485,6 @@ flowchart LR
 ### Scripts
 
 `npm run typecheck` · `lint` · `format:check` · `test` · `build` · `bench` · `bench:compare` · `bench:context` · `preview` · `build:registers`
-
 
 ---
 
