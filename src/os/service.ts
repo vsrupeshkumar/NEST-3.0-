@@ -23,6 +23,7 @@ import { AGENTS, BASE_POLICY, type Capability } from './governance';
 import { SKILLS, type OsDeps } from './skills';
 import type { Fact } from './kg';
 import type { OsKvs } from './store';
+import { scan } from './store';
 
 export interface OsServiceOptions {
   kvs: OsKvs;
@@ -359,6 +360,73 @@ export function osService(o: OsServiceOptions) {
         now(),
       );
       return { status: 'OK', tombstone: tomb, erasure };
+    },
+
+    /** Storage use per record type (keys and approximate bytes), for quota monitoring. */
+    async storage(t: string, u: string): Promise<Out> {
+      const denied = await admin(t, u);
+      if (denied) return denied;
+      const prefixes = [
+        'osrun',
+        'osev',
+        'kgf',
+        'kge',
+        'kgt',
+        'finding',
+        'cert',
+        'case',
+        'proposal',
+        'trace',
+        'audit',
+      ];
+      const rows = [];
+      for (const prefix of prefixes) {
+        const rs = await scan<unknown>(o.kvs, `${prefix}:${t}:`);
+        rows.push({
+          prefix,
+          keys: rs.length,
+          bytes: rs.reduce((n, r) => n + JSON.stringify(r.value).length, 0),
+        });
+      }
+      return { status: 'OK', rows, totalBytes: rows.reduce((n, r) => n + r.bytes, 0) };
+    },
+
+    /**
+     * Retention: delete finished runs (and their events) older than N days.
+     * Running or waiting runs are never touched. The audit ledger is kept.
+     */
+    async purge(t: string, u: string, payload: unknown): Promise<Out> {
+      const denied = await admin(t, u);
+      if (denied) return denied;
+      const p = z.object({ olderThanDays: z.number().int().min(1).max(3650) }).safeParse(payload);
+      if (!p.success) return { status: 'INVALID_INPUT', error: 'olderThanDays (1-3650) required' };
+      const cutoff = now().getTime() - p.data.olderThanDays * 86_400_000;
+      let runs = 0;
+      let events = 0;
+      for (const r of await loop.list(t)) {
+        if (!['SUCCEEDED', 'FAILED', 'CANCELLED'].includes(r.state)) continue;
+        if (Date.parse(r.updatedAt) >= cutoff) continue;
+        for (const e of await scan<unknown>(o.kvs, `osev:${t}:${r.id}:`)) {
+          await o.kvs.delete(e.key);
+          events += 1;
+        }
+        await o.kvs.delete(`osrun:${t}:${r.id}`);
+        runs += 1;
+      }
+      await recordAuditEvent(
+        o.audit,
+        {
+          tenantId: t,
+          actor: u,
+          action: 'os_retention_purge',
+          target: `older-than-${p.data.olderThanDays}d`,
+          result: 'success',
+          linkedEvidenceIds: [],
+          requestFingerprint: await sha256Hex(`purge:${t}:${cutoff}`),
+        },
+        now(),
+      );
+      return { status: 'OK', runs, events };
     },
 
     async governance(t: string, u: string): Promise<Out> {

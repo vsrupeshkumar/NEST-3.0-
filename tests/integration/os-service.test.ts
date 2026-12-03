@@ -259,3 +259,36 @@ describe('event history (finding 23)', () => {
     expect((await svc.events(T, 'alice', { runId: 'run_missing' })).status).toBe('NOT_FOUND');
   });
 });
+
+describe('retention and storage (finding 24)', () => {
+  it('purges only finished runs older than the window, admin only, and reports storage', async () => {
+    let clock = Date.parse('2026-01-01T00:00:00Z');
+    const kvs = new InMemoryOsKvs();
+    const audit = new KvsAuditRepository(kvs as never);
+    const svc = osService({
+      kvs,
+      audit,
+      deps: memoryDeps({ kvs, audit, corpus: fictionalCorpus() }),
+      isAdmin: async (_t, u) => u === 'admin',
+      now: () => new Date(clock),
+      evalStore: () => ({
+        kvs: new InMemoryOsKvs(),
+        audit: new KvsAuditRepository(new InMemoryOsKvs() as never),
+      }),
+    });
+    const done = (await svc.start(T, 'alice', { text: 'health check' })) as any;
+    const waiting = (await svc.start(T, 'alice', { text: 'investigate PAY-142' })) as any;
+    expect(done.run.state).toBe('SUCCEEDED');
+    expect(waiting.run.state).toBe('AWAITING_APPROVAL');
+    clock += 40 * 86_400_000;
+    expect((await svc.purge(T, 'alice', { olderThanDays: 30 })).status).toBe('FORBIDDEN');
+    const r = (await svc.purge(T, 'admin', { olderThanDays: 30 })) as any;
+    expect(r).toMatchObject({ status: 'OK', runs: 1 });
+    expect(r.events).toBeGreaterThan(0);
+    expect((await svc.get(T, 'alice', { runId: done.run.id })).status).toBe('NOT_FOUND');
+    expect((await svc.get(T, 'alice', { runId: waiting.run.id })).status).toBe('OK');
+    const st = (await svc.storage(T, 'admin')) as any;
+    expect(st.rows.find((x: any) => x.prefix === 'osrun').keys).toBe(1);
+    expect(st.totalBytes).toBeGreaterThan(0);
+  });
+});

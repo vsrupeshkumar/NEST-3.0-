@@ -834,6 +834,8 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
                 ))}
               </ul>
             )}
+            <h3>Storage and retention</h3>
+            <StoragePanel call={call} act={act} busy={busy} version={version} />
             <h3>Agents</h3>
             <p className="muted">
               {g.agents
@@ -843,6 +845,60 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
           </>
         )}
       </section>
+    </>
+  );
+}
+
+function StoragePanel({
+  call,
+  act,
+  busy,
+  version,
+}: {
+  call: Call;
+  act: Act;
+  busy: boolean;
+  version: number;
+}) {
+  const [res, setRes] = useState<LabsResult<{
+    rows: Array<{ prefix: string; keys: number; bytes: number }>;
+    totalBytes: number;
+  }> | null>(null);
+  const [days, setDays] = useState('90');
+  useEffect(() => {
+    void call<{ rows: Array<{ prefix: string; keys: number; bytes: number }>; totalBytes: number }>(
+      'osStorage',
+    ).then(setRes);
+  }, [call, version]);
+  if (!res) return <p className="muted">Loading storage…</p>;
+  if (res.status !== 'OK') return <Notice res={res} />;
+  return (
+    <>
+      <p className="muted">
+        {Math.round((res.totalBytes ?? 0) / 1024)} KB stored:{' '}
+        {(res.rows ?? [])
+          .filter((r) => r.keys > 0)
+          .map((r) => `${r.prefix} ${r.keys}`)
+          .join(' · ') || 'nothing yet'}
+        . Finished runs can be removed after a retention window; running and waiting runs and the audit ledger
+        are kept.
+      </p>
+      <div className="row labs-actions">
+        <input
+          className="input labs-num"
+          inputMode="numeric"
+          value={days}
+          onChange={(e) => setDays(e.target.value)}
+          aria-label="Retention window in days"
+        />
+        <InlineConfirm
+          label="Remove finished runs older than this"
+          prompt={`Permanently delete finished runs (and their events) older than ${days} days?`}
+          confirmLabel="Delete"
+          disabled={busy || !/^\d{1,4}$/.test(days) || Number(days) < 1}
+          onConfirm={() => act('osPurge', { olderThanDays: Number(days) })}
+        />
+      </div>
     </>
   );
 }
