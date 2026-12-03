@@ -12,7 +12,10 @@ import { binomial, mulberry32 } from '../../core/stats';
 import { simulateTraffic } from '../../core/experiments';
 import type { AuthoredRecord } from '../../core/continuity';
 import type { EvidenceRecord } from '../../core/types';
-import { getSandboxCase, listSandboxCases, runSandboxAnalysis } from './sandboxEngine';
+import { getSandboxCase, getSandboxCertificate, listSandboxCases, runSandboxAnalysis } from './sandboxEngine';
+import { analyze } from '../../core/contradiction';
+import { normalizeAll } from '../../core/normalizer';
+import { certifyFindings } from '../../core/certificate';
 
 export const LABS_TENANT = 'sandbox';
 
@@ -115,6 +118,33 @@ const ORG: Array<{ issue: string; records: AuthoredRecord[] }> = [
         evidence: ev('k3', 'PAY-142:comment:1', 'Bumping this again.', '2026-11-25T00:00:00Z'),
         author: 'Pat',
       },
+      {
+        evidence: ev(
+          'k11',
+          'PAY-142:comment:2',
+          'High-value transfers do not require approval from the controller.',
+          '2026-11-26T00:00:00Z',
+        ),
+        author: 'Pat',
+      },
+      {
+        evidence: ev(
+          'k16',
+          'PAY-142:comment:3',
+          'High-value transfers do not require approval from the controller.',
+          '2026-11-28T00:00:00Z',
+        ),
+        author: 'Ravi',
+      },
+      {
+        evidence: ev(
+          'k17',
+          'PAY-142:comment:4',
+          'High-value transfers do not require approval from the controller.',
+          '2026-11-30T00:00:00Z',
+        ),
+        author: 'Kim',
+      },
     ],
   },
   {
@@ -137,6 +167,15 @@ const ORG: Array<{ issue: string; records: AuthoredRecord[] }> = [
           '2026-11-01T00:00:00Z',
         ),
         author: 'Kim',
+      },
+      {
+        evidence: ev(
+          'k13',
+          'OPS-12:comment:1',
+          'The payments service is owned by the Platform team.',
+          '2026-11-22T00:00:00Z',
+        ),
+        author: 'Ravi',
       },
     ],
   },
@@ -185,6 +224,15 @@ const ORG: Array<{ issue: string; records: AuthoredRecord[] }> = [
         ),
         author: 'Ravi',
       },
+      {
+        evidence: ev(
+          'k15',
+          'REL-88:comment:2',
+          'Release notes do not require sign-off from the docs team.',
+          '2026-11-24T00:00:00Z',
+        ),
+        author: 'Pat',
+      },
     ],
   },
 ];
@@ -207,6 +255,24 @@ const SEED_CONTRACT = {
 
 let seeded: Promise<void> | null = null;
 
+/** Run the real engine over one fictional issue's history; store findings and certificates. */
+async function analyzeOrgIssue(issue: string, evidence: EvidenceRecord[]): Promise<void> {
+  const propositions = normalizeAll(evidence);
+  const latest = evidence.reduce((m, e) => (e.observedAt > m ? e.observedAt : m), evidence[0]!.observedAt);
+  const r = analyze({
+    tenantId: LABS_TENANT,
+    evidence,
+    propositions,
+    affectedWork: [{ type: 'jira_issue', key: issue }],
+    now: new Date(latest),
+  });
+  for (const f of r.findings) await store.set(`finding:${LABS_TENANT}:${f.findingId}`, f);
+  await core.svc.storeCertificates(
+    LABS_TENANT,
+    await certifyFindings(r.findings, propositions, evidence, new Date(latest)),
+  );
+}
+
 export function snapshotLabs(): Array<[string, unknown]> {
   return [...store.data];
 }
@@ -221,7 +287,13 @@ export function restoreLabs(entries: Array<[string, unknown]>): void {
 /** Seed once per page: the org's knowledge, one experiment awaiting launch, and the PAY-142 case. */
 export function seedLabsSandbox(): Promise<void> {
   seeded ??= (async () => {
-    for (const o of ORG) await core.svc.captureKnowledge(LABS_TENANT, o.issue, o.records);
+    for (const o of ORG) {
+      await core.svc.captureKnowledge(LABS_TENANT, o.issue, o.records);
+      await analyzeOrgIssue(
+        o.issue,
+        o.records.map((r) => r.evidence),
+      );
+    }
     await core.designExperiment(LABS_TENANT, 'sandbox-analyst', {
       contract: SEED_CONTRACT,
       linkedIssueKey: 'REL-88',
@@ -238,7 +310,11 @@ export async function syncSandboxCase(issueKey: string): Promise<string | null> 
   const c = getSandboxCase(res.caseId);
   if (!c) return null;
   await store.set(`case:${LABS_TENANT}:${c.case.caseId}`, { ...c.case, tenantId: LABS_TENANT });
-  for (const f of c.findings) await store.set(`finding:${LABS_TENANT}:${f.findingId}`, f);
+  for (const f of c.findings) {
+    await store.set(`finding:${LABS_TENANT}:${f.findingId}`, f);
+    const cert = getSandboxCertificate(f.findingId);
+    if (cert) await store.set(`cert:${LABS_TENANT}:${f.findingId}`, cert);
+  }
   return c.case.caseId;
 }
 
@@ -277,6 +353,8 @@ const HANDLERS: Record<string, Handler> = {
     return core.labelFinding(LABS_TENANT, u, p);
   },
   getLabelStats: (u) => core.labelStats(LABS_TENANT, u),
+  getVerdictCertificate: (_u, p) => core.certificate(LABS_TENANT, p),
+  getProofs: () => core.proofs(LABS_TENANT),
 };
 
 export async function sandboxLabsCall(name: string, user: string, payload: unknown): Promise<unknown> {

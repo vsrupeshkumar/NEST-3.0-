@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`335 / 335 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
+`354 / 354 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -276,6 +276,45 @@ npm run bench:compare
 
 ---
 
+## Proofs: verdicts you can check, repairs you can trust
+
+Three capabilities in the **Proofs** tab, all computed from stored findings by
+the same core in the sandbox and in Forge:
+
+- **Proof-carrying verdicts** (`src/core/certificate.ts`). Every verified
+  contradiction gets a sealed certificate containing:
+  - both exact quotes and their SHA-256 digests, plus a digest of each full
+    source;
+  - the claim each quote makes and the rule that makes the two claims
+    incompatible.
+
+  `verifyCertificate` re-derives the verdict from the certificate alone: it
+  re-reads the quotes and applies its own copy of the rules, without the
+  detector. It runs in your browser, and an exported certificate can be checked
+  offline. Tests cover edited quotes, flipped claims, wrong rules, re-sealed
+  forgeries and swapped sources.
+
+- **Minimal consistency repair** (`src/core/repair.ts`). Verified
+  contradictions form a graph between statements. The cheapest set of
+  statements to correct so that the whole record is consistent is a
+  minimum-weight vertex cover. Each component is solved exactly by
+  branch-and-bound with an LP-dual bound. In tests, the result matched brute
+  force on 300 random graphs. If the search budget runs out, the result is
+  labeled not proven optimal and comes with a proven lower bound.
+- **Decision survival** (`src/core/survival.ts`). Kaplan–Meier curves of how
+  long a stated decision lasts until a later statement contradicts it, with
+  Greenwood log-log 95% intervals and a log-rank test (documented vs
+  comment-only). A statement that contradicted an earlier one when it was
+  written counts as the drift itself, not as a decision.
+
+What these do not prove: a certificate shows that the quotes say what is
+certified and that the two claims conflict under the rule. It does not show that
+a source still says this today, or that the normalizer read a sentence the way
+a person would. Repair costs (comment 1, description 2, page 3, experiment
+decision 5) are a stated policy, not a measurement.
+
+---
+
 ## Measured, not claimed
 
 ```math
@@ -360,7 +399,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (335 / 335 tests)                                                                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (354 / 354 tests)                                                                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Competitive benchmarks vs approach-class baselines + CI gate                      | VERIFIED LOCALLY (`npm run bench:compare`, `competitive-gate.test.ts`)                                   |
 | Flagsmith launch plan / apply                                                     | IMPLEMENTED — UNVERIFIED LIVE (read shape checked against a real response)                               |
@@ -427,7 +466,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 335 / 335 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 354 / 354 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---

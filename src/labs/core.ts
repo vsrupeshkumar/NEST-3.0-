@@ -256,6 +256,33 @@ export function labsCore(
         return fail(e);
       }
     },
+    async certificate(t: string, payload: unknown) {
+      const p = z.object({ findingId: z.string().regex(/^[A-Za-z0-9_-]{1,80}$/) }).safeParse(payload);
+      if (!p.success) return { status: 'INVALID_INPUT', error: 'findingId required' };
+      const c = await svc.certificate(t, p.data.findingId);
+      return c
+        ? { status: 'OK', ...c }
+        : { status: 'NOT_FOUND', error: 'no certificate: only verified contradictions are certified' };
+    },
+    async proofs(t: string) {
+      const [repair, survival, certs] = await Promise.all([
+        svc.repairPlan(t),
+        svc.survival(t),
+        svc.certificates(t),
+      ]);
+      return {
+        status: 'OK',
+        repair,
+        survival,
+        certificates: certs.map((c) => ({
+          findingId: c.findingId,
+          detectionType: c.detectionType,
+          rule: c.rule,
+          statements: c.sides.map((s) => s.statement),
+          issuedAt: c.issuedAt,
+        })),
+      };
+    },
     async labelStats(t: string, u: string) {
       return { status: 'OK', stats: await svc.labelStats(t, u) };
     },

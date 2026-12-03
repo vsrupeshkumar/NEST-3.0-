@@ -4,6 +4,19 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session J: proofs (certificates, minimal repair, survival)
+
+Added `core/certificate.ts` (sealed verdict certificates, independent verifier),
+`core/repair.ts` (exact min-weight vertex cover, B&B + LP-dual bound, budget → proven
+lower bound), `core/survival.ts` (Kaplan–Meier, Greenwood log-log CI, log-rank). Certificates
+are stored as `cert:{t}:{findingId}` after each live analysis; resolvers `getVerdictCertificate`,
+`getProofs`; sandbox org gained dated contradictions; new Proofs view. Bug caught via
+screenshot: later contradicting statements counted as "contradicted at 0 d", which dragged the
+median from 24 d to 5 d; now excluded as drift. Checks: typecheck, lint, format, 354/354 tests
+(47 files), build, demo 6/6; Playwright Proofs at 1280/390 px, 0 page errors.
+
+---
+
 ## 2026-12-03 — Session I: lighter, persistent, exportable, audited
 
 Code-split all views and the film (main chunk 416 KB → 198 KB), error boundary with retry,

@@ -7,6 +7,7 @@
  * (The top-level `requestJira` export of @forge/api is provider 'none' —
  * anonymous — and must never be used here; a contract test enforces this.)
  */
+import { certifyFindings } from '../core/certificate';
 import Resolver from '@forge/resolver';
 import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
@@ -300,6 +301,12 @@ export async function investigateIssueCore(
     // Persist findings + case so downstream actions (get-case, get-impact,
     // prepare-remediation, review queue) can operate on stored state.
     const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient);
+
+    // Proof-carrying verdicts: each verified finding gets a sealed certificate
+    // that an independent checker can re-derive. Never affects the verdict.
+    await certifyFindings(result.findings, propositions, evidence)
+      .then((certs) => labs.storeCertificates(cloudId, certs))
+      .catch(() => 0);
 
     // Collective memory: context pack, gaps, recalled precedents and the
     // decision trace. Runs after the verdict and never changes it; a memory

@@ -108,6 +108,14 @@ export function registerLabsResolvers(resolver: Resolver, jiraFetcher: JiraFetch
     withUser((c, t, u, p) => c.labelFinding(t, u, p)),
   );
   resolver.define(
+    'getVerdictCertificate',
+    withUser((c, t, _u, p) => c.certificate(t, p)),
+  );
+  resolver.define(
+    'getProofs',
+    withUser((c, t) => c.proofs(t)),
+  );
+  resolver.define(
     'getLabelStats',
     withUser((c, t, u) => c.labelStats(t, u)),
   );

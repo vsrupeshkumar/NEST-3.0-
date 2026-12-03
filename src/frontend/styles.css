@@ -1771,3 +1771,48 @@ tr:last-child td {
   text-decoration: underline;
   font-size: inherit;
 }
+
+/* Proofs */
+.proofs-chart {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+  display: block;
+  margin: 0.5rem 0;
+}
+.proofs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.proofs-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+}
+.proofs-certs {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.proofs-cert {
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 0.6rem 0.8rem;
+  overflow-wrap: anywhere;
+}
+.proofs-cert .row {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.proofs-paste {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+  color: var(--ink);
+  margin-bottom: 0.5rem;
+}

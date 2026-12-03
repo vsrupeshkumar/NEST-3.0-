@@ -18,6 +18,7 @@ import { verifyExecutionOutcome } from '../../core/verification';
 import { recordAuditEvent, orderAuditEvents, verifyAuditChain, type AuditSink } from '../../audit/auditLog';
 import { sanitizeUntrusted } from '../../security/injection';
 import { sha256Hex } from '../../core/digest';
+import { certifyFindings, type VerdictCertificate } from '../../core/certificate';
 import type {
   AuditEvent,
   CaseRecordLite,
@@ -32,6 +33,7 @@ import type {
 
 const cases = new Map<string, CaseRecordLite>();
 const findings = new Map<string, Finding>();
+const certificates = new Map<string, VerdictCertificate>();
 const proposals = new Map<string, RemediationProposal>();
 const executedDigests = new Map<string, string[]>();
 const jiraWrites: Array<{ path: string; body: string }> = [];
@@ -54,6 +56,7 @@ export interface SandboxEngineSnapshot {
   executedDigests: Array<[string, string[]]>;
   jiraWrites: Array<{ path: string; body: string }>;
   auditEvents: AuditEvent[];
+  certificates?: Array<[string, VerdictCertificate]>;
 }
 
 export function snapshotSandboxEngine(): SandboxEngineSnapshot {
@@ -64,18 +67,21 @@ export function snapshotSandboxEngine(): SandboxEngineSnapshot {
     executedDigests: [...executedDigests],
     jiraWrites: [...jiraWrites],
     auditEvents: [...auditEvents],
+    certificates: [...certificates],
   };
 }
 
 export function restoreSandboxEngine(s: SandboxEngineSnapshot): void {
   cases.clear();
   findings.clear();
+  certificates.clear();
   proposals.clear();
   executedDigests.clear();
   jiraWrites.length = 0;
   auditEvents.length = 0;
   for (const [k, v] of s.cases ?? []) cases.set(k, v);
   for (const [k, v] of s.findings ?? []) findings.set(k, v);
+  for (const [k, v] of s.certificates ?? []) certificates.set(k, v);
   for (const [k, v] of s.proposals ?? []) proposals.set(k, v);
   for (const [k, v] of s.executedDigests ?? []) executedDigests.set(k, v);
   jiraWrites.push(...(s.jiraWrites ?? []));
@@ -384,12 +390,16 @@ export async function runSandboxAnalysis(issueKey: string) {
 
   resetFindingIds();
   resetPropositionIds();
+  const propositions = normalizeAll(evidence);
   const result = analyze({
     tenantId: 'sandbox',
     evidence,
-    propositions: normalizeAll(evidence),
+    propositions,
     affectedWork: [{ type: 'jira_issue', key }],
   });
+
+  for (const c of await certifyFindings(result.findings, propositions, evidence))
+    certificates.set(c.findingId, c);
 
   const meaningful =
     result.status === 'VERIFIED_CONTRADICTION' || result.status === 'POTENTIAL_CONTRADICTION';
@@ -447,6 +457,11 @@ export async function runSandboxAnalysis(issueKey: string) {
     },
     ...(caseId ? { caseId } : {}),
   };
+}
+
+/** The sealed certificate of a verified sandbox finding, if any. */
+export function getSandboxCertificate(findingId: string): VerdictCertificate | null {
+  return certificates.get(findingId) ?? null;
 }
 
 export function listSandboxCases(): CaseRecordLite[] {

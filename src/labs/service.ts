@@ -48,6 +48,13 @@ import { InAppFlagProvider, type FlagLaunchPlan, type FlagsmithAdapter } from '.
 import type { EvidenceRecord, Finding } from '../core/types';
 import { labelStats, type FindingLabel, type LabelStats, type StoredLabel } from '../core/labels';
 import type { JiraIssue } from '../integrations/jira';
+import {
+  verifyCertificate,
+  type CertificateVerification,
+  type VerdictCertificate,
+} from '../core/certificate';
+import { planRepair, type RepairPlan } from '../core/repair';
+import { survivalObservations, survivalReport, type SurvivalReport } from '../core/survival';
 
 export class LabsError extends Error {
   constructor(
@@ -612,6 +619,66 @@ export class LabsService {
     await this.deps.kvs.set(`label:${tenantId}:${findingId}:${await sha256Hex(userId)}`, stored);
     await this.log(tenantId, userId, 'finding_labeled', findingId, { label, type: f.type });
     return stored;
+  }
+
+  // -------------------------------------------------------------------------
+  // Proofs: verdict certificates, minimal repair, decision survival
+  // -------------------------------------------------------------------------
+
+  async storeCertificates(tenantId: string, certs: VerdictCertificate[]): Promise<number> {
+    for (const c of certs)
+      if (c.tenantId === tenantId) await this.deps.kvs.set(`cert:${tenantId}:${c.findingId}`, c);
+    return certs.length;
+  }
+
+  /** A finding's certificate, re-verified on read. */
+  async certificate(
+    tenantId: string,
+    findingId: string,
+  ): Promise<{ certificate: VerdictCertificate; verification: CertificateVerification } | null> {
+    const c = (await this.deps.kvs.get(`cert:${tenantId}:${findingId}`)) as VerdictCertificate | undefined;
+    if (!c || c.tenantId !== tenantId) return null;
+    return { certificate: c, verification: await verifyCertificate(c) };
+  }
+
+  private async scan<T>(prefix: string): Promise<T[]> {
+    const out: T[] = [];
+    let cursor: string | undefined;
+    do {
+      const page = await this.deps.kvs
+        .query()
+        .where('key', { beginsWith: prefix })
+        .cursor(cursor)
+        .limit(50)
+        .getMany<T>();
+      for (const it of page.results) if (it.value) out.push(it.value);
+      cursor = page.nextCursor;
+    } while (cursor);
+    return out;
+  }
+
+  /** Stored findings of this tenant (tenant-checked). */
+  async findings(tenantId: string): Promise<Finding[]> {
+    return (await this.scan<Finding>(`finding:${tenantId}:`)).filter(
+      (f) =>
+        f.tenantId === tenantId && Array.isArray(f.competingClaims) && Array.isArray(f.supportingEvidenceIds),
+    );
+  }
+
+  async certificates(tenantId: string): Promise<VerdictCertificate[]> {
+    return (await this.scan<VerdictCertificate>(`cert:${tenantId}:`)).filter((c) => c.tenantId === tenantId);
+  }
+
+  async repairPlan(tenantId: string): Promise<RepairPlan & { verifiedFindings: number }> {
+    const fs = (await this.findings(tenantId)).filter((f) => f.status === 'VERIFIED_CONTRADICTION');
+    return { ...planRepair(fs), verifiedFindings: fs.length };
+  }
+
+  async survival(tenantId: string): Promise<SurvivalReport> {
+    const events = (await this.repo.listKnowledge(tenantId)).flatMap((s) => s.events);
+    const drift: string[] = [];
+    const obs = survivalObservations(events, await this.findings(tenantId), this.now(), drift);
+    return survivalReport(obs, new Set(drift).size);
   }
 
   async labels(tenantId: string): Promise<StoredLabel[]> {

@@ -19,6 +19,7 @@ const Integrations = lazy(() => import('./views/Integrations').then((m) => ({ de
 const Experiments = lazy(() => import('./views/labs/Experiments').then((m) => ({ default: m.Experiments })));
 const Continuity = lazy(() => import('./views/labs/Continuity').then((m) => ({ default: m.Continuity })));
 const CaseRoom = lazy(() => import('./views/labs/CaseRoom').then((m) => ({ default: m.CaseRoom })));
+const Proofs = lazy(() => import('./views/labs/Proofs').then((m) => ({ default: m.Proofs })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
@@ -28,6 +29,7 @@ const APP_NAV: NavItem[] = [
   { id: 'experiments', label: 'Experiments' },
   { id: 'continuity', label: 'Continuity' },
   { id: 'room', label: 'Room' },
+  { id: 'proofs', label: 'Proofs' },
   { id: 'audit', label: 'Audit' },
   { id: 'integrations', label: 'Integrations' },
 ];
@@ -159,6 +161,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
             {active === 'experiments' && <Experiments />}
             {active === 'continuity' && <Continuity />}
             {active === 'room' && <CaseRoom />}
+            {active === 'proofs' && <Proofs />}
             {active === 'audit' && <AuditLedger />}
             {active === 'integrations' && <Integrations health={health} />}
             {active === 'case-detail' && (
