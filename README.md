@@ -29,6 +29,7 @@ Built for Codegeist 2026 (Apps for Software Teams).
 - [The film](#the-film)
 - [How it decides: the math](#how-it-decides-the-math)
 - [Decision Labs](#decision-labs)
+- [Operate: the operating loop](#operate-the-operating-loop)
 - [Measured, not claimed](#measured-not-claimed)
 - [Architecture](#architecture)
 - [Status](#status)
@@ -276,6 +277,35 @@ npm run bench:compare
 
 ---
 
+## Operate: the operating loop
+
+The **Operate** tab takes a sentence ("investigate PAY-142", "what did we know
+about high-value transfers on 2026-11-20", "health check", "repair the
+record") and runs it through one loop:
+INTENT → CONTEXT → PLAN → AUTHORIZE → EXECUTE → VERIFY → PRESENT → LEARN.
+
+- **Plan** from a versioned template; no step output can change the plan.
+- **Authorize** each step twice: the agent must be exposed to the skill, then a
+  policy decision checks the call and its input (default deny). Only the
+  execution agent may write, and only after a person who did not start the run
+  approves the exact input digest.
+- **Execute** durably over Forge storage: checkpoints, retries, dead letters,
+  resume after a crash, a kill switch, a call budget and idempotent writes.
+  Source text is untrusted: it is redacted and cannot flow into another
+  step's input.
+- **Remember** in a bi-temporal knowledge graph: every fact keeps when it was
+  true and when it was recorded. Contradictions stay open until a person
+  corrects one or a later statement explicitly supersedes it. Facts you cannot
+  read are withheld from you; an administrator can forget a source and leaves
+  a tombstone.
+- **Observe and learn**: OpenTelemetry GenAI-shaped spans (exportable as
+  OTLP/JSON), success against a 95% objective, and an evaluation suite that
+  compares a capability on and off and rolls it back on any regression.
+
+Design and sources: `docs/OPERATING_LOOP_ARCHITECTURE.md`.
+
+---
+
 ## Proofs: verdicts you can check, repairs you can trust
 
 Three capabilities in the **Proofs** tab, all computed from stored findings by
@@ -399,8 +429,10 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (361 / 361 tests)                                                                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (391 / 391 tests)                                                                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
+| Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
+| Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
 | Competitive benchmarks vs approach-class baselines + CI gate                      | VERIFIED LOCALLY (`npm run bench:compare`, `competitive-gate.test.ts`)                                   |
 | Flagsmith launch plan / apply                                                     | IMPLEMENTED — UNVERIFIED LIVE (read shape checked against a real response)                               |
 | Five detection types + language-aware normalizer                                  | VERIFIED LOCALLY (`detectors.test.ts`, `normalizer-language.test.ts`)                                    |

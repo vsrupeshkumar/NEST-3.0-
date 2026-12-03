@@ -6,6 +6,7 @@
  */
 import { restoreSandboxEngine, snapshotSandboxEngine, type SandboxEngineSnapshot } from './sandboxEngine';
 import { restoreLabs, snapshotLabs } from './labsSandbox';
+import { restoreOs, snapshotOs } from './osSandbox';
 
 const KEY = 'contextcourt.sandbox.v1';
 const MAX_BYTES = 4_000_000;
@@ -15,6 +16,8 @@ interface Saved {
   savedAt: string;
   engine: SandboxEngineSnapshot;
   labs: Array<[string, unknown]>;
+  /** Operating-loop store (absent in saves made before it existed). */
+  os?: Array<[string, string]>;
 }
 
 function storage(): Storage | null {
@@ -36,6 +39,7 @@ export function restoreSandbox(): string | null {
     if (saved.version !== 1) return null;
     restoreSandboxEngine(saved.engine);
     restoreLabs(saved.labs);
+    restoreOs(saved.os);
     return saved.savedAt;
   } catch (err) {
     console.warn('ContextCourt sandbox: saved state unreadable, starting fresh', err);
@@ -51,7 +55,7 @@ let frozen = false;
 export function saveSandbox(): boolean {
   const ls = storage();
   if (!ls || frozen) return false;
-  const body = JSON.stringify({ engine: snapshotSandboxEngine(), labs: snapshotLabs() });
+  const body = JSON.stringify({ engine: snapshotSandboxEngine(), labs: snapshotLabs(), os: snapshotOs() });
   if (body === last) return true;
   if (body.length > MAX_BYTES) {
     console.warn('ContextCourt sandbox: state too large to save; it stays in memory');

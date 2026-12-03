@@ -4,6 +4,26 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-03 — Session L: the operating loop (INTENT → … → LEARN)
+
+Built `src/os/`: bi-temporal knowledge graph (`kg.ts`), agent identities and
+two-gate policy (`governance.ts`), versioned skills over existing product
+functions (`skills.ts`), intent parser + plan templates (`planner.ts`), durable
+engine over KVS (`engine.ts`), OTel GenAI-shaped telemetry + SLO (`telemetry.ts`),
+evaluation suite + capability rollout with auto-rollback (`evaluation.ts`),
+view specs (`views.ts`), resolver surface (`service.ts`). Forge wiring in
+`resolvers/os.ts` (asUser reads, Jira ADMINISTER gating, isolated evaluation
+store); sandbox in `frontend/sandbox/osSandbox.ts` (persisted); new **Operate**
+view. Bugs found by tests: event-chain race under parallel steps (emits now
+serialized per run); dependents of failed steps never settled (added `blocked`
+cascade); rollout missed a broken variant (per-case regression rule). Found in
+the browser: evaluating an unconfigured capability returned NOT_FOUND (now
+evaluated from its default). Checks: typecheck, lint, format, 391/391 tests
+(50 files), build; bench unchanged; Playwright Operate flow, 0 page errors.
+Architecture and sources: `docs/OPERATING_LOOP_ARCHITECTURE.md`.
+
+---
+
 ## 2026-12-03 — Session K: hackathon theme map, PII governance, flag debt
 
 The owner supplied the 36 WeMakeDevs archive entries; mapped all of them in

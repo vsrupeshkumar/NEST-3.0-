@@ -35,7 +35,8 @@ import { kvs } from '@forge/kvs';
 import { MemoryService } from '../memory/service';
 import { LabsService } from '../labs/service';
 import { registerLabsResolvers } from './labs';
-import type { EvidenceRecord, Finding, RemediationProposal } from '../core/types';
+import { registerOsResolvers } from './os';
+import type { EvidenceRecord, Finding, Proposition, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
 
 // ---------------------------------------------------------------------------
@@ -237,6 +238,12 @@ export interface InvestigateDeps {
   confluenceFetcher?: ConfluenceFetcher | null;
   /** Who started the analysis, for the decision trace (the Rovo action passes 'agent'). */
   actorKind?: 'human' | 'agent';
+  /** Receives exactly what the analysis read (the operating loop's knowledge graph ingests it). */
+  onEvidence?: (
+    evidence: EvidenceRecord[],
+    propositions: Proposition[],
+    authors: Record<string, string | null>,
+  ) => Promise<void> | void;
 }
 
 export async function investigateIssueCore(
@@ -301,6 +308,19 @@ export async function investigateIssueCore(
     // Persist findings + case so downstream actions (get-case, get-impact,
     // prepare-remediation, review queue) can operate on stored state.
     const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient);
+    if (deps.onEvidence) {
+      const authored = LabsService.authoredRecords(evidence, [
+        issue,
+        ...context.linkedIssues.map((l) => l.issue),
+      ]);
+      await Promise.resolve(
+        deps.onEvidence(
+          evidence,
+          propositions,
+          Object.fromEntries(authored.map((r) => [r.evidence.id, r.author])),
+        ),
+      ).catch(() => undefined);
+    }
 
     // Proof-carrying verdicts: each verified finding gets a sealed certificate
     // that an independent checker can re-derive. Never affects the verdict.
@@ -521,11 +541,20 @@ resolver.define('prepareProposal', async (ctx: unknown) => {
   const cloudId = c.context?.cloudId;
   const userId = c.context?.accountId;
   if (!cloudId || !userId) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  const parsed = prepareSchema.safeParse(c.payload);
+  return prepareProposalCore(cloudId, userId, c.payload);
+});
+
+/** Draft a remediation proposal (pending a second person's approval). Shared by the UI and the operating loop. */
+export async function prepareProposalCore(
+  cloudId: string,
+  userId: string,
+  payload: unknown,
+  kvsClient: KvsLike = kvs as unknown as KvsLike,
+) {
+  const parsed = prepareSchema.safeParse(payload);
   if (!parsed.success)
     return { status: 'INVALID_INPUT', error: parsed.error.issues[0]?.message ?? 'invalid input' };
 
-  const kvsClient = kvs as unknown as KvsLike;
   const rl = await consumeRateLimitToken({
     store: kvsClient as unknown as import('../core/rateLimit').RateLimitStore,
     tenantId: cloudId,
@@ -599,7 +628,7 @@ resolver.define('prepareProposal', async (ctx: unknown) => {
       error: err instanceof Error ? err.message : 'proposal generation failed',
     };
   }
-});
+}
 
 /**
  * Tenant's remediation proposals ranked by the documented review-utility
@@ -1180,5 +1209,10 @@ resolver.define('replayDecisionTrace', async (ctx: unknown) => {
 
 // Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
 registerLabsResolvers(resolver, resilientProductionJiraFetcher);
+registerOsResolvers(resolver, {
+  investigate: (t, u, key, onEvidence) => investigateIssueCore(t, u, key, { onEvidence }),
+  prepare: (t, u, p) => prepareProposalCore(t, u, p),
+  verifyAudit: (t) => verifyAuditChainCore(t),
+});
 
 export const handler = resolver.getDefinitions();

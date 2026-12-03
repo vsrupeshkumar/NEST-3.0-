@@ -1816,3 +1816,17 @@ tr:last-child td {
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
+
+/* Operate: the loop's composed view */
+.os-view {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.os-view-title {
+  margin: 8px 0 4px;
+  font-size: 1.05rem;
+}
+.os-review > .card:first-of-type {
+  border-color: var(--accent, #c58b00);
+}

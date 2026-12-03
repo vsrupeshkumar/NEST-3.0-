@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react';
 import { invoke } from '../../bridge';
 import { useSandbox } from '../../sandbox/SandboxContext';
 import { LABS_PERSONAS, sandboxLabsCall } from '../../sandbox/labsSandbox';
+import { isOsCall, sandboxOsCall } from '../../sandbox/osSandbox';
 
 export type LabsResult<T = Record<string, unknown>> = { status: string; error?: string } & Partial<T>;
 
@@ -26,7 +27,9 @@ export function useLabs() {
     ): Promise<LabsResult<T>> => {
       try {
         const res = sandbox
-          ? await sandboxLabsCall(name, persona, payload ?? {})
+          ? isOsCall(name)
+            ? await sandboxOsCall(name, persona, payload ?? {})
+            : await sandboxLabsCall(name, persona, payload ?? {})
           : await invoke(name, payload ?? {});
         return (res ?? { status: 'FAILED', error: 'empty response' }) as LabsResult<T>;
       } catch (e) {
