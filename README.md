@@ -304,6 +304,54 @@ INTENT → CONTEXT → PLAN → AUTHORIZE → EXECUTE → VERIFY → PRESENT →
 
 Design and sources: `docs/OPERATING_LOOP_ARCHITECTURE.md`.
 
+### Screenshots
+
+![Operate: a run waiting for a second person's approval](docs/screenshots/operate-view.png)
+
+![Operate: full page, run succeeded, metrics and governance](docs/screenshots/operate-full.png)
+
+### Architecture
+
+```mermaid
+flowchart LR
+  U[Person: sentence] --> I[INTENT parseIntent]
+  I --> C[CONTEXT bi-temporal graph]
+  C --> P[PLAN versioned template]
+  P --> A{AUTHORIZE exposure + policy, default deny}
+  A -- write --> H[Second-person approval bound to input digest]
+  A -- read --> E[EXECUTE durable engine over KVS]
+  H --> E
+  E --> V[VERIFY certificates, draft read-back, audit chain]
+  V --> R[PRESENT validated view spec]
+  R --> L[LEARN metrics, SLO, eval suite, auto-rollback]
+  L --> P
+  E -. asUser .-> J[(Jira / Confluence)]
+  E --> K[(Forge KVS: runs, events, facts, audit)]
+```
+
+### The math behind it
+
+| Piece | Equation |
+| --- | --- |
+| Fact validity (bi-temporal) | $\text{holds}(f,t,k) \iff v_{from}\le t < v_{to}\ \wedge\ r_{at}\le k < x_{at}$ |
+| Conflict | $f_a,f_b$ same subject and predicate, incompatible objects, $[v^a_{from},v^a_{to})\cap[v^b_{from},v^b_{to})\ne\emptyset$ |
+| Event chain | $d_n = \mathrm{SHA256}(d_{n-1}\,\Vert\,e_n)$, valid iff every link recomputes |
+| Approval binding | approve$(s)$ valid iff $\mathrm{SHA256}(\text{input}_s)=d_{approved}$ and approver $\ne$ requester |
+| Cheapest repair | $\min \sum_v w_v x_v$ s.t. $x_u+x_v\ge 1\ \forall (u,v)\in E$ (exact vertex cover, LP-dual bound) |
+| Rollout bucket | $b(u)=\mathrm{FNV1a}(key\Vert u)\bmod 100$, on iff $b(u)<p$ |
+| Rollback | any case passing off and failing on, or $\bar s_{on}<\bar s_{off}$, or $\bar s_{on}<s_{min}$ |
+| Error budget | $B = 1-\dfrac{1-a}{1-0.95}$, $a$ = succeeded / finished runs |
+| Latency | $p_q = x_{(\lceil q n\rceil)}$ over step durations |
+
+### Benchmarks (unchanged by this work)
+
+260 scenarios: precision 1.000, recall 0.867, F1 0.929, FPR 0.000; detection-type accuracy 80/80. Tests: 391/391.
+
+### Scripts
+
+`npm run typecheck` · `lint` · `format:check` · `test` · `build` · `bench` · `bench:compare` · `bench:context` · `preview` · `build:registers`
+
+
 ---
 
 ## Proofs: verdicts you can check, repairs you can trust
