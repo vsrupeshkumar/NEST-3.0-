@@ -38,3 +38,22 @@ MCP operations: `createJiraIssue` (with `parent` for #9), `addOrEditJiraIssueCom
 
 Separation of duties needs a second Atlassian user on the site: one drafts the
 remediation and the other approves it.
+
+## Seeded on 2026-12-03 (space `KAN`, "My Kanban Space")
+
+The site already had space `KAN`, so the issues went there instead of `CC`.
+All carry the label `contextcourt-demo`.
+
+| Key | Row above | Engine result on the live text |
+|---|---|---|
+| KAN-1 | #8 epic | (decision source for KAN-9) |
+| KAN-2 | #1 | VERIFIED, direct contradiction |
+| KAN-3 | #2 | VERIFIED, release readiness |
+| KAN-4 | #3 | VERIFIED, ownership |
+| KAN-5 | #4 | VERIFIED, incompatible requirements |
+| KAN-6 | #5 | VERIFIED, supersession |
+| KAN-7 | #6 | CONSISTENT |
+| KAN-8 | #7 | CONSISTENT until the Confluence page and remote link exist |
+| KAN-9 | #9, parent KAN-1 | VERIFIED, cross-issue (weighed KAN-1) |
+
+Still to do: the Confluence pages and the KAN-8 remote link, once Confluence is on the site.

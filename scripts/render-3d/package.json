@@ -1,0 +1,8 @@
+{
+  "name": "contextcourt-render-3d",
+  "private": true,
+  "description": "Offline renderer for the 3D objects in src/frontend/assets/3d. Not part of the app build.",
+  "dependencies": {
+    "three": "0.170.0"
+  }
+}

@@ -104,79 +104,81 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
           created only by live analysis, never seeded.
         </p>
       </header>
-      {cases.length > 0 && (
-        <div className="row">
-          <input
-            className="input"
-            placeholder="Filter by case id, title or status…"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(0);
-            }}
-            aria-label="Filter cases"
-          />
-        </div>
-      )}
-      {cases.length === 0 ? (
-        <p className="muted">
-          No contradiction cases yet. Cases are created by live analysis — run an analysis from Overview.
-        </p>
-      ) : (
-        <>
-          <table>
-            <thead>
-              <tr>
-                <th>Case</th>
-                <th>Title</th>
-                <th>{sortButton('status', 'Status')}</th>
-                <th>{sortButton('severity', 'Severity')}</th>
-                <th>{sortButton('updatedAt', 'Updated')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {(rows ?? []).map((c) => (
-                <tr
-                  key={c.caseId}
-                  className="row-clickable"
-                  onClick={() => props.onOpen?.(c.caseId)}
-                  tabIndex={0}
-                  role="button"
-                  onKeyDown={(e) => e.key === 'Enter' && props.onOpen?.(c.caseId)}
-                  aria-label={`Open case ${c.caseId}`}
-                >
-                  <td className="mono">{c.caseId}</td>
-                  <td>{c.title}</td>
-                  <td>
-                    <span className={`pill status-${c.status.toLowerCase()}`}>{c.status}</span>
-                  </td>
-                  <td>
-                    <span className={`pill severity-${c.severity.toLowerCase()}`}>{c.severity}</span>
-                  </td>
-                  <td>{new Date(c.updatedAt).toLocaleString()}</td>
+      <section className="card">
+        {cases.length > 0 && (
+          <div className="row">
+            <input
+              className="input"
+              placeholder="Filter by case id, title or status…"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setPage(0);
+              }}
+              aria-label="Filter cases"
+            />
+          </div>
+        )}
+        {cases.length === 0 ? (
+          <p className="muted">
+            No contradiction cases yet. Cases are created by live analysis — run an analysis from Overview.
+          </p>
+        ) : (
+          <>
+            <table>
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Title</th>
+                  <th>{sortButton('status', 'Status')}</th>
+                  <th>{sortButton('severity', 'Severity')}</th>
+                  <th>{sortButton('updatedAt', 'Updated')}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          {pageCount > 1 && (
-            <div className="row">
-              <button className="button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-                ← Previous
-              </button>
-              <span className="muted">
-                Page {safePage + 1} of {pageCount}
-              </span>
-              <button
-                className="button"
-                disabled={safePage >= pageCount - 1}
-                onClick={() => setPage(safePage + 1)}
-              >
-                Next →
-              </button>
-            </div>
-          )}
-        </>
-      )}
+              </thead>
+              <tbody>
+                {(rows ?? []).map((c) => (
+                  <tr
+                    key={c.caseId}
+                    className="row-clickable"
+                    onClick={() => props.onOpen?.(c.caseId)}
+                    tabIndex={0}
+                    role="button"
+                    onKeyDown={(e) => e.key === 'Enter' && props.onOpen?.(c.caseId)}
+                    aria-label={`Open case ${c.caseId}`}
+                  >
+                    <td className="mono">{c.caseId}</td>
+                    <td>{c.title}</td>
+                    <td>
+                      <span className={`pill status-${c.status.toLowerCase()}`}>{c.status}</span>
+                    </td>
+                    <td>
+                      <span className={`pill severity-${c.severity.toLowerCase()}`}>{c.severity}</span>
+                    </td>
+                    <td>{new Date(c.updatedAt).toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {pageCount > 1 && (
+              <div className="row">
+                <button className="button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
+                  ← Previous
+                </button>
+                <span className="muted">
+                  Page {safePage + 1} of {pageCount}
+                </span>
+                <button
+                  className="button"
+                  disabled={safePage >= pageCount - 1}
+                  onClick={() => setPage(safePage + 1)}
+                >
+                  Next →
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </div>
   );
 }
