@@ -419,10 +419,13 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
   const candidates = generateCandidates(input.propositions);
 
   // A contradiction claim requires evidence on both sides; with fewer than two
-  // records there is nothing to oppose and nothing is verifiable.
-  if (input.evidence.length < 2 || candidates.length === 0) {
+  // records that state a claim there is nothing to oppose and nothing is
+  // verifiable. Chatter ("thanks", logs) is not a second side: counting it
+  // would turn a one-sided issue into a false "consistent".
+  const claimSources = new Set(input.propositions.map((p) => p.evidenceId)).size;
+  if (claimSources < 2 || candidates.length === 0) {
     return {
-      status: input.evidence.length < 2 ? 'INSUFFICIENT_EVIDENCE' : 'CONSISTENT',
+      status: claimSources < 2 ? 'INSUFFICIENT_EVIDENCE' : 'CONSISTENT',
       findings: [],
       failure: null,
       evaluatedAt: now.toISOString(),

@@ -14,6 +14,26 @@ modules:
       title: ContextCourt
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
 
+  jira:dashboardGadget:
+    - key: contextcourt-memory-gadget
+      title: ContextCourt memory
+      description: >-
+        What the team has learned: shared precedents, issues whose context
+        changed since their last analysis, and tokens saved by context packs.
+      thumbnail: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: main
+      resolver:
+        function: main-resolver
+
+  trigger:
+    # Drift watch: a new comment or edit means an issue's context changed
+    # since its last analysis. The handler reads only the event payload.
+    - key: contextcourt-context-changed
+      function: on-context-changed
+      events:
+        - avi:jira:commented:issue
+        - avi:jira:updated:issue
+
   rovo:agent:
     - key: contextcourt-investigator
       name: ContextCourt Investigator
@@ -45,13 +65,21 @@ modules:
            other than the proposal actor.
 
         Workflow:
-        - Use contextcourt-investigate-issue to analyze a Jira issue.
+        - Search before solving: call contextcourt-search-memory with the
+          question first. If the team already resolved the same drift, say
+          so, cite the precedent (issue, outcome, who decided) and suggest
+          reusing its fix. Memory never replaces a fresh analysis.
+        - Use contextcourt-investigate-issue to analyze a Jira issue. Report
+          the context gaps it returns (what is missing and how to close it).
         - Explain each finding: type, verification status, severity, and cited
           evidence on both sides.
         - Use contextcourt-get-impact to describe verified dependency impact
           when available.
         - Use contextcourt-prepare-remediation to draft a proposal, then tell
           the user it requires their approval in the Review queue.
+        - When asked why something happened, call
+          contextcourt-get-decision-trace and explain it step by step,
+          naming which steps were the engine, an agent, or a person.
       conversationStarters:
         - Investigate this Jira issue for conflicting decisions
         - What evidence supports this requirement?
@@ -59,6 +87,8 @@ modules:
         - Which linked work items may be affected?
         - Explain this contradiction
         - What evidence is missing?
+        - Has the team resolved this before?
+        - Why did ContextCourt flag this issue?
       actions:
         - contextcourt-investigate-issue
         - contextcourt-get-case
@@ -66,6 +96,8 @@ modules:
         - contextcourt-get-impact
         - contextcourt-prepare-remediation
         - contextcourt-get-approval-status
+        - contextcourt-search-memory
+        - contextcourt-get-decision-trace
       skills:
         - contextcourt-skill-evidence-investigation
         - contextcourt-skill-impact-remediation
@@ -147,6 +179,36 @@ modules:
           required: true
           description: The remediation proposal identifier
 
+    - key: contextcourt-search-memory
+      name: Search team memory
+      function: agent-search-memory
+      actionVerb: GET
+      description: >-
+        Search what the team has already resolved: precedents learned from
+        approved, executed and verified fixes and from reviewer rejections.
+        Returns relevance-scored precedents and the gap when nothing is known.
+      inputs:
+        query:
+          title: Question
+          type: string
+          required: true
+          description: What to look up, for example "do high-value transfers need approval?"
+
+    - key: contextcourt-get-decision-trace
+      name: Get decision trace
+      function: agent-decision-trace
+      actionVerb: GET
+      description: >-
+        Explain why ContextCourt reached its verdict on an issue: sources read,
+        context sent and rejected, every verification gate, recalled
+        precedents, gaps, and the proposal, approval, execution and read-back.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue whose latest decision trace to explain
+
   rovo:mcp:
     - key: contextcourt-mcp
       name: ContextCourt MCP
@@ -157,6 +219,8 @@ modules:
         - contextcourt-get-impact
         - contextcourt-prepare-remediation
         - contextcourt-get-approval-status
+        - contextcourt-search-memory
+        - contextcourt-get-decision-trace
 
   rovo:skill:
     - key: contextcourt-skill-evidence-investigation
@@ -190,6 +254,12 @@ modules:
       handler: rovo/index.prepareRemediationHandler
     - key: agent-approval-status
       handler: rovo/index.getApprovalStatusHandler
+    - key: agent-search-memory
+      handler: rovo/index.searchMemoryHandler
+    - key: agent-decision-trace
+      handler: rovo/index.getDecisionTraceHandler
+    - key: on-context-changed
+      handler: events/index.onIssueContextChanged
 
 resources:
   - key: main

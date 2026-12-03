@@ -10,7 +10,13 @@
  */
 import { z } from 'zod';
 import { kvs } from '@forge/kvs';
-import { investigateIssueCore, productionJiraFetcher } from '../resolvers';
+import {
+  decisionTraceCore,
+  investigateIssueCore,
+  productionJiraFetcher,
+  searchMemoryCore,
+} from '../resolvers';
+import { MemoryService } from '../memory/service';
 import { JiraAdapter } from '../integrations/jira';
 import { buildIssueEvidence } from '../integrations/evidence';
 import { KvsCaseRepository } from '../storage/caseStore';
@@ -86,7 +92,8 @@ export async function investigateIssue({ payload, context }: { payload: unknown;
   if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
   const parsed = issueKeySchema.safeParse((payload as { issueKey?: unknown })?.issueKey);
   if (!parsed.success) return { status: 'INVALID_INPUT', error: 'valid Jira issue key required' };
-  return investigateIssueCore(tenant.tenantId, tenant.userId, parsed.data);
+  // The agent's runs are recorded as agent steps in the decision trace.
+  return investigateIssueCore(tenant.tenantId, tenant.userId, parsed.data, { actorKind: 'agent' });
 }
 
 /** contextcourt-get-evidence */
@@ -253,6 +260,15 @@ export async function prepareRemediation({ payload, context }: { payload: unknow
       },
       new Date(),
     );
+    await new MemoryService(kvs as unknown as import('../storage/caseStore').KvsLike)
+      .traceStep(tenant.tenantId, proposal.target, {
+        actor: tenant.userId,
+        actorKind: 'agent',
+        kind: 'propose',
+        summary: `Rovo agent drafted ${proposal.id}: ${proposal.operation} on ${proposal.target}. Draft only: a second person must approve.`,
+        refs: [proposal.id, ...proposal.supportingFindingIds],
+      })
+      .catch(() => undefined);
     return { status: 'OK', proposalId: proposal.id, state: proposal.state };
   } catch (err) {
     return {
@@ -269,6 +285,31 @@ async function loadFinding(tenantId: string, findingId: string) {
   return value;
 }
 
+/**
+ * contextcourt-search-memory — "has the team resolved this before?".
+ * Searches the precedents this user may see (shared, or their own). Search
+ * before solving: the agent prompt asks for this first.
+ */
+export async function searchMemoryAction({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return searchMemoryCore(
+    kvs as unknown as import('../storage/caseStore').KvsLike,
+    tenant.tenantId,
+    tenant.userId,
+    (payload as { query?: unknown })?.query,
+  );
+}
+
+/** contextcourt-get-decision-trace — "why did ContextCourt (or the agent) do that?" */
+export async function getDecisionTrace({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return decisionTraceCore(kvs as unknown as import('../storage/caseStore').KvsLike, tenant.tenantId, {
+    issueKey: (payload as { issueKey?: unknown })?.issueKey,
+  });
+}
+
 export const rovoActionHandlers = {
   'contextcourt-get-case': getCase,
   'contextcourt-investigate-issue': investigateIssue,
@@ -276,4 +317,6 @@ export const rovoActionHandlers = {
   'contextcourt-get-impact': getImpact,
   'contextcourt-prepare-remediation': prepareRemediation,
   'contextcourt-get-approval-status': getApprovalStatus,
+  'contextcourt-search-memory': searchMemoryAction,
+  'contextcourt-get-decision-trace': getDecisionTrace,
 };
