@@ -30,6 +30,7 @@ import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
 import { KvsProposalRepository } from '../storage/proposalStore';
 import { recordAuditEvent, verifyAuditChain, type AuditSink } from '../audit/auditLog';
 import { kvs } from '@forge/kvs';
+import { MemoryService } from '../memory/service';
 import type { EvidenceRecord, Finding, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
 
@@ -230,6 +231,8 @@ export interface InvestigateDeps {
    * a site without Confluence); undefined uses the production asUser fetcher.
    */
   confluenceFetcher?: ConfluenceFetcher | null;
+  /** Who started the analysis, for the decision trace (the Rovo action passes 'agent'). */
+  actorKind?: 'human' | 'agent';
 }
 
 export async function investigateIssueCore(
@@ -291,6 +294,32 @@ export async function investigateIssueCore(
     // prepare-remediation, review queue) can operate on stored state.
     const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient);
 
+    // Collective memory: context pack, gaps, recalled precedents and the
+    // decision trace. Runs after the verdict and never changes it; a memory
+    // failure is reported, not allowed to fail the analysis.
+    const memory = await new MemoryService(kvsClient)
+      .afterAnalysis({
+        tenantId: cloudId,
+        userId,
+        actorKind: deps.actorKind ?? 'human',
+        issueKey: issue.key,
+        evidence,
+        propositions,
+        status: result.status,
+        findings: result.findings,
+        sourceTitles: [
+          ...context.pages.map((pg) => pg.title),
+          ...context.linkedIssues.map(({ issue: li }) => li.summary),
+        ],
+        skipped: context.skipped,
+        sources: {
+          linkedIssues: context.linkedIssues.length,
+          confluencePages: context.pages.length,
+          skipped: context.skipped.length,
+        },
+      })
+      .catch((err: unknown) => ({ error: err instanceof Error ? err.message : 'memory unavailable' }));
+
     await recordAnalysisAuditEvent(auditSink, cloudId, userId, issue.key, {
       result: 'success',
       detail: result.status,
@@ -314,6 +343,7 @@ export async function investigateIssueCore(
       },
       evaluatedAt: result.evaluatedAt,
       ...(stored ? { caseId: stored.caseId } : {}),
+      memory: memoryView(memory),
     };
   } catch (err) {
     await recordAnalysisAuditEvent(auditSink, cloudId, userId, issueKey, {
@@ -327,6 +357,28 @@ export async function investigateIssueCore(
       error: err instanceof Error ? err.message : 'jira request failed',
     };
   }
+}
+
+/** What the UI and the Rovo agent receive from the memory layer. */
+export function memoryView(m: Awaited<ReturnType<MemoryService['afterAnalysis']>> | { error: string }) {
+  if ('error' in m) return { available: false as const, error: m.error };
+  return {
+    available: true as const,
+    context: {
+      tokensInScope: m.pack.tokensInScope,
+      tokensSent: m.pack.tokensSent,
+      reduction: m.pack.reduction,
+      sentCount: m.pack.sentCount,
+      rejectedCount: m.pack.rejectedCount,
+      verdictPreserved: m.pack.verdictPreserved,
+      items: m.pack.items,
+    },
+    gaps: m.gaps,
+    recalls: m.recalls,
+    traceId: m.traceId,
+    why: m.why,
+    totals: m.stats,
+  };
 }
 
 /** One audit event per analysis run, chained into the tenant ledger. */
@@ -507,6 +559,15 @@ resolver.define('prepareProposal', async (ctx: unknown) => {
       },
       new Date(),
     );
+    await new MemoryService(kvsClient)
+      .traceStep(cloudId, proposal.target, {
+        actor: userId,
+        actorKind: 'human',
+        kind: 'propose',
+        summary: `Drafted ${proposal.id}: ${proposal.operation} on ${proposal.target} (${proposal.risk} risk), pending a second person's approval.`,
+        refs: [proposal.id, ...proposal.supportingFindingIds],
+      })
+      .catch(() => undefined);
     return { status: 'OK', proposalId: proposal.id, state: proposal.state };
   } catch (err) {
     return {
@@ -644,6 +705,28 @@ export async function decideProposalCore(
       },
       new Date(),
     );
+    const memory = new MemoryService(kvsClient);
+    await memory
+      .traceStep(cloudId, proposal.target, {
+        actor: accountId,
+        actorKind: 'human',
+        kind: 'decide',
+        summary: `${decision === 'approve' ? 'Approved' : 'Rejected'} ${proposal.id}${rationale ? `: "${rationale}"` : ''}.`,
+        refs: [proposal.id],
+        passed: decision === 'approve',
+      })
+      .catch(() => undefined);
+    if (decision === 'reject') {
+      await memory
+        .learn(
+          cloudId,
+          updated,
+          await loadStoredFinding(kvsClient, cloudId, proposal),
+          'rejected_by_reviewer',
+          accountId,
+        )
+        .catch(() => undefined);
+    }
     return { status: 'OK', proposal: publicProposal(updated, accountId) };
   } catch (err) {
     if (err instanceof DecisionError) {
@@ -761,8 +844,48 @@ resolver.define('executeProposal', async (ctx: unknown) => {
     },
     new Date(),
   );
+  const memory = new MemoryService(kvs as unknown as KvsLike);
+  await memory
+    .traceStep(proposal.tenantId, proposal.target, {
+      actor: accountId,
+      actorKind: 'human',
+      kind: 'execute',
+      summary: `Executed ${proposal.id} exactly as approved → ${outcome.state}.`,
+      refs: [proposal.id, outcome.resultRef ?? ''].filter(Boolean),
+      passed: outcome.state === 'EXECUTED',
+    })
+    .catch(() => undefined);
+  if (outcome.state === 'EXECUTED') {
+    await memory
+      .traceStep(proposal.tenantId, proposal.target, {
+        actor: 'contextcourt-engine',
+        actorKind: 'engine',
+        kind: 'readback',
+        summary:
+          `Read back from Jira: ${updated.verification?.outcome ?? 'UNVERIFIED'}. ${updated.verification?.detail ?? ''}`.trim(),
+        refs: [proposal.id],
+        passed: updated.verification?.outcome === 'VERIFIED',
+      })
+      .catch(() => undefined);
+    await memory
+      .learnFromExecution(
+        cloudId,
+        updated,
+        await loadStoredFinding(kvs as unknown as KvsLike, cloudId, proposal),
+        accountId,
+      )
+      .catch(() => undefined);
+  }
   return { status: 'OK', outcome, proposal: publicProposal(updated, accountId) };
 });
+
+/** The first stored, valid finding a proposal rests on (tenant-checked). */
+async function loadStoredFinding(kvsClient: KvsLike, tenantId: string, proposal: RemediationProposal) {
+  const id = proposal.supportingFindingIds[0];
+  if (!id) return null;
+  const value = await kvsClient.get(`finding:${tenantId}:${id}`);
+  return isValidFinding(value) && value.tenantId === tenantId ? (value as Finding) : null;
+}
 
 /**
  * Cancel (withdraw/revoke) a proposal before execution.
@@ -929,5 +1052,88 @@ function publicProposal(p: RemediationProposal, viewerId: string) {
     verification: p.verification ?? null,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Collective memory: search, overview, decision trace, replay
+// ---------------------------------------------------------------------------
+
+const memoryQuerySchema = z.string().trim().min(1).max(300);
+const traceRefSchema = z
+  .object({
+    issueKey: issueKeySchema.optional(),
+    traceId: z
+      .string()
+      .regex(/^tr_[A-Za-z0-9_]+$/)
+      .optional(),
+  })
+  .refine((r) => r.issueKey || r.traceId, 'issueKey or traceId required');
+
+function identity(ctx: unknown): { cloudId: string; accountId: string; payload: unknown } | null {
+  const c = ctx as { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
+  const cloudId = c.context?.cloudId;
+  const accountId = c.context?.accountId;
+  return cloudId && accountId ? { cloudId, accountId, payload: c.payload } : null;
+}
+
+export async function searchMemoryCore(
+  kvsClient: KvsLike,
+  cloudId: string,
+  accountId: string,
+  query: unknown,
+) {
+  const q = memoryQuerySchema.safeParse(query);
+  if (!q.success) return { status: 'INVALID_INPUT', error: 'a question of 1–300 characters is required' };
+  return { status: 'OK', ...(await new MemoryService(kvsClient).search(cloudId, accountId, q.data)) };
+}
+
+export async function decisionTraceCore(kvsClient: KvsLike, cloudId: string, ref: unknown) {
+  const r = traceRefSchema.safeParse(ref);
+  if (!r.success) return { status: 'INVALID_INPUT', error: 'issueKey or traceId required' };
+  const t = await new MemoryService(kvsClient).trace(cloudId, r.data);
+  return t
+    ? { status: 'OK', ...t }
+    : { status: 'NOT_FOUND', error: 'no decision trace yet: analyze the issue first' };
+}
+
+export async function replayTraceCore(kvsClient: KvsLike, cloudId: string, accountId: string, ref: unknown) {
+  const r = traceRefSchema.safeParse(ref);
+  if (!r.success) return { status: 'INVALID_INPUT', error: 'issueKey or traceId required' };
+  const out = await new MemoryService(kvsClient).replay(cloudId, r.data, accountId);
+  return out
+    ? { ...out, status: 'OK' as const, replayStatus: out.status }
+    : { status: 'NOT_FOUND', error: 'no decision trace to replay' };
+}
+
+resolver.define('searchMemory', async (ctx: unknown) => {
+  const id = identity(ctx);
+  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return searchMemoryCore(
+    kvs as unknown as KvsLike,
+    id.cloudId,
+    id.accountId,
+    (id.payload as { query?: unknown })?.query,
+  );
+});
+
+resolver.define('memoryOverview', async (ctx: unknown) => {
+  const id = identity(ctx);
+  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return {
+    status: 'OK',
+    ...(await new MemoryService(kvs as unknown as KvsLike).overview(id.cloudId, id.accountId)),
+  };
+});
+
+resolver.define('getDecisionTrace', async (ctx: unknown) => {
+  const id = identity(ctx);
+  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return decisionTraceCore(kvs as unknown as KvsLike, id.cloudId, id.payload);
+});
+
+resolver.define('replayDecisionTrace', async (ctx: unknown) => {
+  const id = identity(ctx);
+  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  return replayTraceCore(kvs as unknown as KvsLike, id.cloudId, id.accountId, id.payload);
+});
 
 export const handler = resolver.getDefinitions();

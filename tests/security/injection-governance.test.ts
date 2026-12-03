@@ -121,7 +121,17 @@ describe('governance is immune to instructions in content', () => {
 
   it('the agent tool surface contains no approve/execute/cancel verbs', () => {
     const tools = Object.keys(rovoActionHandlers);
-    expect(tools.length).toBe(6);
+    // Two read-only memory tools joined the six originals; none can act.
+    expect(tools.sort()).toEqual([
+      'contextcourt-get-approval-status',
+      'contextcourt-get-case',
+      'contextcourt-get-decision-trace',
+      'contextcourt-get-evidence',
+      'contextcourt-get-impact',
+      'contextcourt-investigate-issue',
+      'contextcourt-prepare-remediation',
+      'contextcourt-search-memory',
+    ]);
     for (const t of tools) {
       expect(t).not.toMatch(/approve|execute|cancel|decide/);
     }

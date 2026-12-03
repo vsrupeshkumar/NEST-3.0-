@@ -17,6 +17,8 @@
 import {
   getCase,
   getApprovalStatus,
+  getDecisionTrace,
+  searchMemoryAction,
   getEvidence,
   getImpact,
   investigateIssue,
@@ -75,3 +77,5 @@ export const getEvidenceHandler = wrap(getEvidence);
 export const getImpactHandler = wrap(getImpact);
 export const prepareRemediationHandler = wrap(prepareRemediation);
 export const getApprovalStatusHandler = wrap(getApprovalStatus);
+export const searchMemoryHandler = wrap(searchMemoryAction);
+export const getDecisionTraceHandler = wrap(getDecisionTrace);
