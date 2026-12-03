@@ -7,27 +7,30 @@
  * Custom UI runs in a sandboxed iframe with no external font or image hosts.
  */
 
+/* Display: Fraunces with its "soft" and "wonky" axes on: a serif that leans
+   half-calligraphic, half-upright. Body: Bricolage Grotesque, a grotesque with
+   ink-trap character. Both variable, bundled locally (Forge allows no font CDN). */
 @font-face {
-  font-family: 'Inter CC';
-  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+  font-family: 'Fraunces CC';
+  src: url('../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2')
     format('woff2-variations');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Serif CC';
-  src: url('../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2')
-    format('woff2');
-  font-weight: 400;
+  font-family: 'Fraunces CC';
+  src: url('../../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-full-italic.woff2')
+    format('woff2-variations');
+  font-weight: 100 900;
   font-style: italic;
   font-display: swap;
 }
 @font-face {
-  font-family: 'Serif CC';
-  src: url('../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2')
-    format('woff2');
-  font-weight: 400;
+  font-family: 'Bricolage CC';
+  src: url('../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 200 800;
   font-style: normal;
   font-display: swap;
 }
@@ -43,7 +46,7 @@
   /* ink */
   --ink: #0b1f1c;
   --ink-2: #2c423e;
-  --ink-soft: #5b706c;
+  --ink-soft: #4a5f5b;
   --hairline: rgba(11, 31, 28, 0.1);
 
   /* surfaces */
@@ -83,8 +86,9 @@
   --shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 10px 24px -14px rgba(14, 58, 66, 0.35);
 
   --font-sans:
-    'Inter CC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-serif: 'Serif CC', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+    'Bricolage CC', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-serif: 'Fraunces CC', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+  --font-display: 'Fraunces CC', 'Iowan Old Style', Georgia, serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -104,7 +108,6 @@ body {
   font-size: 15px;
   line-height: 1.55;
   color: var(--ink);
-  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
   background: var(--teal);
 }
@@ -2009,4 +2012,354 @@ tr:last-child td {
 }
 .inline-confirm p {
   margin: 0;
+}
+
+/* ------------------------------------------------------------------
+ * Type and layout refresh
+ * ------------------------------------------------------------------ */
+h1,
+h2,
+h3,
+.brand-name,
+.stat-value,
+.mem-tile-value,
+.glass-tag .tag-value {
+  font-family: var(--font-display);
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 1;
+  font-optical-sizing: auto;
+}
+.view-header h1,
+.hero h1 {
+  font-weight: 560;
+  letter-spacing: -0.035em;
+  text-shadow: 0 2px 30px rgba(8, 48, 44, 0.22);
+}
+/* Italic emphasis leans fully calligraphic. */
+em,
+.view-header h1 em,
+.hero h1 em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 480;
+  font-variation-settings:
+    'SOFT' 100,
+    'WONK' 1;
+}
+.card h2 {
+  font-family: var(--font-sans);
+  font-variation-settings: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.card h3 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 18px 0 8px;
+}
+.stat-value,
+.mem-tile-value,
+.glass-tag .tag-value {
+  font-weight: 520;
+}
+.brand-name {
+  font-weight: 680;
+  font-size: 18px;
+}
+.view-header p,
+.view-header .muted {
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 15.5px;
+}
+
+/* Stat tiles: number on top, label underneath (they were running together). */
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.stat-label {
+  display: block;
+  line-height: 1.3;
+}
+.stat-strip {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+/* Persona picker: readable on the teal header (it inherited white text on white). */
+.labs-persona {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+.labs-persona .muted {
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+}
+.labs-select,
+select.input {
+  color: var(--ink);
+  background-color: rgba(255, 255, 255, 0.95);
+  padding-right: 34px;
+  min-width: 220px;
+  cursor: pointer;
+}
+
+/* Navigation: the pill bar holds brand and status; the tabs get their own
+   full-width row so all eleven are visible at once on desktop. */
+.masthead {
+  flex-wrap: wrap;
+  border-radius: 26px;
+  row-gap: 8px;
+}
+.masthead nav {
+  order: 3;
+  width: 100%;
+  margin: 0;
+}
+.tabs {
+  justify-content: center;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.status-cluster {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .tabs {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+}
+
+/* Long ids and quotes never break the layout. */
+.mono,
+td,
+.source-chip {
+  overflow-wrap: anywhere;
+}
+
+/* ---- Labs / Operate layout primitives (were unstyled) ---- */
+.labs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.labs-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.labs-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.labs-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 14px;
+}
+.labs-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+.labs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.labs-num {
+  width: 96px;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.labs-scroll {
+  max-height: 420px;
+  overflow: auto;
+  border-radius: 14px;
+  -webkit-overflow-scrolling: touch;
+}
+.labs-scroll table {
+  min-width: 100%;
+}
+.labs-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 360px;
+  overflow: auto;
+  padding: 4px 2px;
+}
+.labs-msg {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(20, 40, 36, 0.08);
+  line-height: 1.5;
+}
+.labs-compose {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  margin-top: 12px;
+}
+.labs-textarea {
+  flex: 1;
+  min-height: 72px;
+  height: auto;
+  border-radius: 16px;
+  padding: 12px 16px;
+  resize: vertical;
+  line-height: 1.5;
+  font-family: var(--font-sans);
+}
+.labs-handover {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border-left: 3px solid var(--accent, #1f6f5c);
+  background: rgba(31, 111, 92, 0.06);
+  margin: 12px 0;
+  line-height: 1.55;
+}
+.labs-purpose {
+  margin-bottom: 14px;
+}
+.labs-gates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.labs-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(20, 40, 36, 0.08);
+  overflow: hidden;
+  margin: 10px 0;
+}
+.labs-progress > * {
+  height: 100%;
+  background: var(--accent, #1f6f5c);
+  border-radius: inherit;
+  transition: width 0.3s ease;
+}
+.labs-readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+  font-variant-numeric: tabular-nums;
+}
+.labs-sim {
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1px dashed rgba(20, 40, 36, 0.18);
+  margin: 12px 0;
+}
+.labs-selected td {
+  background: rgba(15, 154, 92, 0.08);
+}
+.labs-selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (max-width: 720px) {
+  .view-header {
+    min-height: 0;
+    padding: 18px 4px 20px;
+  }
+  .view-header::after {
+    display: none;
+  }
+  .labs-persona {
+    white-space: nowrap;
+    flex-wrap: nowrap;
+  }
+  .labs-select {
+    min-width: 0;
+    flex: 1;
+  }
+  .labs-compose {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .labs-num {
+    width: 100%;
+  }
+}
+.labs-gates {
+  list-style: none;
+  padding: 0;
+}
+.labs-gates li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid rgba(20, 40, 36, 0.12);
+}
+.labs-gates li.pass {
+  background: rgba(15, 154, 92, 0.1);
+  color: #0b6b40;
+  border-color: rgba(15, 154, 92, 0.3);
+}
+.labs-gates li.fail {
+  background: rgba(190, 60, 40, 0.08);
+  color: #9a2f1e;
+  border-color: rgba(190, 60, 40, 0.28);
+}
+.row {
+  flex-wrap: wrap;
+}
+.row > .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+  .labs-persona {
+    display: flex;
+    width: 100%;
+    max-width: 100%;
+  }
+  .labs-select,
+  select.input {
+    min-width: 0;
+    width: 100%;
+  }
+}
+@media (max-width: 720px) {
+  .card table,
+  .labs-scroll table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .card td,
+  .card th {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
 }
