@@ -30,8 +30,8 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 
 - Evidence = **one issue's description + comments only**; no linked issues, Confluence, Bitbucket, Teamwork Graph. Biggest functional gap.
 - Pattern-based language understanding: misses synonyms ("sign-off" ≠ approval) and event-vs-rule conflicts (documented in `benchmarks/RESULTS.md`).
-- Staleness never set live (`evidence.ts` → `current`).
+- Staleness is never set live (`evidence.ts` → `current`) — **deliberate** (2026-12-03): age alone does not make a policy obsolete, and marking old evidence stale would downgrade real contradictions against long-standing policies. Age feeds severity recency instead; supersession is detected explicitly (`decision_supersession_conflict`).
 - Benchmark is synthetic and author-generated (templates in `benchmarks/generate-dataset.mjs`); unseen probe is only 24 pairs. Treat 1.000 precision as "no regressions on known patterns", not real-world precision.
-- No scheduled/continuous scanning (no Forge `trigger`/`scheduledTrigger`), no notifications.
+- Drift watch exists (`trigger` on `avi:jira:commented|updated:issue` → `events/index.ts` marks the issue's context changed); no scheduled re-analysis, because analysis must read as a user, no notifications.
 - No i18n; English only.
 - Sandbox data resets on reload (in-memory by design).
