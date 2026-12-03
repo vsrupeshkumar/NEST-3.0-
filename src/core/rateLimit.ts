@@ -35,6 +35,8 @@ export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   prepare: { capacity: 20, refillPerSecond: 0.2 },
   decide: { capacity: 30, refillPerSecond: 0.5 },
   execute: { capacity: 10, refillPerSecond: 0.05 },
+  labs: { capacity: 30, refillPerSecond: 0.5 }, // experiments, rooms
+  scan: { capacity: 3, refillPerSecond: 0.01 }, // knowledge scans (JQL, up to 50 issues)
 };
 
 /**

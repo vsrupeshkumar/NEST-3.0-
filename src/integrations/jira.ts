@@ -24,6 +24,8 @@ export interface JiraIssue {
   /** Label names used as lightweight decision/policy markers. */
   labels: string[];
   comments: Array<{ author: string; created: string; body: string }>;
+  /** Display name of the reporter (who wrote the description); null when hidden. */
+  reporter?: string | null;
   /** Verified Jira issue links, used as impact-graph edges with Jira provenance. */
   issuelinks: Array<{ key: string; summary: string | null; direction: 'blocks' | 'dependsOn' | 'related' }>;
   /** Parent issue (epic / parent task) — decisions often live there. */
@@ -85,7 +87,7 @@ export class JiraAdapter {
   async getIssue(key: string): Promise<JiraIssue> {
     validateIssueKey(key);
     const res = await this.requestWithRetry(
-      `/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description,status,updated,labels,comment,issuelinks,parent`,
+      `/rest/api/3/issue/${encodeURIComponent(key)}?fields=summary,description,status,updated,labels,comment,issuelinks,parent,reporter`,
     );
     return mapIssue(res);
   }
@@ -113,7 +115,17 @@ export class JiraAdapter {
     const body = {
       jql,
       maxResults: 25,
-      fields: ['summary', 'description', 'status', 'updated', 'labels', 'comment', 'issuelinks', 'parent'],
+      fields: [
+        'summary',
+        'description',
+        'status',
+        'updated',
+        'labels',
+        'comment',
+        'issuelinks',
+        'parent',
+        'reporter',
+      ],
       ...(nextPageToken ? { nextPageToken } : {}),
     };
     const res = await this.requestWithRetry('/rest/api/3/search/jql', { method: 'POST', body });
@@ -257,5 +269,6 @@ function mapIssue(raw: unknown): JiraIssue {
         })
       : [],
     parentKey: typeof fields.parent?.key === 'string' ? fields.parent.key : null,
+    reporter: typeof fields.reporter?.displayName === 'string' ? fields.reporter.displayName : null,
   };
 }

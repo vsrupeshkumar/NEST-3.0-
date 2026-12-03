@@ -1,0 +1,280 @@
+{
+  "evaluatedAt": "2026-12-03T06:35:33.701Z",
+  "contradiction": [
+    {
+      "method": "ContextCourt engine",
+      "emulates": "—",
+      "threshold": null,
+      "splits": {
+        "dev": {
+          "n": 208,
+          "tp": 104,
+          "fp": 0,
+          "fn": 16,
+          "tn": 88,
+          "precision": 1,
+          "recall": 0.8666666666666667,
+          "f1": 0.9285714285714286,
+          "fpr": 0
+        },
+        "heldout": {
+          "n": 52,
+          "tp": 26,
+          "fp": 0,
+          "fn": 4,
+          "tn": 22,
+          "precision": 1,
+          "recall": 0.8666666666666667,
+          "f1": 0.9285714285714286,
+          "fpr": 0
+        },
+        "unseen": {
+          "n": 24,
+          "tp": 10,
+          "fp": 0,
+          "fn": 2,
+          "tn": 12,
+          "precision": 1,
+          "recall": 0.8333333333333334,
+          "f1": 0.9090909090909091,
+          "fpr": 0
+        }
+      }
+    },
+    {
+      "method": "Keyword negation",
+      "emulates": "rule engines / \"flag if one side says not\" checks",
+      "threshold": null,
+      "splits": {
+        "dev": {
+          "n": 208,
+          "tp": 80,
+          "fp": 24,
+          "fn": 40,
+          "tn": 64,
+          "precision": 0.7692307692307693,
+          "recall": 0.6666666666666666,
+          "f1": 0.7142857142857142,
+          "fpr": 0.2727272727272727
+        },
+        "heldout": {
+          "n": 52,
+          "tp": 20,
+          "fp": 6,
+          "fn": 10,
+          "tn": 16,
+          "precision": 0.7692307692307693,
+          "recall": 0.6666666666666666,
+          "f1": 0.7142857142857142,
+          "fpr": 0.2727272727272727
+        },
+        "unseen": {
+          "n": 24,
+          "tp": 7,
+          "fp": 3,
+          "fn": 5,
+          "tn": 9,
+          "precision": 0.7,
+          "recall": 0.5833333333333334,
+          "f1": 0.6363636363636365,
+          "fpr": 0.25
+        }
+      }
+    },
+    {
+      "method": "Similarity + polarity + value",
+      "emulates": "retrieval tools that compare new work to the most similar stored decision",
+      "threshold": 0.15,
+      "splits": {
+        "dev": {
+          "n": 208,
+          "tp": 96,
+          "fp": 24,
+          "fn": 24,
+          "tn": 64,
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8000000000000002,
+          "fpr": 0.2727272727272727
+        },
+        "heldout": {
+          "n": 52,
+          "tp": 24,
+          "fp": 6,
+          "fn": 6,
+          "tn": 16,
+          "precision": 0.8,
+          "recall": 0.8,
+          "f1": 0.8000000000000002,
+          "fpr": 0.2727272727272727
+        },
+        "unseen": {
+          "n": 24,
+          "tp": 9,
+          "fp": 5,
+          "fn": 3,
+          "tn": 7,
+          "precision": 0.6428571428571429,
+          "recall": 0.75,
+          "f1": 0.6923076923076924,
+          "fpr": 0.4166666666666667
+        }
+      }
+    }
+  ],
+  "experiments": {
+    "config": {
+      "sims": 2000,
+      "looks": 20,
+      "batchPerArm": 1000,
+      "baseline": 0.1,
+      "relativeLift": 0.1,
+      "alpha": 0.05,
+      "seed": 20261203,
+      "srmLoss": 0.05,
+      "metrics": 5
+    },
+    "fixedSamplePerArm": 14751,
+    "plannedSamplePerArm": 28246,
+    "results": {
+      "naive-peeking": {
+        "falseWinnerRate": 0.2345,
+        "power": 0.942,
+        "meanExposuresPerArm": 7313,
+        "srmFalseWinnerRate": 0.59,
+        "metricShoppingFalseWinnerRate": 0.7555,
+        "powerAtOwnPlan": null
+      },
+      "fixed-horizon": {
+        "falseWinnerRate": 0.0485,
+        "power": 0.9065,
+        "meanExposuresPerArm": 20000,
+        "srmFalseWinnerRate": 0.4,
+        "metricShoppingFalseWinnerRate": 0.224,
+        "powerAtOwnPlan": {
+          "exposuresPerArm": 15000,
+          "power": 0.8055
+        }
+      },
+      "bonferroni": {
+        "falseWinnerRate": 0.0155,
+        "power": 0.6785,
+        "meanExposuresPerArm": 14117,
+        "srmFalseWinnerRate": 0.1565,
+        "metricShoppingFalseWinnerRate": 0.088,
+        "powerAtOwnPlan": null
+      },
+      "contextcourt": {
+        "falseWinnerRate": 0.01,
+        "power": 0.6665,
+        "meanExposuresPerArm": 14525,
+        "srmFalseWinnerRate": 0.035,
+        "metricShoppingFalseWinnerRate": 0.0115,
+        "powerAtOwnPlan": {
+          "exposuresPerArm": 29000,
+          "power": 0.867
+        }
+      }
+    }
+  },
+  "continuity": {
+    "dev": {
+      "config": {
+        "orgs": 30,
+        "people": 14,
+        "subjects": 36,
+        "echoRate": 0.15,
+        "seed": 7
+      },
+      "subjectsEvaluated": 1080,
+      "trueAtRiskShare": 0.35648148148148145,
+      "results": {
+        "distinct-contributors": {
+          "atRisk": {
+            "tp": 60,
+            "fp": 0,
+            "fn": 325,
+            "precision": 1,
+            "recall": 0.15584415584415584,
+            "f1": 0.2696629213483146
+          },
+          "handoverF1": 0.2696629213483146,
+          "truckFactorMAE": 3.066666666666667
+        },
+        "activity-share": {
+          "atRisk": {
+            "tp": 99,
+            "fp": 139,
+            "fn": 286,
+            "precision": 0.41596638655462187,
+            "recall": 0.2571428571428571,
+            "f1": 0.3178170144462279
+          },
+          "handoverF1": 0.19645732689210949,
+          "truckFactorMAE": 5.733333333333333
+        },
+        "contextcourt": {
+          "atRisk": {
+            "tp": 331,
+            "fp": 0,
+            "fn": 54,
+            "precision": 1,
+            "recall": 0.8597402597402597,
+            "f1": 0.9245810055865922
+          },
+          "handoverF1": 0.9245810055865922,
+          "truckFactorMAE": 0.23333333333333334
+        }
+      }
+    },
+    "heldout": {
+      "config": {
+        "orgs": 30,
+        "people": 20,
+        "subjects": 40,
+        "echoRate": 0.25,
+        "seed": 99
+      },
+      "subjectsEvaluated": 1200,
+      "trueAtRiskShare": 0.36,
+      "results": {
+        "distinct-contributors": {
+          "atRisk": {
+            "tp": 53,
+            "fp": 0,
+            "fn": 379,
+            "precision": 1,
+            "recall": 0.12268518518518519,
+            "f1": 0.21855670103092786
+          },
+          "handoverF1": 0.21855670103092786,
+          "truckFactorMAE": 4.566666666666666
+        },
+        "activity-share": {
+          "atRisk": {
+            "tp": 117,
+            "fp": 196,
+            "fn": 315,
+            "precision": 0.3738019169329074,
+            "recall": 0.2708333333333333,
+            "f1": 0.31409395973154364
+          },
+          "handoverF1": 0.14864864864864866,
+          "truckFactorMAE": 7.8
+        },
+        "contextcourt": {
+          "atRisk": {
+            "tp": 312,
+            "fp": 0,
+            "fn": 120,
+            "precision": 1,
+            "recall": 0.7222222222222222,
+            "f1": 0.8387096774193548
+          },
+          "handoverF1": 0.8387096774193548,
+          "truckFactorMAE": 0.8666666666666667
+        }
+      }
+    }
+  }
+}
