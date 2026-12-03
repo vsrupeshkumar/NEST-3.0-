@@ -465,7 +465,9 @@ function Timeline({
   call,
   act,
   busy,
+  version,
 }: {
+  version: number;
   subject: string;
   at?: string;
   call: Call;
@@ -483,7 +485,7 @@ function Timeline({
     return () => {
       live = false;
     };
-  }, [subject, at, call, busy]);
+  }, [subject, at, call, version]);
   return (
     <section className="card" aria-label="Fact timeline">
       <h2>{at ? `What held about “${subject}” on ${at.slice(0, 10)}` : `Timeline of “${subject}”`}</h2>
@@ -529,12 +531,14 @@ function Component({
   act,
   call,
   busy,
+  version,
 }: {
   c: ViewComponent;
   data: RunPayload;
   act: Act;
   call: Call;
   busy: boolean;
+  version: number;
 }) {
   switch (c.type) {
     case 'approval':
@@ -551,7 +555,14 @@ function Component({
       return <HealthCard data={data} />;
     case 'fact_timeline':
       return (
-        <Timeline subject={c.subject} {...(c.at ? { at: c.at } : {})} call={call} act={act} busy={busy} />
+        <Timeline
+          subject={c.subject}
+          {...(c.at ? { at: c.at } : {})}
+          call={call}
+          act={act}
+          busy={busy}
+          version={version}
+        />
       );
     case 'trace':
       return (
@@ -1100,7 +1111,15 @@ export function Operate() {
         <div className={`os-view os-${data.view.layout}`} aria-label={data.view.title}>
           <h2 className="os-view-title">{data.view.title}</h2>
           {data.view.components.map((c, i) => (
-            <Component key={`${c.type}:${i}`} c={c} data={data} act={act} call={call} busy={busy} />
+            <Component
+              key={`${c.type}:${i}`}
+              c={c}
+              data={data}
+              act={act}
+              call={call}
+              busy={busy}
+              version={version}
+            />
           ))}
         </div>
       )}
