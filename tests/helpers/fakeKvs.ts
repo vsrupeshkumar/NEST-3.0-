@@ -23,8 +23,9 @@ export class FakeKvs {
 
   query() {
     const snapshot = () => Array.from(this.data.entries()).map(([key, value]) => ({ key, value }));
-    // The chain is BOTH chainable (where/cursor/limit) and awaitable, like the
-    // real Forge KVS query object.
+    // Mirrors the real @forge/kvs KvsQueryBuilder: chainable (where/cursor/
+    // limit) and NOT awaitable — results only come from getMany(). A previous
+    // version added then(), which hid a production bug (B-01).
     const q = {
       _cond: undefined as { beginsWith?: string } | undefined,
       where(_p: 'key', c: { beginsWith?: string }) {
@@ -46,9 +47,6 @@ export class FakeKvs {
           all = all.filter((e) => e.key.startsWith(q._cond!.beginsWith!));
         }
         return { results: all, nextCursor: undefined };
-      },
-      then(onFulfilled: never, onRejected?: never) {
-        return Promise.resolve(q.results()).then(onFulfilled, onRejected);
       },
     };
     return q;

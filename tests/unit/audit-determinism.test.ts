@@ -111,7 +111,9 @@ describe('KvsAuditRepository readAll determinism (CC-012)', () => {
         const q = {
           where: () => q,
           cursor: () => q,
-          limit: async () => ({ results: all, nextCursor: undefined }),
+          limit: () => q,
+          // Real @forge/kvs builders are not awaitable; results come from getMany().
+          getMany: async () => ({ results: all, nextCursor: undefined }),
         };
         return q as never;
       },

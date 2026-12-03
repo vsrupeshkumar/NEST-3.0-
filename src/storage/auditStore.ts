@@ -14,10 +14,14 @@ export interface AuditSinkLike {
       condition: { beginsWith?: string; equalTo?: string },
     ): {
       cursor(cursor?: string): {
-        limit(limit?: number): Promise<{
-          results: Array<{ key: string; value: unknown }>;
-          nextCursor?: string;
-        }>;
+        limit(limit: number): {
+          // Real @forge/kvs: limit() returns the builder; results come from
+          // getMany(). The builder itself is NOT awaitable.
+          getMany<T = unknown>(): Promise<{
+            results: Array<{ key: string; value: T }>;
+            nextCursor?: string;
+          }>;
+        };
       };
     };
   };
@@ -48,12 +52,13 @@ export class KvsAuditRepository {
         .query()
         .where('key', { beginsWith: `${PREFIX}${tenantId}:` })
         .cursor(cursor)
-        .limit(50);
+        .limit(50)
+        .getMany<AuditEvent>();
       for (const item of page.results) {
         const v = item.value as AuditEvent | undefined;
         if (v?.tenantId === tenantId) results.push(v);
       }
-      cursor = page.nextCursor as string | undefined;
+      cursor = page.nextCursor;
     } while (cursor);
     // KVS query order is not guaranteed; chain logic needs a stable order.
     return orderAuditEvents(results);

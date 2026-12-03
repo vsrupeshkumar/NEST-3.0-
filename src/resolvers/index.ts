@@ -4,9 +4,11 @@
  * Thin layer: validate input (zod), enforce tenant context, delegate to core
  * modules and the Jira adapter. In the Forge runtime the Jira fetcher uses
  * api.asUser().requestJira, so calls run with the invoking user's permissions.
+ * (The top-level `requestJira` export of @forge/api is provider 'none' —
+ * anonymous — and must never be used here; a contract test enforces this.)
  */
 import Resolver from '@forge/resolver';
-import { assumeTrustedRoute, requestJira } from '@forge/api';
+import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
 import { JiraAdapter } from '../integrations/jira';
 import { buildIssueEvidence } from '../integrations/evidence';
@@ -36,7 +38,7 @@ import type { JiraFetcher } from '../integrations/jira';
 export const productionJiraFetcher: JiraFetcher = async (path, init) => {
   // Paths are constructed internally from regex-validated issue keys only, so
   // they qualify as trusted routes. Never pass raw user input here.
-  const res = await requestJira(assumeTrustedRoute(path), {
+  const res = await api.asUser().requestJira(assumeTrustedRoute(path), {
     method: init?.method ?? 'GET',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
@@ -451,18 +453,32 @@ resolver.define('prepareProposal', async (ctx: unknown) => {
  * rank and its independent post-execution verification state.
  */
 resolver.define('listProposals', async (ctx: unknown) => {
-  const c = ctx as { context?: { cloudId?: string } };
+  const c = ctx as { context?: { cloudId?: string; accountId?: string } };
   if (!c.context?.cloudId) return { proposals: [] };
-  const repo = new KvsProposalRepository(kvs as unknown as KvsLike);
-  const ranked = orderReviewQueue(await repo.list(c.context.cloudId));
+  return listProposalsCore(c.context.cloudId, c.context.accountId ?? '');
+});
+
+/**
+ * Ranked queue as seen by one viewer. `viewerId` MUST be the invoking user's
+ * accountId: it drives viewerIsActor / viewerIsApprover, which the UI uses to
+ * enable Approve (non-authors) and Execute (approver on record). Passing ''
+ * made Execute permanently disabled in the live product (B-04).
+ */
+export async function listProposalsCore(
+  cloudId: string,
+  viewerId: string,
+  kvsClient: KvsLike = kvs as unknown as KvsLike,
+) {
+  const repo = new KvsProposalRepository(kvsClient);
+  const ranked = orderReviewQueue(await repo.list(cloudId));
   return {
     proposals: ranked.map((r) => ({
-      ...publicProposal(r.proposal, ''),
+      ...publicProposal(r.proposal, viewerId),
       priorityExplanation: r.priorityExplanation,
       verification: r.proposal.verification ?? null,
     })),
   };
-});
+}
 
 /**
  * Human decision on a pending proposal. The approver is the authenticated
@@ -586,6 +602,21 @@ resolver.define('executeProposal', async (ctx: unknown) => {
   const proposalId = proposalIdResolverSchema.safeParse((c.payload as { proposalId?: unknown })?.proposalId);
   if (!proposalId.success) {
     return { status: 'INVALID_INPUT', error: 'valid proposalId required' };
+  }
+
+  const rl = await consumeRateLimitToken({
+    store: kvs as unknown as import('../core/rateLimit').RateLimitStore,
+    tenantId: cloudId,
+    userId: accountId,
+    action: 'execute',
+    clock: { now: () => Date.now() },
+  });
+  if (!rl.allowed) {
+    return {
+      status: 'RATE_LIMITED',
+      error: `too many executions — retry in ${rl.retryAfterSeconds}s`,
+      retryAfterSeconds: rl.retryAfterSeconds,
+    };
   }
 
   const repo = new KvsProposalRepository(kvs as unknown as KvsLike);
