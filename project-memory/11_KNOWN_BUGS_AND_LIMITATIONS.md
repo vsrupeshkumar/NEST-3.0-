@@ -35,3 +35,13 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 - Drift watch exists (`trigger` on `avi:jira:commented|updated:issue` → `events/index.ts` marks the issue's context changed); no scheduled re-analysis, because analysis must read as a user, no notifications.
 - No i18n; English only.
 - Sandbox data persists in this browser's localStorage (`sandbox/persist.ts`, autosave 1.5 s + on hide; "Reset sandbox" in the banner). If storage is unavailable it stays in memory and logs a warning.
+
+
+## Context Relay limitations (2026-12-04)
+
+- The seal is a SHA-256 digest: it detects edits but does not prove authorship. Signing is roadmap P1-1.
+- Not revocable, and `reviewBy` is advisory. Permission filtering happens at export, so nothing re-checks the reader.
+- Reason extraction uses cue words; a reason without a cue word is reported as missing.
+- A passport is about 450 tokens of fixed structure, larger than short threads.
+- Dictation uses the browser's speech service, which may send audio to the browser vendor. It is disclosed in the UI.
+- The passport resolvers have run only against fakes, not on a live site.

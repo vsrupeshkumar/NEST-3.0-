@@ -1,5 +1,7 @@
 # Plan — Context Passport (Context Relay) vertical slice, 2026-12-04
 
+## Status: steps 1–7 done (see implementation-report.md)
+
 ## Audit result (start of session)
 - Branch `claude/epic-planck-uvlb7j` == `main` (3e72ac9). Working tree clean.
 - typecheck / lint / format: clean. Tests: 403/404 — `forge-contract` fails on a fresh
@@ -18,17 +20,17 @@ Reuse: `DecisionTrace.snapshot` (sanitized evidence), findings, proposal states,
 
 ### Steps
 1. [x] Audit + baseline.
-2. [ ] `src/core/passport.ts`: build draft → human review (exclude evidence, note) → seal (SHA-256),
+2. [x] `src/core/passport.ts`: build draft → human review (exclude evidence, note) → seal (SHA-256),
        verify, exports (Markdown, JSON, AI prompt with untrusted-data fencing), narration script,
        optional AES-256-GCM + PBKDF2 passphrase envelope, strict zod parse for imports.
-3. [ ] Live resolver `buildPassport` (re-checks requester's read access per source, fails closed)
+3. [x] Live resolver `buildPassport` (re-checks requester's read access per source, fails closed)
        + sandbox path + audit event `passport_sealed` (no content in the ledger).
-4. [ ] UI: "Handoff" view — Create (review checklist, exclude, audience, export, listen) and
+4. [x] UI: "Handoff" view — Create (review checklist, exclude, audience, export, listen) and
        Open (paste/upload, decrypt, verify seal, read). Entry point from Courtroom + Case detail.
-5. [ ] Benchmark `bench:passport` vs approach-class baselines (raw thread share, extractive summary)
+5. [x] Benchmark `bench:passport` vs approach-class baselines (raw thread share, extractive summary)
        + CI gate test. Documented handoff fixture for PII / injection / restricted / supersession.
-6. [ ] Fix fresh-clone test failure.
-7. [ ] Docs: gap analysis, positioning, evaluation strategy, roadmap, README, project memory,
+6. [x] Fix fresh-clone test failure.
+7. [x] Docs: gap analysis, positioning, evaluation strategy, roadmap, README, project memory,
        `.agent/findings.md`, `.agent/implementation-report.md`.
 
 ## Security boundaries

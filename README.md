@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`361 / 361 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `6 / 6 demo scenarios`
+`438 / 438 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -26,6 +26,7 @@ Built for Codegeist 2026 (Apps for Software Teams).
 
 - [The system today](#the-system-today)
 - [What it does](#what-it-does)
+- [Context Relay: hand off a decision](#context-relay-hand-off-a-decision)
 - [See it](#see-it)
 - [The film](#the-film)
 - [How it decides: the math](#how-it-decides-the-math)
@@ -51,7 +52,7 @@ code in Forge and in the browser sandbox.
 ```mermaid
 flowchart TB
   subgraph UI["Custom UI (React + Vite)"]
-    CR[Courtroom] --- OP[Operate] --- RV[Review] --- EX[Experiments]
+    CR[Courtroom] --- HO[Handoff] --- OP[Operate] --- RV[Review] --- EX[Experiments]
     CO[Continuity] --- RM[Case Room] --- PR[Proofs] --- AU[Audit]
   end
   subgraph ROVO["Rovo"]
@@ -179,8 +180,9 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **404 / 404** (53 files) · coverage thresholds in CI · 2 Playwright tests · `npm audit` 0 |
-| Browser (Playwright)                              | full Operate flow, 0 page errors                                                          |
+| Tests                                             | **438 / 438** (56 files) · coverage thresholds in CI · 5 Playwright tests · `npm audit` 0 |
+| Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
+| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
 ### What is in the box
 
@@ -191,7 +193,8 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Memory          | `memory/`: context packs, precedents, decision traces                                                                                                              |
 | Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                   |
 | Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                               |
-| Surfaces        | Custom UI (9 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
+| Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                   |
+| Surfaces        | Custom UI (11 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
 
 ---
 
@@ -222,6 +225,45 @@ Five detection types run live, over a single issue or across sources:
 | `DOC-7`   | **Cross-source** (Jira + Confluence) | Decision page vs. a Jira comment                  |
 | `EPIC-3`  | **Cross-issue** (epic + child)       | The epic decided; the child issue drifted         |
 | `PAY-150` | Correctly **no** conflict            | `> $10,000` needs approval, `< $1,000` does not   |
+
+---
+
+## Context Relay: hand off a decision
+
+The next person (a new teammate, an outside collaborator, another AI assistant) needs the decision, not the
+thread. **Handoff** builds a **Context Passport** from what the engine already stored:
+
+**DECISION → REASON → EVIDENCE → TIMELINE → CURRENT STATE → NEXT ACTION**, plus the open questions.
+
+| Rule | How |
+| --- | --- |
+| Only what the evidence says | Every statement cites an evidence id; a missing reason is reported as missing, never invented; the verdict is copied, never upgraded |
+| Only what the sender may share | Every source re-checked **as the requester** (fails closed); restricted, stale and excluded evidence travels as an id and a reason only, including inside finding explanations |
+| A person looks first | Sealing is refused until the sender confirms the review; they can untick evidence, choose the audience (teammate / external / AI) and add a note |
+| Edits show | SHA-256 seal over the body plus a digest per quote; the recipient's view says "seal intact" or "seal broken" |
+| Portable | JSON, Markdown, an AI-ready prompt with quotes fenced as data, optional AES-256-GCM passphrase file, a one-minute spoken summary |
+| Honest limits | A copy, not an access grant; not revocable; the seal proves integrity, not authorship (signing is on the roadmap); nothing re-checks the reader |
+
+Start it from **Courtroom → "Hand this decision off"**, from a case, or from the **Handoff** tab. Recipients use
+**Open a passport I received**; they need no Jira access.
+
+`npm run bench:handoff` compares it with the pre-change export and two approach-class baselines (raw thread share,
+extractive summary) on the 260 labeled scenarios, with planted personal data, restricted notes and injections:
+
+| | passport | raw thread share | extractive summary |
+| --- | --- | --- | --- |
+| Restricted text leaked | **0 / 52** | 52 / 52 | 29 / 52 |
+| Personal data leaked | **0 / 87** | 87 / 87 | 12 / 87 |
+| Injection outside a data fence | **0 / 38** | 38 / 38 | 6 / 38 |
+| Both sides of a verified contradiction, citable | **130 / 130** | 0 / 130 (not citable) | 0 / 130 |
+| States verdict + next action | **260 / 260** | 0 | 0 |
+| Mean size (tokens) | 584 | 138 | 66 |
+
+The passport is **larger** than these short synthetic threads; it is built for safety and structure, not compression.
+Synthetic data, approach classes rather than vendor products, and no human handoff time was measured. Details:
+[docs/CONTEXT_RELAY_SPEC.md](docs/CONTEXT_RELAY_SPEC.md) · [docs/CONTEXTCOURT_EVALUATION_STRATEGY.md](docs/CONTEXTCOURT_EVALUATION_STRATEGY.md) ·
+positioning and competitors: [docs/CONTEXTCOURT_PRODUCT_POSITIONING.md](docs/CONTEXTCOURT_PRODUCT_POSITIONING.md),
+[docs/COMPETITIVE_GAP_ANALYSIS.md](docs/COMPETITIVE_GAP_ANALYSIS.md), [docs/COMPETITIVE_ROADMAP.md](docs/COMPETITIVE_ROADMAP.md).
 
 ---
 

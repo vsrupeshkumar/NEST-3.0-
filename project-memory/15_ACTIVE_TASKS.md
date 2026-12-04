@@ -12,6 +12,12 @@ team-managed), add Confluence to the site, and provide Forge credentials
 The seed plan is in `scripts/seed-site.md`. P0-1, P0-2, P1-1 and P1-2 are done
 (commits `e2ec42f`, `53f295b`).
 
+## Done 2026-12-04
+
+Context Relay (Context Passports): core, service, Forge resolvers, sandbox, Handoff UI, benchmark + gate, e2e.
+The full roadmap is in [docs/COMPETITIVE_ROADMAP.md](../docs/COMPETITIVE_ROADMAP.md). Next after deploy: P1-1 signed
+passports, P1-2 Rovo "hand off" action, P1-4 navigation grouping.
+
 ## Backlog (priority order)
 
 ## User actions needed (parallel)
