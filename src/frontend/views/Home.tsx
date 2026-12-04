@@ -12,6 +12,8 @@ import { runLiveBenchmark, type LiveBenchmark } from '../sandbox/liveBenchmark';
 import type { AnalysisView } from '../types';
 import { AnalysisResult } from './Overview';
 import { Art } from '../art';
+import { FieldAnnotations, LiveField, LiveTicker } from '../live/LiveField';
+import { heroAnnotations, heroTicker, type LiveStats } from '../live/field';
 import {
   listSandboxProposals,
   runSandboxAnalysis,
@@ -138,10 +140,19 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
   };
 
   const rootRef = useReveal();
+  // Only measured values feed the live layer; anything not measured yet shows "…".
+  const live: LiveStats = {
+    fpr: bench?.overall.fpr,
+    f1: bench?.overall.f1,
+    probeF1: bench?.probe.f1,
+    scenarios: bench?.overall.n,
+    ...counts,
+  };
 
   return (
     <div className="home" ref={rootRef}>
       <section className="hero">
+        <LiveField className="hero-field" seed={7} cell={9} params={{ scale: 0.05 }} interactive />
         <div>
           <span className="hero-chip reveal">
             <i aria-hidden="true" />
@@ -187,6 +198,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             </div>
             <div className="tag-foot">2 sources cited · high severity</div>
           </div>
+          <FieldAnnotations items={heroAnnotations(live)} />
           <div className="glass-tag tag-sources">
             <div className="tag-head">
               <span>Weighed</span>
@@ -200,6 +212,8 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
           </div>
         </div>
       </section>
+
+      <LiveTicker className="hero-ticker reveal d3" label="Measured in this tab" items={heroTicker(live)} />
 
       <section className="scene-band">
         <div>
@@ -262,7 +276,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
                 onChange={(e) => setKey(e.target.value)}
                 aria-label="Jira issue key"
               />
-              <button className="button primary" type="submit" disabled={busy}>
+              <button className="button primary grip" type="submit" disabled={busy}>
                 {busy ? 'Weighing…' : 'Weigh evidence'}
               </button>
               <span className="muted">or try:</span>
@@ -439,6 +453,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
         )}
         <div className="metric-grid" aria-busy={!bench}>
           <Metric
+            live
             value={f3(bench?.overall.fpr)}
             label="false-alarm rate"
             text={
@@ -535,9 +550,28 @@ function Stat({ value, label }: { value: number | string; label: string }) {
   );
 }
 
-function Metric({ value, label, text }: { value: string; label: string; text: string }) {
+function Metric({
+  value,
+  label,
+  text,
+  live,
+}: {
+  value: string;
+  label: string;
+  text: string;
+  live?: boolean;
+}) {
   return (
-    <div className="metric">
+    <div className={`metric${live ? ' has-field' : ''}`}>
+      {live && (
+        <LiveField
+          variant="dark"
+          className="metric-field"
+          seed={3}
+          cell={8}
+          params={{ level: 0.44, scale: 0.13 }}
+        />
+      )}
       <div className="metric-value">{value}</div>
       <div className="metric-label">{label}</div>
       <p>{text}</p>

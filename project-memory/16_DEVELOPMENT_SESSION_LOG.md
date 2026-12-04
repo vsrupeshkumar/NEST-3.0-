@@ -4,6 +4,33 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-04 — Live layer (motion, same palette) + warning fixes
+
+Added motion to the existing UI, modeled on a user-supplied screen recording, with no new colors and no layout
+change. `src/frontend/live/field.ts` holds the pure parts: seeded value noise, the cell model and ticker/notes
+builders that show "…" until a value is measured. `src/frontend/live/LiveField.tsx` renders them:
+- a canvas dot-matrix field at 24 fps, paused off screen, one still frame under reduced motion, pointer lens on Home;
+- `LiveTicker`, with a pause button (WCAG 2.2.2);
+- `FieldAnnotations`, labels that type themselves on;
+- `DotLoader`.
+
+Placed:
+- **Home:** a hero field that floods and then recedes, four loop notes fed by the in-browser benchmark and counters,
+  a ticker of measured values, a dark field in the false-alarm card, registration dots on the stage, and dot grips
+  on primary CTAs.
+- **Every view:** a field behind the header.
+- **App-wide:** a status rail (engine state and ticker), plus a verdict scan-in.
+
+Also fixed: Forge egress entry in object form (manifest validates clean), and `vitest.config.mts` (no ESM/CJS warning).
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 450/450 (57 files), coverage above thresholds;
+- build;
+- Playwright 8/8 (3 new in `e2e/live.spec.ts`);
+- a sweep of 12 views with 0 console errors;
+- about 42 rAF/s in headless software rendering with no long tasks.
+
 ## 2026-12-04 — Context Relay (Context Passports), competitive analysis (commits `e118296` + docs)
 
 Built Context Relay end to end. Core: `src/core/passport.ts`. Service: `src/memory/passport.ts`.

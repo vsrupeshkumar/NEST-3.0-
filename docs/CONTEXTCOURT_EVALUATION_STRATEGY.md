@@ -20,7 +20,7 @@
 | Experiment readouts | `npm run bench:compare` | 2,000 simulations per scenario | naive peeking, fixed horizon, Bonferroni | `competitive-gate` |
 | Knowledge continuity | `npm run bench:compare` | 60 synthetic orgs | distinct contributors, activity share | `competitive-gate` |
 | **Context handoff (new)** | **`npm run bench:handoff`** | **the same scenarios as issue threads with planted hazards** | **pre-change context pack; raw thread share; extractive summary** | **`handoff-gate`** |
-| Browser journeys | `npm run e2e` | production build, sandbox | — | 5 Playwright tests |
+| Browser journeys | `npm run e2e` | production build, sandbox | — | 8 Playwright tests |
 
 ## Context handoff benchmark (new)
 

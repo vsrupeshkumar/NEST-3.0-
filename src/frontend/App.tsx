@@ -5,6 +5,8 @@ import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
 import { listSandboxProposals } from './sandbox/sandboxEngine';
 import { forgeBridgeAvailable, invoke, view } from './bridge';
+import { DotLoader, LiveField, LiveTicker } from './live/LiveField';
+import { railStatus, railTicker } from './live/field';
 import { version } from '../../package.json';
 import type { HealthStatus } from './types';
 
@@ -121,6 +123,9 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
       ? 'offline'
       : 'live';
   const tabActive = active === 'case-detail' ? 'cases' : active;
+  const viewLabel =
+    active === 'case-detail' ? 'Case' : ([HOME, ...APP_NAV].find((n) => n.id === active)?.label ?? active);
+  const status = railStatus(mode);
 
   return (
     <div className={`app-shell${sandbox ? ' sandbox-active' : ''}`}>
@@ -157,8 +162,18 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         onToggleSandbox={standalone ? undefined : () => setSandbox(!sandbox)}
       />
       <main className="app-main" role="main" data-view={active}>
+        {active !== 'home' && (
+          // A field behind each view header; each view gets its own landscape.
+          <LiveField
+            key={active}
+            className="view-field"
+            seed={seedFor(active)}
+            cell={10}
+            params={{ level: 0.46 }}
+          />
+        )}
         <ErrorBoundary label="This view" resetKey={`${active}:${sandbox}`}>
-          <Suspense fallback={<p className="muted view-loading">Loading…</p>}>
+          <Suspense fallback={<DotLoader />}>
             {active === 'home' && (
               <Home
                 onOpenApp={() => navigate('overview')}
@@ -185,6 +200,18 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
           </Suspense>
         </ErrorBoundary>
       </main>
+      <footer className="status-rail">
+        <div className="status-rail-inner">
+          <span className={`rail-status${status.ok ? '' : ' off'}`} role="status">
+            <span>{status.text}</span>
+          </span>
+          <LiveTicker
+            tone="glass"
+            label="Status ticker"
+            items={railTicker({ mode, pending: pendingProposals, view: viewLabel, version: `v${version}` })}
+          />
+        </div>
+      </footer>
       {sandbox && (
         <button className="help-fab" onClick={() => setOverlayStep(0)} aria-label="Open the guided workflow">
           ?
@@ -204,4 +231,11 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
       )}
     </div>
   );
+}
+
+/** A stable small seed per view id, so each view has its own field. */
+function seedFor(id: string): number {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (Math.imul(h, 31) + id.charCodeAt(i)) | 0;
+  return Math.abs(h % 997) + 1;
 }
