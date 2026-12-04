@@ -481,4 +481,4 @@ permissions:
       # FLAGSMITH_PROJECT_ID. Launch approval reads the flag; the approved,
       # digest-sealed plan is written only when the approver applies it.
       backend:
-        - api.flagsmith.com
+        - address: api.flagsmith.com

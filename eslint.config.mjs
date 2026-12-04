@@ -34,7 +34,7 @@ export default [
     },
   },
   {
-    // Vitest globals (vitest.config.ts sets globals: true).
+    // Vitest globals (vitest.config.mts sets globals: true).
     files: ['tests/**/*.ts'],
     languageOptions: {
       globals: {
