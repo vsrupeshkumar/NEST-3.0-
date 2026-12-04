@@ -2,7 +2,7 @@
   "name": "contextcourt-ai",
   "version": "0.1.0",
   "private": true,
-  "description": "ContextCourt AI — evidence-driven decision intelligence for Atlassian teams.",
+  "description": "ContextCourt AI \u2014 evidence-driven decision intelligence for Atlassian teams.",
   "license": "MIT",
   "engines": {
     "node": ">=24.22.1"
@@ -25,6 +25,7 @@
     "bench": "vite-node benchmarks/evaluate.ts",
     "bench:context": "vite-node benchmarks/context-efficiency-cli.ts",
     "bench:compare": "vite-node benchmarks/compare.ts",
+    "bench:handoff": "vite-node benchmarks/passport-cli.ts",
     "e2e": "playwright test"
   },
   "dependencies": {

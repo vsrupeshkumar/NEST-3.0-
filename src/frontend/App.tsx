@@ -21,10 +21,12 @@ const Continuity = lazy(() => import('./views/labs/Continuity').then((m) => ({ d
 const CaseRoom = lazy(() => import('./views/labs/CaseRoom').then((m) => ({ default: m.CaseRoom })));
 const Operate = lazy(() => import('./views/Operate').then((m) => ({ default: m.Operate })));
 const Proofs = lazy(() => import('./views/labs/Proofs').then((m) => ({ default: m.Proofs })));
+const Handoff = lazy(() => import('./views/Handoff').then((m) => ({ default: m.Handoff })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
+  { id: 'handoff', label: 'Handoff' },
   { id: 'operate', label: 'Operate' },
   { id: 'cases', label: 'Cases' },
   { id: 'review', label: 'Review' },
@@ -61,6 +63,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [pendingProposals, setPendingProposals] = useState(0);
   const [filmOpen, setFilmOpen] = useState(false);
+  const [handoffKey, setHandoffKey] = useState<string | null>(null);
   const { sandbox, setSandbox, setOverlayStep } = useSandbox();
 
   useEffect(() => {
@@ -102,6 +105,12 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
 
   const navigate = useCallback((id: string) => {
     setActive(id);
+    window.scrollTo({ top: 0 });
+  }, []);
+
+  const openHandoff = useCallback((key: string) => {
+    setHandoffKey(key);
+    setActive('handoff');
     window.scrollTo({ top: 0 });
   }, []);
 
@@ -157,7 +166,10 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
                 onWatchFilm={() => setFilmOpen(true)}
               />
             )}
-            {active === 'overview' && <Overview issueKey={issueKey} onHealth={onHealth} />}
+            {active === 'overview' && (
+              <Overview issueKey={issueKey} onHealth={onHealth} onHandoff={openHandoff} />
+            )}
+            {active === 'handoff' && <Handoff issueKey={handoffKey ?? issueKey} />}
             {active === 'cases' && <Cases onOpen={openCase} />}
             {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
             {active === 'experiments' && <Experiments />}
@@ -168,7 +180,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
             {active === 'audit' && <AuditLedger />}
             {active === 'integrations' && <Integrations health={health} />}
             {active === 'case-detail' && (
-              <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} />
+              <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} onHandoff={openHandoff} />
             )}
           </Suspense>
         </ErrorBoundary>

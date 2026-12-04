@@ -48,7 +48,11 @@ interface FindingView {
   affectedWork: Array<{ type: string; key: string }>;
 }
 
-export function CaseDetail(props: { caseId: string | null; onBack: () => void }) {
+export function CaseDetail(props: {
+  caseId: string | null;
+  onBack: () => void;
+  onHandoff?: (issueKey: string) => void;
+}) {
   const { sandbox } = useSandbox();
   const [data, setData] = useState<{ case: CaseRecordView; findings: FindingView[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -183,6 +187,14 @@ export function CaseDetail(props: { caseId: string | null; onBack: () => void })
             <StatusPill state={data.case.status.toLowerCase().replace(/_/g, '-')} />
             <SeverityPill severity={data.case.severity} />
             <span className="muted">Owner: {data.case.owner ?? 'unassigned'}</span>
+            {props.onHandoff && (
+              <button
+                className="button subtle"
+                onClick={() => props.onHandoff!(data.case.caseId.replace(/^case-/, '').toUpperCase())}
+              >
+                Hand off this decision →
+              </button>
+            )}
           </div>
         )}
       </header>

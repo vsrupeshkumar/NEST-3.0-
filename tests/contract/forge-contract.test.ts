@@ -10,7 +10,7 @@
  *   - Jira is never called through the anonymous top-level `requestJira`;
  *   - the review queue reports viewer flags for the invoking user.
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // The real query builder shipped in @forge/kvs.
@@ -171,7 +171,17 @@ describe('Forge contract: manifest', () => {
     try {
       const result = await validate(false, join(ROOT, 'manifest.yml'));
       const errors = (result.errors ?? []).filter((e: { level?: string }) => e.level === 'error');
-      expect(errors.map((e: { message: string }) => e.message)).toEqual([]);
+      // The manifest points at the built Custom UI. CI builds it before testing and stays strict;
+      // on a fresh local clone (no `npm run build` yet) only that one missing-resource error is
+      // tolerated. Every other manifest error still fails.
+      const distMissing = !existsSync(join(ROOT, 'src/frontend/dist'));
+      const messages = errors
+        .map((e: { message: string }) => e.message)
+        .filter(
+          (m: string) =>
+            !(distMissing && !process.env.CI && /missing resource 'src\/frontend\/dist'/.test(m)),
+        );
+      expect(messages).toEqual([]);
     } finally {
       process.chdir(cwd);
     }

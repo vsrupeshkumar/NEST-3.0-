@@ -20,7 +20,12 @@ interface CaseSummary {
   updatedAt: string;
 }
 
-export function Overview(props: { issueKey: string | null; onHealth: (h: HealthStatus) => void }) {
+export function Overview(props: {
+  issueKey: string | null;
+  onHealth: (h: HealthStatus) => void;
+  /** Open the Handoff view for an analyzed issue. */
+  onHandoff?: (issueKey: string) => void;
+}) {
   const { sandbox } = useSandbox();
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisView | null>(null);
@@ -179,6 +184,16 @@ export function Overview(props: { issueKey: string | null; onHealth: (h: HealthS
           </div>
         )}
         {analysis && <AnalysisResult result={analysis} />}
+        {analysis?.issue && analysis.status !== 'ANALYSIS_FAILED' && props.onHandoff && (
+          <div className="row handoff-cta">
+            <button className="button primary" onClick={() => props.onHandoff!(analysis.issue!.key)}>
+              Hand this decision off →
+            </button>
+            <span className="muted">
+              A reviewed, sealed summary for a teammate, an outside collaborator or an AI assistant.
+            </span>
+          </div>
+        )}
       </section>
 
       <section className="card" aria-labelledby="health-h">

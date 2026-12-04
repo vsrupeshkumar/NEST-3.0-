@@ -208,6 +208,18 @@ export class MemoryService {
     return { trace: publicTrace(trace), why: explainTrace(trace), drift };
   }
 
+  /**
+   * The latest full trace for an issue, snapshot included, with its drift
+   * mark. Server-side only: the Context Passport builds from it and filters
+   * the snapshot before anything leaves.
+   */
+  async passportInputs(tenantId: string, issueKey: string) {
+    const trace = await this.repo.latestTrace(tenantId, issueKey);
+    if (!trace) return null;
+    const drift = await this.repo.getDrift(tenantId, trace.issueKey);
+    return { trace, drift: drift ? { changedAt: drift.changedAt, event: drift.event } : null };
+  }
+
   async replay(tenantId: string, ref: { issueKey?: string; traceId?: string }, actor: string) {
     const trace = ref.traceId
       ? await this.repo.getTrace(tenantId, ref.traceId)
