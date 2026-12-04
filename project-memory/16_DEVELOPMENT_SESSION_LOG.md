@@ -4,6 +4,35 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-04 — Context Relay (Context Passports), competitive analysis (commits `e118296` + docs)
+
+Built Context Relay end to end. Core: `src/core/passport.ts`. Service: `src/memory/passport.ts`.
+Forge: `src/resolvers/passport.ts`, with `readableSourceIds` extracted from `resolvers/os.ts`. Sandbox:
+`sandboxPassportDraft` / `sandboxSealPassport`. UI: `views/Handoff.tsx`, Courtroom and Case-detail entry points.
+Benchmark: `benchmarks/passport-bench.ts`, `npm run bench:handoff`. Gate: `tests/unit/handoff-gate.test.ts`.
+E2E: `e2e/handoff.spec.ts`.
+
+Fixed a withheld-side leak through finding explanations, caught by a test before release. Fixed the fresh-clone
+`forge-contract` failure; CI stays strict. The DOC-7 sandbox page now states a rationale.
+
+Docs: COMPETITOR_RESEARCH_2026-12-04 (background agent, cited), COMPETITIVE_GAP_ANALYSIS,
+CONTEXTCOURT_PRODUCT_POSITIONING, CONTEXTCOURT_EVALUATION_STRATEGY, COMPETITIVE_ROADMAP, CONTEXT_RELAY_SPEC;
+`.agent/{plan,findings,implementation-report}.md`.
+
+Checks run this session, all passing:
+- typecheck, lint, format:check;
+- `npm test` 438/438 (56 files);
+- build;
+- bench P 1.000 R 0.867 FPR 0 (unchanged);
+- bench:context −74.3%, 260/260;
+- bench:compare unchanged;
+- bench:handoff: 0 leaks, 130/130 coverage;
+- demo 6/6;
+- Playwright 5/5;
+- `npm audit` 0.
+
+Not live-verified: the passport resolvers have run only against fakes.
+
 ## 2026-12-03 — Session L: the operating loop (INTENT → … → LEARN)
 
 Built `src/os/`: bi-temporal knowledge graph (`kg.ts`), agent identities and

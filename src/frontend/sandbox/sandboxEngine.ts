@@ -21,6 +21,7 @@ import { redactPii } from '../../security/pii';
 import { sha256Hex } from '../../core/digest';
 import { certifyFindings, type VerdictCertificate } from '../../core/certificate';
 import { MemoryService } from '../../memory/service';
+import { draftPassportFor, sealPassportFor, type PassportDeps } from '../../memory/passport';
 import type { KvsLike } from '../../storage/caseStore';
 import type {
   AuditEvent,
@@ -131,7 +132,8 @@ class MapKvs implements KvsLike {
   }
 }
 
-const memory = new MemoryService(new MapKvs());
+const memoryKvs = new MapKvs();
+const memory = new MemoryService(memoryKvs);
 
 const SANDBOX_ACTOR = 'sandbox-analyst';
 const SANDBOX_APPROVER = 'sandbox-reviewer';
@@ -311,7 +313,7 @@ const NAMED_SCENARIOS: Record<string, Scenario & { label: string }> = {
         {
           id: '98765',
           title: 'Refund policy 2026 (decision record)',
-          text: 'Decision.\nRefunds over $500 require finance approval.',
+          text: 'Decision.\nRefunds over $500 require finance approval.\nRationale: refunds above $500 carry most of the chargeback losses, so finance reviews them before they are paid.',
           updated: '2026-10-12T00:00:00Z',
         },
       ],
@@ -932,4 +934,48 @@ export async function sandboxReplayTrace(issueKey: string) {
 /** Simulates the Jira comment trigger for an issue (drift watch). */
 export async function sandboxSimulateComment(issueKey: string) {
   await memory.markContextChanged('sandbox', issueKey.toUpperCase(), 'commented', 'sandbox-teammate');
+}
+
+// ---------------------------------------------------------------------------
+// Context Passport (same service as production; the sandbox reads as one user)
+// ---------------------------------------------------------------------------
+
+function sandboxPassportDeps(): PassportDeps {
+  return {
+    kvs: memoryKvs,
+    findings: async (_t, issueKey) => getSandboxCase(`case-${issueKey.toLowerCase()}`)?.findings ?? [],
+    proposals: async (_t, issueKey) =>
+      Array.from(proposals.values())
+        .filter((p) => p.caseId === `case-${issueKey.toLowerCase()}`)
+        .map((p) => ({
+          id: p.id,
+          state: p.state,
+          operation: p.operation,
+          expectedChange: p.expectedChange,
+          verification: p.verification ?? null,
+        })),
+    audit: auditSink,
+  };
+}
+
+export function sandboxPassportDraft(issueKey: string) {
+  return draftPassportFor(sandboxPassportDeps(), 'sandbox', SANDBOX_APPROVER, {
+    issueKey: issueKey.toUpperCase(),
+  });
+}
+
+export function sandboxSealPassport(payload: Record<string, unknown>) {
+  return sealPassportFor(sandboxPassportDeps(), 'sandbox', SANDBOX_APPROVER, {
+    ...payload,
+    issueKey: String(payload.issueKey ?? '').toUpperCase(),
+  });
+}
+
+/** Issues the sandbox has analyzed (a passport needs an analysis first). */
+export async function sandboxAnalyzedIssues(): Promise<string[]> {
+  const page = await memoryKvs
+    .query()
+    .where('key', { beginsWith: 'trace-latest:sandbox:' })
+    .getMany<unknown>();
+  return page.results.map((r) => r.key.slice('trace-latest:sandbox:'.length)).sort();
 }

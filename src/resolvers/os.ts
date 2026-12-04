@@ -92,6 +92,41 @@ export async function jiraAdmin(): Promise<boolean> {
   }
 }
 
+/**
+ * Which source object ids the CURRENT user can read, checked as that user.
+ * One check per underlying issue/page, not per comment. Every source is
+ * checked (no silent cap), at most 6 at a time, against a tenant-wide read
+ * budget shared by every user on the site. A check that fails, or a spent
+ * budget, withholds the source (fail closed); callers report withheld counts.
+ * Shared by the operating loop and the Context Passport.
+ */
+export async function readableSourceIds(
+  store: OsKvs,
+  tenantId: string,
+  ids: string[],
+  readable: (id: string) => Promise<boolean> = sourceReadable,
+): Promise<Set<string>> {
+  const root = (id: string) => (/^confluence:page:\d+$/.test(id) ? id : id.split(':')[0]!);
+  const roots = [...new Set(ids.map(root))];
+  const ok = new Set<string>();
+  for (let i = 0; i < roots.length; i += 6) {
+    // Tokens are taken one at a time (the bucket is read-modify-write), then up to 6 checks run at once.
+    const batch: string[] = [];
+    for (const r of roots.slice(i, i + 6)) {
+      const budget = await consumeRateLimitToken({
+        store: store as unknown as RateLimitStore,
+        tenantId,
+        userId: '__tenant__',
+        action: 'tenantRead',
+        clock: { now: () => Date.now() },
+      });
+      if (budget.allowed) batch.push(r);
+    }
+    await Promise.all(batch.map(async (r) => (await readable(r)) && ok.add(r)));
+  }
+  return new Set(ids.filter((id) => ok.has(root(id))));
+}
+
 /** Live deps: every read as the user, every write through the existing gated path. */
 export function forgeOsDeps(core: OsCore, store: OsKvs, readable = sourceReadable): OsDeps {
   const labs = new LabsService({
@@ -131,32 +166,7 @@ export function forgeOsDeps(core: OsCore, store: OsKvs, readable = sourceReadabl
     },
     verifyAudit: (t) => core.verifyAudit(t),
     flagDebt: (t) => labs.flagDebt(t),
-    async canRead(tenantId, _u, ids) {
-      // One check per underlying issue/page, not per comment.
-      const root = (id: string) => (/^confluence:page:\d+$/.test(id) ? id : id.split(':')[0]!);
-      // Every source is checked (no silent cap), at most 6 at a time to respect Jira's rate limits.
-      // A source whose check fails is withheld, and callers report withheld counts.
-      const roots = [...new Set(ids.map(root))];
-      const ok = new Set<string>();
-      for (let i = 0; i < roots.length; i += 6) {
-        // Tenant-wide budget shared by every user on the site. Tokens are taken one at a time
-        // (the bucket is read-modify-write), then up to 6 checks run at once. Spent budget fails
-        // closed: the source is withheld and reported as such.
-        const batch: string[] = [];
-        for (const r of roots.slice(i, i + 6)) {
-          const budget = await consumeRateLimitToken({
-            store: store as unknown as RateLimitStore,
-            tenantId,
-            userId: '__tenant__',
-            action: 'tenantRead',
-            clock: { now: () => Date.now() },
-          });
-          if (budget.allowed) batch.push(r);
-        }
-        await Promise.all(batch.map(async (r) => (await readable(r)) && ok.add(r)));
-      }
-      return new Set(ids.filter((id) => ok.has(root(id))));
-    },
+    canRead: (tenantId, _u, ids) => readableSourceIds(store, tenantId, ids, readable),
   };
 }
 

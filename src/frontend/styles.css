@@ -2363,3 +2363,216 @@ td,
     overflow-wrap: normal;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Handoff (Context Relay)
+   --------------------------------------------------------------------------- */
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.chip-button.active,
+.chip-button[aria-pressed='true'] {
+  background: var(--deep);
+  border-color: var(--deep);
+  color: #fff;
+}
+.chip-button:focus-visible,
+.handoff-view input:focus-visible {
+  outline: 2px solid var(--teal);
+  outline-offset: 2px;
+}
+.row.wrap {
+  flex-wrap: wrap;
+}
+.handoff-view .empty-state {
+  display: grid;
+  gap: 10px;
+}
+.handoff-view .field {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.handoff-view textarea.input {
+  height: auto;
+  min-height: 72px;
+  padding: 10px 12px;
+  resize: vertical;
+  font: inherit;
+}
+.small-print {
+  font-size: 12px;
+}
+.passport-review-list,
+.evidence-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+.review-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px;
+  align-items: start;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+.review-item input {
+  margin-top: 3px;
+}
+.handoff-view q.quote,
+.passport q.quote {
+  display: block;
+  margin-top: 6px;
+  padding-left: 10px;
+  border-left: 3px solid var(--mint);
+  color: var(--ink);
+  quotes: none;
+  overflow-wrap: anywhere;
+}
+.role-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: rgba(11, 31, 28, 0.06);
+  color: var(--ink-2);
+}
+.role-tag.role-decision {
+  background: rgba(58, 159, 145, 0.16);
+  color: var(--deep);
+}
+.role-tag.role-drift {
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+}
+.pill.subtle-pill {
+  background: rgba(126, 168, 226, 0.18);
+  color: var(--ink-2);
+}
+.pill.warn-pill {
+  background: var(--amber-bg);
+  color: var(--amber-ink);
+}
+.handoff-view .audience {
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin: 16px 0;
+  display: grid;
+  gap: 8px;
+}
+.handoff-view .audience legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.audience-option,
+.handoff-view .confirm {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.handoff-view .confirm {
+  margin: 14px 0 10px;
+  font-weight: 600;
+}
+.next-preview {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(58, 159, 145, 0.08);
+}
+.export-bar {
+  margin: 12px 0;
+}
+.encrypt-row {
+  margin: 8px 0;
+}
+.encrypt-row .input {
+  max-width: 280px;
+}
+.seal-badge {
+  overflow-wrap: anywhere;
+}
+.passport-steps {
+  list-style: none;
+  counter-reset: step;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 18px;
+}
+.passport-steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 40px;
+}
+.passport-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--deep);
+}
+.passport h3 {
+  margin: 0 0 6px;
+}
+.passport .gap {
+  color: var(--amber-ink);
+  font-style: italic;
+}
+.passport .cite {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.sender-note {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--sky);
+  background: rgba(126, 168, 226, 0.1);
+  border-radius: 0 12px 12px 0;
+}
+.open-questions {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--amber-bg);
+}
+.handoff-view h2[tabindex='-1'] {
+  scroll-margin-top: 140px;
+}
+.handoff-view h2[tabindex='-1']:focus {
+  outline: none;
+}
+.handoff-cta {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 640px) {
+  .passport-steps > li {
+    padding-left: 32px;
+  }
+  .encrypt-row .input {
+    max-width: none;
+  }
+}

@@ -36,6 +36,7 @@ import { MemoryService } from '../memory/service';
 import { LabsService } from '../labs/service';
 import { registerLabsResolvers } from './labs';
 import { registerOsResolvers } from './os';
+import { registerPassportResolvers } from './passport';
 import type { EvidenceRecord, Finding, Proposition, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
 
@@ -1209,6 +1210,7 @@ resolver.define('replayDecisionTrace', async (ctx: unknown) => {
 
 // Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
 registerLabsResolvers(resolver, resilientProductionJiraFetcher);
+registerPassportResolvers(resolver);
 registerOsResolvers(resolver, {
   investigate: (t, u, key, onEvidence) => investigateIssueCore(t, u, key, { onEvidence }),
   prepare: (t, u, p) => prepareProposalCore(t, u, p),
