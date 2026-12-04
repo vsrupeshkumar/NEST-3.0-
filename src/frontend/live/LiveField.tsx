@@ -135,7 +135,7 @@ export function LiveField(props: {
         const a = pal.alpha * (0.3 + 0.7 * ((b + 0.5) / BUCKETS));
         ctx.fillStyle = rgba(pal.cell, a);
         ctx.fill(fills[b]!);
-        ctx.fillStyle = rgba(pal.accent, a * (variant === 'light' ? 0.55 : 1));
+        ctx.fillStyle = rgba(pal.accent, a * (variant === 'light' ? 0.8 : 1));
         ctx.fill(accents[b]!);
       }
       ctx.lineWidth = 1;

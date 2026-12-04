@@ -129,7 +129,7 @@ export function census(cols: number, rows: number, t: number, p: FieldParams = D
   };
 }
 
-/** Palettes, taken from the design tokens in styles.css (no new colors). */
+/** Palettes: Atlassian Design System palette values (Blue, Purple, Orange ramps). */
 export interface FieldPalette {
   /** RGB triplets. */
   cell: [number, number, number];
@@ -141,20 +141,20 @@ export interface FieldPalette {
 }
 
 export const PALETTES = {
-  /** On the teal → sky light: white cells, deep-ink accent band, gold sparks. */
+  /** On the light page: brand-blue cells, a purple accent band, yellow sparks. */
   light: {
-    cell: [255, 255, 255],
-    edge: [255, 255, 255],
-    accent: [13, 59, 51], // --deep
-    spark: [242, 189, 60], // --gold
-    alpha: 0.56,
+    cell: [24, 104, 219], // Blue700 #1868DB, color.background.brand.bold
+    edge: [102, 157, 241], // Blue400 #669DF1, color.background.accent.blue.subtle
+    accent: [150, 74, 192], // Purple700 #964AC0, color.background.accent.purple.bolder
+    spark: [251, 200, 40], // Orange300 #FBC828, color.background.warning.bold
+    alpha: 0.42,
   },
-  /** On --deep panels: mint cells, sky accent band, white sparks. */
+  /** On dark (neutral bold) panels: light-blue cells, purple band, white sparks. */
   dark: {
-    cell: [140, 203, 191], // --mint
-    edge: [126, 224, 181], // the verdict-tag green
-    accent: [126, 168, 226], // --sky
-    spark: [255, 255, 255],
+    cell: [102, 157, 241], // Blue400 #669DF1, dark color.text.brand
+    edge: [143, 184, 246], // Blue300 #8FB8F6, dark color.text.information
+    accent: [201, 124, 244], // Purple400 #C97CF4, color.background.accent.purple.subtle
+    spark: [255, 255, 255], // color.text.inverse
     alpha: 0.9,
   },
 } satisfies Record<string, FieldPalette>;

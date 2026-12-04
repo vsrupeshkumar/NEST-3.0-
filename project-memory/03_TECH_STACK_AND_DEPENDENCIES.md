@@ -19,9 +19,13 @@ Back to [00](00_MASTER_CONTEXT.md). Source: `package.json`, `npm ls`, `npm outda
 ## Dev / build
 React 18.3.1 + react-dom (bundled into Custom UI), Vite 8.3.5 + `@vitejs/plugin-react`,
 vitest 5.0.5 (+ vite-node for `demo`/`bench`), eslint 9 flat config +
-typescript-eslint 8, prettier 3. No CSS framework. Fonts are bundled locally
-(`@fontsource-variable/inter`, `@fontsource/instrument-serif`) and imported from
-`styles.css`; never load fonts or images from a CDN (the Forge CSP blocks them).
+typescript-eslint 8, prettier 3. No CSS framework. Colour and type follow the
+Atlassian Design System: `styles.css` declares the ADS `--ds-*` tokens with the
+values of the installed `@atlaskit/tokens` (pinned by `tests/unit/ads-tokens.test.ts`).
+The font stack leads with "Atlassian Sans" (used where the host provides it; it is
+not licensed for redistribution, so it is never bundled), then bundled Inter
+(`@fontsource-variable/inter`, OFL); never load fonts or images from a CDN (the
+Forge CSP blocks them).
 3D objects are pre-rendered WebP files (`scripts/render-3d/`); three.js is not an
 app dependency.
 

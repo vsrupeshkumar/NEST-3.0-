@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`450 / 450 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`507 / 507 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -180,7 +180,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **450 / 450** (57 files) · coverage thresholds in CI · 8 Playwright tests · `npm audit` 0 |
+| Tests                                             | **507 / 507** (58 files) · coverage thresholds in CI · 8 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -780,11 +780,19 @@ never API tokens in files.
 
 <img src="docs/images/3d-renders.webp" alt="The six 3D objects: two glass scales, a gold coin, evidence cards, a green seal and a glass padlock" width="100%">
 
-The interface is a "glass court": a drifting teal-to-sky field, frosted glass
-cards, light type with a serif italic accent, and six 3D objects rendered
-offline with three.js (physical glass, brushed metal, gold under an environment
-light). They ship as local WebP files with locally bundled fonts, because the
-Forge Custom UI CSP blocks remote assets. Re-render them with
+The interface is a "glass court": frosted glass cards over a live dot-matrix
+field, with six 3D objects rendered offline with three.js (physical glass,
+brushed metal, gold under an environment light). Colour and type follow the
+[Atlassian Design System](https://atlassian.design/foundations/color-new):
+`src/frontend/styles.css` declares the ADS `--ds-*` tokens (neutral text,
+Blue brand, semantic status colours, elevation shadows) and
+`tests/unit/ads-tokens.test.ts` checks every value against the installed
+`@atlaskit/tokens` theme, so no off-palette colour can slip back in. The font
+stack is the ADS one, "Atlassian Sans" first; that face is not licensed for
+redistribution, so the app bundles Inter (OFL) as the fallback it is derived
+from. This is a Forge app built for Atlassian products, not an Atlassian
+product: it uses no Atlassian logo or wordmark. Everything ships as local
+files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 [`scripts/render-3d/`](scripts/render-3d/README.md).
 
 ---

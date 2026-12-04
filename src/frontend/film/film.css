@@ -1,5 +1,7 @@
 /* The film — kinetic product demo. Colours are fixed (not theme variables) so
-   the film looks identical in light and dark mode. */
+   the film looks identical in light and dark mode. They are taken from the
+   Atlassian Design System palette (Blue, Neutral, Lime, Red, Orange ramps);
+   type uses the ADS product font stack. */
 
 .film {
   --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
@@ -9,13 +11,14 @@
   overflow: hidden;
   color: #fff;
   font-family:
-    'Inter CC',
+    'Atlassian Sans',
+    'Inter Variable',
+    ui-sans-serif,
     -apple-system,
     BlinkMacSystemFont,
-    'SF Pro Display',
     'Segoe UI',
-    Roboto,
-    Arial,
+    Ubuntu,
+    'Helvetica Neue',
     sans-serif;
   outline: none;
   animation: film-open 0.45s var(--ease) both;
@@ -46,15 +49,15 @@
 }
 .bg-verdigris {
   background-image:
-    radial-gradient(ellipse 60% 50% at 82% 18%, rgba(196, 216, 244, 0.55), transparent 70%),
-    radial-gradient(ellipse 55% 60% at 12% 85%, rgba(31, 110, 98, 0.55), transparent 70%),
-    linear-gradient(118deg, #2a8577 0%, #3a9f91 28%, #6fb7ad 52%, #8fb6e4 78%, #b9d0f1 100%);
+    radial-gradient(ellipse 60% 50% at 82% 18%, rgba(143, 184, 246, 0.5), transparent 70%),
+    radial-gradient(ellipse 55% 60% at 12% 85%, rgba(150, 74, 192, 0.45), transparent 70%),
+    linear-gradient(118deg, #123263 0%, #1558bc 30%, #1868db 55%, #357de8 80%, #669df1 100%);
 }
 .bg-docket {
   background-image:
-    radial-gradient(ellipse 60% 50% at 15% 15%, rgba(140, 203, 191, 0.5), transparent 70%),
-    radial-gradient(ellipse 50% 55% at 88% 88%, rgba(42, 80, 170, 0.45), transparent 70%),
-    linear-gradient(128deg, #2f7f8f 0%, #4b8fc4 34%, #7ea8e2 64%, #c4d8f4 100%);
+    radial-gradient(ellipse 60% 50% at 15% 15%, rgba(66, 178, 215, 0.4), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 88% 88%, rgba(128, 63, 165, 0.45), transparent 70%),
+    linear-gradient(128deg, #1c2b42 0%, #123263 34%, #1868db 64%, #8fb8f6 100%);
 }
 @keyframes drift {
   to {
@@ -76,18 +79,18 @@
 /* Typography --------------------------------------------------------------- */
 .w {
   display: inline-block;
-  font-weight: 400;
-  letter-spacing: -0.04em;
+  font-weight: 653; /* ads: font.heading.* */
+  letter-spacing: -0.03em;
   line-height: 1.02;
-  text-shadow: 0 2px 30px rgba(0, 30, 40, 0.22);
+  text-shadow: 0 2px 30px rgba(18, 50, 99, 0.3);
   opacity: 0;
   animation: blur-in 0.95s var(--ease) var(--d, 0ms) both;
 }
 .film em {
-  font-family: 'Serif CC', 'Iowan Old Style', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  /* The app-wide em is brand blue; on the film's blue scenes it would vanish. */
+  color: inherit;
+  font-style: normal;
+  font-weight: 800;
 }
 @keyframes blur-in {
   from {
@@ -158,7 +161,7 @@
   height: auto;
   display: block;
   user-select: none;
-  filter: drop-shadow(0 28px 40px rgba(6, 40, 36, 0.32));
+  filter: drop-shadow(0 28px 40px rgba(18, 50, 99, 0.32));
   animation: hover 5.5s ease-in-out 1.4s infinite;
 }
 @keyframes hover {
@@ -193,7 +196,7 @@
   width: 92px;
 }
 .verdict-obj img {
-  filter: drop-shadow(0 12px 18px rgba(80, 50, 0, 0.25));
+  filter: drop-shadow(0 12px 18px rgba(30, 31, 33, 0.25));
 }
 .lock-float {
   position: absolute;
@@ -236,16 +239,16 @@
   width: min(330px, 78vw);
   padding: 9px;
   border-radius: 46px;
-  background: linear-gradient(145deg, #2b2f33, #0d0f11 60%, #22262a);
+  background: linear-gradient(145deg, #3b3d42, #1e1f21 60%, #292a2e);
   box-shadow:
-    0 50px 100px rgba(6, 40, 36, 0.38),
+    0 50px 100px rgba(18, 50, 99, 0.38),
     0 0 0 1.5px rgba(255, 255, 255, 0.12) inset;
-  color: #0b1f1c;
+  color: #292a2e;
   font-size: 13.5px;
   line-height: 1.5;
 }
 .device-screen {
-  background: #fbfcfc;
+  background: #ffffff;
   border-radius: 38px;
   overflow: hidden;
   min-height: 420px;
@@ -266,14 +269,14 @@
   width: 92px;
   height: 25px;
   border-radius: 14px;
-  background: #0d0f11;
+  background: #1e1f21;
   transform: translateX(-50%);
 }
 .device-sig {
   width: 22px;
   height: 10px;
   border-radius: 3px;
-  border: 1.5px solid #0b1f1c;
+  border: 1.5px solid #292a2e;
   position: relative;
 }
 .device-sig::after {
@@ -281,7 +284,7 @@
   position: absolute;
   inset: 1.5px 5px 1.5px 1.5px;
   border-radius: 1px;
-  background: #0b1f1c;
+  background: #292a2e;
 }
 .device-nav {
   display: grid;
@@ -289,10 +292,10 @@
   align-items: center;
   padding: 16px 20px 10px;
   font-size: 13px;
-  color: #3a9f91;
+  color: #1868db;
 }
 .device-nav b {
-  color: #0b1f1c;
+  color: #292a2e;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
@@ -355,14 +358,14 @@
 }
 .issue-meta {
   font-size: 12px;
-  color: #6b7280;
+  color: #6b6e76;
 }
 .issue-label {
   font-size: 10.5px;
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #8a909a;
+  color: #8c8f97;
   margin-top: 14px;
 }
 .issue-text {
@@ -371,7 +374,7 @@
 mark.hl {
   color: inherit;
   background-color: transparent;
-  background-image: linear-gradient(#ffe08a, #ffe08a);
+  background-image: linear-gradient(#f5e989, #f5e989);
   background-repeat: no-repeat;
   background-size: 0% 100%;
   border-radius: 3px;
@@ -379,7 +382,7 @@ mark.hl {
   animation: highlight 0.8s ease var(--d, 0ms) forwards;
 }
 mark.hl-red {
-  background-image: linear-gradient(#ffc3b5, #ffc3b5);
+  background-image: linear-gradient(#ffd5d2, #ffd5d2);
 }
 @keyframes highlight {
   to {
@@ -392,7 +395,7 @@ mark.hl-red {
 }
 .verdict-kicker {
   font-size: 12.5px;
-  color: #6b7280;
+  color: #6b6e76;
   margin-top: 10px;
 }
 .verdict-title {
@@ -405,14 +408,14 @@ mark.hl-red {
   grid-template-columns: auto 1fr;
   gap: 6px 14px;
   text-align: left;
-  background: #eef5f3;
+  background: #f8f8f8;
   border-radius: 14px;
   padding: 10px 14px;
   margin: 14px 0 0;
   font-size: 12.5px;
 }
 .kv dt {
-  color: #6b7280;
+  color: #6b6e76;
 }
 .kv dd {
   margin: 0;
@@ -421,11 +424,11 @@ mark.hl-red {
   font-size: 12px;
 }
 .kv .sev {
-  color: #c2412d;
+  color: #ae2e24;
   font-weight: 700;
 }
 .kv .ok {
-  color: #1f7a4a;
+  color: #4c6b1f;
   font-weight: 700;
 }
 
@@ -443,20 +446,20 @@ mark.hl-red {
   border-radius: 9px;
 }
 .btn-ghost {
-  border: 1px solid #dfe2e6;
-  color: #4b5563;
+  border: 1px solid #dddee1;
+  color: #505258;
 }
 .btn-approve {
-  background: #1e1c18;
+  background: #292a2e;
   color: #fff;
   animation: press 1.4s ease var(--d, 0ms) both;
 }
 @keyframes press {
   0% {
-    box-shadow: 0 0 0 0 rgba(242, 179, 28, 0.9);
+    box-shadow: 0 0 0 0 rgba(251, 200, 40, 0.9);
   }
   55% {
-    box-shadow: 0 0 0 14px rgba(242, 179, 28, 0);
+    box-shadow: 0 0 0 14px rgba(251, 200, 40, 0);
     transform: scale(1);
   }
   70% {
@@ -464,7 +467,7 @@ mark.hl-red {
   }
   100% {
     transform: scale(1);
-    background: #2f9e63;
+    background: #5b7f24;
   }
 }
 
@@ -472,10 +475,10 @@ mark.hl-red {
 .float-card {
   position: absolute;
   width: 236px;
-  background: linear-gradient(160deg, #0f4a40, #0a2e28);
+  background: linear-gradient(160deg, #292a2e, #1e1f21);
   border-radius: 16px;
   padding: 16px 18px 15px;
-  box-shadow: 0 30px 60px rgba(5, 30, 25, 0.35);
+  box-shadow: 0 30px 60px rgba(30, 31, 33, 0.35);
   animation: card-in 0.75s var(--ease) var(--d, 0ms) both;
 }
 @keyframes card-in {
@@ -491,7 +494,7 @@ mark.hl-red {
   font-weight: 500;
 }
 .float-head b {
-  color: #7fe3a8;
+  color: #b3df72;
   font-weight: 600;
 }
 .float-value {
@@ -539,10 +542,10 @@ mark.hl-red {
   background: rgba(255, 255, 255, 0.34);
   border: 1px solid rgba(255, 255, 255, 0.7);
   backdrop-filter: blur(10px);
-  box-shadow: 0 10px 24px rgba(6, 40, 36, 0.12);
+  box-shadow: 0 10px 24px rgba(18, 50, 99, 0.12);
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: 12px;
-  color: #0b1f1c;
+  color: #292a2e;
   opacity: 0;
   animation: float-up 4.6s ease-out var(--d, 0ms) both;
 }
@@ -597,7 +600,7 @@ mark.hl-red {
   vertical-align: -0.08em;
   margin-right: 0.12em;
   color: #fff;
-  --accent: #f2c14e;
+  --accent: #fbc828;
 }
 .outro-line {
   font-size: clamp(40px, 6vw, 84px);
@@ -646,7 +649,7 @@ mark.hl-red {
   z-index: 2;
   border: none;
   border-radius: 50%;
-  background: rgba(22, 22, 22, 0.82);
+  background: rgba(30, 31, 33, 0.82);
   color: #fff;
   cursor: pointer;
   display: grid;
@@ -689,7 +692,7 @@ mark.hl-red {
   z-index: 2;
 }
 .film-pill {
-  background: rgba(22, 22, 22, 0.78);
+  background: rgba(30, 31, 33, 0.78);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -714,11 +717,11 @@ mark.hl-red {
   font-size: 15px;
   letter-spacing: -0.01em;
   padding: 14px 26px;
-  background: #0b1f1c;
+  background: #292a2e;
   color: #fff;
   border: none;
   border-radius: 999px;
-  box-shadow: 0 18px 40px rgba(6, 40, 36, 0.3);
+  box-shadow: 0 18px 40px rgba(18, 50, 99, 0.3);
   cursor: pointer;
   animation: fade-in 0.8s ease 1.6s both;
 }

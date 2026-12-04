@@ -4,6 +4,35 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-04 — Atlassian Design System colour and type (retheme, same layout)
+
+Recoloured and retyped the whole UI to the Atlassian Design System. No layout change; the live dot field
+stays and only its colours changed.
+- `styles.css` declares the ADS `--ds-*` tokens with the values of `@atlaskit/tokens` 20.15.0 (`atlassian-light`,
+  `atlassian-dark`): neutral text #292A2E, Blue brand #1868DB, semantic status colours, raised/overlay
+  shadows. Product roles (`--teal`, `--ink`, `--deep`, …) now point at those tokens.
+- Type: the ADS stack ("Atlassian Sans", then bundled Inter Variable, OFL), headings at 653, code in the ADS mono
+  stack. Atlassian Sans/Mono and Charlie are not redistributable and are not bundled. No Atlassian logo is used.
+- `film.css` moved to the Blue ramp; its emphasis words inherit colour (they were brand blue on blue).
+- Live field palettes: Blue700/400/300, Purple700/400, Orange300.
+- `@atlaskit/tokens` pinned exact as a devDependency. `tests/unit/ads-tokens.test.ts` checks every annotated token,
+  every colour literal (hex, rgb, named, other syntaxes, alpha kept separate), the font stacks and the heading weight
+  against it. A mutation run (wrong token, old teal, weight 700) failed the three intended checks.
+- Removed the unused `@fontsource-variable/fraunces`, `@fontsource-variable/bricolage-grotesque` and
+  `@fontsource/instrument-serif`.
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 507/507 (58 files), coverage above thresholds;
+- build: only Inter woff2 ships, no remote URLs;
+- Playwright 8/8;
+- registers;
+- `npm audit` 0.
+
+Known flake, pre-existing and unrelated: `tests/integration/os-determinism.test.ts` fails about 1 run in 20. Parallel
+steps each await Web Crypto (`crypto.subtle.digest`, which finishes on the thread pool), so the order in which they
+read the shared injected clock varies. Pinning `Math.random` did not change the rate.
+
 ## 2026-12-04 — Live layer (motion, same palette) + warning fixes
 
 Added motion to the existing UI, modeled on a user-supplied screen recording, with no new colors and no layout

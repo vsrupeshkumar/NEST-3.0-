@@ -90,18 +90,20 @@ describe('live field: cells', () => {
     expect(low).toBeGreaterThan(high);
   });
 
-  it('draws only with the existing design tokens', () => {
-    // --mint, --sky, --deep and --gold from styles.css, plus white.
-    const tokens = new Set([
-      '140,203,191',
-      '126,168,226',
-      '13,59,51',
-      '242,189,60',
+  it('draws only with Atlassian Design System palette colours', () => {
+    // Blue700 #1868DB, Blue400 #669DF1, Blue300 #8FB8F6, Purple700 #964AC0,
+    // Purple400 #C97CF4, Orange300 #FBC828, white.
+    const ads = new Set([
+      '24,104,219',
+      '102,157,241',
+      '143,184,246',
+      '150,74,192',
+      '201,124,244',
+      '251,200,40',
       '255,255,255',
-      '126,224,181',
     ]);
     for (const pal of Object.values(PALETTES))
-      for (const c of [pal.cell, pal.edge, pal.accent, pal.spark]) expect(tokens.has(c.join(','))).toBe(true);
+      for (const c of [pal.cell, pal.edge, pal.accent, pal.spark]) expect(ads.has(c.join(','))).toBe(true);
   });
 });
 
