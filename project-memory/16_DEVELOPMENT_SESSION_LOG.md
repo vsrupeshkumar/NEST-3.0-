@@ -23,11 +23,25 @@ stays and only its colours changed.
 
 Checks:
 - typecheck, lint, format;
-- `npm test` 507/507 (58 files), coverage above thresholds;
+- `npm test` 508/508 (58 files), coverage above thresholds;
 - build: only Inter woff2 ships, no remote URLs;
 - Playwright 8/8;
 - registers;
 - `npm audit` 0.
+
+Visual QA follow-up (measured, 1440px and iPhone 13), all fixed:
+- Home loop descriptions: 3.74:1 → 5.10:1, by dropping the extra opacity.
+- Ticker pause buttons: 4.06:1 / 3.6:1 → 5.66:1 / 6.00:1, at full colour.
+- Neutral lozenges and gate details: 4.48:1 → 7.81:1 / 6.86:1, now text.subtle.
+- Experiments readout: was a 140px tile grid that turned gate pills into tall ovals; now a single-column stack.
+- Hero field: reached 4px past the page gutter; the page now matches the viewport (390, 800, 1024).
+- Demo issue keys no longer break at the hyphen.
+- Timeline dots are centred on the rail and the text line. The pseudo-element was content-box, so it rendered at 18px.
+- Evidence quotes use border.brand instead of the teal accent.
+
+Left as is:
+- The 3D padlock render is still mint; changing it needs a re-render in `scripts/render-3d/`.
+- The timeline rail is ADS color.border (#0B120E24), so it is correct.
 
 Known flake, pre-existing and unrelated: `tests/integration/os-determinism.test.ts` fails about 1 run in 20. Parallel
 steps each await Web Crypto (`crypto.subtle.digest`, which finishes on the thread pool), so the order in which they
