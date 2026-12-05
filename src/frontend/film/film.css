@@ -90,7 +90,11 @@
   /* The app-wide em is brand blue; on the film's blue scenes it would vanish. */
   color: inherit;
   font-style: normal;
-  font-weight: 800;
+  /* Half upright, half cursive: the key word in the script accent. */
+  font-family: var(--font-script);
+  font-weight: 700;
+  font-size: 1.12em;
+  letter-spacing: 0;
 }
 @keyframes blur-in {
   from {

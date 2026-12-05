@@ -179,6 +179,15 @@ describe('typography', () => {
     }
   });
 
+  it('sets only headline emphasis in the script accent (body text stays upright)', () => {
+    const users: string[] = [];
+    for (const { css } of STYLES)
+      for (const m of css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{[^}]*var\(--font-script\)/g))
+        users.push(m[1]!.replace(/\s+/g, ' ').trim());
+    expect(users.sort()).toEqual(['.film em', 'h1 em, h2 em']);
+    expect(MAIN).toMatch(/--font-script:\s*'Dancing Script Variable'/);
+  });
+
   it('uses no display serif any more', () => {
     for (const { css } of STYLES) expect(css).not.toMatch(/Fraunces|Bricolage|Serif CC|Iowan|Georgia/);
   });

@@ -37,6 +37,18 @@
   font-display: swap;
 }
 
+/* Headline accent: the emphasised words of each headline are set in a
+   connected script, so a headline reads half upright, half cursive. Dancing
+   Script (SIL Open Font License), bundled from @fontsource. */
+@font-face {
+  font-family: 'Dancing Script Variable';
+  src: url('../../node_modules/@fontsource-variable/dancing-script/files/dancing-script-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   /* ---- ADS colour tokens (light) ---- */
   --ds-text: #292a2e; /* ads: color.text */
@@ -155,6 +167,7 @@
   --font-display: var(--ds-font-family-body);
   --font-serif: var(--ds-font-family-body);
   --font-mono: var(--ds-font-family-code);
+  --font-script: 'Dancing Script Variable', 'Segoe Script', 'Brush Script MT', cursive;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -216,7 +229,7 @@ h2,
 h3 {
   letter-spacing: -0.025em;
 }
-/* Emphasis: ADS has no display serif; emphasis is carried by brand colour. */
+/* Emphasis: brand colour; in headlines also the script accent (below). */
 em {
   font-style: normal;
   color: var(--ds-text-brand);
@@ -2101,14 +2114,20 @@ h3,
   letter-spacing: -0.03em;
   text-shadow: none;
 }
-/* Emphasis in headings: same face and weight, carried by brand colour. */
-em,
-.view-header h1 em,
-.hero h1 em {
-  font-family: inherit;
+/* Emphasis in headlines: half upright, half cursive. The emphasised words
+   switch to the script accent, a touch larger because a script's x-height
+   is smaller, with no negative tracking (it would collide the joins). */
+em {
   font-style: normal;
-  font-weight: inherit;
   color: var(--ds-text-brand);
+}
+h1 em,
+h2 em {
+  font-family: var(--font-script);
+  font-weight: 700;
+  font-size: 1.12em;
+  line-height: 0.9;
+  letter-spacing: 0;
 }
 .card h2 {
   font-family: var(--font-sans);

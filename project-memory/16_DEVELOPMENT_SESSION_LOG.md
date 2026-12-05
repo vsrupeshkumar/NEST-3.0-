@@ -4,6 +4,24 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Headline font: half upright, half cursive
+
+At the user's request, headlines now mix upright and cursive: the emphasised words (`<em>`: "decided.",
+"Confluence.", "not claimed.", and the film's key words) are set in Dancing Script, a connected script (OFL,
+`@fontsource-variable/dancing-script`, latin woff2, bundled locally). The rest of each headline and all body text
+stay in the ADS stack (Atlassian Sans → Inter). The accent is 1.12em with no negative tracking, so its smaller
+x-height matches the sans and the joins don't collide. A test in `ads-tokens.test.ts` keeps `--font-script` limited
+to `h1 em, h2 em` and `.film em`.
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 513/513, coverage above thresholds;
+- build ships Inter plus Dancing Script woff2 only;
+- Playwright 8/8;
+- registers, `npm audit` 0;
+- screenshots at 1440px (Home, drift section, Handoff, film) and on iPhone 13: no console errors and no horizontal
+  scroll.
+
 ## 2026-12-05 — Clean CI logs, eslint 10, determinism flake fixed
 
 - **CI:** `actions/checkout`, `setup-node` and `upload-artifact` moved from v4 to v7. v7 runs on Node 24; the Node 20
