@@ -52,7 +52,8 @@ export const productionJiraFetcher: JiraFetcher = async (path, init) => {
     headers: { 'content-type': 'application/json', accept: 'application/json' },
     ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
   });
-  let json: unknown = null;
+  // A body that is not JSON (204, an HTML error page) reads as null.
+  let json: unknown;
   try {
     json = await res.json();
   } catch {
@@ -69,7 +70,8 @@ export const productionConfluenceFetcher: ConfluenceFetcher = async (path) => {
   const res = await api.asUser().requestConfluence(assumeTrustedRoute(path), {
     headers: { accept: 'application/json' },
   });
-  let json: unknown = null;
+  // A body that is not JSON (204, an HTML error page) reads as null.
+  let json: unknown;
   try {
     json = await res.json();
   } catch {

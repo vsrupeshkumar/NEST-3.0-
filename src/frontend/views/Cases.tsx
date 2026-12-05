@@ -54,7 +54,7 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
         )
       : [...cases];
     rows.sort((a, b) => {
-      let cmp = 0;
+      let cmp: number;
       if (sortKey === 'updatedAt') cmp = a.updatedAt.localeCompare(b.updatedAt);
       else if (sortKey === 'severity')
         cmp = (SEVERITY_ORDER[a.severity] ?? 0) - (SEVERITY_ORDER[b.severity] ?? 0);

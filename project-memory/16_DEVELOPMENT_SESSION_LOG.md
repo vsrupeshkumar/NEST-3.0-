@@ -4,6 +4,35 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Clean CI logs, eslint 10, determinism flake fixed
+
+- **CI:** `actions/checkout`, `setup-node` and `upload-artifact` moved from v4 to v7. v7 runs on Node 24; the Node 20
+  deprecation annotation and the `punycode` / `url.parse()` warnings came from inside the v4 actions.
+- **eslint 9 → 10:** eslint 9 is no longer supported. `@eslint/js` is now a direct devDependency, since eslint 10
+  no longer pulls it in. Its new `no-useless-assignment` rule found 3 dead initialisers (`Cases.tsx`, both
+  production fetchers in `resolvers/index.ts`); removed without changing behaviour.
+- **`whatwg-encoding` deprecation:** it came via `@forge/manifest` → cheerio → `encoding-sniffer` 0.2. An
+  `encoding-sniffer` ^1.0.2 override fixes it; that version has the same API and is used only by manifest
+  validation, never by the runtime bundle. The Forge contract tests pass.
+- **`os-determinism` flake, root cause fixed:** `sha256Hex` now hashes synchronously with node:crypto on Node (through
+  `process.getBuiltinModule`, so the browser bundle keeps Web Crypto). Web Crypto finished on the thread pool,
+  so parallel steps resumed in a varying order. Before: 16 of 120 run pairs differed. After: 0 of 120, and 30 of 30
+  isolated runs passed. `tests/unit/digest.test.ts` pins the test vectors, Node vs Web Crypto equality
+  (non-ASCII, lone surrogates, 100 KB) and call-order resolution; the ordering test fails with the old path.
+- **Sandbox persist test:** now asserts the intended "saved state unreadable" warning instead of printing it
+  to stderr in CI.
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 512/512 (59 files), coverage above thresholds, no stderr;
+- build;
+- Playwright 8/8;
+- demo 6/6, all four benches, registers;
+- `npm audit` 0;
+- a 12-view sweep at 1440px and on iPhone 13: no console errors and no horizontal scroll.
+
+The container runs Node 22.23.5 (no Node 24 is installed), so npm prints EBADENGINE here; CI uses `.nvmrc` 24.22.1.
+
 ## 2026-12-04 — Atlassian Design System colour and type (retheme, same layout)
 
 Recoloured and retyped the whole UI to the Atlassian Design System. No layout change; the live dot field

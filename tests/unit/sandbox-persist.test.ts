@@ -1,4 +1,5 @@
 /** Sandbox persistence: save → wipe → restore gives back the same engine and labs state. */
+import { vi } from 'vitest';
 import { listSandboxCases, runSandboxAnalysis } from '../../src/frontend/sandbox/sandboxEngine';
 import { sandboxLabsCall } from '../../src/frontend/sandbox/labsSandbox';
 
@@ -53,10 +54,16 @@ describe('sandbox persistence', () => {
     };
     expect(after.experiments).toEqual(exps.experiments);
 
-    // Corrupt data is discarded, never half-loaded.
+    // Corrupt data is discarded, never half-loaded, and the reason is logged.
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     ls.setItem('contextcourt.sandbox.v1', '{not json');
     expect(persist.restoreSandbox()).toBeNull();
     expect(ls.getItem('contextcourt.sandbox.v1')).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      'ContextCourt sandbox: saved state unreadable, starting fresh',
+      expect.any(SyntaxError),
+    );
+    warn.mockRestore();
     delete (globalThis as { window?: unknown }).window;
   });
 });

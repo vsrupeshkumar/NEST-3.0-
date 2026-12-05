@@ -38,6 +38,7 @@
   },
   "devDependencies": {
     "@atlaskit/tokens": "20.15.0",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.4",
     "@types/react": "^18.3.3",
@@ -46,7 +47,7 @@
     "@typescript-eslint/parser": "^8.72.1",
     "@vitejs/plugin-react": "^6.1.2",
     "@vitest/coverage-v8": "^5.0.5",
-    "eslint": "^9.39.5",
+    "eslint": "^10.16.0",
     "globals": "^17.13.0",
     "prettier": "^3.3.3",
     "react": "^18.3.1",
@@ -57,6 +58,7 @@
     "vitest": "^5.0.5"
   },
   "overrides": {
+    "encoding-sniffer": "^1.0.2",
     "glob": "^14.0.7",
     "minimatch": "^11.0.10"
   }

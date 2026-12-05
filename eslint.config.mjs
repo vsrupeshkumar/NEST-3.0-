@@ -1,4 +1,5 @@
-// ESLint 9 flat config. Replaces the legacy .eslintrc.cjs (removed with the
+// ESLint flat config (eslint 10, with @eslint/js as a direct devDependency).
+// Replaces the legacy .eslintrc.cjs (removed with the
 // eslint 8 → 9 toolchain upgrade that cleared the audit advisories on the
 // eslint/@typescript-eslint chain).
 import eslint from '@eslint/js';
