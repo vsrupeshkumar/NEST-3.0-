@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`550 / 550 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`556 / 556 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -55,6 +55,7 @@ text. Live Jira needs the Forge install: see [Status](#status).
 - [Run it](#run-it)
 - [Deploying to Forge](#deploying-to-forge)
 - [Design and 3D renders](#design-and-3d-renders)
+- [Releases](#releases)
 - [License](#license)
 
 ---
@@ -197,7 +198,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **550 / 550** (64 files) · coverage thresholds in CI · 16 Playwright tests · `npm audit` 0 |
+| Tests                                             | **556 / 556** (65 files) · coverage thresholds in CI · 16 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -743,7 +744,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (550 / 550 tests, coverage thresholds, 16 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (556 / 556 tests, coverage thresholds, 16 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -812,7 +813,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 550 / 550 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 556 / 556 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -870,6 +871,28 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 [`scripts/render-3d/`](scripts/render-3d/README.md).
 
 ---
+
+## Releases
+
+Current: **v0.9.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+
+| Version | Date       | Headline                                                        |
+| ------- | ---------- | --------------------------------------------------------------- |
+| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo   |
+| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                      |
+| 0.7.0   | 2026-12-05 | Live layer, Atlassian Design System look, short copy, icons      |
+| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                          |
+| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                           |
+| 0.4.0   | 2026-12-03 | Decision Labs                                                   |
+| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence    |
+| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox    |
+| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                       |
+
+To cut a release: bump the version (`npm version minor --no-git-tag-version`), add its section at the top
+of `CHANGELOG.md`, commit, then tag and push the tag (`git tag -a vX.Y.Z -m vX.Y.Z`). The
+[release workflow](.github/workflows/release.yml) checks that tag, `package.json`, the lockfile and the
+changelog agree, runs the checks, and publishes the release with the built sandbox site attached.
+`npm run release:notes -- vX.Y.Z` prints the notes locally.
 
 ## License
 

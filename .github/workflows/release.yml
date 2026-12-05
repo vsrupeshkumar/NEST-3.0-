@@ -1,0 +1,76 @@
+name: Release
+
+# Pushing a vX.Y.Z tag publishes a GitHub Release:
+#   1. the tag, package.json, package-lock.json and the newest CHANGELOG.md
+#      section must all agree (scripts/release-notes.mjs --check);
+#   2. typecheck, lint, tests and the build run on the tagged source;
+#   3. the release gets the CHANGELOG section as notes, the built sandbox site
+#      (the same static demo `npm run preview` serves) and SHA-256 sums.
+#
+# Run by hand with an existing tag to publish notes for a past release
+# (no assets; notes come from the CHANGELOG on the default branch).
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish notes for (for example v0.3.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      FULL: ${{ github.event_name == 'push' }}
+    steps:
+      - name: Tag format
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$TAG' is not vX.Y.Z"; exit 1; }
+
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Tag, package.json, lockfile and CHANGELOG agree
+        if: env.FULL == 'true'
+        run: node scripts/release-notes.mjs --check "$TAG"
+
+      - name: Install, check, test, build
+        if: env.FULL == 'true'
+        run: |
+          npm ci
+          npm run typecheck
+          npm run lint
+          npm test
+          npm run build:frontend
+
+      - name: Package the sandbox site
+        if: env.FULL == 'true'
+        run: |
+          (cd src/frontend/dist && zip -qr "$GITHUB_WORKSPACE/contextcourt-$TAG-sandbox-site.zip" .)
+          sha256sum "contextcourt-$TAG-sandbox-site.zip" > SHA256SUMS.txt
+
+      - name: Release notes from CHANGELOG.md
+        run: node scripts/release-notes.mjs "$TAG" > notes.md
+
+      - name: Publish
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; nothing to do."
+            exit 0
+          fi
+          if [ "$FULL" = "true" ]; then
+            gh release create "$TAG" --verify-tag --title "ContextCourt $TAG" --notes-file notes.md \
+              "contextcourt-$TAG-sandbox-site.zip" SHA256SUMS.txt
+          else
+            gh release create "$TAG" --verify-tag --latest=false --title "ContextCourt $TAG" --notes-file notes.md
+          fi

@@ -4,6 +4,24 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Release versions (v0.1.0 … v0.9.0)
+
+At the user's request ("add release versions"):
+- **`CHANGELOG.md`**: nine releases reconstructed from the git history, one per milestone, each tagged on
+  the commit where it landed on main: 0.1.0 `38852f7`, 0.2.0 `f1c5217`, 0.3.0 `bb4358b`, 0.4.0 `a0eb45c`,
+  0.5.0 `3e72ac9`, 0.6.0 `6de97e5`, 0.7.0 `0febf26`, 0.8.0 `4b1e6f2`, 0.9.0 = the release commit.
+  (Older tags point at commits whose `package.json` still read 0.1.0; versions were not tracked then.)
+- `package.json` / lockfile → 0.9.0 (the app shows it in the banner, masthead and landing footer).
+- `scripts/release-notes.mjs` (`npm run release:notes`): notes per tag; `--check` refuses a tag that
+  disagrees with `package.json`, the lockfile or the newest changelog section.
+- `.github/workflows/release.yml`: on a `vX.Y.Z` tag, check → typecheck, lint, test, build → GitHub
+  Release with the changelog notes, the built sandbox site zip and SHA-256 sums. Run by hand with a past
+  tag to publish notes only (`--latest=false`).
+- `tests/unit/release.test.ts`: versions agree, sections newest first, links present, README lists them.
+
+Checks: typecheck, lint, format; `npm test` 556/556; coverage above thresholds; Playwright 16/16; the
+workflow's packaging step run locally (zip + sums).
+
 ## 2026-12-05 — Make it easy to judge: self-check, hosted demo, honest README
 
 At the user's request (turn the things that make judging hard into strengths):

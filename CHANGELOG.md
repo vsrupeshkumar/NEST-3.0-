@@ -1,0 +1,126 @@
+# Changelog
+
+Every release of ContextCourt. Versions follow [Semantic Versioning](https://semver.org/);
+while the major version is 0, a minor release adds features and may change behaviour.
+Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
+`.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
+
+## [0.9.0] - 2026-12-05
+
+### Added
+- **Three pages, not one:** landing (`#/`), sign-in (`#/sign-in`), dashboard (`#/app/<view>`).
+  The dashboard opens only with a seat; links survive sign-in; Back, Forward and reload work.
+- **Take a seat:** Analyst, Reviewer or Lead, each showing what is waiting for it. Sandbox seats,
+  not accounts: no password, kept for the tab. In Jira, Atlassian signs you in.
+- **Check it yourself** (`#/verify`, public): 12 claims run by the real engine in the tab.
+  The reader approves or rejects; nothing runs on its own. Downloadable JSON report.
+- **Hosted demo workflow** for GitHub Pages (off until enabled: `PAGES_DEMO=on`).
+- **Release tooling:** this changelog, `npm run release:notes`, the release workflow.
+- README: a 3-minute judge path; `readme-facts.test.ts` keeps its numbers true.
+
+### Changed
+- The seat and the "Acting as" picker are one identity.
+- Node requirement: 22.12.0 or newer (what every check runs on); `.nvmrc` keeps 24.22.1 for Forge.
+
+### Fixed
+- Effects returning `scrollTo`'s Promise crashed React on unmount; now a lint rule.
+- Command palette: Escape closes it from anywhere.
+
+## [0.8.0] - 2026-12-05
+
+### Added
+- **People web:** who said what, about which subject, in which issue; red lines where people clash;
+  time travel through the knowledge graph.
+- **Contrast lens:** two clashing statements side by side, the differing words marked.
+- **Command palette** (Ctrl/⌘ K).
+- Full-page screenshots of every dashboard.
+
+## [0.7.0] - 2026-12-05
+
+### Added
+- Live layer: dot-matrix field, tickers, field notes, status rail (pausable, reduced-motion aware).
+- One icon set; motion in every view.
+
+### Changed
+- Atlassian Design System colour and type, then a glassier, bluer classic-serif headline layer.
+- Short, crisp copy everywhere.
+- Toolchain: eslint 10.
+
+### Fixed
+- Contrast and layout issues from visual QA; the os-determinism test flake at its root.
+
+## [0.6.0] - 2026-12-04
+
+### Added
+- **Context Relay:** sealed, permission-filtered Context Passports a decision can travel with,
+  optionally encrypted; tampering breaks the seal.
+
+### Fixed
+- Forge egress format and Vitest config warnings.
+
+## [0.5.0] - 2026-12-03
+
+### Added
+- **Proofs:** verdict certificates, minimal consistency repair, decision survival.
+- **Operating loop (Operate):** intent to verified, governed execution, with a temporal knowledge graph.
+- PII governance, feature-flag debt, hackathon theme map.
+- Playwright browser tests in CI; coverage thresholds across every backend module.
+
+### Changed
+- Hardening: locks, fact correction, erasure, retention purge, fail-closed read budgets,
+  jittered backoff, paged event history, injected clocks.
+
+### Security
+- Both moderate npm advisories resolved via overrides.
+
+## [0.4.0] - 2026-12-03
+
+### Added
+- **Decision Labs:** governed experiments, knowledge continuity, case rooms (sandbox and live).
+- Labels and Rovo skills.
+
+### Fixed
+- Finding-id collisions and hygiene bugs.
+
+## [0.3.0] - 2026-12-03
+
+### Added
+- Five detection types with a language-aware normalizer, and a benchmark gate in CI.
+- Landing page and product film.
+- Cross-source evidence: parent epics, linked issues, Confluence decision pages.
+- Collective memory: context packs, gaps, precedents, decision traces.
+- Seeded live demo issues on a Jira site.
+
+### Fixed
+- The live Forge path; a blank standalone preview.
+
+## [0.2.0] - 2026-10-31
+
+### Added
+- **Human approval loop** with separation of duties, cancel and revoke, rejection rationale.
+- Independent post-execution read-back verification; documented review-queue ordering.
+- Standalone browser preview: the whole product clickable with no Atlassian credentials.
+- Interactive tamper-evidence for the audit ledger.
+- Reliability: idempotent retries, rate limiting, audit logical clock.
+
+### Fixed
+- Audit chain order.
+
+## [0.1.0] - 2026-10-28
+
+### Added
+- Forge app scaffold; evidence engine ("no evidence, no verified contradiction").
+- Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
+- Digest-chained audit ledger; labelled benchmark; tests and CI.
+
+[0.9.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/releases/tag/v0.1.0

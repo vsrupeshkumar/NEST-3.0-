@@ -15,6 +15,7 @@ import { DRIFT_ICON, Icon, type IconName } from '../components/Icon';
 import { CountUp, RotatingWord, useTravel } from '../live/Motion';
 import { FieldAnnotations, LiveField, LiveTicker } from '../live/LiveField';
 import { heroAnnotations, heroTicker, type LiveStats } from '../live/field';
+import { version } from '../../../package.json';
 import {
   listSandboxProposals,
   runSandboxAnalysis,
@@ -501,7 +502,17 @@ export function Home(props: {
 
       <footer className="site-footer">
         <span>ContextCourt · decision intelligence for Jira</span>
-        <span>MIT · Codegeist 2026</span>
+        <span>
+          MIT · Codegeist 2026 ·{' '}
+          <a
+            className="text-link"
+            href={`${REPO_URL}/blob/main/CHANGELOG.md`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            v{version}
+          </a>
+        </span>
       </footer>
     </div>
   );
