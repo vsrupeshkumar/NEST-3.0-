@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { invoke } from '../bridge';
 import { LabelStatsCard } from './labs/Labels';
+import { Icon } from '../components/Icon';
+import { CountUp } from '../live/Motion';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { listSandboxCases } from '../sandbox/sandboxEngine';
 
@@ -99,10 +101,13 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
   return (
     <div className="view">
       <header className="view-header">
+        <span className="view-icon">
+          <Icon name="cases" size={22} />
+        </span>
         <h1>Cases</h1>
         <p className="muted">
-          {cases.length} stored case(s){query ? ` · ${filtered?.length ?? 0} matching “${query}”` : ''} —
-          created only by live analysis, never seeded.
+          <CountUp value={cases.length} /> {cases.length === 1 ? 'case' : 'cases'}
+          {query ? ` · ${filtered?.length ?? 0} match “${query}”` : ''} · from real analysis only
         </p>
       </header>
       <section className="card">
@@ -110,7 +115,7 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
           <div className="row">
             <input
               className="input"
-              placeholder="Filter by case id, title or status…"
+              placeholder="Filter…"
               value={query}
               onChange={(e) => {
                 setQuery(e.target.value);
@@ -121,9 +126,7 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
           </div>
         )}
         {cases.length === 0 ? (
-          <p className="muted">
-            No contradiction cases yet. Cases are created by live analysis — run an analysis from Overview.
-          </p>
+          <p className="muted">No cases yet. Analyze an issue in the Courtroom.</p>
         ) : (
           <>
             <table>

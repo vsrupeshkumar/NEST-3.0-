@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ContinuityRadar, HandoverPlan, SubjectRisk } from '../../../core/continuity';
 import { ErrorNote, errorOf, useLabs } from './useLabs';
+import { CountUp } from '../../live/Motion';
+import { Icon } from '../../components/Icon';
 
 const RISK_CLASS: Record<SubjectRisk, string> = {
   orphaned: 'severity-critical',
@@ -55,12 +57,13 @@ export function Continuity() {
   return (
     <div className="view">
       <header className="view-header">
-        <h1>Knowledge Continuity</h1>
-        <p className="muted">
-          Which decisions and rules only one person holds. Knowledge is counted from stated decisions and
-          rules, decayed with age — not from comment volume — so the loudest commenter is not mistaken for the
-          person who knows.
-        </p>
+        <span className="view-icon">
+          <Icon name="continuity" size={22} />
+        </span>
+        <h1>
+          Who <em>holds it?</em>
+        </h1>
+        <p className="muted">Knowledge only one person has. Counted from decisions, not noise.</p>
       </header>
       <div className="alert labs-purpose" role="note">
         {radar?.purpose ??
@@ -83,10 +86,7 @@ export function Continuity() {
               {busy ? 'Reading…' : 'Read 50 recent issues as me'}
             </button>
           </div>
-          <p className="muted">
-            Reads run as you: issues you cannot see are never counted. Every analysis also records who stated
-            what.
-          </p>
+          <p className="muted">Runs as you. Issues you can't see aren't counted.</p>
         </section>
       )}
 
@@ -98,26 +98,36 @@ export function Continuity() {
             <h2>Radar</h2>
             <div className="stat-strip">
               <div className="stat">
-                <span className="stat-value">{radar.truckFactor}</span>
+                <span className="stat-value">
+                  <CountUp value={radar.truckFactor} />
+                </span>
                 <span className="stat-label">
                   truck factor
                   {radar.truckFactorPeople.length ? ` (${radar.truckFactorPeople.join(', ')})` : ''}
                 </span>
               </div>
               <div className="stat">
-                <span className="stat-value">{radar.summary.subjects}</span>
+                <span className="stat-value">
+                  <CountUp value={radar.summary.subjects} />
+                </span>
                 <span className="stat-label">subjects from {radar.issuesRead} issue(s)</span>
               </div>
               <div className="stat">
-                <span className="stat-value">{radar.summary.singleHolder}</span>
+                <span className="stat-value">
+                  <CountUp value={radar.summary.singleHolder} />
+                </span>
                 <span className="stat-label">held by one person</span>
               </div>
               <div className="stat">
-                <span className="stat-value">{radar.summary.undocumentedSingleHolder}</span>
+                <span className="stat-value">
+                  <CountUp value={radar.summary.undocumentedSingleHolder} />
+                </span>
                 <span className="stat-label">…and not written down</span>
               </div>
               <div className="stat">
-                <span className="stat-value">{radar.summary.orphaned}</span>
+                <span className="stat-value">
+                  <CountUp value={radar.summary.orphaned} />
+                </span>
                 <span className="stat-label">orphaned</span>
               </div>
             </div>
@@ -135,7 +145,7 @@ export function Continuity() {
             {subjects.length === 0 ? (
               <p className="muted">
                 No subjects
-                {filter !== 'all' ? ` at risk “${filter}”` : ' yet — analyze issues or read a project'}.
+                {filter !== 'all' ? ` at risk “${filter}”` : ' yet'}.
               </p>
             ) : (
               <div className="labs-scroll">

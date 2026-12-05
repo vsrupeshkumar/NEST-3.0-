@@ -5,6 +5,8 @@
  * gadget.
  */
 import { useEffect, useState } from 'react';
+import { Icon } from '../components/Icon';
+import { CountUp } from '../live/Motion';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { memoryOverview, searchMemory, type MemoryOverviewView, type MemorySearchView } from '../memoryApi';
 
@@ -40,30 +42,29 @@ export function Memory({ compact = false }: { compact?: boolean }) {
     <div className={`view memory-view${compact ? ' compact' : ''}`}>
       {!compact && (
         <header className="view-header">
+          <span className="view-icon">
+            <Icon name="sparkle" size={22} />
+          </span>
           <div className="eyebrow">Memory</div>
           <h1>
             Never solve it <em>twice.</em>
           </h1>
-          <p className="muted">
-            Every fix a person approves, and every verdict a reviewer rejects, is learned. The next analysis —
-            by anyone on the team or by the Rovo agent — recalls it. Memory is shared only after a second
-            person decided and the fix was read back from Jira.
-          </p>
+          <p className="muted">Approved fixes are remembered. Shared only after a second person signs off.</p>
         </header>
       )}
 
       {error && <div className="alert error">{error}</div>}
 
       <section className="memory-stats" aria-label="Memory totals">
-        <Tile value={s ? s.analyses : '—'} label="analyses remembered" />
-        <Tile value={s ? `${Math.round(saved * 100)}%` : '—'} label="fewer context tokens" deep />
+        <Tile value={s ? s.analyses : '—'} label="remembered" />
+        <Tile value={s ? `${Math.round(saved * 100)}%` : '—'} label="fewer tokens" deep />
         <Tile
           value={s ? `${s.tokensSent.toLocaleString()} / ${s.tokensInScope.toLocaleString()}` : '—'}
-          label="tokens sent / in scope"
+          label="sent / in scope"
         />
-        <Tile value={overview ? overview.shared : '—'} label="shared precedents" />
-        <Tile value={s ? s.analysesWithRecall : '—'} label="analyses that reused memory" />
-        <Tile value={s ? s.gapsReported : '—'} label="gaps reported" />
+        <Tile value={overview ? overview.shared : '—'} label="shared" />
+        <Tile value={s ? s.analysesWithRecall : '—'} label="reused" />
+        <Tile value={s ? s.gapsReported : '—'} label="gaps" />
       </section>
 
       <section className="card">
@@ -78,7 +79,7 @@ export function Memory({ compact = false }: { compact?: boolean }) {
             className="input"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Has the team resolved this before? e.g. do high-value transfers need approval?"
+            placeholder="Solved before? e.g. high-value transfer approval"
             aria-label="Search team memory"
           />
           <button className="button" type="submit">
@@ -117,12 +118,9 @@ export function Memory({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <div className="memory-columns">
           <section className="card">
-            <h2 className="card-title">What the team learned</h2>
+            <h2 className="card-title">Learned</h2>
             {overview && overview.precedents.length === 0 ? (
-              <p className="muted">
-                Nothing yet. Analyze PAY-142, draft a fix, approve and execute it in Review, then analyze
-                PAY-143: the fix is recalled.
-              </p>
+              <p className="muted">Nothing yet. Fix PAY-142, then analyze PAY-143.</p>
             ) : (
               <ul className="precedent-list">
                 {overview?.precedents.map((p) => (
@@ -133,12 +131,9 @@ export function Memory({ compact = false }: { compact?: boolean }) {
           </section>
           <section className="card">
             <h2 className="card-title">Drift watch</h2>
-            <p className="muted small">
-              A Jira comment or edit after an analysis marks the issue here (Forge product-event trigger).
-              Re-run it to weigh the new context.
-            </p>
+            <p className="muted small">Edited since last analysis. Re-run to weigh it.</p>
             {overview && overview.drift.length === 0 ? (
-              <p className="muted">No issue changed since its last analysis.</p>
+              <p className="muted">No changes.</p>
             ) : (
               <ul className="drift-list">
                 {overview?.drift.map((d) => (
@@ -159,7 +154,9 @@ export function Memory({ compact = false }: { compact?: boolean }) {
 function Tile({ value, label, deep = false }: { value: string | number; label: string; deep?: boolean }) {
   return (
     <div className={`mem-tile${deep ? ' deep' : ''}`}>
-      <div className="mem-tile-value">{value}</div>
+      <div className="mem-tile-value">
+        <CountUp value={value} />
+      </div>
       <div className="mem-tile-label">{label}</div>
     </div>
   );

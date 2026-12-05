@@ -187,7 +187,7 @@ const n0 = (x: number | undefined) => (x === undefined || !Number.isFinite(x) ? 
  */
 export function heroTicker(s: LiveStats): string[] {
   return [
-    'No evidence → no verified contradiction',
+    'No evidence, no verdict',
     `False-alarm rate ${f3(s.fpr)}`,
     `F1 ${f3(s.f1)}`,
     `Unseen probe F1 ${f3(s.probeF1)}`,
@@ -228,10 +228,10 @@ export function railTicker(r: RailState): string[] {
   return [
     `View ${r.view}`,
     `Awaiting review ${r.pending}`,
-    'No evidence → no verified contradiction',
-    'Verdicts only ever downgrade',
+    'No evidence, no verdict',
+    'Verdicts only downgrade',
     'Agents draft · people decide',
-    'Every write read back · every step chained',
+    'Writes read back · steps chained',
     r.version,
   ];
 }

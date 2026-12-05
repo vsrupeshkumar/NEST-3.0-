@@ -140,8 +140,8 @@ export function CaseDetail(props: {
         const res = await prepareSandboxProposal(data.case.caseId, finding.findingId);
         setFeedback(
           res.status === 'OK'
-            ? 'Proposal prepared — see the Review queue.'
-            : `Could not prepare a proposal for this finding (${res.status}). The finding may not meet the operation's severity gate.`,
+            ? 'Fix drafted. See Review.'
+            : `Could not draft a fix (${res.status}). It may be below the severity gate.`,
         );
         return;
       }
@@ -169,7 +169,7 @@ export function CaseDetail(props: {
           <h1>Case detail</h1>
         </header>
         <section className="card">
-          <p className="muted">Select a case from the Cases list to see its findings and evidence.</p>
+          <p className="muted">Pick a case from Cases.</p>
         </section>
       </div>
     );
@@ -212,9 +212,7 @@ export function CaseDetail(props: {
       {data &&
         (data.findings.length === 0 ? (
           <section className="card">
-            <p className="muted">
-              No stored findings for this case. Re-run analysis from Overview to refresh them.
-            </p>
+            <p className="muted">No findings. Re-run the analysis.</p>
           </section>
         ) : (
           data.findings.map((f) => (
@@ -244,7 +242,7 @@ export function CaseDetail(props: {
                   disabled={busyFinding === f.findingId}
                   onClick={() => prepareRemediation(f)}
                 >
-                  {busyFinding === f.findingId ? 'Preparing…' : 'Prepare remediation proposal'}
+                  {busyFinding === f.findingId ? 'Drafting…' : 'Draft fix'}
                 </button>
               )}
             </section>
@@ -253,9 +251,7 @@ export function CaseDetail(props: {
       <section className="card" aria-labelledby="timeline-h">
         <h2 id="timeline-h">Case lifecycle</h2>
         {!timeline && <p className="muted">Loading timeline…</p>}
-        {timeline && timeline.events.length === 0 && (
-          <p className="muted">No audited events for this case yet.</p>
-        )}
+        {timeline && timeline.events.length === 0 && <p className="muted">No events yet.</p>}
         {timeline && timeline.events.length > 0 && (
           <ol className="timeline">
             {timeline.events.map((e, i) => (

@@ -1,36 +1,44 @@
 import type { HealthStatus } from '../types';
+import { Icon, type IconName } from '../components/Icon';
+import { StatusPill } from '../components/Pills';
 
-const STATES: Record<string, string> = {
-  available: 'Available',
-  degraded: 'Degraded',
-  'not-wired': 'Not wired yet',
-  unavailable: 'Unavailable',
-  declared: 'Declared in the manifest — live wherever Rovo is enabled on the site',
-  'not-installed': 'Not installed on this site — ContextCourt still analyzes Jira on its own',
+/** Short notes for the states a pill alone does not explain. */
+const NOTES: Record<string, string> = {
+  'not-installed': 'Jira still works alone',
 };
 
 export function Integrations({ health }: { health: HealthStatus | null }) {
+  const rows: Array<{ name: string; icon: IconName; state?: string }> = health
+    ? [
+        { name: 'Jira REST API', icon: 'case', state: health.integrations.jira },
+        ...(health.integrations.confluence
+          ? [{ name: 'Confluence', icon: 'cross-source' as const, state: health.integrations.confluence }]
+          : []),
+        { name: 'Teamwork Graph', icon: 'cross-issue', state: health.integrations.teamworkGraph },
+        { name: 'Rovo agent', icon: 'sparkle', state: health.integrations.rovoAgent },
+        { name: 'MCP tools', icon: 'code', state: health.integrations.mcp },
+      ]
+    : [];
   return (
     <div className="view">
       <header className="view-header">
+        <span className="view-icon">
+          <Icon name="integrations" size={22} />
+        </span>
         <h1>Integrations</h1>
-        <p className="muted">Live status of every integration ContextCourt relies on.</p>
+        <p className="muted">What's connected, live.</p>
       </header>
       <section className="card">
         {health ? (
-          <ul className="health-list">
-            <li>Jira REST API: {STATES[health.integrations.jira] ?? health.integrations.jira}</li>
-            {health.integrations.confluence && (
-              <li>
-                Confluence (decision pages):{' '}
-                {STATES[health.integrations.confluence] ?? health.integrations.confluence}
+          <ul className="health-list integration-list">
+            {rows.map((r) => (
+              <li key={r.name}>
+                <Icon name={r.icon} size={18} className="integration-icon" />
+                <span className="integration-name">{r.name}</span>
+                {r.state && <StatusPill state={r.state} />}
+                {r.state && NOTES[r.state] && <span className="muted">{NOTES[r.state]}</span>}
               </li>
-            )}
-            <li>
-              Teamwork Graph: {STATES[health.integrations.teamworkGraph] ?? health.integrations.teamworkGraph}
-            </li>
-            <li>Rovo agent: {STATES[health.integrations.rovoAgent] ?? health.integrations.rovoAgent}</li>
-            <li>MCP tools: {STATES[health.integrations.mcp] ?? health.integrations.mcp}</li>
+            ))}
           </ul>
         ) : (
           <p className="muted">Checking…</p>

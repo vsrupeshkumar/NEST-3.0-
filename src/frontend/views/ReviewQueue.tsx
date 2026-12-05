@@ -12,6 +12,7 @@ import { InlineConfirm } from '../components/InlineConfirm';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { invoke } from '../bridge';
 import { StatusPill } from '../components/Pills';
+import { Icon } from '../components/Icon';
 import { useSandbox } from '../sandbox/SandboxContext';
 import {
   cancelSandboxProposal,
@@ -215,19 +216,19 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
   return (
     <div className="view">
       <header className="view-header">
-        <h1>Review queue</h1>
-        <p className="muted">
-          Remediation proposals awaiting human approval, ordered by the documented review utility (severity ×
-          risk × waiting time). Nothing executes without an explicit, recorded approval bound to user, tenant,
-          target and payload digest — and the proposal author can never approve their own proposal.
-        </p>
+        <span className="view-icon">
+          <Icon name="review" size={22} />
+        </span>
+        <h1>
+          Review <em>queue.</em>
+        </h1>
+        <p className="muted">Fixes wait here for a person. Authors can't approve their own.</p>
       </header>
 
       {sandbox && (
         <p className="persona-note" role="note">
-          <span className="eyebrow">sandbox personas</span> Proposals are drafted as{' '}
-          <code>{SANDBOX_PERSONAS.drafter}</code>; you are reviewing as <code>{SANDBOX_PERSONAS.viewer}</code>
-          . The engine still refuses any approval by a proposal’s own author.
+          <span className="eyebrow">sandbox</span> Drafted by <code>{SANDBOX_PERSONAS.drafter}</code> · you
+          review as <code>{SANDBOX_PERSONAS.viewer}</code>
         </p>
       )}
 
@@ -251,12 +252,12 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
           Could not load proposals: {error}
         </div>
       )}
-      {!proposals && !error && <p className="muted">Loading proposals…</p>}
+      {!proposals && !error && <p className="muted">Loading…</p>}
       {proposals && proposals.length > 0 && (
         <div className="row">
           <input
             className="input"
-            placeholder="Filter proposals by id, case, target, operation…"
+            placeholder="Filter…"
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             aria-label="Filter proposals"
@@ -282,13 +283,13 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
             ))}
           </select>
           <span className="muted">
-            {(filtered ?? []).length} / {proposals.length} proposal(s)
+            {(filtered ?? []).length} / {proposals.length}
           </span>
         </div>
       )}
       {drafts.length > 0 && (
         <section className="card" aria-label="Cases awaiting a proposal">
-          <h2>Verified cases without a proposal</h2>
+          <h2>Needs a fix</h2>
           <ul className="finding-list">
             {drafts.map((d) => (
               <li key={d.caseId} className="row">
@@ -299,7 +300,7 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
                   disabled={busyId === `${d.caseId}:${d.findingId}`}
                   onClick={() => act('', 'prepare', { caseId: d.caseId, findingId: d.findingId })}
                 >
-                  Draft remediation
+                  <Icon name="propose" size={16} /> Draft fix
                 </button>
               </li>
             ))}
@@ -308,11 +309,7 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
       )}
       {proposals && proposals.length === 0 && (
         <section className="card">
-          <p className="muted">
-            No proposals yet. The investigator agent prepares a remediation proposal after an analysis detects
-            a contradiction — ask the Rovo agent to “prepare remediation” for a case, or run an analysis from
-            Overview.
-          </p>
+          <p className="muted">No fixes drafted yet.</p>
         </section>
       )}
       {proposals &&
@@ -360,7 +357,7 @@ function ProposalCard(props: {
       </p>
       {p.priorityExplanation && pending && (
         <p className="muted">
-          Queue priority: <span className="mono">{p.priorityExplanation}</span>
+          Priority: <span className="mono">{p.priorityExplanation}</span>
         </p>
       )}
       {p.decisionRationale && <p className="muted">Rationale: “{p.decisionRationale}”</p>}
@@ -438,11 +435,7 @@ function ProposalCard(props: {
           )}
         </div>
       )}
-      {pending && p.viewerIsActor && (
-        <p className="muted">
-          You prepared this proposal, so you cannot approve it — approval requires a second human actor.
-        </p>
-      )}
+      {pending && p.viewerIsActor && <p className="muted">You drafted this. A second person must approve.</p>}
     </section>
   );
 }

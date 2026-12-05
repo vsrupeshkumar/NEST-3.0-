@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon } from '../components/Icon';
 import { invoke } from '../bridge';
 import { downloadFile, downloadJson, toCsv } from '../download';
 import { useSandbox } from '../sandbox/SandboxContext';
@@ -74,28 +75,23 @@ function LedgerBody() {
     );
   }
   if (events === null) {
-    return <p className="muted">Loading audit ledger…</p>;
+    return <p className="muted">Loading…</p>;
   }
   if (events.length === 0) {
-    return (
-      <p className="muted">
-        No audit events yet. Every analysis, approval and execution is recorded here with a digest chain for
-        tamper evidence.
-      </p>
-    );
+    return <p className="muted">No events yet. Every step lands here, chained.</p>;
   }
   return (
     <>
       <div className="row">
         <input
           className="input"
-          placeholder="Filter by action, actor, target or result…"
+          placeholder="Filter…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Filter audit events"
         />
         <button className="button" disabled={chainBusy} onClick={verifyChain}>
-          {chainBusy ? 'Verifying…' : 'Verify chain integrity'}
+          {chainBusy ? 'Verifying…' : 'Verify chain'}
         </button>
         <button
           className="button subtle"
@@ -170,12 +166,14 @@ export function AuditLedger() {
   return (
     <div className="view">
       <header className="view-header">
+        <span className="view-icon">
+          <Icon name="audit" size={22} />
+        </span>
         <div className="eyebrow">Audit</div>
-        <h1>Every step, sealed.</h1>
-        <p className="muted">
-          Each analysis, approval and execution is recorded with a digest that chains to the one before it, so
-          any edit to history breaks the chain and shows.
-        </p>
+        <h1>
+          Every step, <em>sealed.</em>
+        </h1>
+        <p className="muted">Each step chained to the last. Edits show.</p>
       </header>
       <section className="card">
         <LedgerBody />

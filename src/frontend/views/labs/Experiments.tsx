@@ -5,6 +5,7 @@ import { simulateSandboxTraffic, type TrafficScenario } from '../../sandbox/labs
 import { downloadJson } from '../../download';
 import { ErrorNote, PersonaPicker, errorOf, useLabs } from './useLabs';
 import { FlagDebtCard } from './FlagDebt';
+import { Icon } from '../../components/Icon';
 
 const VERDICT_CLASS: Record<string, string> = {
   VERIFIED_WINNER: 'status-consistent',
@@ -155,13 +156,13 @@ export function Experiments() {
       <header className="view-header">
         <div className="row labs-head">
           <div>
-            <h1>Decision Experiments</h1>
-            <p className="muted">
-              A/B tests under court rules: the contract is sealed before launch, a different person approves
-              the launch, the readout uses an always-valid sequential test (peeking is safe), and a winner
-              only counts when sample ratio and guardrails pass. The recorded decision becomes evidence the
-              drift engine checks.
-            </p>
+            <span className="view-icon">
+              <Icon name="experiments" size={22} />
+            </span>
+            <h1>
+              Experiments, <em>fairly judged.</em>
+            </h1>
+            <p className="muted">Sealed before launch. Safe to peek. Guardrails decide.</p>
           </div>
           <PersonaPicker sandbox={sandbox} persona={persona} onChange={setPersona} />
         </div>
@@ -206,18 +207,14 @@ export function Experiments() {
               <button className="button primary" disabled={busy} onClick={design}>
                 Seal contract and request launch
               </button>
-              <span className="muted">
-                The contract digest is fixed now; changing the metric later invalidates the readout.
-              </span>
+              <span className="muted">Sealed now. Changing the metric voids the readout.</span>
             </div>
           </div>
         )}
         {list === null ? (
-          <p className="muted">Loading experiments…</p>
+          <p className="muted">Loading…</p>
         ) : list.length === 0 ? (
-          <p className="muted">
-            No experiments yet. Design one, or ask the Experiments agent in Rovo to draft one.
-          </p>
+          <p className="muted">No experiments yet. Design one.</p>
         ) : (
           <div className="labs-scroll">
             <table>
@@ -304,8 +301,8 @@ export function Experiments() {
           </div>
           {e.linkedIssueKey && (
             <p className="muted">
-              Linked to <span className="mono">{e.linkedIssueKey}</span>: once decided, a later claim that
-              ships the losing variant is flagged as a verified contradiction there.
+              Linked to <span className="mono">{e.linkedIssueKey}</span>. Shipping the loser later gets
+              flagged.
             </p>
           )}
           {e.flag && (
@@ -374,7 +371,7 @@ export function Experiments() {
 
           {(e.state === 'RUNNING' || e.state === 'STOPPED') && sandbox && (
             <div className="labs-sim" aria-label="Simulate traffic">
-              <span className="muted">Simulate traffic (labeled “simulated” everywhere):</span>
+              <span className="muted">Simulate (labeled simulated):</span>
               <div className="row">
                 {SCENARIOS.map((s) => (
                   <button
@@ -395,7 +392,7 @@ export function Experiments() {
           )}
           {(e.state === 'RUNNING' || e.state === 'STOPPED') && !sandbox && ctrl && treat && (
             <div className="labs-sim" aria-label="Record observations">
-              <span className="muted">Record exposure and conversion counts (stored as manual entry):</span>
+              <span className="muted">Enter counts (stored as manual):</span>
               <div className="row">
                 {(
                   [
@@ -495,10 +492,9 @@ export function Experiments() {
               )}
               {r.lift && (
                 <p className="muted">
-                  Lift {pct(r.lift.relative, 1)} relative ({pct(r.lift.absolute)} absolute). Always-valid p ={' '}
-                  <strong>{fmtP(r.alwaysValidP)}</strong>. A naive dashboard peeking now would show p ={' '}
-                  {fmtP(r.naiveFixedHorizonP)}. Early in a test the naive number crosses 0.05 by chance far
-                  more often — that is why peeking produces false winners.
+                  Lift {pct(r.lift.relative, 1)} ({pct(r.lift.absolute)} abs) · safe p ={' '}
+                  <strong>{fmtP(r.alwaysValidP)}</strong> · naive p = {fmtP(r.naiveFixedHorizonP)} (peeking
+                  fools it)
                 </p>
               )}
             </div>

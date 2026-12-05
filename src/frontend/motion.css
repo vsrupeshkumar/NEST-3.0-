@@ -1,0 +1,341 @@
+/*
+ * Icons and motion: an additive layer loaded after styles.css and glass.css.
+ *
+ * - One line-icon set (components/Icon.tsx): tabs, buttons, pills, stats,
+ *   metrics, the loop and the drift cards. Each kind of drift gets its own
+ *   Atlassian accent colour, so the cards read apart at a glance.
+ * - Motion that follows the content: blocks rise in as they scroll into
+ *   view, cards tilt toward the pointer, the loop's "now" step travels, the
+ *   headline word rotates, icons draw themselves on hover.
+ * Everything is still under prefers-reduced-motion. Colours are ADS
+ * accent values (checked by tests/unit/ads-tokens.test.ts).
+ */
+
+:root {
+  /* ADS accent pairs: color.text.accent.<c> on color.background.accent.<c>.subtlest */
+  --kind-red: #ae2e24;
+  --kind-red-bg: #ffeceb;
+  --kind-orange: #9e4c00;
+  --kind-orange-bg: #fff5db;
+  --kind-purple: #803fa5;
+  --kind-purple-bg: #f8eefe;
+  --kind-magenta: #943d73;
+  --kind-magenta-bg: #ffecf8;
+  --kind-yellow: #7f5f01;
+  --kind-yellow-bg: #fef7c8;
+  --kind-blue: #1558bc;
+  --kind-blue-bg: #e9f2fe;
+  --kind-teal: #206a83;
+  --kind-teal-bg: #e7f9ff;
+  --kind-green: #216e4e;
+  --kind-green-bg: #dcfff1;
+}
+
+/* ---------------------------------------------------------------- icons */
+
+.icon {
+  flex: none;
+  display: inline-block;
+  vertical-align: -0.2em;
+}
+.button .icon,
+.text-link .icon {
+  margin-right: 2px;
+}
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab-icon {
+  opacity: 0.7;
+  transition:
+    opacity 0.2s,
+    transform 0.25s var(--ease);
+}
+.tab:hover .tab-icon,
+.tab.active .tab-icon {
+  opacity: 1;
+}
+.tab:hover .tab-icon {
+  transform: translateY(-1px) scale(1.08);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Drift cards: an icon badge in the colour of its kind. */
+.detector-head {
+  align-items: center;
+  justify-content: flex-start;
+}
+.detector-head .eyebrow {
+  margin-left: auto;
+  text-align: right;
+}
+.detector-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--kind-blue);
+  background: var(--kind-blue-bg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+  transition: transform 0.35s var(--ease);
+}
+.detector-icon.kind-contradiction {
+  color: var(--kind-red);
+  background: var(--kind-red-bg);
+}
+.detector-icon.kind-release {
+  color: var(--kind-orange);
+  background: var(--kind-orange-bg);
+}
+.detector-icon.kind-ownership {
+  color: var(--kind-purple);
+  background: var(--kind-purple-bg);
+}
+.detector-icon.kind-incompatible {
+  color: var(--kind-magenta);
+  background: var(--kind-magenta-bg);
+}
+.detector-icon.kind-supersession {
+  color: var(--kind-yellow);
+  background: var(--kind-yellow-bg);
+}
+.detector-icon.kind-cross-source {
+  color: var(--kind-blue);
+  background: var(--kind-blue-bg);
+}
+.detector-icon.kind-cross-issue {
+  color: var(--kind-teal);
+  background: var(--kind-teal-bg);
+}
+.detector-icon.kind-quiet {
+  color: var(--kind-green);
+  background: var(--kind-green-bg);
+}
+.detector:hover .detector-icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+.detector-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.detector-run .icon {
+  transition: transform 0.25s var(--ease);
+}
+.detector:hover .detector-run .icon {
+  transform: translateX(4px);
+}
+
+/* Stats and metrics. */
+.stat-icon,
+.metric-icon {
+  display: block;
+  color: var(--ds-text-brand);
+  margin-bottom: 8px;
+}
+.stat:last-child .stat-icon,
+.metric:first-child .metric-icon {
+  color: var(--on-deep-accent);
+}
+
+/* ----------------------------------------------------------------- loop */
+
+.loop-icon {
+  display: block;
+  color: var(--ds-text-brand);
+  margin-bottom: 10px;
+}
+.loop li.human .loop-icon {
+  color: var(--on-deep-accent);
+}
+.loop li {
+  transition:
+    transform 0.45s var(--ease),
+    box-shadow 0.45s var(--ease),
+    border-color 0.45s var(--ease);
+}
+/* The step the loop is on right now. */
+.loop li.now {
+  transform: translateY(-6px);
+  border-color: rgba(24, 104, 219, 0.55);
+  box-shadow:
+    0 0 0 4px rgba(207, 225, 253, 0.6),
+    0 24px 40px -24px rgba(18, 50, 99, 0.45);
+}
+.loop li.human.now {
+  box-shadow:
+    0 0 0 4px rgba(102, 157, 241, 0.45),
+    0 24px 40px -20px rgba(18, 50, 99, 0.6);
+}
+.loop li.now .loop-icon {
+  animation: icon-pop 0.6s var(--ease);
+}
+
+/* -------------------------------------------------------------- motion */
+
+/* The rotating headline word. */
+.rotating-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+.rotating-word-in {
+  display: inline-block;
+  animation: word-in 0.7s var(--ease) both;
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes icon-pop {
+  40% {
+    transform: scale(1.25) rotate(-8deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Blocks of every view rise in as they scroll into view. */
+  .rise {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  .rise.risen {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s var(--ease) var(--rise-delay, 0ms),
+      transform 0.7s var(--ease) var(--rise-delay, 0ms);
+  }
+
+  /* Cards lean toward the pointer. Light cards also catch a glare; the
+     dark tiles keep their own background (a background-image here would
+     replace their dark gradient). */
+  .tilting {
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+    transition: transform 0.12s linear;
+  }
+  .detector.tilting,
+  .metric.tilting:not(:first-child):not(.has-field) {
+    background-image:
+      radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.55),
+        rgba(255, 255, 255, 0) 45%
+      ),
+      var(--glass-tint, none);
+  }
+
+  /* Icons draw themselves on hover. */
+  .tab:hover .tab-icon path,
+  .detector:hover .detector-icon path,
+  .button:hover .icon path {
+    stroke-dasharray: 1;
+    animation: draw 0.7s var(--ease) both;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------------------------------ view headers */
+
+/* Every view opens with its own icon badge, the same shape as its tab. */
+.view-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 12px 10px 0;
+  vertical-align: middle;
+  border-radius: 14px;
+  color: var(--kind-blue);
+  background-image: linear-gradient(140deg, #ffffff 0%, var(--kind-blue-bg) 100%);
+  border: 1px solid var(--glass-edge-blue, rgba(143, 184, 246, 0.45));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 24px -14px rgba(18, 50, 99, 0.45);
+}
+.view-icon .icon {
+  animation: icon-pop 0.7s var(--ease) 0.15s both;
+}
+
+/* Small live counters (Courtroom "Now"). */
+.mini-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.mini-stat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-edge-blue, rgba(143, 184, 246, 0.45));
+  background: rgba(255, 255, 255, 0.55);
+}
+.mini-stat .icon {
+  color: var(--ds-text-brand);
+}
+.mini-stat b {
+  font-family: var(--font-classic);
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.mini-stat span {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
+/* Integrations: one row per service, icon + pill. */
+.integration-list li {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.integration-icon {
+  color: var(--ds-text-brand);
+}
+.integration-name {
+  flex: 1;
+  min-width: 9.5em;
+  font-weight: 600;
+}
+
+/* Buttons that carry an icon line it up with the label. */
+.button:has(> .icon) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.alert .icon {
+  vertical-align: -0.25em;
+  margin-right: 2px;
+}

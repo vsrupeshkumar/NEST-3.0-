@@ -1,8 +1,7 @@
 /**
  * Home — the landing page of the standalone preview.
  *
- * Told like a product film: big light type on a teal-to-sky field, one 3D
- * object per scene. Nothing on this page is a screenshot: the framed "stage" is the live
+ * Told like a product film: big type, short lines, one 3D object per scene. Nothing on this page is a screenshot: the framed "stage" is the live
  * sandbox. Its counters read the in-memory stores, the quick-run box and
  * every detector card call the real engine, and the metrics are the measured
  * numbers from benchmarks/RESULTS.md.
@@ -12,6 +11,8 @@ import { runLiveBenchmark, type LiveBenchmark } from '../sandbox/liveBenchmark';
 import type { AnalysisView } from '../types';
 import { AnalysisResult } from './Overview';
 import { Art } from '../art';
+import { DRIFT_ICON, Icon, type IconName } from '../components/Icon';
+import { CountUp, RotatingWord, useTravel } from '../live/Motion';
 import { FieldAnnotations, LiveField, LiveTicker } from '../live/LiveField';
 import { heroAnnotations, heroTicker, type LiveStats } from '../live/field';
 import {
@@ -26,60 +27,71 @@ const REPO_URL = 'https://github.com/victrvondoom/ContextCourt--Atlassian-teams'
 const DETECTORS: Array<{ key: string; title: string; type: string; quote: string; body: string }> = [
   {
     key: 'PAY-142',
-    title: 'The policy says one thing, the ticket another',
+    title: 'Policy vs ticket',
     type: 'direct contradiction',
-    quote: '“…does not require additional approval.”',
-    body: 'A Jira comment contradicts the approval rule in the description. Both sides are cited.',
+    quote: '“…no extra approval.”',
+    body: 'A comment breaks the rule.',
   },
   {
     key: 'REL-88',
-    title: 'Release-ready, while something blocks it',
+    title: 'Ready, but blocked',
     type: 'release readiness',
-    quote: '“An open critical defect blocks the release.”',
-    body: 'The issue is declared ready for release while a blocker is on record.',
+    quote: '“A critical defect blocks it.”',
+    body: 'Marked ready. Blocker open.',
   },
   {
     key: 'OPS-12',
-    title: 'Two owners for one service',
+    title: 'Two owners',
     type: 'ownership',
-    quote: '“…owner of the payments service is @bob.”',
-    body: 'Ownership stated as @alice in one place and @bob in another.',
+    quote: '“Owner: @bob.”',
+    body: '@alice here, @bob there.',
   },
   {
     key: 'FIN-300',
-    title: 'One threshold, two numbers',
+    title: 'Two thresholds',
     type: 'incompatible requirements',
-    quote: '“…approval threshold … is $25k.”',
-    body: '$10,000 and $25k for the same rule. $10k and $10,000 would be correctly treated as equal.',
+    quote: '“Threshold: $25k.”',
+    body: '$10k vs $25k, one rule.',
   },
   {
     key: 'POL-24',
-    title: 'Work follows a superseded policy',
+    title: 'Outdated policy',
     type: 'decision supersession',
-    quote: '“Refunds follow the 2024 refund policy…”',
-    body: 'The current policy supersedes 2024; the work still relies on it.',
+    quote: '“Use the 2024 policy.”',
+    body: 'Cites a superseded rule.',
   },
   {
     key: 'DOC-7',
-    title: 'Decided in Confluence, undone in Jira',
+    title: 'Confluence vs Jira',
     type: 'cross-source',
-    quote: '“…refunds over $500 do not require finance approval.”',
-    body: 'The decision page linked to the issue says finance approves. A comment says otherwise. One side is cited from Confluence and one from Jira.',
+    quote: '“Over $500: no finance sign-off.”',
+    body: 'Page says yes. Comment says no.',
   },
   {
     key: 'EPIC-3',
-    title: 'The epic decided; the child drifted',
+    title: 'Epic vs child',
     type: 'cross-issue',
-    quote: '“This high-value transfer does not require approval.”',
-    body: 'The parent epic requires controller approval. The child issue’s comment contradicts it.',
+    quote: '“No approval needed.”',
+    body: 'The child undoes the epic.',
   },
   {
     key: 'PAY-150',
-    title: 'And when to stay quiet',
+    title: 'No conflict',
     type: 'no conflict',
-    quote: '“> $10,000 needs approval · < $1,000 does not”',
-    body: 'Disjoint amount ranges are not a contradiction. No false alarm is raised.',
+    quote: '“> $10k yes · < $1k no”',
+    body: 'Different ranges. No alarm.',
   },
+];
+
+/** The loop, evidence to proof; Approve is the human step. */
+const LOOP: Array<{ step: string; note: string; icon: IconName; human?: boolean }> = [
+  { step: 'Evidence', note: 'Jira + Confluence', icon: 'evidence' },
+  { step: 'Detect', note: 'claims that clash', icon: 'detect' },
+  { step: 'Verify', note: 'can only downgrade', icon: 'verify' },
+  { step: 'Propose', note: 'one exact fix', icon: 'propose' },
+  { step: 'Approve', note: 'a person, never an agent', icon: 'approve', human: true },
+  { step: 'Execute', note: 'once, as approved', icon: 'execute' },
+  { step: 'Prove', note: 'read back + ledger', icon: 'prove' },
 ];
 
 /** Quick-run chips: the headline cross-source case first. */
@@ -140,6 +152,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
   };
 
   const rootRef = useReveal();
+  const now = useTravel(LOOP.length);
   // Only measured values feed the live layer; anything not measured yet shows "…".
   const live: LiveStats = {
     fpr: bench?.overall.fpr,
@@ -156,33 +169,33 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
         <div>
           <span className="hero-chip reveal">
             <i aria-hidden="true" />
-            Evidence court for Jira and Confluence
+            Evidence court · Jira + Confluence
           </span>
           <h1 className="reveal d1">
-            Your team <em>decided.</em>
+            Your team{' '}
+            <em>
+              <RotatingWord words={['decided.', 'agreed.', 'signed off.', 'approved.']} />
+            </em>
             <br />
             We notice
             <br />
             when it drifts.
           </h1>
           <p className="hero-lede reveal d2">
-            ContextCourt weighs what your team decided against what the work now says. It cites both sides,
-            proposes one safe fix, acts only after a person approves, then proves the fix landed.
+            Spot the drift. Cite both sides. Fix it only when a person says yes.
           </p>
           <div className="hero-actions reveal d3">
             <button className="button primary cta" onClick={props.onOpenApp}>
-              Open the courtroom
+              <Icon name="courtroom" size={17} /> Open the courtroom
             </button>
             <button className="button ghost" onClick={props.onWatchFilm}>
-              <span aria-hidden="true">▶</span> Watch the film
+              <Icon name="play" size={15} /> Watch the film
             </button>
             <a className="text-link" href={REPO_URL} target="_blank" rel="noreferrer">
-              Code on GitHub
+              <Icon name="code" size={15} /> GitHub
             </a>
           </div>
-          <div className="hero-note reveal d3">
-            No Atlassian account needed. The real engine runs in this tab.
-          </div>
+          <div className="hero-note reveal d3">No account needed · runs in this tab</div>
         </div>
         <div className="hero-art reveal d2" aria-hidden="true">
           <Art name="coin" />
@@ -223,9 +236,8 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             Undone in a <em>comment.</em>
           </h2>
           <p className="reveal d1">
-            The refund policy says finance approves anything over $500. Three weeks later a Jira comment says
-            it doesn’t. Nobody lied. The context just drifted. ContextCourt reads the issue, its parent epic,
-            its linked issues and the Confluence pages they point to, as you, with your permissions.
+            Policy: finance approves refunds over $500. Three weeks later, a comment says no. Caught, with
+            your own permissions.
           </p>
         </div>
         <div className="scene-visual reveal d1">
@@ -237,7 +249,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             </div>
             <div className="tag-value">2</div>
             <div className="tag-foot" style={{ opacity: 1 }}>
-              sources · page 98765 + comment
+              sources · page + comment
             </div>
           </div>
         </div>
@@ -251,15 +263,15 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <i />
               <i />
             </span>
-            <span>contextcourt · sandbox session · in memory, nothing calls live Jira</span>
+            <span>sandbox · in memory · no live Jira</span>
           </div>
           <div className="stage-body">
             <div className="stat-strip" aria-label="Sandbox session counters">
-              <Stat value={counts.cases} label="open cases" />
-              <Stat value={counts.pending} label="awaiting review" />
-              <Stat value={counts.executed} label="executed" />
-              <Stat value={counts.verified} label="verified by read-back" />
-              <Stat value={f3(bench?.overall.precision)} label="bench precision (live)" />
+              <Stat value={counts.cases} label="cases" icon="cases" />
+              <Stat value={counts.pending} label="to review" icon="pending" />
+              <Stat value={counts.executed} label="executed" icon="executed" />
+              <Stat value={counts.verified} label="verified" icon="verified" />
+              <Stat value={f3(bench?.overall.precision)} label="precision" icon="precision" />
             </div>
 
             <form
@@ -271,7 +283,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             >
               <input
                 className="input"
-                placeholder="issue key, e.g. DOC-7"
+                placeholder="e.g. DOC-7"
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
                 aria-label="Jira issue key"
@@ -279,7 +291,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <button className="button primary grip" type="submit" disabled={busy}>
                 {busy ? 'Weighing…' : 'Weigh evidence'}
               </button>
-              <span className="muted">or try:</span>
+              <span className="muted">Try:</span>
               {QUICK_KEYS.map((d) => (
                 <button
                   key={d.key}
@@ -298,15 +310,15 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
 
             {counts.cases > 0 && (
               <p className="muted" style={{ marginTop: 12 }}>
-                A case was opened.{' '}
+                Case opened.{' '}
                 <button className="link-button" style={{ margin: 0 }} onClick={props.onOpenApp}>
-                  Draft a fix in the courtroom →
+                  Draft a fix →
                 </button>
                 {counts.pending > 0 && (
                   <>
                     {' · '}
                     <button className="link-button" style={{ margin: 0 }} onClick={props.onOpenReview}>
-                      {counts.pending} proposal(s) awaiting review →
+                      {counts.pending} to review →
                     </button>
                   </>
                 )}
@@ -314,19 +326,16 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             )}
 
             <div className="judge-box">
-              <span className="eyebrow">How to judge this in 90 seconds</span>
+              <span className="eyebrow">90-second tour</span>
               <ol>
                 <li>
-                  <b>Weigh DOC-7.</b> A decision in Confluence against a comment in Jira, a verified
-                  contradiction with each side cited from its own system.
+                  <b>Weigh DOC-7.</b> Confluence vs Jira: caught.
                 </li>
                 <li>
-                  <b>Weigh PAY-150.</b> Two rules on different amount ranges, so it correctly finds no
-                  conflict.
+                  <b>Weigh PAY-150.</b> No conflict: stays quiet.
                 </li>
                 <li>
-                  <b>Open the courtroom.</b> Draft a fix on the case, approve it in the Review queue, then
-                  watch the read-back verify it and the audit ledger chain it.
+                  <b>Open the courtroom.</b> Draft, approve, verify.
                 </li>
               </ol>
             </div>
@@ -341,10 +350,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             <br />
             <em>Both sides.</em>
           </h2>
-          <p className="reveal d1">
-            A verdict needs evidence on each side and conditions that actually overlap. “Over $10,000” and
-            “under $1,000” are not a conflict, so ContextCourt stays quiet. No evidence, no verdict.
-          </p>
+          <p className="reveal d1">“Over $10k” vs “under $1k”? Not a conflict. No evidence, no verdict.</p>
         </div>
         <div className="scene-visual reveal d1">
           <Art name="balanced" />
@@ -354,9 +360,9 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
       <section className="section" aria-labelledby="detectors-h">
         <div className="section-head">
           <h2 id="detectors-h" className="reveal">
-            Seven kinds of drift. <em>And when to stay quiet.</em>
+            Seven drifts. <em>One silence.</em>
           </h2>
-          <span className="eyebrow">click any card to run it</span>
+          <span className="eyebrow">click to run</span>
         </div>
         <div className="detector-grid">
           {DETECTORS.map((det, i) => (
@@ -367,13 +373,18 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               disabled={busy}
             >
               <span className="detector-head">
+                <span className={`detector-icon kind-${DRIFT_ICON[det.type] ?? 'quiet'}`}>
+                  <Icon name={DRIFT_ICON[det.type] ?? 'quiet'} size={20} />
+                </span>
                 <span className="detector-key">{det.key}</span>
                 <span className="eyebrow">{det.type}</span>
               </span>
               <h3>{det.title}</h3>
               <span className="quote">{det.quote}</span>
               <p>{det.body}</p>
-              <span className="detector-run">Run it on the real engine →</span>
+              <span className="detector-run">
+                Run <Icon name="arrow" size={14} />
+              </span>
             </button>
           ))}
         </div>
@@ -386,11 +397,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             <br />
             <em>People decide.</em>
           </h2>
-          <p className="reveal d1">
-            The fix is one target, one operation, bound by digest to exactly what was shown. A second person
-            approves it. The person who drafted it never can. Then it executes once, is read back to prove it
-            landed, and every step is chained in a tamper-evident ledger.
-          </p>
+          <p className="reveal d1">One exact fix. A second person approves. Runs once. Proven. Logged.</p>
         </div>
         <div className="scene-visual reveal d1">
           <Art name="lock" />
@@ -400,39 +407,21 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
       <section className="section" aria-labelledby="loop-h">
         <div className="section-head">
           <h2 id="loop-h" className="reveal">
-            One loop. <em>One human decision in it.</em>
+            One loop. <em>One human.</em>
           </h2>
-          <span className="eyebrow">evidence to proof</span>
+          <span className="eyebrow">evidence → proof</span>
         </div>
         <ol className="loop reveal">
-          <li>
-            <b>Evidence</b>
-            <span>Jira and Confluence, sanitized, permission-scoped</span>
-          </li>
-          <li>
-            <b>Detect</b>
-            <span>pairs of claims that cannot both hold</span>
-          </li>
-          <li>
-            <b>Verify</b>
-            <span>steps can only downgrade a verdict</span>
-          </li>
-          <li>
-            <b>Propose</b>
-            <span>one target, one operation, digest-bound</span>
-          </li>
-          <li className="human">
-            <b>Approve</b>
-            <span>a person, never an agent</span>
-          </li>
-          <li>
-            <b>Execute</b>
-            <span>exactly what was approved, once</span>
-          </li>
-          <li>
-            <b>Prove</b>
-            <span>read-back check, digest-chained ledger</span>
-          </li>
+          {LOOP.map((l, i) => (
+            <li
+              key={l.step}
+              className={`${l.human ? 'human' : ''}${i === now ? ' now' : ''}`.trim() || undefined}
+            >
+              <Icon name={l.icon} size={22} className="loop-icon" />
+              <b>{l.step}</b>
+              <span>{l.note}</span>
+            </li>
+          ))}
         </ol>
       </section>
 
@@ -441,11 +430,11 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
           <h2 id="metrics-h" className="reveal">
             Measured, <em>not claimed.</em>
           </h2>
-          <span className="eyebrow">reproduce with npm run bench</span>
+          <span className="eyebrow">npm run bench</span>
         </div>
         {benchError && (
           <div className="alert error" role="alert">
-            Benchmark failed to run in this browser: {benchError}{' '}
+            Benchmark failed: {benchError}{' '}
             <button className="link-button" onClick={loadBench}>
               Retry
             </button>
@@ -454,36 +443,28 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
         <div className="metric-grid" aria-busy={!bench}>
           <Metric
             live
+            icon="alarm"
             value={f3(bench?.overall.fpr)}
             label="false-alarm rate"
-            text={
-              bench
-                ? `${bench.overall.fp} false verified contradiction(s) across ${bench.overall.n} labeled scenarios.`
-                : 'Running the benchmark in your browser…'
-            }
+            text={bench ? `${bench.overall.fp} false alarms · ${bench.overall.n} cases` : 'Measuring…'}
           />
           <Metric
+            icon="precision"
             value={f3(bench?.overall.f1)}
             label="F1 · benchmark"
-            text={
-              bench
-                ? `Recall ${f3(bench.overall.recall)}. The misses are stale or restricted evidence, refused by design.`
-                : 'Running…'
-            }
+            text={bench ? `Recall ${f3(bench.overall.recall)}` : 'Measuring…'}
           />
           <Metric
+            icon="probe"
             value={f3(bench?.probe.f1)}
             label="F1 · unseen probe"
-            text={
-              bench
-                ? `${bench.probe.n} realistic pairs labeled before the first run. Precision ${f3(bench.probe.precision)}, ${bench.probe.fp} false alarm(s).`
-                : 'Running…'
-            }
+            text={bench ? `${bench.probe.n} unseen pairs · ${bench.probe.fp} false alarms` : 'Measuring…'}
           />
           <Metric
+            icon="gate"
             value="CI"
             label="regression gate"
-            text={`Any false verified contradiction fails the build.${bench ? ` Computed here in ${bench.ms} ms by the same engine.` : ''}`}
+            text={`One false alarm fails the build.${bench ? ` ${bench.ms} ms here.` : ''}`}
           />
         </div>
       </section>
@@ -491,23 +472,23 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
       <section className="closing">
         <Art name="seal" className="reveal" />
         <h2 className="reveal d1">
-          The decision was made once.
+          Decided once.
           <br />
-          <em>Keep it true.</em>
+          <em>Kept true.</em>
         </h2>
         <div className="hero-actions reveal d2">
           <button className="button primary cta" onClick={props.onOpenApp}>
-            Open the courtroom
+            <Icon name="courtroom" size={17} /> Open the courtroom
           </button>
           <button className="button ghost" onClick={props.onWatchFilm}>
-            <span aria-hidden="true">▶</span> Watch the film
+            <Icon name="play" size={15} /> Watch the film
           </button>
         </div>
       </section>
 
       <footer className="site-footer">
-        <span>ContextCourt · evidence-driven decision intelligence for Jira</span>
-        <span>MIT · built for Codegeist 2026</span>
+        <span>ContextCourt · decision intelligence for Jira</span>
+        <span>MIT · Codegeist 2026</span>
       </footer>
     </div>
   );
@@ -541,10 +522,13 @@ function useReveal() {
   return ref;
 }
 
-function Stat({ value, label }: { value: number | string; label: string }) {
+function Stat({ value, label, icon }: { value: number | string; label: string; icon: IconName }) {
   return (
     <div className="stat">
-      <div className="stat-value">{value}</div>
+      <Icon name={icon} size={18} className="stat-icon" />
+      <div className="stat-value">
+        <CountUp value={value} />
+      </div>
       <div className="stat-label">{label}</div>
     </div>
   );
@@ -555,11 +539,13 @@ function Metric({
   label,
   text,
   live,
+  icon,
 }: {
   value: string;
   label: string;
   text: string;
   live?: boolean;
+  icon: IconName;
 }) {
   return (
     <div className={`metric${live ? ' has-field' : ''}`}>
@@ -572,7 +558,10 @@ function Metric({
           params={{ level: 0.44, scale: 0.13 }}
         />
       )}
-      <div className="metric-value">{value}</div>
+      <Icon name={icon} size={20} className="metric-icon" />
+      <div className="metric-value">
+        <CountUp value={value} ms={1200} />
+      </div>
       <div className="metric-label">{label}</div>
       <p>{text}</p>
     </div>

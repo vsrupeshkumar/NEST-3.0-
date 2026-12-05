@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Masthead, type NavItem } from './components/Masthead';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
@@ -7,6 +7,7 @@ import { listSandboxProposals } from './sandbox/sandboxEngine';
 import { forgeBridgeAvailable, invoke, view } from './bridge';
 import { DotLoader, LiveField, LiveTicker } from './live/LiveField';
 import { railStatus, railTicker } from './live/field';
+import { useAutoRise, usePointerTilt } from './live/Motion';
 import { version } from '../../package.json';
 import type { HealthStatus } from './types';
 
@@ -126,16 +127,18 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
   const viewLabel =
     active === 'case-detail' ? 'Case' : ([HOME, ...APP_NAV].find((n) => n.id === active)?.label ?? active);
   const status = railStatus(mode);
+  const mainRef = useRef<HTMLElement>(null);
+  useAutoRise(mainRef, active);
+  usePointerTilt();
 
   return (
     <div className={`app-shell${sandbox ? ' sandbox-active' : ''}`}>
       {sandbox && (
         <div className="top-banner" role="status">
-          ContextCourt · sandbox · the real engine running in your browser, nothing calls live Jira · v
-          {version}
+          Sandbox · real engine, in your browser · no live Jira · v{version}
           {standalone && (
             <>
-              {' · '}saved in this browser{' · '}
+              {' · '}saved locally{' · '}
               <button
                 className="link-button banner-reset"
                 onClick={() => {
@@ -161,7 +164,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         sandbox={sandbox}
         onToggleSandbox={standalone ? undefined : () => setSandbox(!sandbox)}
       />
-      <main className="app-main" role="main" data-view={active}>
+      <main className="app-main" role="main" data-view={active} ref={mainRef}>
         {active !== 'home' && (
           // A field behind each view header; each view gets its own landscape.
           <LiveField

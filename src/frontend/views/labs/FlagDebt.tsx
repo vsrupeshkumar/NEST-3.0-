@@ -33,11 +33,10 @@ export function FlagDebtCard({ version }: { version: unknown }) {
     <section className="card" aria-label="Feature-flag debt">
       <h2>Feature-flag debt</h2>
       <p className="muted">
-        Flags that outlived their decision, abandoned splits, stale approvals, overruns and flag-key
-        collisions, across {debt.scanned} experiment(s). {debt.limits}
+        Stale or clashing flags · {debt.scanned} experiment(s) scanned. {debt.limits}
       </p>
       {debt.items.length === 0 ? (
-        <p className="muted">No flag debt: every flag matches its experiment's state.</p>
+        <p className="muted">No flag debt.</p>
       ) : (
         <div className="labs-scroll">
           <table>

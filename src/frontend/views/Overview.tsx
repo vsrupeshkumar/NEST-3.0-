@@ -4,6 +4,8 @@ import type { AnalysisView, HealthStatus } from '../types';
 import { StatusPill, SeverityPill } from '../components/Pills';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { MemoryPanels } from '../components/MemoryPanels';
+import { Icon } from '../components/Icon';
+import { CountUp } from '../live/Motion';
 import {
   runSandboxAnalysis,
   sandboxStoreCounts,
@@ -143,30 +145,34 @@ export function Overview(props: {
   return (
     <div className="view">
       <header className="view-header">
+        <span className="view-icon">
+          <Icon name="courtroom" size={22} />
+        </span>
         <div className="eyebrow">Courtroom</div>
-        <h1>Weigh the evidence on an issue.</h1>
-        <p className="muted">
-          Evidence-driven contradiction analysis. No evidence → no verified contradiction.
-        </p>
+        <h1>
+          Weigh <em>an issue.</em>
+        </h1>
+        <p className="muted">No evidence, no verdict.</p>
       </header>
 
       <section className="card" aria-labelledby="analyze-h">
-        <h2 id="analyze-h">Run analysis</h2>
+        <h2 id="analyze-h">Analyze</h2>
         <div className="row">
           <input
             className="input"
-            placeholder="Jira issue key, e.g. PAY-142"
+            placeholder="Issue key, e.g. PAY-142"
             value={inputKey}
             onChange={(e) => setInputKey(e.target.value)}
             aria-label="Jira issue key"
           />
           <button className="button primary" onClick={() => runAnalysis()} disabled={busy}>
-            {busy ? 'Analyzing…' : 'Analyze issue'}
+            <Icon name="evidence" size={16} />
+            {busy ? 'Analyzing…' : 'Analyze'}
           </button>
         </div>
         {sandbox && (
           <div className="demo-keys" role="group" aria-label="Sandbox demo issues">
-            <span className="muted">Try a demo issue:</span>
+            <span className="muted">Try:</span>
             {SANDBOX_DEMO_KEYS.map((d) => (
               <button
                 key={d.key}
@@ -178,7 +184,7 @@ export function Overview(props: {
                   void runAnalysis(d.key);
                 }}
               >
-                <span className="mono">{d.key}</span> {d.label}
+                <span className="mono">{d.key}</span> {d.label.replace(/\s*\(.*\)$/, '')}
               </button>
             ))}
           </div>
@@ -189,15 +195,13 @@ export function Overview(props: {
             <button className="button primary" onClick={() => props.onHandoff!(analysis.issue!.key)}>
               Hand this decision off →
             </button>
-            <span className="muted">
-              A reviewed, sealed summary for a teammate, an outside collaborator or an AI assistant.
-            </span>
+            <span className="muted">Sealed summary for a teammate, partner or AI.</span>
           </div>
         )}
       </section>
 
       <section className="card" aria-labelledby="health-h">
-        <h2 id="health-h">Integration health</h2>
+        <h2 id="health-h">Health</h2>
         {health ? (
           <ul className="health-list">
             <li>
@@ -219,19 +223,19 @@ export function Overview(props: {
             </li>
           </ul>
         ) : (
-          <p className="muted">Checking integrations…</p>
+          <p className="muted">Checking…</p>
         )}
       </section>
 
       <section className="card" aria-labelledby="stats-h">
-        <h2 id="stats-h">At a glance</h2>
+        <h2 id="stats-h">Now</h2>
         {stats ? (
-          <ul className="health-list">
-            <li>Stored cases: {stats.cases}</li>
-            <li>Proposals awaiting review: {stats.pending}</li>
-            <li>Executed proposals: {stats.executed}</li>
-            <li>Independently verified: {stats.verified}</li>
-          </ul>
+          <div className="mini-stats">
+            <MiniStat icon="cases" value={stats.cases} label="cases" />
+            <MiniStat icon="pending" value={stats.pending} label="to review" />
+            <MiniStat icon="executed" value={stats.executed} label="executed" />
+            <MiniStat icon="verified" value={stats.verified} label="verified" />
+          </div>
         ) : (
           <p className="muted">Counting…</p>
         )}
@@ -241,10 +245,7 @@ export function Overview(props: {
         <h2 id="cases-h">Open cases</h2>
         {recentCases === null && <p className="muted">Loading cases…</p>}
         {recentCases && recentCases.length === 0 && (
-          <p className="muted">
-            No cases yet — an empty state means no analysis has detected a contradiction. Run an analysis
-            above{sandbox ? ' (sandbox analyses create real in-memory cases)' : ''}.
-          </p>
+          <p className="muted">No cases yet. Analyze an issue above.</p>
         )}
         {recentCases && recentCases.length > 0 && (
           <table>
@@ -274,9 +275,8 @@ export function Overview(props: {
         )}
         {sandbox && (
           <p className="muted">
-            Sandbox engine this session: {sandboxStoreCounts().cases} case(s), {sandboxStoreCounts().findings}{' '}
-            finding(s), {sandboxStoreCounts().auditEvents} audit event(s) — all computed by the real engine,
-            stored in memory.
+            Sandbox · {sandboxStoreCounts().cases} cases · {sandboxStoreCounts().findings} findings ·{' '}
+            {sandboxStoreCounts().auditEvents} audit events · in memory
           </p>
         )}
       </section>
@@ -302,11 +302,11 @@ export function AnalysisResult({ result }: { result: AnalysisView }) {
           </span>
         )}
         {typeof result.evidenceCount === 'number' && (
-          <span className="muted">{result.evidenceCount} evidence record(s)</span>
+          <span className="muted">{result.evidenceCount} evidence</span>
         )}
       </div>
       {(result.findings ?? []).length === 0 ? (
-        <p className="muted">No contradiction candidates found in the accessible evidence.</p>
+        <p className="muted">No conflict found.</p>
       ) : (
         <ul className="finding-list">
           {(result.findings ?? []).map((f) => (
@@ -332,6 +332,22 @@ export function AnalysisResult({ result }: { result: AnalysisView }) {
   );
 }
 
+function MiniStat(props: {
+  icon: 'cases' | 'pending' | 'executed' | 'verified';
+  value: number;
+  label: string;
+}) {
+  return (
+    <div className="mini-stat">
+      <Icon name={props.icon} size={16} />
+      <b>
+        <CountUp value={props.value} />
+      </b>
+      <span>{props.label}</span>
+    </div>
+  );
+}
+
 /** A finding whose two sides come from different objects or systems. */
 function crossSource(f: AnalysisView['findings'] extends Array<infer F> | undefined ? F : never): boolean {
   const p = f.provenance ?? [];
@@ -345,8 +361,7 @@ function EvidenceSources({ sources }: { sources: NonNullable<AnalysisView['sourc
   if (!linkedIssues.length && !confluencePages.length && !skipped.length) {
     return (
       <p className="muted sources-note">
-        Weighed the issue itself. Link a parent issue, related issues or a Confluence decision page to weigh
-        where the team decided, too.
+        Weighed this issue only. Link a parent, a related issue or a Confluence page to weigh more.
       </p>
     );
   }

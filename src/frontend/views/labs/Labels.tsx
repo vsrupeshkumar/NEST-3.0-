@@ -88,18 +88,14 @@ export function LabelStatsCard() {
           {error}
         </div>
       )}
-      {!stats && !error && <p className="muted">Loading labels…</p>}
+      {!stats && !error && <p className="muted">Loading…</p>}
       {stats && stats.overall.n === 0 && (
-        <p className="muted">
-          No labels yet. Open a case and mark each finding correct or a false alarm; precision on your own
-          issues appears here.
-        </p>
+        <p className="muted">No labels yet. Mark findings right or wrong in a case.</p>
       )}
       {stats && stats.overall.n > 0 && (
         <>
           <p className="muted">
-            {stats.labels} label(s) from {stats.labelers} person(s). Precision with a 95% Wilson interval: few
-            labels give a wide range.
+            {stats.labels} label(s) · {stats.labelers} person(s) · 95% Wilson range
           </p>
           <div className="labs-scroll">
             <table>

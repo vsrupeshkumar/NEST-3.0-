@@ -37,11 +37,12 @@ import { draftPassportApi, handoffCandidates, sealPassportApi } from '../passpor
 import { useSandbox } from '../sandbox/SandboxContext';
 import { runSandboxAnalysis, SANDBOX_DEMO_KEYS } from '../sandbox/sandboxEngine';
 import { StatusPill } from '../components/Pills';
+import { Icon } from '../components/Icon';
 
 const AUDIENCES: Array<{ id: PassportAudience; label: string; hint: string }> = [
-  { id: 'teammate', label: 'A teammate', hint: 'Keeps source links and account ids.' },
-  { id: 'external', label: 'Someone outside the team', hint: 'No source links; people become pseudonyms.' },
-  { id: 'ai', label: 'An AI assistant', hint: 'Adds a prompt that fences quotes as data.' },
+  { id: 'teammate', label: 'A teammate', hint: 'Links and ids kept.' },
+  { id: 'external', label: 'Someone outside the team', hint: 'No links. Names hidden.' },
+  { id: 'ai', label: 'An AI assistant', hint: 'Quotes fenced as data.' },
 ];
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : 'something went wrong');
@@ -51,15 +52,14 @@ export function Handoff({ issueKey: initialKey }: { issueKey: string | null }) {
   return (
     <div className="view handoff-view">
       <header className="view-header">
-        <div className="eyebrow">Handoff · Context Relay</div>
+        <span className="view-icon">
+          <Icon name="handoff" size={22} />
+        </span>
+        <div className="eyebrow">Handoff</div>
         <h1>
-          Hand over the decision, <em>not the thread.</em>
+          Pass the decision, <em>not the thread.</em>
         </h1>
-        <p className="muted">
-          A Context Passport carries what was decided, why, the cited evidence, what changed, where it stands
-          and what to do next. A person reviews it before it is sealed. Anything the sender cannot read, or
-          chooses to leave out, stays out.
-        </p>
+        <p className="muted">What, why, proof, next step. You review it, then seal it.</p>
         <div className="segmented" role="tablist" aria-label="Handoff mode">
           <button
             role="tab"
@@ -211,13 +211,10 @@ function Sender({ initialKey }: { initialKey: string | null }) {
 
       <section className="card" aria-labelledby="pick-h">
         <h2 id="pick-h">1 · Which decision?</h2>
-        {candidates === null && <p className="muted">Looking for analyzed issues…</p>}
+        {candidates === null && <p className="muted">Looking…</p>}
         {candidates && candidates.length === 0 && (
           <div className="empty-state">
-            <p>
-              A passport is built from an analysis, so nothing is guessed. No issue has been analyzed here
-              yet.
-            </p>
+            <p>No issue has been analyzed here yet.</p>
             {sandbox ? (
               <div className="row">
                 {SANDBOX_DEMO_KEYS.filter((d) => ['DOC-7', 'PAY-142', 'PAY-150'].includes(d.key)).map((d) => (
@@ -232,7 +229,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
                 ))}
               </div>
             ) : (
-              <p className="muted">Open the Courtroom, analyze an issue, then come back.</p>
+              <p className="muted">Analyze one in the Courtroom first.</p>
             )}
           </div>
         )}
@@ -271,7 +268,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
             </button>
           </form>
         )}
-        {busy === 'draft' && <p className="muted">Building the draft and checking what you can read…</p>}
+        {busy === 'draft' && <p className="muted">Building draft…</p>}
       </section>
 
       {draft && !passport && (
@@ -281,9 +278,8 @@ function Sender({ initialKey }: { initialKey: string | null }) {
               2 · Review what will be shared
             </h2>
             <p className="muted">
-              {draft.reviewable.length} record(s) carry text. Untick anything that should not leave.
-              {draft.body.withheld.length > 0 &&
-                ` ${draft.body.withheld.length} record(s) are already withheld and travel as ids only.`}
+              {draft.reviewable.length} to share. Untick what stays.
+              {draft.body.withheld.length > 0 && ` ${draft.body.withheld.length} withheld (ids only).`}
             </p>
             <ul className="passport-review-list">
               {draft.reviewable.map((r) => (
@@ -304,13 +300,10 @@ function Sender({ initialKey }: { initialKey: string | null }) {
                       <span className={`role-tag role-${r.role}`}>{r.role}</span>{' '}
                       <span className="muted">{r.source}</span>
                       {r.piiRedactions > 0 && (
-                        <span className="pill subtle-pill">
-                          {' '}
-                          {r.piiRedactions} personal value(s) redacted
-                        </span>
+                        <span className="pill subtle-pill"> {r.piiRedactions} redacted</span>
                       )}
                       {r.injectionFlagged && (
-                        <span className="pill warn-pill"> instruction-like text, carried as data</span>
+                        <span className="pill warn-pill"> instruction-like · data only</span>
                       )}
                       <q className="quote">{r.quote}</q>
                     </span>
@@ -352,7 +345,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
             <NoteField value={note} onChange={setNote} />
 
             <label className="field">
-              <span>Review by (optional, advisory: nothing enforces it)</span>
+              <span>Review by (optional, not enforced)</span>
               <input
                 className="input"
                 type="date"
@@ -363,7 +356,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
 
             {preview && (
               <p className="next-preview">
-                <strong>The recipient will be told:</strong> {preview.who}: {preview.action}
+                <strong>They'll see:</strong> {preview.who}: {preview.action}
               </p>
             )}
 
@@ -375,11 +368,11 @@ function Sender({ initialKey }: { initialKey: string | null }) {
               <button className="button primary" disabled={!confirmed || !!busy} onClick={() => void seal()}>
                 {busy === 'seal' ? 'Sealing…' : 'Seal passport'}
               </button>
-              {!confirmed && <span className="muted">Tick the review box to seal.</span>}
+              {!confirmed && <span className="muted">Tick the box to seal.</span>}
             </div>
           </section>
           <section className="card" aria-labelledby="draft-h">
-            <h2 id="draft-h">What the draft says</h2>
+            <h2 id="draft-h">Draft</h2>
             <PassportSections p={{ ...draft.body, nextAction: preview ?? draft.body.currentState }} draft />
           </section>
         </>
@@ -389,7 +382,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
         <>
           <section className="card" aria-labelledby="sealed-h">
             <h2 id="sealed-h" ref={sealedRef} tabIndex={-1}>
-              3 · Sealed. Send it your way.
+              3 · Sealed. Send it.
             </h2>
             <SealBadge passport={passport} />
             <ExportBar passport={passport} />
@@ -457,13 +450,13 @@ function NoteField({ value, onChange }: { value: string; onChange: (v: string) =
 
   return (
     <label className="field">
-      <span>Note to the recipient (optional; personal data is redacted)</span>
+      <span>Note to the recipient (optional, redacted)</span>
       <textarea
         className="input"
         rows={3}
         maxLength={1000}
         value={value}
-        placeholder="What should they know that the evidence does not say?"
+        placeholder="Anything the evidence misses?"
         onChange={(e) => onChange(e.target.value)}
       />
       {Ctor && (
@@ -472,7 +465,7 @@ function NoteField({ value, onChange }: { value: string; onChange: (v: string) =
             {listening ? '■ Stop dictation' : '🎙 Dictate'}
           </button>
           <span className="muted small-print">
-            Your browser may send the audio to its own speech service. You can edit the text before sealing.
+            Your browser may send audio to its speech service. Editable.
           </span>
         </span>
       )}
@@ -566,14 +559,12 @@ function ExportBar({ passport }: { passport: Passport }) {
           {encBusy ? 'Encrypting…' : 'Encrypt and download'}
         </button>
         <span className="muted small-print">
-          AES-256-GCM in your browser. Send the passphrase by a different channel. Lose it and the file cannot
-          be opened.
+          AES-256-GCM, in browser. Send the passphrase separately. Lost = unreadable.
         </span>
         {encError && <span className="alert error">{encError}</span>}
       </form>
       <p className="muted small-print">
-        About {passportTokens(passport).toLocaleString()} tokens. Nothing was sent anywhere: the file exists
-        only once you download or copy it.
+        ~{passportTokens(passport).toLocaleString()} tokens · nothing sent until you download or copy.
       </p>
     </>
   );
@@ -651,9 +642,7 @@ function Receiver() {
     <>
       <section className="card" aria-labelledby="open-h">
         <h2 id="open-h">Open a passport</h2>
-        <p className="muted">
-          It is read here, in your browser. You do not need access to the sender's Jira or Confluence.
-        </p>
+        <p className="muted">Read in your browser. No Jira access needed.</p>
         <label className="field">
           <span>Choose a passport file (.json or .ccpass.json)</span>
           <input
@@ -741,15 +730,15 @@ function SealBadge({ passport }: { passport: Passport }) {
   if (!check) return <p className="muted">Checking the seal…</p>;
   return check.intact ? (
     <div className="alert ok seal-badge" role="status">
-      Seal intact: nothing was changed after {passport.provenance.reviewedBy} reviewed it on{' '}
-      {passport.provenance.reviewedAt.slice(0, 10)}.{' '}
-      <span className="mono">SHA-256 {passport.seal.digest.slice(0, 16)}…</span> Confirm this with the sender
-      over a separate channel: the seal shows edits, not who made it.
+      <Icon name="verified" size={16} /> Seal intact: unchanged since {passport.provenance.reviewedBy}{' '}
+      reviewed it on {passport.provenance.reviewedAt.slice(0, 10)}.{' '}
+      <span className="mono">SHA-256 {passport.seal.digest.slice(0, 16)}…</span> Confirm with the sender
+      separately: the seal shows edits, not who sent it.
     </div>
   ) : (
     <div className="alert error seal-badge" role="alert">
-      Seal broken: this passport was changed after it was sealed
-      {check.quotesIntact ? '' : ' (a quote was edited)'}. Do not rely on it; ask the sender for a fresh copy.
+      <Icon name="alarm" size={16} /> Seal broken: changed after sealing
+      {check.quotesIntact ? '' : ' (a quote was edited)'}. Don't rely on it. Ask for a fresh copy.
     </div>
   );
 }
@@ -842,7 +831,7 @@ function PassportSections({ p, draft = false }: { p: Readable; draft?: boolean }
           <p>{p.currentState.plain}</p>
           {p.currentState.contextChangedAfterAnalysis && (
             <p className="alert error">
-              Context changed after the analysis ({p.currentState.contextChangedAfterAnalysis.event},{' '}
+              Changed since analysis ({p.currentState.contextChangedAfterAnalysis.event},{' '}
               {p.currentState.contextChangedAfterAnalysis.at.slice(0, 10)}). The verdict may be out of date.
             </p>
           )}
@@ -860,7 +849,7 @@ function PassportSections({ p, draft = false }: { p: Readable; draft?: boolean }
               <strong>{next.who}:</strong> {next.action} <span className="muted">{next.why}</span>
             </p>
           ) : (
-            <p className="muted">Shown once you pick an audience.</p>
+            <p className="muted">Pick an audience.</p>
           )}
         </li>
       </ol>

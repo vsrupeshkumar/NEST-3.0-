@@ -9,6 +9,8 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { InlineConfirm } from '../components/InlineConfirm';
+import { CountUp } from '../live/Motion';
+import { Icon } from '../components/Icon';
 import type { Run, RunEvent, StepState } from '../../os/engine';
 import type { ViewComponent, ViewSpec } from '../../os/views';
 import type { LoopMetrics } from '../../os/telemetry';
@@ -300,8 +302,8 @@ function RepairPlanCard({ data, stepId }: { data: RunPayload; stepId: string }) 
       ) : (
         <>
           <p className="muted">
-            Correct {o.fixCount ?? o.fix.length} statement(s), total cost {o.cost}
-            {o.optimal ? ' (proven minimal)' : ''}. Statement text is untrusted source content, shown as data.
+            Fix {o.fixCount ?? o.fix.length} · cost {o.cost}
+            {o.optimal ? ' (proven minimal)' : ''} · quotes shown as data
           </p>
           <ul className="finding-list">
             {o.fix.map((f) => (
@@ -348,11 +350,10 @@ function ConflictsCard({
   if (!o) return null;
   return (
     <section className="card" aria-label="Graph context">
-      <h2>What the knowledge graph holds</h2>
+      <h2>Graph</h2>
       <p className="muted">
-        {o.factCount ?? 0} fact(s), {o.conflictCount ?? 0} open conflict(s)
-        {o.withheld ? `, ${o.withheld} withheld because you cannot read their source` : ''}. Contradictions
-        stay open until a person corrects one or a later statement explicitly supersedes it.
+        {o.factCount ?? 0} facts · {o.conflictCount ?? 0} open conflicts
+        {o.withheld ? ` · ${o.withheld} withheld (no access)` : ''}
       </p>
       {o.facts?.length ? (
         <FactList facts={o.facts} act={act} busy={busy} />
@@ -439,15 +440,21 @@ function HealthCard({ data }: { data: RunPayload }) {
       ) : (
         <div className="stat-strip">
           <div className="stat">
-            <span className="stat-value">{h?.openConflicts ?? '—'}</span>
+            <span className="stat-value">
+              <CountUp value={h?.openConflicts ?? '—'} />
+            </span>
             <span className="stat-label">open conflicts</span>
           </div>
           <div className="stat">
-            <span className="stat-value">{h?.flagDebt ?? '—'}</span>
+            <span className="stat-value">
+              <CountUp value={h?.flagDebt ?? '—'} />
+            </span>
             <span className="stat-label">flag debt ({h?.flagDebtHigh ?? 0} high)</span>
           </div>
           <div className="stat">
-            <span className="stat-value">{a ? (a.valid ? 'valid' : 'BROKEN') : '—'}</span>
+            <span className="stat-value">
+              <CountUp value={a ? (a.valid ? 'valid' : 'BROKEN') : '—'} />
+            </span>
             <span className="stat-label">audit chain, {a?.eventCount ?? 0} events</span>
           </div>
         </div>
@@ -495,8 +502,7 @@ function Timeline({
         <Notice res={res} />
       ) : !res.facts?.length ? (
         <p className="muted">
-          No facts about this subject{res.withheld ? ` you can read (${res.withheld} withheld)` : ''}.
-          Investigate an issue first so the graph has something to hold.
+          No facts yet{res.withheld ? ` (${res.withheld} withheld)` : ''}. Investigate an issue first.
         </p>
       ) : (
         <>
@@ -571,9 +577,8 @@ function Component({
           <p className="muted">
             {data.eventsTruncated
               ? `Showing the latest ${data.events.length} of ${data.eventsTotal} events`
-              : `${data.events.length} event(s)`}
-            , digest-chained. Spans follow the OpenTelemetry GenAI agent conventions (still marked Development
-            upstream).
+              : `${data.events.length} events`}
+            {' · chained · OpenTelemetry GenAI spans'}
           </p>
           <div className="row">
             <button
@@ -664,18 +669,20 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
         ) : m.status !== 'OK' ? (
           <Notice res={m} />
         ) : !mx || mx.runs === 0 ? (
-          <p className="muted">
-            No runs yet. Every number here is computed from stored runs, so it starts empty.
-          </p>
+          <p className="muted">No runs yet. Numbers come from real runs.</p>
         ) : (
           <>
             <div className="stat-strip">
               <div className="stat">
-                <span className="stat-value">{mx.runs}</span>
+                <span className="stat-value">
+                  <CountUp value={mx.runs} />
+                </span>
                 <span className="stat-label">runs</span>
               </div>
               <div className="stat">
-                <span className="stat-value">{pct(mx.slo.achieved)}</span>
+                <span className="stat-value">
+                  <CountUp value={pct(mx.slo.achieved)} />
+                </span>
                 <span className="stat-label">success vs {pct(mx.slo.objective)} objective</span>
               </div>
               <div className="stat">
@@ -711,9 +718,7 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
         ) : (
           <>
             <p className="muted">
-              {g.admin
-                ? 'You administer this site: the controls below are yours.'
-                : 'You can see these controls; changing them needs an administrator, and the server will refuse otherwise.'}
+              {g.admin ? 'You are an admin here.' : 'View only. Changes need an admin.'}
             </p>
             <div className="row labs-actions">
               <span
@@ -752,7 +757,7 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
                 ))}
               </ul>
             ) : (
-              <p className="muted">No capability records: every capability is on by default.</p>
+              <p className="muted">All on by default.</p>
             )}
             <div className="row labs-actions">
               <input
@@ -801,8 +806,7 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
             {decision && <p className="muted">Evaluation: {decision}</p>}
             <h3>Forget a source</h3>
             <p className="muted">
-              Removes every fact from one Jira issue, comment or Confluence page and leaves a tombstone (who,
-              when, why, digest of what was removed).
+              Drops every fact from one source. Leaves a tombstone: who, when, why, digest.
             </p>
             <div className="row labs-actions">
               <input
@@ -845,7 +849,7 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
                 ))}
               </ul>
             )}
-            <h3>Storage and retention</h3>
+            <h3>Storage</h3>
             <StoragePanel call={call} act={act} busy={busy} version={version} />
             <h3>Agents</h3>
             <p className="muted">
@@ -891,8 +895,7 @@ function StoragePanel({
           .filter((r) => r.keys > 0)
           .map((r) => `${r.prefix} ${r.keys}`)
           .join(' · ') || 'nothing yet'}
-        . Finished runs can be removed after a retention window; running and waiting runs and the audit ledger
-        are kept.
+        {'. Old finished runs can be purged; live runs and the ledger stay.'}
       </p>
       <div className="row labs-actions">
         <input
@@ -991,14 +994,13 @@ export function Operate() {
       <header className="view-header">
         <div className="row labs-head">
           <div>
+            <span className="view-icon">
+              <Icon name="operate" size={22} />
+            </span>
             <h1>Operate</h1>
             <p className="muted">
-              Say what you want done. The loop plans it from a versioned template, checks every step against
-              policy, runs it with the narrowest agent that can, asks a second person before anything is
-              written, verifies the result, and keeps a digest-chained record of all of it.
-              {sandbox
-                ? ' Sandbox: the production loop runs in this browser over a small fictional organization.'
-                : ''}
+              Say it. We plan, check, run, ask a second person, then verify.
+              {sandbox ? ' Sandbox org, in this tab.' : ''}
             </p>
           </div>
           <PersonaPicker sandbox={sandbox} persona={persona} onChange={setPersona} />
@@ -1051,8 +1053,7 @@ export function Operate() {
         </div>
         {sandbox && (
           <p className="muted">
-            Separation of duties is real here: whoever starts a run cannot approve its write step. Switch
-            persona to the Reviewer to approve; the Lead acts as administrator for governance controls.
+            You can't approve your own run. Switch to Reviewer to approve; Lead is admin.
           </p>
         )}
       </section>

@@ -10,6 +10,8 @@ import type { RepairPlan } from '../../../core/repair';
 import type { KmCurve, SurvivalReport } from '../../../core/survival';
 import { downloadJson } from '../../download';
 import { ErrorNote, errorOf, useLabs } from './useLabs';
+import { CountUp } from '../../live/Motion';
+import { Icon } from '../../components/Icon';
 
 type CertSummary = {
   findingId: string;
@@ -146,16 +148,17 @@ export function Proofs() {
   return (
     <div className="view">
       <header className="view-header">
-        <h1>Proofs</h1>
-        <p className="muted">
-          Every verified contradiction carries a certificate you can check without trusting ContextCourt.
-          Below it: the fewest statements to correct so the whole record is consistent, and how long decisions
-          last before something contradicts them.
-        </p>
+        <span className="view-icon">
+          <Icon name="proofs" size={22} />
+        </span>
+        <h1>
+          Don't trust us. <em>Check.</em>
+        </h1>
+        <p className="muted">Certificates, cheapest fix, decision lifespan.</p>
       </header>
       {sandbox && (
         <div className="alert labs-purpose" role="note">
-          Sandbox: a fictional org's dated history, analyzed by the real engine in your browser.
+          Sandbox: fictional org, real engine, your browser.
         </div>
       )}
       <ErrorNote error={error} />
@@ -163,31 +166,32 @@ export function Proofs() {
 
       {r && (
         <section className="card">
-          <h2>Minimal consistency repair</h2>
+          <h2>Cheapest fix</h2>
           <p className="muted">
-            Each verified contradiction is an edge between two statements. Correcting a set of statements that
-            touches every edge makes the record consistent; this is the cheapest such set (a minimum-weight
-            vertex cover). Cost per statement: comment 1, issue description 2, Confluence page 3, recorded
-            experiment decision 5.
+            Fewest edits that clear every conflict. Cost: comment 1 · issue 2 · page 3 · experiment 5.
           </p>
           <div className="stat-strip">
             <div className="stat">
-              <span className="stat-value">{r.fix.length}</span>
-              <span className="stat-label">statements to correct</span>
+              <span className="stat-value">
+                <CountUp value={r.fix.length} />
+              </span>
+              <span className="stat-label">to correct</span>
             </div>
             <div className="stat">
-              <span className="stat-value">{r.verifiedFindings}</span>
-              <span className="stat-label">verified contradictions resolved</span>
+              <span className="stat-value">
+                <CountUp value={r.verifiedFindings} />
+              </span>
+              <span className="stat-label">conflicts cleared</span>
             </div>
             <div className="stat">
               <span className="stat-value">
                 {r.cost} vs {r.naiveCost}
               </span>
-              <span className="stat-label">cost vs one fix per contradiction</span>
+              <span className="stat-label">vs one fix each</span>
             </div>
             <div className="stat">
               <span className="stat-value">{r.optimal ? 'proven' : `≥ ${r.lowerBound}`}</span>
-              <span className="stat-label">{r.optimal ? 'optimal' : 'lower bound (search budget hit)'}</span>
+              <span className="stat-label">{r.optimal ? 'optimal' : 'lower bound'}</span>
             </div>
           </div>
           {r.fix.length === 0 ? (
@@ -229,11 +233,15 @@ export function Proofs() {
           <p className="muted">{s.purpose}</p>
           <div className="stat-strip">
             <div className="stat">
-              <span className="stat-value">{s.overall.n}</span>
+              <span className="stat-value">
+                <CountUp value={s.overall.n} />
+              </span>
               <span className="stat-label">decisions followed</span>
             </div>
             <div className="stat">
-              <span className="stat-value">{s.overall.events}</span>
+              <span className="stat-value">
+                <CountUp value={s.overall.events} />
+              </span>
               <span className="stat-label">contradicted so far</span>
             </div>
             <div className="stat">
@@ -244,7 +252,7 @@ export function Proofs() {
             </div>
             <div className="stat">
               <span className="stat-value">p = {fmt(s.logRank.p, 3)}</span>
-              <span className="stat-label">log-rank, documented vs comment-only</span>
+              <span className="stat-label">documented vs comment</span>
             </div>
           </div>
           {s.overall.n > 0 && (
@@ -263,8 +271,7 @@ export function Proofs() {
             </>
           )}
           <p className="muted">
-            {s.driftStatements > 0 &&
-              `${s.driftStatements} statement(s) contradicted an earlier decision when written; they are the drift, not decisions, and are not followed. `}
+            {s.driftStatements > 0 && `${s.driftStatements} drift statement(s) not tracked. `}
             {s.caveat}
           </p>
           {s.bySubject.length > 0 && (
@@ -298,15 +305,9 @@ export function Proofs() {
 
       {data && (
         <section className="card">
-          <h2>Verdict certificates</h2>
-          <p className="muted">
-            “Verify” fetches the certificate and re-derives the verdict in this browser: it checks the seal
-            and each quote's digest, re-reads both quotes, and re-applies the incompatibility rule, without
-            the detector. Export one and anyone can check it offline.
-          </p>
-          {data.certificates.length === 0 && (
-            <p className="muted">No verified contradictions certified yet.</p>
-          )}
+          <h2>Certificates</h2>
+          <p className="muted">Verify re-checks seal, quotes and rule here. Export to check offline.</p>
+          {data.certificates.length === 0 && <p className="muted">None yet.</p>}
           <ul className="proofs-certs">
             {data.certificates.map((c) => {
               const v = checks[c.findingId];

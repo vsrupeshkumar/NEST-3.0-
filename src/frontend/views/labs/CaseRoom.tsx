@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AGENT_ROLES, type Room } from '../../../core/room';
 import { ErrorNote, PersonaPicker, errorOf, useLabs } from './useLabs';
+import { Icon } from '../../components/Icon';
 
 const KIND_CLASS: Record<string, string> = {
   say: '',
@@ -55,12 +56,13 @@ export function CaseRoom() {
       <header className="view-header">
         <div className="row labs-head">
           <div>
-            <h1>Case Room</h1>
-            <p className="muted">
-              People and three read-only agents work a case together. Every agent claim must cite something
-              the room can read, or it is posted as a gap. Agents may file motions; only a person who did not
-              sponsor a motion can grant it. The log is digest-chained.
-            </p>
+            <span className="view-icon">
+              <Icon name="room" size={22} />
+            </span>
+            <h1>
+              Case <em>room.</em>
+            </h1>
+            <p className="muted">People and agents, one case. Agents cite or stay quiet. People rule.</p>
           </div>
           <PersonaPicker sandbox={sandbox} persona={persona} onChange={setPersona} />
         </div>
@@ -89,9 +91,11 @@ export function CaseRoom() {
         </div>
         <p className="muted">
           Agents:{' '}
-          {Object.entries(AGENT_ROLES)
-            .map(([k, v]) => `@${k} (${v.does})`)
-            .join(' · ')}
+          {Object.entries(AGENT_ROLES).map(([k, v]) => (
+            <span key={k} className="source-chip mono" title={v.does}>
+              @{k}
+            </span>
+          ))}
         </p>
       </section>
 
@@ -99,7 +103,7 @@ export function CaseRoom() {
         <>
           <section className="card" aria-label="Room log">
             <h2>{room.topic}</h2>
-            {room.messages.length === 0 && <p className="muted">No messages yet. Ask the agents below.</p>}
+            {room.messages.length === 0 && <p className="muted">No messages yet.</p>}
             <ol className="labs-log">
               {room.messages.map((m) => (
                 <li key={m.id} className={`labs-msg ${m.author.kind}`}>
@@ -121,7 +125,7 @@ export function CaseRoom() {
                     </div>
                   )}
                   {m.injectionFlags.length > 0 && (
-                    <p className="muted">⚠ flagged as possible prompt injection — not routed to any agent.</p>
+                    <p className="muted">⚠ Possible injection · not sent to agents</p>
                   )}
                 </li>
               ))}
@@ -147,7 +151,7 @@ export function CaseRoom() {
           <section className="card" aria-label="Motions">
             <h2>Motions</h2>
             {room.motions.length === 0 ? (
-              <p className="muted">No motions. Agents file them when the evidence supports an action.</p>
+              <p className="muted">No motions yet.</p>
             ) : (
               <ul className="finding-list">
                 {room.motions.map((mo) => (
@@ -211,10 +215,7 @@ export function CaseRoom() {
                 ))}
               </ul>
             )}
-            <p className="muted">
-              Granting a motion records the ruling. The action itself still runs through its own gate
-              (remediation Review, experiment decision), never from the room.
-            </p>
+            <p className="muted">A ruling is recorded. The action still goes through its own gate.</p>
           </section>
         </>
       )}

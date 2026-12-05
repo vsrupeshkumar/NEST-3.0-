@@ -1,4 +1,5 @@
 import type { IntegrationState } from '../types';
+import { Icon, STATE_ICON } from './Icon';
 
 const LABELS: Record<string, string> = {
   available: 'Available',
@@ -20,7 +21,13 @@ const LABELS: Record<string, string> = {
 };
 
 export function StatusPill({ state }: { state: IntegrationState | string }) {
-  return <span className={`pill status-${state}`}>{LABELS[state] ?? state}</span>;
+  const icon = STATE_ICON[state];
+  return (
+    <span className={`pill status-${state}`}>
+      {icon && <Icon name={icon} size={13} className="pill-icon" />}
+      {LABELS[state] ?? state}
+    </span>
+  );
 }
 
 export function SeverityPill({ severity }: { severity: string }) {

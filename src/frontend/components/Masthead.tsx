@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Icon, VIEW_ICON } from './Icon';
 
 export interface NavItem {
   id: string;
@@ -82,6 +83,7 @@ export function Masthead(props: {
                   onClick={() => props.onSelect(item.id)}
                   aria-current={props.active === item.id ? 'page' : undefined}
                 >
+                  {VIEW_ICON[item.id] && <Icon name={VIEW_ICON[item.id]!} size={16} className="tab-icon" />}
                   {item.label}
                   {props.badge?.id === item.id && props.badge.count > 0 && (
                     <span className="badge" aria-label={`${props.badge.count} awaiting review`}>

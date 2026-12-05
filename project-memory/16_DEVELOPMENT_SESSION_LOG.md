@@ -4,6 +4,25 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Short copy, distinct icons, motion everywhere
+
+At the user's request ("make everything dynamic, differentiate the symbols, make it short and crisp"):
+- **Icons:** one line-icon set, `components/Icon.tsx` (plain SVG, no dependency): every tab and view header,
+  status pills, stats, the loop, buttons and Integrations rows. Each kind of drift on Home has its own shape and
+  its own ADS accent colour (`motion.css`).
+- **Motion:** `live/Motion.tsx`: numbers count up (Home, Courtroom, Cases, Memory, Proofs, Continuity, Operate),
+  the Home headline word rotates, the loop's "now" step travels, every view's blocks rise in as they scroll into
+  view, cards tilt toward the pointer, icons draw on hover. All of it is off under `prefers-reduced-motion`.
+- **Copy:** view ledes, empty states, hints and card notes were cut to a line or less in every view. Labels and
+  texts the e2e tests use are unchanged. Safety notices were shortened without dropping their meaning (seal
+  intact/broken, passphrase channel, self-approval, view-only governance, privacy purpose limit kept verbatim).
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 516/516, coverage above thresholds;
+- Playwright 8/8;
+- a 12-view sweep at 1440px and on iPhone 13: no console errors and no horizontal scroll.
+
 ## 2026-12-05 — Glassier, bluer, classic headline serif (additions only)
 
 At the user's request, only additions; nothing in `styles.css` or `film.css` was removed or edited. A new layer,

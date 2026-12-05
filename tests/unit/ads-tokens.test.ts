@@ -16,12 +16,15 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(__dirname, '..', '..');
 const PKG = join(ROOT, 'node_modules', '@atlaskit', 'tokens');
 const ART = join(PKG, 'dist', 'esm', 'artifacts');
-const STYLES = ['src/frontend/styles.css', 'src/frontend/film/film.css', 'src/frontend/glass.css'].map(
-  (f) => ({
-    file: f,
-    css: readFileSync(join(ROOT, f), 'utf8'),
-  }),
-);
+const STYLES = [
+  'src/frontend/styles.css',
+  'src/frontend/film/film.css',
+  'src/frontend/glass.css',
+  'src/frontend/motion.css',
+].map((f) => ({
+  file: f,
+  css: readFileSync(join(ROOT, f), 'utf8'),
+}));
 const MAIN = STYLES[0]!.css;
 const read = (...p: string[]) => readFileSync(join(ART, ...p), 'utf8');
 
