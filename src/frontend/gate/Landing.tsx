@@ -1,0 +1,72 @@
+/**
+ * The public front of the standalone app: the landing story (Home) under its
+ * own slim header. No dashboard navigation here; the dashboard opens after
+ * sign-in.
+ */
+import { lazy, Suspense } from 'react';
+import { BrandMark } from '../components/Masthead';
+import { Icon } from '../components/Icon';
+import { DotLoader } from '../live/LiveField';
+import { ErrorBoundary } from '../components/ErrorBoundary';
+import { personaOf, type PersonaId } from '../sandbox/personas';
+
+const Home = lazy(() => import('../views/Home').then((m) => ({ default: m.Home })));
+
+/** Sections of the landing page the header jumps to (scrolling, not hash links: the hash is the route). */
+const JUMPS = [
+  { id: 'detectors-h', label: 'Detectors' },
+  { id: 'loop-h', label: 'How it works' },
+  { id: 'metrics-h', label: 'Numbers' },
+];
+
+export function Landing(props: {
+  seat: PersonaId | null;
+  onEnter: () => void;
+  onOpenReview: () => void;
+  onWatchFilm: () => void;
+}) {
+  const jump = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return (
+    <div className="landing-shell">
+      <header className="landing-bar">
+        <a className="brand" href="#/" aria-label="ContextCourt home">
+          <BrandMark />
+          <span className="brand-name">ContextCourt</span>
+        </a>
+        <nav aria-label="Landing sections" className="landing-jumps">
+          {JUMPS.map((j) => (
+            <button key={j.id} className="link-button" onClick={() => jump(j.id)}>
+              {j.label}
+            </button>
+          ))}
+          <button className="link-button" onClick={props.onWatchFilm}>
+            <Icon name="play" size={13} /> Film
+          </button>
+        </nav>
+        <button className="button primary landing-enter" onClick={props.onEnter}>
+          {props.seat ? (
+            <>
+              <Icon name="courtroom" size={15} /> Dashboard · {personaOf(props.seat).short}
+            </>
+          ) : (
+            <>
+              <Icon name="signin" size={15} /> Sign in
+            </>
+          )}
+        </button>
+      </header>
+      <main className="landing-main" role="main">
+        <ErrorBoundary label="The landing page" resetKey="landing">
+          <Suspense fallback={<DotLoader />}>
+            <Home
+              onOpenApp={props.onEnter}
+              onOpenReview={props.onOpenReview}
+              onWatchFilm={props.onWatchFilm}
+            />
+          </Suspense>
+        </ErrorBoundary>
+      </main>
+    </div>
+  );
+}

@@ -4,6 +4,7 @@ import './styles.css';
 import './glass.css';
 import './motion.css';
 import './web.css';
+import './gate.css';
 import { forgeBridgeAvailable } from './bridge';
 
 async function boot() {

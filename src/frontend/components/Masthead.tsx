@@ -58,6 +58,8 @@ export function Masthead(props: {
   /** Shown only inside Forge, where switching to the sandbox is meaningful. */
   onToggleSandbox?: () => void;
   sandbox: boolean;
+  /** The signed-in sandbox seat (standalone only; in Jira, Atlassian signs the user in). */
+  seat?: { name: string; onSwitch: () => void; onSignOut: () => void };
 }) {
   const clock = useClock();
   const modeLabel = props.mode === 'live' ? 'live' : props.mode === 'sandbox' ? 'sandbox' : 'offline';
@@ -114,6 +116,27 @@ export function Masthead(props: {
           <span className="clock" aria-hidden="true">
             {clock}
           </span>
+          {props.seat && (
+            <span className="seat-chip">
+              <button
+                className="seat-switch"
+                onClick={props.seat.onSwitch}
+                aria-label={`Signed in as ${props.seat.name}. Switch seat`}
+                title="Switch seat"
+              >
+                <b aria-hidden="true">{props.seat.name.slice(0, 1)}</b>
+                {props.seat.name}
+              </button>
+              <button
+                className="seat-out"
+                onClick={props.seat.onSignOut}
+                aria-label="Sign out"
+                title="Sign out"
+              >
+                <Icon name="signout" size={14} />
+              </button>
+            </span>
+          )}
           {props.onToggleSandbox && (
             <button className="mode-toggle" onClick={props.onToggleSandbox} aria-pressed={props.sandbox}>
               {props.sandbox ? 'exit sandbox' : 'sandbox'}

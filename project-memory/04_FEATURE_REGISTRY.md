@@ -59,6 +59,7 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 | F45 | People web | "Who said what, and who disagrees with whom?" | Web tab, ⌘K | `views/Web.tsx`, `live/webGraph.ts`, resolver `osGraph` (asOf, conflicts) | IMPLEMENTED | Same `osGraph` resolver as Operate; not exercised on a live site | `web-graph.test.ts`, `e2e/web.spec.ts` |
 | F46 | Contrast lens | "What exactly do these two statements disagree on?" | Web panel, Handoff findings | `live/contrast.ts`, `components/ContrastLens.tsx` | IMPLEMENTED | IMPLEMENTED (pure UI) | `contrast.test.ts`, `e2e/web.spec.ts` |
 | F47 | Command palette | Get anywhere fast | Ctrl/⌘ K, masthead button | `components/CommandPalette.tsx` | IMPLEMENTED | IMPLEMENTED (navigation only) | `web-graph.test.ts` (ranking), `e2e/web.spec.ts` |
+| F48 | Landing → sign-in → dashboard | "Show me the product, then let me in as someone" | `#/`, `#/sign-in`, `#/app/<view>` (standalone only) | `gate/route.ts` (guard), `gate/seat.ts`, `gate/SignIn.tsx`, `gate/Landing.tsx`, `sandbox/personas.ts` | IMPLEMENTED (sandbox seats: no password, not accounts) | N/A: in Jira, Atlassian signs the user in and the app opens on the dashboard | `gate.test.ts`, `e2e/gate.spec.ts` |
 
 ## Missing connections (frontend ↔ backend)
 

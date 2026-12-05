@@ -22,6 +22,7 @@ const STYLES = [
   'src/frontend/glass.css',
   'src/frontend/motion.css',
   'src/frontend/web.css',
+  'src/frontend/gate.css',
 ].map((f) => ({
   file: f,
   css: readFileSync(join(ROOT, f), 'utf8'),

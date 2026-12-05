@@ -5,12 +5,10 @@
  * correction form (no browser dialogs), persistence across reload.
  */
 import { expect, test, type Page } from '@playwright/test';
+import { enterApp } from './gate';
 
 async function openOperate(page: Page) {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.getByText('Operate', { exact: true }).first().click();
+  await enterApp(page, 'operate');
 }
 
 test('investigate, refuse self-approval, approve as a second person', async ({ page }) => {

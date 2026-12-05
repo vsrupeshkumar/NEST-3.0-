@@ -123,7 +123,9 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
   const [result, setResult] = useState<AnalysisView | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => setCounts(readCounts()), []);
+  useEffect(() => {
+    setCounts(readCounts());
+  }, []);
   const [bench, setBench] = useState<LiveBenchmark | null>(null);
   const [benchError, setBenchError] = useState<string | null>(null);
   const loadBench = () => {
@@ -195,7 +197,7 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
               <Icon name="code" size={15} /> GitHub
             </a>
           </div>
-          <div className="hero-note reveal d3">No account needed · runs in this tab</div>
+          <div className="hero-note reveal d3">No password · runs in this tab</div>
         </div>
         <div className="hero-art reveal d2" aria-hidden="true">
           <Art name="coin" />

@@ -47,6 +47,9 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setOpen((o) => !o);
+      } else if (e.key === 'Escape') {
+        // Anywhere, not only in the input: focus moves there a tick after opening.
+        setOpen(false);
       }
     };
     const onOpen = () => setOpen(true);
@@ -102,8 +105,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
               setIndex(0);
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Escape') setOpen(false);
-              else if (e.key === 'ArrowDown') {
+              if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setIndex((i) => Math.min(list.length - 1, i + 1));
               } else if (e.key === 'ArrowUp') {

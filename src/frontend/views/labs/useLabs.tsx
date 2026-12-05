@@ -3,21 +3,21 @@
  * resolvers (identity comes from the platform); sandbox mode runs the same
  * validated core in the browser as one of three sandbox personas.
  */
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { invoke } from '../../bridge';
 import { useSandbox } from '../../sandbox/SandboxContext';
-import { LABS_PERSONAS, sandboxLabsCall } from '../../sandbox/labsSandbox';
+import { sandboxLabsCall } from '../../sandbox/labsSandbox';
+import { isPersonaId, LABS_PERSONAS } from '../../sandbox/personas';
+import { seatStore, useSeat } from '../../gate/seat';
 
 export type LabsResult<T = Record<string, unknown>> = { status: string; error?: string } & Partial<T>;
 
-let sharedPersona: string = LABS_PERSONAS[0].id;
-
 export function useLabs() {
   const { sandbox } = useSandbox();
-  const [persona, setPersonaState] = useState(sharedPersona);
+  // The signed-in seat is who acts; switching here switches the seat everywhere.
+  const persona: string = useSeat() ?? LABS_PERSONAS[0].id;
   const setPersona = useCallback((p: string) => {
-    sharedPersona = p;
-    setPersonaState(p);
+    if (isPersonaId(p)) seatStore.set(p);
   }, []);
   const call = useCallback(
     async <T = Record<string, unknown>,>(

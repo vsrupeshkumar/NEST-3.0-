@@ -10,8 +10,9 @@ import { fictionalCorpus } from '../../os/corpus';
 import { InMemoryOsKvs } from '../../os/memoryKvs';
 import { KvsAuditRepository } from '../../storage/auditStore';
 import { LABS_TENANT } from './labsSandbox';
+import { ADMIN_PERSONA } from './personas';
 
-export const OS_ADMIN_PERSONA = 'sandbox-lead';
+export const OS_ADMIN_PERSONA = ADMIN_PERSONA;
 
 const store = new InMemoryOsKvs();
 const audit = new KvsAuditRepository(store as never);

@@ -8,12 +8,10 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
+import { enterApp } from './gate';
 
 async function openHandoff(page: Page) {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.getByRole('button', { name: 'Handoff', exact: true }).first().click();
+  await enterApp(page, 'handoff');
 }
 
 test('seal a reviewed passport, then open it as the recipient', async ({ page }, info) => {
@@ -110,10 +108,7 @@ test('encrypt with a passphrase; only the right passphrase opens it', async ({ p
 });
 
 test('the Courtroom hands an analyzed issue straight to Handoff', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.getByRole('button', { name: 'Courtroom', exact: true }).first().click();
+  await enterApp(page, 'overview');
   await page
     .getByRole('button', { name: /PAY-150/ })
     .first()

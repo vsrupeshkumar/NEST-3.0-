@@ -35,6 +35,22 @@ export default [
     },
   },
   {
+    // An effect's return value is its cleanup. A concise arrow returns whatever
+    // the expression returns, and browser APIs change: Chromium's scrollTo now
+    // returns a Promise, which React then calls as cleanup and crashes on.
+    files: ['src/frontend/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "CallExpression[callee.name=/^use(Layout)?Effect$/] > ArrowFunctionExpression[expression=true][body.type!='ArrowFunctionExpression']",
+          message: 'Give the effect a block body: whatever a concise arrow returns becomes the cleanup.',
+        },
+      ],
+    },
+  },
+  {
     // Vitest globals (vitest.config.mts sets globals: true).
     files: ['tests/**/*.ts'],
     languageOptions: {

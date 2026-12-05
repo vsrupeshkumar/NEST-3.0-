@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { enterApp } from './gate';
 
 /** The live layer: field, ticker, notes and status rail; decorative and controllable. */
 
@@ -22,7 +23,16 @@ test('home: the field animates, the ticker carries measured values and can be pa
   // Measured values arrive in the ticker once the in-browser benchmark has run.
   const ticker = page.getByRole('region', { name: 'Measured in this tab' });
   await expect(ticker).toContainText(/False-alarm rate 0\.\d{3}/, { timeout: 15_000 });
+  await ticker.getByRole('button', { name: 'Pause Measured in this tab' }).click();
+  await expect(ticker.getByRole('button', { name: 'Play Measured in this tab' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  expect(errors).toEqual([]);
+});
 
+test('dashboard: the status rail can be paused and names the engine', async ({ page }) => {
+  await enterApp(page, 'overview');
   // Every ticker can be paused (WCAG 2.2.2).
   const rail = page.getByRole('region', { name: 'Status ticker' });
   await rail.getByRole('button', { name: 'Pause Status ticker' }).click();
@@ -35,12 +45,10 @@ test('home: the field animates, the ticker carries measured values and can be pa
   );
 
   await expect(page.getByRole('status').filter({ hasText: 'Engine online · sandbox' })).toBeVisible();
-  expect(errors).toEqual([]);
 });
 
 test('every view gets its own field behind the header; the rail names the view', async ({ page }) => {
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Courtroom', exact: true }).first().click();
+  await enterApp(page, 'overview');
   await expect(page.locator('canvas.view-field')).toHaveCount(1);
   await expect(page.getByRole('region', { name: 'Status ticker' })).toContainText('View Courtroom');
   await page.getByRole('button', { name: 'Audit', exact: true }).first().click();
@@ -59,6 +67,8 @@ test.describe('reduced motion', () => {
     const a = await field.evaluate((c: HTMLCanvasElement) => c.toDataURL());
     await page.waitForTimeout(500);
     expect(await field.evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(a);
+    await expect(page.locator('.ticker-toggle')).toHaveCount(0);
+    await enterApp(page, 'overview');
     await expect(page.locator('.ticker-toggle')).toHaveCount(0);
     expect(
       await page.locator('.status-rail .ticker-track').evaluate((el) => getComputedStyle(el).animationName),

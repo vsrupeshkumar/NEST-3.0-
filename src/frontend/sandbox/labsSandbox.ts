@@ -19,11 +19,7 @@ import { certifyFindings } from '../../core/certificate';
 
 export const LABS_TENANT = 'sandbox';
 
-export const LABS_PERSONAS = [
-  { id: 'sandbox-analyst', label: 'Analyst (designs, sponsors)' },
-  { id: 'sandbox-reviewer', label: 'Reviewer (approves, rules)' },
-  { id: 'sandbox-lead', label: 'Lead (records data, administers)' },
-] as const;
+export { LABS_PERSONAS } from './personas';
 
 /** In-memory KVS with the query surface the repositories use. */
 class MemoryKvs {

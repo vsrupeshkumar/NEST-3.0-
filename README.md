@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`530 / 530 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`543 / 543 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -180,7 +180,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **530 / 530** (61 files) · coverage thresholds in CI · 10 Playwright tests · `npm audit` 0 |
+| Tests                                             | **543 / 543** (62 files) · coverage thresholds in CI · 14 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -435,6 +435,18 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 
 ---
 
+## Landing, sign-in, dashboard
+
+Standalone (`npm run preview`), the app is three pages, not one:
+
+1. **Landing** (`#/`): the story, a live analysis box and measured numbers. No dashboard navigation.
+2. **Sign-in** (`#/sign-in`): take a seat as Analyst, Reviewer or Lead. Each card shows what is waiting for
+   that seat right now. These are sandbox seats, not accounts: no password, kept for this tab only.
+3. **Dashboard** (`#/app/<view>`): opens only with a seat. A dashboard link without one goes to sign-in and
+   returns to the same view after. The seat is who acts in the engine; the engine still refuses self-approval.
+
+Inside Jira there is no landing page or sign-in: Atlassian has already signed the user in.
+
 ## People web, Contrast lens, command palette
 
 - **People web** (Web tab): who said what, about which subject, in which issue, and a red line wherever two
@@ -447,7 +459,7 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 - **Command palette** (Ctrl/⌘ K, or the ⌘K button): go to any view, analyze any demo issue, map the web. It only
   navigates or starts what a button would; it cannot approve or execute.
 - **Every dashboard, working:** [`docs/screenshots/dashboards/`](docs/screenshots/dashboards/), full-page
-  captures of all 13 views plus the palette, taken after driving the real sandbox engine (analyze, draft,
+  captures of the landing page, sign-in, all 13 views and the palette, taken after driving the real sandbox engine (analyze, draft,
   approve, execute, investigate, seal, launch, simulate).
 
 ## Decision Labs

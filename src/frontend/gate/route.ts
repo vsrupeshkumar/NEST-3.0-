@@ -1,0 +1,64 @@
+/**
+ * The standalone app's three stages and the one rule between them.
+ *
+ *   landing ──Sign in──▶ sign-in ──take a seat──▶ app
+ *      ▲                    ▲                      │
+ *      └──────Sign out──────┼──────────────────────┘
+ *                           └── app link without a seat
+ *
+ * Routes live in the URL hash (`#/`, `#/sign-in?next=web`, `#/app/web`) so the
+ * back button, reload and links work. Only stage and view names go in the
+ * URL; never an issue key, a case id or anything a person typed.
+ *
+ * The guard is the only place that decides whether the dashboard opens: every
+ * route the app renders passes through `guard`. Inside Jira there is no gate;
+ * Atlassian signs the user in and the app opens on the dashboard.
+ */
+import type { PersonaId } from '../sandbox/personas';
+
+export type Route =
+  { stage: 'landing' } | { stage: 'sign-in'; next: string | null } | { stage: 'app'; view: string };
+
+export const DEFAULT_VIEW = 'overview';
+
+/** Read a hash. Unknown or malformed hashes land on the landing page, unknown views on the default view. */
+export function parseHash(hash: string, views: readonly string[]): Route {
+  const raw = hash.replace(/^#\/?/, '');
+  const [path = '', query = ''] = raw.split('?', 2);
+  const parts = path.split('/').filter(Boolean);
+  if (parts.length === 0) return { stage: 'landing' };
+  if (parts[0] === 'sign-in' && parts.length === 1) {
+    const next = new URLSearchParams(query).get('next');
+    return { stage: 'sign-in', next: next && views.includes(next) ? next : null };
+  }
+  if (parts[0] === 'app' && parts.length <= 2) {
+    const view = parts[1];
+    return { stage: 'app', view: view && views.includes(view) ? view : DEFAULT_VIEW };
+  }
+  return { stage: 'landing' };
+}
+
+export function toHash(route: Route): string {
+  if (route.stage === 'landing') return '#/';
+  if (route.stage === 'sign-in')
+    return route.next ? `#/sign-in?next=${encodeURIComponent(route.next)}` : '#/sign-in';
+  return `#/app/${route.view}`;
+}
+
+/** No seat, no dashboard: an app route without a seat goes to sign-in and remembers where it was headed. */
+export function guard(route: Route, seated: boolean): Route {
+  if (route.stage === 'app' && !seated) return { stage: 'sign-in', next: route.view };
+  return route;
+}
+
+/**
+ * Where a seat starts: the view it was headed to, else where its work is.
+ * A reviewer with proposals waiting starts on the review queue; the lead, who
+ * administers the operating loop, starts on Operate; everyone else in court.
+ */
+export function entryView(seat: PersonaId, next: string | null, waiting: { pending: number }): string {
+  if (next) return next;
+  if (seat === 'sandbox-reviewer' && waiting.pending > 0) return 'review';
+  if (seat === 'sandbox-lead') return 'operate';
+  return DEFAULT_VIEW;
+}

@@ -3,14 +3,12 @@
  * (sandbox mode, the real operating loop and knowledge graph in the browser).
  */
 import { expect, test } from '@playwright/test';
+import { enterApp } from './gate';
 
 test('map the web: people, clashes, contrast lens, person timeline, time travel', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  await page.getByRole('button', { name: 'Web', exact: true }).first().click();
+  await enterApp(page, 'web');
   await expect(page.getByText('The graph is empty. Map an issue above.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Map all' }).click();
@@ -41,11 +39,7 @@ test('map the web: people, clashes, contrast lens, person timeline, time travel'
 });
 
 test('command palette: Ctrl+K, type, Enter runs the analysis', async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
-  // Wait for the app shell before the shortcut (its listener mounts with it).
-  await expect(page.getByRole('button', { name: 'Open command palette' })).toBeVisible();
+  await enterApp(page, 'overview');
   await page.keyboard.press('Control+k');
   const dialog = page.getByRole('dialog', { name: 'Command palette' });
   await expect(dialog).toBeVisible();

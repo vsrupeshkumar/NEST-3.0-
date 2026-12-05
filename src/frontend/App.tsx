@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Masthead, type NavItem } from './components/Masthead';
+import { BrandMark, Masthead, type NavItem } from './components/Masthead';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
@@ -9,11 +9,16 @@ import { forgeBridgeAvailable, invoke, view } from './bridge';
 import { DotLoader, LiveField, LiveTicker } from './live/LiveField';
 import { railStatus, railTicker } from './live/field';
 import { useAutoRise, usePointerTilt } from './live/Motion';
+import { prefersReducedMotion } from './live/LiveField';
+import { guard, parseHash, toHash, DEFAULT_VIEW, type Route } from './gate/route';
+import { seatStore, useSeat } from './gate/seat';
+import { personaOf } from './sandbox/personas';
 import { version } from '../../package.json';
 import type { HealthStatus } from './types';
 
 // Views load on first use: the shell paints fast and Forge panels stay light.
-const Home = lazy(() => import('./views/Home').then((m) => ({ default: m.Home })));
+const Landing = lazy(() => import('./gate/Landing').then((m) => ({ default: m.Landing })));
+const SignIn = lazy(() => import('./gate/SignIn').then((m) => ({ default: m.SignIn })));
 const Overview = lazy(() => import('./views/Overview').then((m) => ({ default: m.Overview })));
 const Cases = lazy(() => import('./views/Cases').then((m) => ({ default: m.Cases })));
 const CaseDetail = lazy(() => import('./views/CaseDetail').then((m) => ({ default: m.CaseDetail })));
@@ -43,32 +48,171 @@ const APP_NAV: NavItem[] = [
   { id: 'audit', label: 'Audit' },
   { id: 'integrations', label: 'Integrations' },
 ];
-const HOME: NavItem = { id: 'home', label: 'Home' };
+/** Views a URL may name. Case detail is reached from Cases, never by link. */
+const ROUTABLE = APP_NAV.map((n) => n.id);
 
 /**
  * Standalone detection: outside the Forge panel (e.g. `npm run preview` in a
  * plain browser) there is no panel context and no Forge backend — the app
  * then starts in sandbox mode, which runs the REAL engine in-browser over
- * deterministic fixtures and never calls live Jira, and opens on the Home
- * landing page. Inside Jira it opens straight on the courtroom.
+ * deterministic fixtures and never calls live Jira. Standalone it has three
+ * stages — landing page, sign-in, dashboard — and the dashboard opens only
+ * with a seat (see gate/route.ts). Inside Jira, Atlassian has already signed
+ * the user in: it opens straight on the courtroom.
  */
 export function App() {
   const standalone = !forgeBridgeAvailable();
   return (
     <SandboxProvider initialSandbox={standalone}>
-      <Shell standaloneAtBoot={standalone} />
+      {standalone ? <Standalone /> : <Shell standaloneAtBoot={false} />}
     </SandboxProvider>
   );
 }
 
-function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
-  const [active, setActive] = useState(standaloneAtBoot ? 'home' : 'overview');
+const routeNow = (): Route => guard(parseHash(window.location.hash, ROUTABLE), seatStore.get() !== null);
+
+function Standalone() {
+  const seat = useSeat();
+  const [route, setRoute] = useState<Route>(routeNow);
+  const [filmOpen, setFilmOpen] = useState(false);
+  const [doors, setDoors] = useState(false);
+
+  // The hash is the source of truth; the guard runs on every change, and a
+  // redirect replaces the history entry so Back never returns to a refused URL.
+  const sync = useCallback(() => {
+    const r = routeNow();
+    const h = toHash(r);
+    if (window.location.hash !== h) window.history.replaceState(null, '', h);
+    setRoute(r);
+  }, []);
+  useEffect(() => {
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, [sync]);
+  useEffect(() => {
+    sync();
+  }, [seat, sync]);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [route.stage]);
+
+  const go = useCallback(
+    (r: Route) => {
+      const h = toHash(r);
+      if (window.location.hash !== h) window.location.hash = h;
+      sync();
+    },
+    [sync],
+  );
+  const enter = useCallback(
+    () => go(seatStore.get() ? { stage: 'app', view: DEFAULT_VIEW } : { stage: 'sign-in', next: null }),
+    [go],
+  );
+  const signOut = useCallback(() => {
+    go({ stage: 'landing' });
+    seatStore.clear();
+  }, [go]);
+
+  const film = filmOpen && (
+    <Suspense fallback={null}>
+      <Film
+        onClose={() => setFilmOpen(false)}
+        onOpenApp={() => {
+          setFilmOpen(false);
+          enter();
+        }}
+      />
+    </Suspense>
+  );
+
+  if (route.stage === 'landing')
+    return (
+      <Suspense fallback={<DotLoader />}>
+        <Landing
+          seat={seat}
+          onEnter={enter}
+          onOpenReview={() =>
+            go(seatStore.get() ? { stage: 'app', view: 'review' } : { stage: 'sign-in', next: 'review' })
+          }
+          onWatchFilm={() => setFilmOpen(true)}
+        />
+        {film}
+      </Suspense>
+    );
+
+  if (route.stage === 'sign-in')
+    return (
+      <Suspense fallback={<DotLoader />}>
+        <SignIn
+          next={route.next}
+          onBack={() => go({ stage: 'landing' })}
+          onEnter={(view) => {
+            setDoors(!prefersReducedMotion());
+            go({ stage: 'app', view });
+          }}
+        />
+      </Suspense>
+    );
+
+  return (
+    <>
+      <Shell
+        standaloneAtBoot
+        routeView={route.view}
+        onRoute={(view) => go({ stage: 'app', view })}
+        onWatchFilm={() => setFilmOpen(true)}
+        gate={
+          seat
+            ? {
+                name: personaOf(seat).short,
+                onSwitch: () => go({ stage: 'sign-in', next: route.view }),
+                onSignOut: signOut,
+                onHome: () => go({ stage: 'landing' }),
+              }
+            : undefined
+        }
+      />
+      {doors && <Doors onDone={() => setDoors(false)} />}
+      {film}
+    </>
+  );
+}
+
+/** The courtroom doors part as the dashboard opens. Decorative, takes no clicks, skipped under reduced motion. */
+function Doors({ onDone }: { onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 1100);
+    return () => clearTimeout(t);
+  }, [onDone]);
+  return (
+    <div className="gate-doors" aria-hidden="true">
+      <div className="gate-door">
+        <BrandMark className="gate-seal" />
+      </div>
+      <div className="gate-door">
+        <BrandMark className="gate-seal" />
+      </div>
+    </div>
+  );
+}
+
+interface ShellProps {
+  standaloneAtBoot: boolean;
+  /** Standalone: the view the URL names, and how to change it. */
+  routeView?: string;
+  onRoute?: (view: string) => void;
+  onWatchFilm?: () => void;
+  /** Standalone: the signed-in seat. */
+  gate?: { name: string; onSwitch: () => void; onSignOut: () => void; onHome: () => void };
+}
+
+function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, gate }: ShellProps) {
+  const [active, setActive] = useState(routeView ?? DEFAULT_VIEW);
   const [standalone, setStandalone] = useState(standaloneAtBoot);
   const [issueKey, setIssueKey] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [pendingProposals, setPendingProposals] = useState(0);
-  const [filmOpen, setFilmOpen] = useState(false);
   const [handoffKey, setHandoffKey] = useState<string | null>(null);
   const [autoRun, setAutoRun] = useState<{ key: string; n: number } | null>(null);
   const { sandbox, setSandbox, setOverlayStep } = useSandbox();
@@ -110,18 +254,30 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
     setActive('case-detail');
   }, []);
 
-  const navigate = useCallback((id: string) => {
-    setActive(id);
-    window.scrollTo({ top: 0 });
-  }, []);
+  const navigate = useCallback(
+    (id: string) => {
+      setActive(id);
+      window.scrollTo({ top: 0 });
+      onRoute?.(id);
+    },
+    [onRoute],
+  );
 
-  const openHandoff = useCallback((key: string) => {
-    setHandoffKey(key);
-    setActive('handoff');
-    window.scrollTo({ top: 0 });
-  }, []);
+  // Back / Forward / a typed URL change the view the URL names.
+  useEffect(() => {
+    if (routeView)
+      setActive((a) => (a === routeView || (a === 'case-detail' && routeView === 'cases') ? a : routeView));
+  }, [routeView]);
 
-  const nav = useMemo(() => (standalone ? [HOME, ...APP_NAV] : APP_NAV), [standalone]);
+  const openHandoff = useCallback(
+    (key: string) => {
+      setHandoffKey(key);
+      navigate('handoff');
+    },
+    [navigate],
+  );
+
+  const nav = APP_NAV;
 
   // ⌘K: every view, plus the actions people reach for most.
   const commands = useMemo<Command[]>(
@@ -146,19 +302,30 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         icon: 'web',
         run: () => navigate('web'),
       },
-      ...(standalone
+      ...(onWatchFilm
+        ? [{ id: 'film', label: 'Watch the film', hint: '90 s', icon: 'play' as const, run: onWatchFilm }]
+        : []),
+      ...(gate
         ? [
+            { id: 'home-page', label: 'Home page', hint: 'landing', icon: 'home' as const, run: gate.onHome },
             {
-              id: 'film',
-              label: 'Watch the film',
-              hint: '90 s',
-              icon: 'play' as const,
-              run: () => setFilmOpen(true),
+              id: 'switch-seat',
+              label: 'Switch seat',
+              hint: gate.name,
+              icon: 'room' as const,
+              run: gate.onSwitch,
+            },
+            {
+              id: 'sign-out',
+              label: 'Sign out',
+              hint: gate.name,
+              icon: 'signout' as const,
+              run: gate.onSignOut,
             },
           ]
         : []),
     ],
-    [nav, navigate, sandbox, standalone],
+    [nav, navigate, sandbox, onWatchFilm, gate],
   );
   const mode: 'live' | 'sandbox' | 'offline' = sandbox
     ? 'sandbox'
@@ -167,7 +334,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
       : 'live';
   const tabActive = active === 'case-detail' ? 'cases' : active;
   const viewLabel =
-    active === 'case-detail' ? 'Case' : ([HOME, ...APP_NAV].find((n) => n.id === active)?.label ?? active);
+    active === 'case-detail' ? 'Case' : (APP_NAV.find((n) => n.id === active)?.label ?? active);
   const status = railStatus(mode);
   const mainRef = useRef<HTMLElement>(null);
   useAutoRise(mainRef, active);
@@ -205,27 +372,19 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         version={`v${version}`}
         sandbox={sandbox}
         onToggleSandbox={standalone ? undefined : () => setSandbox(!sandbox)}
+        seat={gate}
       />
       <main className="app-main" role="main" data-view={active} ref={mainRef}>
-        {active !== 'home' && (
-          // A field behind each view header; each view gets its own landscape.
-          <LiveField
-            key={active}
-            className="view-field"
-            seed={seedFor(active)}
-            cell={10}
-            params={{ level: 0.46 }}
-          />
-        )}
+        {/* A field behind each view header; each view gets its own landscape. */}
+        <LiveField
+          key={active}
+          className="view-field"
+          seed={seedFor(active)}
+          cell={10}
+          params={{ level: 0.46 }}
+        />
         <ErrorBoundary label="This view" resetKey={`${active}:${sandbox}`}>
           <Suspense fallback={<DotLoader />}>
-            {active === 'home' && (
-              <Home
-                onOpenApp={() => navigate('overview')}
-                onOpenReview={() => navigate('review')}
-                onWatchFilm={() => setFilmOpen(true)}
-              />
-            )}
             {active === 'overview' && (
               <Overview issueKey={issueKey} onHealth={onHealth} onHandoff={openHandoff} autoRun={autoRun} />
             )}
@@ -265,17 +424,6 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
       )}
       <WorkflowOverlay onGoto={navigate} />
       <CommandPalette commands={commands} />
-      {filmOpen && (
-        <Suspense fallback={null}>
-          <Film
-            onClose={() => setFilmOpen(false)}
-            onOpenApp={() => {
-              setFilmOpen(false);
-              navigate('overview');
-            }}
-          />
-        </Suspense>
-      )}
     </div>
   );
 }

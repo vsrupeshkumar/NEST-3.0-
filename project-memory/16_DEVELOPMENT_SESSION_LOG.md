@@ -4,6 +4,32 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Landing page, sign-in, then the dashboard
+
+At the user's request (landing, then login, then the dashboard; not all on one page):
+- **Three stages, standalone only** (`gate/route.ts`): `#/` landing, `#/sign-in?next=<view>`, `#/app/<view>`.
+  `guard()` is the only way into the app stage: no seat → sign-in, remembering the view. Hash routing gives
+  Back/Forward, reload and links; only stage and view names go in the URL. Inside Jira: no gate, as before.
+- **Sign-in = take a seat** (`gate/SignIn.tsx`): Analyst, Reviewer, Lead (admin), each with what is waiting for
+  it read from the live sandbox stores. Honest about what it is: no password, stays in this tab, not an account;
+  in Jira, Atlassian signs you in. The seat lands where its work is (reviewer with pending → Review, lead →
+  Operate) unless a view was requested.
+- **One identity** (`gate/seat.ts`, `sandbox/personas.ts`): the seat *is* the "Acting as" persona; switching
+  either updates both. The engine still enforces separation of duties; the seat authorizes nothing by itself.
+- Landing gets its own bar (no dashboard nav); masthead gets the seat chip + sign out; palette: Home page,
+  Switch seat, Sign out. Doors with a split seal open into the dashboard (off under reduced motion).
+- **Root-caused bug:** Chromium's `scrollTo` now returns a Promise, so `useEffect(() => window.scrollTo(…))`
+  handed React a Promise as cleanup and crashed on unmount. Fixed, and made a lint rule
+  (`eslint.config.mjs`: effects need a block body). Palette: Escape now closes it from anywhere (focus reaches
+  the input a tick after opening, so a fast Escape was lost).
+- Dashboard screenshots re-taken through the gate (`00a-landing`, `00b-sign-in`, `01`…`14`).
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 543/543 (new: `gate.test.ts`), coverage above thresholds;
+- Playwright 14/14 (new: `e2e/gate.spec.ts`; existing specs now sign in via `e2e/gate.ts`);
+- the dashboard tour: no console errors.
+
 ## 2026-12-05 — People web, Contrast lens, command palette, dashboard tour
 
 At the user's request (more features, more dynamic, "connecting characters", contrast):
