@@ -103,6 +103,14 @@ export function Masthead(props: {
             {modeLabel}
           </span>
           <span>{props.version}</span>
+          <button
+            className="palette-button"
+            onClick={() => window.dispatchEvent(new Event('cc:command-palette'))}
+            aria-label="Open command palette"
+            title="Command palette (Ctrl/⌘ K)"
+          >
+            <Icon name="command" size={13} /> K
+          </button>
           <span className="clock" aria-hidden="true">
             {clock}
           </span>

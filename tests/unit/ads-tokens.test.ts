@@ -21,6 +21,7 @@ const STYLES = [
   'src/frontend/film/film.css',
   'src/frontend/glass.css',
   'src/frontend/motion.css',
+  'src/frontend/web.css',
 ].map((f) => ({
   file: f,
   css: readFileSync(join(ROOT, f), 'utf8'),

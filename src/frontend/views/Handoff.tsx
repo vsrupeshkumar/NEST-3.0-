@@ -38,6 +38,7 @@ import { useSandbox } from '../sandbox/SandboxContext';
 import { runSandboxAnalysis, SANDBOX_DEMO_KEYS } from '../sandbox/sandboxEngine';
 import { StatusPill } from '../components/Pills';
 import { Icon } from '../components/Icon';
+import { ContrastLens } from '../components/ContrastLens';
 
 const AUDIENCES: Array<{ id: PassportAudience; label: string; hint: string }> = [
   { id: 'teammate', label: 'A teammate', hint: 'Links and ids kept.' },
@@ -835,12 +836,21 @@ function PassportSections({ p, draft = false }: { p: Readable; draft?: boolean }
               {p.currentState.contextChangedAfterAnalysis.at.slice(0, 10)}). The verdict may be out of date.
             </p>
           )}
-          {p.currentState.findings.map((f) => (
-            <p key={f.findingId} className="muted">
-              {f.type.replace(/_/g, ' ')} · {f.severity}: “{f.decision?.statement ?? '—'}” vs later “
-              {f.drift?.statement ?? '—'}”
-            </p>
-          ))}
+          {p.currentState.findings.map((f) =>
+            f.decision && f.drift ? (
+              <ContrastLens
+                key={f.findingId}
+                left={{ text: f.decision.statement, who: 'decision', source: f.decision.evidenceId }}
+                right={{ text: f.drift.statement, who: 'later', source: f.drift.evidenceId }}
+                verdict={`${f.type.replace(/_/g, ' ')} · ${f.severity}`}
+              />
+            ) : (
+              <p key={f.findingId} className="muted">
+                {f.type.replace(/_/g, ' ')} · {f.severity}: “{f.decision?.statement ?? '—'}” vs later “
+                {f.drift?.statement ?? '—'}”
+              </p>
+            ),
+          )}
         </li>
         <li>
           <h3>Next action{draft ? ' (preview)' : ''}</h3>

@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`516 / 516 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`530 / 530 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -180,7 +180,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **516 / 516** (59 files) · coverage thresholds in CI · 8 Playwright tests · `npm audit` 0 |
+| Tests                                             | **530 / 530** (61 files) · coverage thresholds in CI · 10 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -434,6 +434,21 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 `src/core/execution.ts`).
 
 ---
+
+## People web, Contrast lens, command palette
+
+- **People web** (Web tab): who said what, about which subject, in which issue, and a red line wherever two
+  people's statements clash. Built from the knowledge graph (`osGraph`), filtered to what the reader may open.
+  Hover a person to light up their links, drag to pin, click for their statements in time order. The time slider
+  asks the graph what held on each date; **Replay** shows the web forming and each clash appearing.
+- **Contrast lens**: two clashing statements side by side, the differing words marked ("before release" vs
+  "do not"), how many words they share and how many days apart they were said. In the Web panel and in each
+  Handoff passport finding. Pure word-level LCS (`live/contrast.ts`), tested.
+- **Command palette** (Ctrl/⌘ K, or the ⌘K button): go to any view, analyze any demo issue, map the web. It only
+  navigates or starts what a button would; it cannot approve or execute.
+- **Every dashboard, working:** [`docs/screenshots/dashboards/`](docs/screenshots/dashboards/), full-page
+  captures of all 13 views plus the palette, taken after driving the real sandbox engine (analyze, draft,
+  approve, execute, investigate, seal, launch, simulate).
 
 ## Decision Labs
 

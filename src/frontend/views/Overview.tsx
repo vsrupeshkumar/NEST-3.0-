@@ -27,6 +27,8 @@ export function Overview(props: {
   onHealth: (h: HealthStatus) => void;
   /** Open the Handoff view for an analyzed issue. */
   onHandoff?: (issueKey: string) => void;
+  /** Analyze this key on arrival (from the command palette); `n` re-runs the same key. */
+  autoRun?: { key: string; n: number } | null;
 }) {
   const { sandbox } = useSandbox();
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -115,6 +117,12 @@ export function Overview(props: {
     loadCases();
     loadStats();
   }, [sandbox]);
+
+  useEffect(() => {
+    if (!props.autoRun) return;
+    setInputKey(props.autoRun.key);
+    void runAnalysis(props.autoRun.key);
+  }, [props.autoRun?.n]);
 
   const runAnalysis = async (overrideKey?: string) => {
     const rawKey = overrideKey || inputKey || props.issueKey || '';

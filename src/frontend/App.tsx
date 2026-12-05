@@ -1,9 +1,10 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Masthead, type NavItem } from './components/Masthead';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
-import { listSandboxProposals } from './sandbox/sandboxEngine';
+import { listSandboxProposals, SANDBOX_DEMO_KEYS } from './sandbox/sandboxEngine';
+import { CommandPalette, viewCommands, type Command } from './components/CommandPalette';
 import { forgeBridgeAvailable, invoke, view } from './bridge';
 import { DotLoader, LiveField, LiveTicker } from './live/LiveField';
 import { railStatus, railTicker } from './live/field';
@@ -25,10 +26,12 @@ const CaseRoom = lazy(() => import('./views/labs/CaseRoom').then((m) => ({ defau
 const Operate = lazy(() => import('./views/Operate').then((m) => ({ default: m.Operate })));
 const Proofs = lazy(() => import('./views/labs/Proofs').then((m) => ({ default: m.Proofs })));
 const Handoff = lazy(() => import('./views/Handoff').then((m) => ({ default: m.Handoff })));
+const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebView })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
+  { id: 'web', label: 'Web' },
   { id: 'handoff', label: 'Handoff' },
   { id: 'operate', label: 'Operate' },
   { id: 'cases', label: 'Cases' },
@@ -67,6 +70,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
   const [pendingProposals, setPendingProposals] = useState(0);
   const [filmOpen, setFilmOpen] = useState(false);
   const [handoffKey, setHandoffKey] = useState<string | null>(null);
+  const [autoRun, setAutoRun] = useState<{ key: string; n: number } | null>(null);
   const { sandbox, setSandbox, setOverlayStep } = useSandbox();
 
   useEffect(() => {
@@ -117,7 +121,45 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
     window.scrollTo({ top: 0 });
   }, []);
 
-  const nav = standalone ? [HOME, ...APP_NAV] : APP_NAV;
+  const nav = useMemo(() => (standalone ? [HOME, ...APP_NAV] : APP_NAV), [standalone]);
+
+  // ⌘K: every view, plus the actions people reach for most.
+  const commands = useMemo<Command[]>(
+    () => [
+      ...viewCommands(nav, navigate),
+      ...(sandbox
+        ? SANDBOX_DEMO_KEYS.map((d) => ({
+            id: `analyze-${d.key}`,
+            label: `Analyze ${d.key}`,
+            hint: d.label.replace(/\s*\(.*\)$/, ''),
+            icon: 'evidence' as const,
+            run: () => {
+              setAutoRun((r) => ({ key: d.key, n: (r?.n ?? 0) + 1 }));
+              navigate('overview');
+            },
+          }))
+        : []),
+      {
+        id: 'map-web',
+        label: 'Map the people web',
+        hint: 'who said what',
+        icon: 'web',
+        run: () => navigate('web'),
+      },
+      ...(standalone
+        ? [
+            {
+              id: 'film',
+              label: 'Watch the film',
+              hint: '90 s',
+              icon: 'play' as const,
+              run: () => setFilmOpen(true),
+            },
+          ]
+        : []),
+    ],
+    [nav, navigate, sandbox, standalone],
+  );
   const mode: 'live' | 'sandbox' | 'offline' = sandbox
     ? 'sandbox'
     : health && health.integrations.jira !== 'available'
@@ -185,8 +227,9 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
               />
             )}
             {active === 'overview' && (
-              <Overview issueKey={issueKey} onHealth={onHealth} onHandoff={openHandoff} />
+              <Overview issueKey={issueKey} onHealth={onHealth} onHandoff={openHandoff} autoRun={autoRun} />
             )}
+            {active === 'web' && <WebView onOpenOperate={() => navigate('operate')} />}
             {active === 'handoff' && <Handoff issueKey={handoffKey ?? issueKey} />}
             {active === 'cases' && <Cases onOpen={openCase} />}
             {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
@@ -221,6 +264,7 @@ function Shell({ standaloneAtBoot }: { standaloneAtBoot: boolean }) {
         </button>
       )}
       <WorkflowOverlay onGoto={navigate} />
+      <CommandPalette commands={commands} />
       {filmOpen && (
         <Suspense fallback={null}>
           <Film

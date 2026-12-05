@@ -4,6 +4,26 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — People web, Contrast lens, command palette, dashboard tour
+
+At the user's request (more features, more dynamic, "connecting characters", contrast):
+- **People web** (`views/Web.tsx`, `live/webGraph.ts`): people ↔ subjects ↔ issues from `osGraph` asOf/conflicts,
+  red animated clash lines, hover-to-connect, drag-to-pin, a deterministic force layout (no dependency), and
+  time travel (slider + Replay) through the dates facts began. "Map" starts the same `investigate` run as Operate
+  (read steps only; the write waits for a second person).
+- **Contrast lens** (`live/contrast.ts`, `components/ContrastLens.tsx`): word-level LCS diff, overlap and day gap;
+  in the Web panel and in Handoff passport findings.
+- **Command palette** (`components/CommandPalette.tsx`): Ctrl/⌘ K; views, demo analyses, map the web.
+- Overview takes an `autoRun` key from the palette. New icons: web, contrast, command, pause. Styles in `web.css`
+  (covered by `ads-tokens.test.ts`).
+- Full-page screenshots of all 13 views after driving the sandbox: `docs/screenshots/dashboards/`.
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 530/530 (new: `contrast.test.ts`, `web-graph.test.ts`), coverage above thresholds;
+- Playwright 10/10 (new: `e2e/web.spec.ts`);
+- the dashboard tour: no console errors.
+
 ## 2026-12-05 — Short copy, distinct icons, motion everywhere
 
 At the user's request ("make everything dynamic, differentiate the symbols, make it short and crisp"):
