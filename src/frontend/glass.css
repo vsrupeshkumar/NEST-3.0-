@@ -1,0 +1,163 @@
+/*
+ * Glass and classic type: an additive layer.
+ *
+ * Loaded after styles.css and film.css. Nothing in those sheets is removed or
+ * rewritten; this file only adds on top of them:
+ *  - a classic serif (Playfair Display, SIL OFL, bundled from @fontsource) for
+ *    the upright part of headlines and the display numbers, next to the
+ *    existing script accent, so headlines read classic + cursive;
+ *  - a bluish wash behind the page and deeper, blue-tinted frosted glass on
+ *    the light surfaces (masthead, cards, tiles, chips, the status rail);
+ *  - a classier blue on primary buttons.
+ * Body text, labels and the dark tiles keep their existing styles.
+ * Every colour is an Atlassian Design System Blue or Neutral palette value
+ * (checked by tests/unit/ads-tokens.test.ts).
+ */
+
+@font-face {
+  font-family: 'Playfair Display Variable';
+  src: url('../../node_modules/@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2')
+    format('woff2-variations');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --font-classic: 'Playfair Display Variable', 'Book Antiqua', Palatino, 'Times New Roman', serif;
+
+  /* Blue glass, from the ADS Blue ramp (Blue100 #E9F2FE, Blue200 #CFE1FD,
+     Blue300 #8FB8F6, Blue400 #669DF1, Blue700 #1868DB, Blue800 #1558BC,
+     Blue900 #123263). */
+  --glass-tint:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(140deg, rgba(233, 242, 254, 0.5) 0%, rgba(207, 225, 253, 0.34) 100%);
+  --glass-edge-blue: rgba(143, 184, 246, 0.45);
+  --glass-shadow-blue:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -1px 0 rgba(143, 184, 246, 0.2),
+    0 22px 46px -26px rgba(18, 50, 99, 0.34), 0 2px 8px -2px rgba(18, 50, 99, 0.08);
+}
+
+/* ---------------------------------------------------------------- type */
+
+/* The upright part of headlines and the display numbers: classic serif.
+   The emphasised words keep the script accent (h1 em, h2 em set their own
+   family), and small-caps card labels (.card h2) keep the sans. */
+h1,
+h2,
+h3,
+.brand-name,
+.stat-value,
+.mem-tile-value,
+.glass-tag .tag-value,
+.metric-value {
+  font-family: var(--font-classic);
+  font-variant-numeric: lining-nums;
+}
+.view-header h1,
+.hero h1,
+.scene-band h2,
+.section-head h2,
+.closing h2 {
+  /* A classic serif wants a little air where the sans was tracked tight. */
+  letter-spacing: -0.012em;
+}
+.film .w {
+  font-family: var(--font-classic);
+  letter-spacing: -0.012em;
+}
+
+/* ---------------------------------------------------------- background */
+
+/* A bluish wash over the existing drifting field (body::before stays). */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 46% at 12% -4%, rgba(207, 225, 253, 0.8), transparent 70%),
+    radial-gradient(42% 38% at 100% 26%, rgba(143, 184, 246, 0.26), transparent 72%),
+    radial-gradient(56% 42% at 46% 108%, rgba(102, 157, 241, 0.2), transparent 70%),
+    linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.32) 50%, transparent 62%);
+}
+
+/* --------------------------------------------------------------- glass */
+
+/* Light surfaces only; the dark tiles (.finding, .loop li.human,
+   .metric:first-child, .stat:last-child, .glass-tag.dark, .mem-tile.deep)
+   keep their own backgrounds. */
+.masthead,
+.card:not(.finding),
+.detector,
+.loop li:not(.human),
+.metric:not(:first-child):not(.has-field),
+.stage-frame,
+.hero-chip,
+.glass-tag:not(.dark),
+.status-rail-inner,
+.workflow-overlay {
+  background-image: var(--glass-tint);
+  border-color: var(--glass-edge-blue);
+  box-shadow: var(--glass-shadow-blue);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+}
+
+/* A soft blue lift on hover for the cards people interact with. */
+.card:not(.finding),
+.detector,
+.loop li:not(.human) {
+  transition:
+    box-shadow 0.35s var(--ease),
+    border-color 0.35s var(--ease);
+}
+.card:not(.finding):hover,
+.detector:hover,
+.loop li:not(.human):hover {
+  border-color: rgba(102, 157, 241, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(143, 184, 246, 0.24),
+    0 26px 52px -26px rgba(18, 50, 99, 0.4),
+    0 0 0 4px rgba(207, 225, 253, 0.45);
+}
+
+/* The active tab: a blue glass glow around the existing pill. */
+.tab.active {
+  box-shadow:
+    inset 0 0 0 1px rgba(102, 157, 241, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 16px -8px rgba(24, 104, 219, 0.45);
+}
+
+/* ------------------------------------------------------------- buttons */
+
+/* Primary actions: a deep, classy blue with a glass highlight. White text
+   stays above 5:1 on both ends (#1868DB 5.0:1, #1558BC 6.6:1). */
+.button.primary {
+  background-image: linear-gradient(180deg, #1868db 0%, #1558bc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 10px 22px -10px rgba(18, 50, 99, 0.55);
+}
+.button.primary:hover {
+  background-image: linear-gradient(180deg, #1558bc 0%, #123263 100%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .masthead,
+  .card:not(.finding),
+  .detector,
+  .loop li:not(.human),
+  .metric:not(:first-child):not(.has-field),
+  .stage-frame,
+  .hero-chip,
+  .glass-tag:not(.dark),
+  .status-rail-inner,
+  .workflow-overlay {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}

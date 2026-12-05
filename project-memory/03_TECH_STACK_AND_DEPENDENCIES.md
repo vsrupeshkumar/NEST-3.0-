@@ -25,7 +25,9 @@ values of the installed `@atlaskit/tokens` (pinned by `tests/unit/ads-tokens.tes
 The font stack leads with "Atlassian Sans" (used where the host provides it; it is
 not licensed for redistribution, so it is never bundled), then bundled Inter
 (`@fontsource-variable/inter`, OFL). Headline emphasis (`h1 em`, `h2 em`, `.film em`) uses
-the script accent Dancing Script (`@fontsource-variable/dancing-script`, OFL); never load fonts or images from a CDN (the
+the script accent Dancing Script (`@fontsource-variable/dancing-script`, OFL). The upright part of headlines and
+the display numbers use Playfair Display (`@fontsource-variable/playfair-display`, OFL), set in the additive
+layer `src/frontend/glass.css` (imported after `styles.css`); never load fonts or images from a CDN (the
 Forge CSP blocks them).
 3D objects are pre-rendered WebP files (`scripts/render-3d/`); three.js is not an
 app dependency.

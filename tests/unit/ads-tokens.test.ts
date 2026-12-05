@@ -16,10 +16,12 @@ import { describe, expect, it } from 'vitest';
 const ROOT = join(__dirname, '..', '..');
 const PKG = join(ROOT, 'node_modules', '@atlaskit', 'tokens');
 const ART = join(PKG, 'dist', 'esm', 'artifacts');
-const STYLES = ['src/frontend/styles.css', 'src/frontend/film/film.css'].map((f) => ({
-  file: f,
-  css: readFileSync(join(ROOT, f), 'utf8'),
-}));
+const STYLES = ['src/frontend/styles.css', 'src/frontend/film/film.css', 'src/frontend/glass.css'].map(
+  (f) => ({
+    file: f,
+    css: readFileSync(join(ROOT, f), 'utf8'),
+  }),
+);
 const MAIN = STYLES[0]!.css;
 const read = (...p: string[]) => readFileSync(join(ART, ...p), 'utf8');
 
@@ -188,7 +190,18 @@ describe('typography', () => {
     expect(MAIN).toMatch(/--font-script:\s*'Dancing Script Variable'/);
   });
 
-  it('uses no display serif any more', () => {
+  it('sets the upright part of headlines in the bundled classic serif, body text untouched', () => {
+    const glass = STYLES[2]!.css;
+    expect(glass).toMatch(/--font-classic:\s*'Playfair Display Variable'/);
+    expect(glass).toMatch(/h1,\s*h2,\s*h3,[^{]*\{\s*font-family: var\(--font-classic\)/);
+    // The layer never restyles body text: no rule for body/p/html sets a font.
+    expect(glass).not.toMatch(/(^|[\s,}])(body|html|p)\s*\{[^}]*font-family/);
+    // Additive: loaded after the base sheet, which it does not replace.
+    const main = readFileSync(join(ROOT, 'src/frontend/main.tsx'), 'utf8');
+    expect(main.indexOf("import './glass.css'")).toBeGreaterThan(main.indexOf("import './styles.css'"));
+  });
+
+  it('uses none of the retired display faces', () => {
     for (const { css } of STYLES) expect(css).not.toMatch(/Fraunces|Bricolage|Serif CC|Iowan|Georgia/);
   });
 });

@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`513 / 513 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`515 / 515 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -180,7 +180,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **513 / 513** (59 files) · coverage thresholds in CI · 8 Playwright tests · `npm audit` 0 |
+| Tests                                             | **515 / 515** (59 files) · coverage thresholds in CI · 8 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -790,8 +790,11 @@ Blue brand, semantic status colours, elevation shadows) and
 `@atlaskit/tokens` theme, so no off-palette colour can slip back in. The font
 stack is the ADS one, "Atlassian Sans" first; that face is not licensed for
 redistribution, so the app bundles Inter (OFL) as the fallback it is derived
-from. Headlines read half upright, half cursive: the emphasised words are set
-in Dancing Script (OFL, bundled), and body text stays upright. This is a Forge app built for Atlassian products, not an Atlassian
+from. Headlines read classic and cursive: the upright words are set in Playfair
+Display and the emphasised words in Dancing Script (both OFL, bundled), while
+body text stays in the ADS stack. `src/frontend/glass.css` is an additive layer
+over the base sheet: a bluish wash behind the page, blue-tinted frosted glass
+on the light surfaces, and a deeper blue on primary buttons. This is a Forge app built for Atlassian products, not an Atlassian
 product: it uses no Atlassian logo or wordmark. Everything ships as local
 files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 [`scripts/render-3d/`](scripts/render-3d/README.md).

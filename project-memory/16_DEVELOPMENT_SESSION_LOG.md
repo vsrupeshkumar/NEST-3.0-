@@ -4,6 +4,29 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Glassier, bluer, classic headline serif (additions only)
+
+At the user's request, only additions; nothing in `styles.css` or `film.css` was removed or edited. A new layer,
+`src/frontend/glass.css`, is imported after `styles.css` in `main.tsx`:
+- **Classic serif:** Playfair Display (OFL, bundled) for the upright part of `h1`–`h3`, the brand name and the
+  display numbers. The script accent and the sans labels (`.card h2`) keep their own families; body text is
+  untouched.
+- **Background:** a bluish wash (`body::after`, ADS Blue200/300/400) over the existing drifting field.
+- **Glass:** blue-tinted frosted glass on the light surfaces (masthead, cards, detectors, loop steps, metrics, chips,
+  status rail): blur 28px, saturate 180%, a Blue300 edge, a top highlight and a Blue900 shadow, plus a hover lift.
+  The dark tiles are excluded; the backdrop blur is dropped under `prefers-reduced-transparency`.
+- **Buttons:** primary buttons use a Blue700→Blue800 gradient (white text 5.0:1 and above).
+
+The `ads-tokens` test now covers `glass.css`: palette, font licensing, headings in the classic serif, no body-font
+change, and that it loads after `styles.css`. The faintest text on the tinted glass measures at least 4.57:1.
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 515/515, coverage above thresholds;
+- Playwright 8/8;
+- `npm audit` 0;
+- a 12-view sweep at 1440px and on iPhone 13: no console errors and no horizontal scroll.
+
 ## 2026-12-05 — Headline font: half upright, half cursive
 
 At the user's request, headlines now mix upright and cursive: the emphasised words (`<em>`: "decided.",
