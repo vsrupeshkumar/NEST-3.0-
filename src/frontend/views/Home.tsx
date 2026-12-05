@@ -116,7 +116,13 @@ function readCounts(): Counts {
   };
 }
 
-export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; onOpenReview: () => void }) {
+export function Home(props: {
+  onOpenApp: () => void;
+  onWatchFilm: () => void;
+  onOpenReview: () => void;
+  /** The public self-check (standalone). */
+  onVerify?: () => void;
+}) {
   const [counts, setCounts] = useState<Counts>(readCounts);
   const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
@@ -190,6 +196,11 @@ export function Home(props: { onOpenApp: () => void; onWatchFilm: () => void; on
             <button className="button primary cta" onClick={props.onOpenApp}>
               <Icon name="courtroom" size={17} /> Open the courtroom
             </button>
+            {props.onVerify && (
+              <button className="button ghost" onClick={props.onVerify}>
+                <Icon name="proofs" size={15} /> Check it yourself
+              </button>
+            )}
             <button className="button ghost" onClick={props.onWatchFilm}>
               <Icon name="play" size={15} /> Watch the film
             </button>

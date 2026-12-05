@@ -24,6 +24,7 @@ export function Landing(props: {
   onEnter: () => void;
   onOpenReview: () => void;
   onWatchFilm: () => void;
+  onVerify: () => void;
 }) {
   const jump = (id: string) =>
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -42,6 +43,9 @@ export function Landing(props: {
           ))}
           <button className="link-button" onClick={props.onWatchFilm}>
             <Icon name="play" size={13} /> Film
+          </button>
+          <button className="link-button verify-link" onClick={props.onVerify}>
+            <Icon name="proofs" size={13} /> Check it yourself
           </button>
         </nav>
         <button className="button primary landing-enter" onClick={props.onEnter}>
@@ -63,6 +67,7 @@ export function Landing(props: {
               onOpenApp={props.onEnter}
               onOpenReview={props.onOpenReview}
               onWatchFilm={props.onWatchFilm}
+              onVerify={props.onVerify}
             />
           </Suspense>
         </ErrorBoundary>

@@ -17,6 +17,7 @@ describe('parseHash', () => {
     expect(parseHash('#/sign-in?next=web', VIEWS)).toEqual({ stage: 'sign-in', next: 'web' });
     expect(parseHash('#/app', VIEWS)).toEqual({ stage: 'app', view: DEFAULT_VIEW });
     expect(parseHash('#/app/web', VIEWS)).toEqual({ stage: 'app', view: 'web' });
+    expect(parseHash('#/verify', VIEWS)).toEqual({ stage: 'verify' });
   });
 
   it('never trusts a name it does not know', () => {
@@ -30,6 +31,7 @@ describe('parseHash', () => {
   it('round-trips every route it produces', () => {
     const routes: Route[] = [
       { stage: 'landing' },
+      { stage: 'verify' },
       { stage: 'sign-in', next: null },
       { stage: 'sign-in', next: 'review' },
       ...VIEWS.map((view) => ({ stage: 'app' as const, view })),
@@ -47,6 +49,7 @@ describe('guard', () => {
     expect(guard({ stage: 'app', view: 'web' }, true)).toEqual({ stage: 'app', view: 'web' });
     for (const seated of [true, false]) {
       expect(guard({ stage: 'landing' }, seated)).toEqual({ stage: 'landing' });
+      expect(guard({ stage: 'verify' }, seated)).toEqual({ stage: 'verify' });
       expect(guard({ stage: 'sign-in', next: null }, seated)).toEqual({ stage: 'sign-in', next: null });
     }
   });

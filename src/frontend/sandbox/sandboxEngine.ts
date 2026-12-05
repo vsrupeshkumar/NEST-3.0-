@@ -891,6 +891,67 @@ export async function verifySandboxChainAsync(): Promise<{ valid: boolean; event
   return { valid, eventCount: auditEvents.length };
 }
 
+// ---------------------------------------------------------------------------
+// Probes for the self-check: the real core rules, run against a stored
+// proposal, never saved. They show a refusal without changing the proposal
+// (a failed execution attempt through executeSandboxProposal would mark it
+// EXECUTION_FAILED; these leave it exactly as it was).
+// ---------------------------------------------------------------------------
+
+/** Try to approve a proposal as the person who drafted it. */
+export function probeSelfApproval(proposalId: string): { refused: boolean; reason: string } {
+  const proposal = proposals.get(proposalId);
+  if (!proposal) return { refused: true, reason: 'proposal not found' };
+  try {
+    decideProposal({ proposal, decision: 'approve', approverUserId: proposal.actor, now: new Date() });
+    return { refused: false, reason: 'approved by its own drafter' };
+  } catch (err) {
+    return { refused: true, reason: err instanceof Error ? err.message : 'refused' };
+  }
+}
+
+/**
+ * Try to execute a proposal as it stands now (pending, rejected or already
+ * executed). Reports whether the engine refused and how many writes it tried.
+ */
+export async function probeExecution(
+  proposalId: string,
+): Promise<{ refused: boolean; reason: string; writesAttempted: number }> {
+  const proposal = proposals.get(proposalId);
+  if (!proposal) return { refused: true, reason: 'proposal not found', writesAttempted: 0 };
+  let writesAttempted = 0;
+  const outcome = await executeProposal({
+    proposal,
+    executorUserId: proposal.binding?.approverUserId ?? SANDBOX_APPROVER,
+    executedDigests: executedDigests.get(proposalId) ?? [],
+    now: new Date(),
+    fetcher: async () => {
+      writesAttempted++;
+      return { ok: true, status: 201, json: { key: 'SANDBOX-PROBE' } };
+    },
+  });
+  return {
+    refused: outcome.state !== 'EXECUTED',
+    reason: outcome.detail ?? outcome.state,
+    writesAttempted,
+  };
+}
+
+/** Change one byte of one event in a copy of the audit chain: verification must fail. */
+export async function probeTamper(): Promise<{ caught: boolean; eventCount: number }> {
+  const events = orderAuditEvents([...auditEvents]).map((e) => ({ ...e }));
+  if (events.length < 2) return { caught: false, eventCount: events.length };
+  const victim = events[Math.floor(events.length / 2) - 1]!;
+  events[Math.floor(events.length / 2) - 1] = { ...victim, actor: `${victim.actor}x` };
+  const sink: AuditSink = {
+    async append() {},
+    async readAll() {
+      return events;
+    },
+  };
+  return { caught: !(await verifyAuditChain(sink as never, 'sandbox')), eventCount: events.length };
+}
+
 export function listSandboxAuditEvents(): AuditEvent[] {
   return orderAuditEvents([...auditEvents]);
 }

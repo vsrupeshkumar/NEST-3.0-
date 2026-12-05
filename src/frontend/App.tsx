@@ -19,6 +19,7 @@ import type { HealthStatus } from './types';
 // Views load on first use: the shell paints fast and Forge panels stay light.
 const Landing = lazy(() => import('./gate/Landing').then((m) => ({ default: m.Landing })));
 const SignIn = lazy(() => import('./gate/SignIn').then((m) => ({ default: m.SignIn })));
+const Verify = lazy(() => import('./gate/Verify').then((m) => ({ default: m.Verify })));
 const Overview = lazy(() => import('./views/Overview').then((m) => ({ default: m.Overview })));
 const Cases = lazy(() => import('./views/Cases').then((m) => ({ default: m.Cases })));
 const CaseDetail = lazy(() => import('./views/CaseDetail').then((m) => ({ default: m.CaseDetail })));
@@ -135,8 +136,23 @@ function Standalone() {
             go(seatStore.get() ? { stage: 'app', view: 'review' } : { stage: 'sign-in', next: 'review' })
           }
           onWatchFilm={() => setFilmOpen(true)}
+          onVerify={() => go({ stage: 'verify' })}
         />
         {film}
+      </Suspense>
+    );
+
+  if (route.stage === 'verify')
+    return (
+      <Suspense fallback={<DotLoader />}>
+        <Verify
+          version={`v${version}`}
+          onHome={() => go({ stage: 'landing' })}
+          onSignIn={enter}
+          onOpenTrail={() =>
+            go(seatStore.get() ? { stage: 'app', view: 'audit' } : { stage: 'sign-in', next: 'audit' })
+          }
+        />
       </Suspense>
     );
 
@@ -161,6 +177,7 @@ function Standalone() {
         routeView={route.view}
         onRoute={(view) => go({ stage: 'app', view })}
         onWatchFilm={() => setFilmOpen(true)}
+        onVerify={() => go({ stage: 'verify' })}
         gate={
           seat
             ? {
@@ -202,11 +219,12 @@ interface ShellProps {
   routeView?: string;
   onRoute?: (view: string) => void;
   onWatchFilm?: () => void;
+  onVerify?: () => void;
   /** Standalone: the signed-in seat. */
   gate?: { name: string; onSwitch: () => void; onSignOut: () => void; onHome: () => void };
 }
 
-function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, gate }: ShellProps) {
+function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, gate }: ShellProps) {
   const [active, setActive] = useState(routeView ?? DEFAULT_VIEW);
   const [standalone, setStandalone] = useState(standaloneAtBoot);
   const [issueKey, setIssueKey] = useState<string | null>(null);
@@ -305,6 +323,17 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, gate }: Shel
       ...(onWatchFilm
         ? [{ id: 'film', label: 'Watch the film', hint: '90 s', icon: 'play' as const, run: onWatchFilm }]
         : []),
+      ...(onVerify
+        ? [
+            {
+              id: 'self-check',
+              label: 'Run the self-check',
+              hint: 'every claim',
+              icon: 'proofs' as const,
+              run: onVerify,
+            },
+          ]
+        : []),
       ...(gate
         ? [
             { id: 'home-page', label: 'Home page', hint: 'landing', icon: 'home' as const, run: gate.onHome },
@@ -325,7 +354,7 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, gate }: Shel
           ]
         : []),
     ],
-    [nav, navigate, sandbox, onWatchFilm, gate],
+    [nav, navigate, sandbox, onWatchFilm, onVerify, gate],
   );
   const mode: 'live' | 'sandbox' | 'offline' = sandbox
     ? 'sandbox'

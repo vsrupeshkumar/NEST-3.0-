@@ -5,7 +5,7 @@
   "description": "ContextCourt AI \u2014 evidence-driven decision intelligence for Atlassian teams.",
   "license": "MIT",
   "engines": {
-    "node": ">=24.22.1"
+    "node": ">=22.12.0"
   },
   "scripts": {
     "build": "npm run build:frontend",

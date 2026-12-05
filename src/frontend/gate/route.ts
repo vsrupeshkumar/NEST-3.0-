@@ -2,6 +2,8 @@
  * The standalone app's three stages and the one rule between them.
  *
  *   landing ──Sign in──▶ sign-in ──take a seat──▶ app
+ *      │
+ *      └──Check it yourself──▶ verify   (public: the self-check needs no seat)
  *      ▲                    ▲                      │
  *      └──────Sign out──────┼──────────────────────┘
  *                           └── app link without a seat
@@ -17,7 +19,10 @@
 import type { PersonaId } from '../sandbox/personas';
 
 export type Route =
-  { stage: 'landing' } | { stage: 'sign-in'; next: string | null } | { stage: 'app'; view: string };
+  | { stage: 'landing' }
+  | { stage: 'verify' }
+  | { stage: 'sign-in'; next: string | null }
+  | { stage: 'app'; view: string };
 
 export const DEFAULT_VIEW = 'overview';
 
@@ -27,6 +32,7 @@ export function parseHash(hash: string, views: readonly string[]): Route {
   const [path = '', query = ''] = raw.split('?', 2);
   const parts = path.split('/').filter(Boolean);
   if (parts.length === 0) return { stage: 'landing' };
+  if (parts[0] === 'verify' && parts.length === 1) return { stage: 'verify' };
   if (parts[0] === 'sign-in' && parts.length === 1) {
     const next = new URLSearchParams(query).get('next');
     return { stage: 'sign-in', next: next && views.includes(next) ? next : null };
@@ -40,6 +46,7 @@ export function parseHash(hash: string, views: readonly string[]): Route {
 
 export function toHash(route: Route): string {
   if (route.stage === 'landing') return '#/';
+  if (route.stage === 'verify') return '#/verify';
   if (route.stage === 'sign-in')
     return route.next ? `#/sign-in?next=${encodeURIComponent(route.next)}` : '#/sign-in';
   return `#/app/${route.view}`;

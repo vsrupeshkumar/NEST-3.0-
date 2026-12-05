@@ -1,6 +1,6 @@
 # Local Development — Context Court AI
 
-Requirements: Node `>=24.22.1` (pinned in `.nvmrc` / `engines`).
+Requirements: Node 22.12.0 or newer (`engines`). `.nvmrc` pins 24.22.1, the Forge runtime, for CI and deploys.
 
 ```bash
 npm ci                    # install locked dependencies

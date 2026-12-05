@@ -12,7 +12,7 @@ then proves the fix landed.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`543 / 543 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`550 / 550 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -22,8 +22,25 @@ Built for Codegeist 2026 (Apps for Software Teams).
 
 ---
 
+## Judge it in 3 minutes
+
+**No install:** [victrvondoom.github.io/ContextCourt--Atlassian-teams](https://victrvondoom.github.io/ContextCourt--Atlassian-teams/),
+the real engine in your browser over fictional issues. No account, no Jira, nothing sent anywhere.
+**Or locally** (Node 22.12.0 or newer): `npm ci && npm run preview`, then open http://localhost:4173.
+
+| Minute | Click                                                  | You see                                                                                                     |
+| ------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| 1      | **Check it yourself** → **Run the check** → **Approve** | 12 claims, each checked by the real engine in your tab. You are the human who approves. Download the report. |
+| 2      | **Sign in** → **Analyst** → **PAY-142**                 | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person.              |
+| 3      | **Web** → **Map all**                                   | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.            |
+
+What is real: the sandbox is the production engine (`src/core`) running over fictional Jira and Confluence
+text. Live Jira needs the Forge install: see [Status](#status).
+
 ## Contents
 
+- [Judge it in 3 minutes](#judge-it-in-3-minutes)
+- [Check it yourself](#check-it-yourself)
 - [The system today](#the-system-today)
 - [What it does](#what-it-does)
 - [Context Relay: hand off a decision](#context-relay-hand-off-a-decision)
@@ -180,7 +197,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **543 / 543** (62 files) · coverage thresholds in CI · 14 Playwright tests · `npm audit` 0 |
+| Tests                                             | **550 / 550** (64 files) · coverage thresholds in CI · 16 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -434,6 +451,32 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 `src/core/execution.ts`).
 
 ---
+
+## Check it yourself
+
+`#/verify`, public, no sign-in. One button runs 12 claims through the real engine in the tab:
+
+| #   | Claim                    | How it is checked                                                          |
+| --- | ------------------------ | -------------------------------------------------------------------------- |
+| 1   | Zero false alarms        | The full benchmark runs in the browser; same floors as the CI gate         |
+| 2   | No evidence, no verdict  | PAY-150 (clean) gets no verified finding                                   |
+| 3   | Both sides cited         | PAY-142: two quotes from two sources and a sealed certificate              |
+| 4   | Agents only draft        | The drafted fix is `PENDING_APPROVAL`                                      |
+| 5   | No self-approval         | The core refuses the drafter as approver                                   |
+| 6   | No write before yes      | Executing before approval is refused, 0 writes attempted                   |
+| 7   | Your call                | **Waits for you.** Approve or reject; the check never decides for you      |
+| 8   | Runs what you decided    | Approved: executes once. Rejected: refused, 0 writes                       |
+| 9   | Read back from source    | Independent read-back says `VERIFIED`                                      |
+| 10  | One approval, one run    | A second run of the same approval is refused                               |
+| 11  | Audit chain intact       | The hash chain over every step verifies                                    |
+| 12  | Tampering caught         | One byte changed in a copy of the ledger breaks the chain                  |
+
+The refusal checks use read-only probes (`probeSelfApproval`, `probeExecution`, `probeTamper` in
+`sandbox/sandboxEngine.ts`): the real core rules, never saved, so the trail stays clean. The run leaves its
+own steps in the audit ledger, and **Download report** saves the results as JSON. Tests:
+`self-check.test.ts`, `e2e/verify.spec.ts`.
+
+![Self-check: 12 of 12 claims held, run by the real engine in the browser](docs/screenshots/dashboards/00d-self-check-passed.png)
 
 ## Landing, sign-in, dashboard
 
@@ -700,7 +743,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (404 / 404 tests, coverage thresholds, 2 Playwright tests in CI)                        |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (550 / 550 tests, coverage thresholds, 16 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -727,7 +770,7 @@ See `docs/` and `project-memory/` for the full verification trail.
 
 ## Run it
 
-Requirements: Node `>=24.22.1` (see `.nvmrc`).
+Requirements: Node 22.12.0 or newer. (`.nvmrc` pins 24.22.1, the Forge runtime, for CI and deploys.)
 
 ### Try it in your browser (no Atlassian account needed)
 
@@ -769,7 +812,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 361 / 361 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 550 / 550 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---

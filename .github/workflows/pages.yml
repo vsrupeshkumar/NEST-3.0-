@@ -1,0 +1,58 @@
+name: Demo site (GitHub Pages)
+
+# Publishes the standalone sandbox (the same build `npm run preview` serves)
+# so anyone can open ContextCourt with one click: landing page, sign-in,
+# every dashboard and the self-check, all running the real engine in the
+# browser over fictional issues. Nothing in it calls Jira or any server.
+#
+# Off until the repository owner turns it on, so main stays green:
+#   1. Settings → Pages → Source: GitHub Actions
+#   2. Settings → Secrets and variables → Actions → Variables: PAGES_DEMO = on
+# Or run it by hand from the Actions tab once Pages is enabled.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: vars.PAGES_DEMO == 'on' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the sandbox site
+        run: npm run build:frontend
+      # Never publish a demo that does not work: the gate and the self-check
+      # run against this exact build first.
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Smoke test the build
+        run: npm run e2e -- --trace off e2e/gate.spec.ts e2e/verify.spec.ts
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: src/frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

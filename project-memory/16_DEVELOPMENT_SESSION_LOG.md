@@ -4,6 +4,29 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-05 — Make it easy to judge: self-check, hosted demo, honest README
+
+At the user's request (turn the things that make judging hard into strengths):
+- **Self-check** (`#/verify`, public): 12 claims run by the real engine in the tab (benchmark with the CI-gate
+  floors, no-evidence-no-verdict, both sides cited and sealed, draft-only, no self-approval, no write before
+  approval, **the reader approves or rejects**, runs once, read-back VERIFIED, replay refused, audit chain
+  intact, tampering caught). Refusal checks use read-only probes added to `sandboxEngine.ts` so a refused
+  attempt never changes the proposal. Downloadable JSON report.
+- **Hosted demo workflow** (`.github/workflows/pages.yml`): builds the sandbox, runs the gate and self-check
+  e2e against that build, deploys to GitHub Pages. Guarded by `vars.PAGES_DEMO == 'on'` so main stays green
+  until the owner enables Pages. The build works under the Pages sub-path (served locally: 0 failed requests,
+  0 page errors).
+- **README:** a 3-minute judge path at the top; stale totals fixed ("361 / 361", "404 / 404",
+  "2 Playwright tests"); `tests/unit/readme-facts.test.ts` now fails when README counts disagree with each
+  other, with `e2e/`, with `engines` or with the self-check's claim count.
+- **Node:** `engines` lowered from `>=24.22.1` to `>=22.12.0` (Vite 8's floor), which is what was verified:
+  every check in this session ran on Node 22.23.5. `.nvmrc` still pins 24.22.1 (Forge runtime, CI).
+
+Checks:
+- typecheck, lint, format;
+- `npm test` 550/550 (new: `self-check.test.ts`, `readme-facts.test.ts`), coverage above thresholds;
+- Playwright 16/16 (new: `e2e/verify.spec.ts`).
+
 ## 2026-12-05 — Landing page, sign-in, then the dashboard
 
 At the user's request (landing, then login, then the dashboard; not all on one page):

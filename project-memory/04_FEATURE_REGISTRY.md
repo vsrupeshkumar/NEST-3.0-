@@ -60,6 +60,8 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 | F46 | Contrast lens | "What exactly do these two statements disagree on?" | Web panel, Handoff findings | `live/contrast.ts`, `components/ContrastLens.tsx` | IMPLEMENTED | IMPLEMENTED (pure UI) | `contrast.test.ts`, `e2e/web.spec.ts` |
 | F47 | Command palette | Get anywhere fast | Ctrl/⌘ K, masthead button | `components/CommandPalette.tsx` | IMPLEMENTED | IMPLEMENTED (navigation only) | `web-graph.test.ts` (ranking), `e2e/web.spec.ts` |
 | F48 | Landing → sign-in → dashboard | "Show me the product, then let me in as someone" | `#/`, `#/sign-in`, `#/app/<view>` (standalone only) | `gate/route.ts` (guard), `gate/seat.ts`, `gate/SignIn.tsx`, `gate/Landing.tsx`, `sandbox/personas.ts` | IMPLEMENTED (sandbox seats: no password, not accounts) | N/A: in Jira, Atlassian signs the user in and the app opens on the dashboard | `gate.test.ts`, `e2e/gate.spec.ts` |
+| F49 | Self-check ("Check it yourself") | "Prove it without installing anything" | `#/verify` (public), landing hero and bar, ⌘K | `sandbox/selfCheck.ts`, `gate/Verify.tsx`, probes in `sandbox/sandboxEngine.ts` | IMPLEMENTED (sandbox: real engine, fictional issues; the reader approves) | N/A (sandbox page) | `self-check.test.ts`, `e2e/verify.spec.ts` |
+| F50 | Hosted demo (GitHub Pages) | "Open it in one click" | `.github/workflows/pages.yml` | build + gate/self-check smoke + deploy | IMPLEMENTED — NOT LIVE until the owner enables Pages and sets `PAGES_DEMO=on` | N/A | sub-path build checked locally (0 failed requests) |
 
 ## Missing connections (frontend ↔ backend)
 
