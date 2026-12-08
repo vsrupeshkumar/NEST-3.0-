@@ -16,11 +16,21 @@ import type {
 } from './types';
 import { assessSeverity } from './severity';
 import { conditionsOverlap } from './conditions';
-import { UNSPECIFIED_SUBJECT } from './normalizer';
+import { environmentWord, EXCEPTION_REVOKED, UNSPECIFIED_SUBJECT } from './normalizer';
 
 export interface AnalysisFailure {
   reason: string;
   integration: string;
+}
+
+/** A legitimate exception the analysis honoured instead of reporting a conflict. */
+export interface HonoredException {
+  statement: string;
+  evidenceId: string;
+  grantor: string;
+  expiresAt: string | null;
+  /** The rule it is an exception to. */
+  rule: { statement: string; evidenceId: string };
 }
 
 export interface AnalysisResult {
@@ -29,6 +39,8 @@ export interface AnalysisResult {
   /** Present when the analysis itself failed (e.g. an integration was unavailable). */
   failure: AnalysisFailure | null;
   evaluatedAt: string;
+  /** Granted, unexpired exceptions that explain an apparent conflict (0.10.0). */
+  exceptions?: HonoredException[];
 }
 
 export interface AnalysisInput {
@@ -94,6 +106,69 @@ export interface CandidateVerification {
    * other side explicitly supersedes.
    */
   reclassifiedAs?: DetectionType;
+  /** Set when the pair is explained by a granted, unexpired exception (status CONSISTENT). */
+  exception?: HonoredException;
+}
+
+/**
+ * Exception gate (0.10.0). A claim that presents itself as an exception to
+ * the other side's rule is honoured only with a named grantor and before its
+ * expiry. Anything less — no grantor, expired, both sides claiming an
+ * exception, or the other side saying it was revoked — is a potential
+ * conflict for the decision owner, never silently excused and never verified.
+ */
+function exceptionGate(
+  a: Proposition,
+  b: Proposition,
+  evA: EvidenceRecord,
+  evB: EvidenceRecord,
+  now: Date,
+): {
+  step: VerificationStep;
+  status: 'CONSISTENT' | 'POTENTIAL_CONTRADICTION';
+  honored?: HonoredException;
+} | null {
+  if (!a.exception && !b.exception) return null;
+  const potential = (detail: string) => ({
+    step: { step: 'exception_check', passed: false, detail },
+    status: 'POTENTIAL_CONTRADICTION' as const,
+  });
+  if (a.exception && b.exception)
+    return potential('both sides claim an exception; the decision owner must rule');
+  const [ex, rule, ruleEv] = a.exception ? [a, b, evB] : [b, a, evA];
+  const meta = ex.exception!;
+  if (EXCEPTION_REVOKED.test(ruleEv.extractedText))
+    return potential(`the other side says the exception was revoked (${rule.evidenceId})`);
+  if (!meta.grantor)
+    return potential('exception claimed without a named grantor; the decision owner must confirm it');
+  const today = now.toISOString().slice(0, 10);
+  if (meta.expiresAt && meta.expiresAt < today)
+    return potential(
+      `exception granted by ${meta.grantor} expired on ${meta.expiresAt}; the work still relies on it`,
+    );
+  return {
+    step: {
+      step: 'exception_check',
+      passed: true,
+      detail: `legitimate exception granted by ${meta.grantor}${meta.expiresAt ? ` until ${meta.expiresAt}` : ''}`,
+    },
+    status: 'CONSISTENT',
+    honored: {
+      statement: ex.originalText,
+      evidenceId: ex.evidenceId,
+      grantor: meta.grantor,
+      expiresAt: meta.expiresAt,
+      rule: { statement: rule.originalText, evidenceId: rule.evidenceId },
+    },
+  };
+}
+
+/** Both claims name an environment, and not the same one ("staging" vs "production"). */
+export function environmentsDisjoint(
+  a: Pick<Proposition, 'environment'>,
+  b: Pick<Proposition, 'environment'>,
+) {
+  return !!a.environment && !!b.environment && a.environment !== b.environment;
 }
 
 /** Run the full verification pipeline for a candidate pair of propositions. */
@@ -101,6 +176,7 @@ export function verifyCandidate(
   a: Proposition,
   b: Proposition,
   evidenceById: Map<string, EvidenceRecord>,
+  now: Date = new Date(),
 ): CandidateVerification {
   const steps: VerificationStep[] = [];
   const evA = evidenceById.get(a.evidenceId);
@@ -158,24 +234,49 @@ export function verifyCandidate(
       : 'no side is superseded',
   });
 
+  // Exceptions: a granted, unexpired exception explains the disagreement
+  // (CONSISTENT, reported as honoured); anything weaker stays potential.
+  const exception = exceptionGate(a, b, evA, evB, now);
+  if (exception) {
+    steps.push(exception.step);
+    return exception.honored
+      ? { status: 'CONSISTENT', steps, exception: exception.honored }
+      : { status: exception.status, steps };
+  }
+
   // Claim compatibility: both propositions must make genuinely opposing
-  // claims about the same subject. If either is inferred or low-context we
-  // can only report a potential contradiction.
-  const bothExplicit = !a.inferred && !b.inferred;
+  // claims about the same subject. If either is inferred, hedged ("I think…")
+  // or low-context we can only report a potential contradiction.
+  const hedged = !!a.hedged || !!b.hedged;
+  const bothExplicit = !a.inferred && !b.inferred && !hedged;
   if (!bothExplicit) {
     steps.push({
       step: 'claim_compatibility',
       passed: false,
-      detail: 'at least one side inferred, not explicit',
+      detail: hedged
+        ? 'at least one side is hedged ("I think…", "probably…"), not a firm claim'
+        : 'at least one side inferred, not explicit',
     });
     return { status: 'POTENTIAL_CONTRADICTION', steps };
   }
   steps.push({ step: 'claim_compatibility', passed: true, detail: 'both claims explicit' });
 
+  // Environment scope: disjoint environments never reach verification
+  // (candidate generation drops them); a claim scoped to one environment
+  // against an unscoped rule is a narrower claim, not the same one.
+  if ((a.environment ?? null) !== (b.environment ?? null)) {
+    steps.push({
+      step: 'subject_scope',
+      passed: false,
+      detail: `claims differ in environment scope (${a.environment ?? 'unspecified'} vs ${b.environment ?? 'unspecified'})`,
+    });
+    return { status: 'POTENTIAL_CONTRADICTION', steps };
+  }
+
   // Subject scope: "high-value transfers need approval" and "transfers do
   // not" overlap but are not the same claim — the engine cannot know this
   // transfer is high-value. Only identical scopes can verify.
-  const scope = compareScope(a.subject, b.subject);
+  const scope = compareScope(a.subject, b.subject, a.environment ?? null);
   if (scope !== 'same') {
     steps.push({
       step: 'subject_scope',
@@ -341,7 +442,7 @@ function subjectTokens(subject: string): Set<string> {
   );
 }
 
-function subjectsCompatible(a: string, b: string): boolean {
+export function subjectsCompatible(a: string, b: string): boolean {
   if (a === UNSPECIFIED_SUBJECT || b === UNSPECIFIED_SUBJECT) return true;
   const ta = subjectTokens(a);
   const tb = subjectTokens(b);
@@ -351,11 +452,23 @@ function subjectsCompatible(a: string, b: string): boolean {
   return false;
 }
 
-/** Are two compatible subjects the same scope, or merely overlapping? */
-function compareScope(a: string, b: string): 'same' | 'overlap' | 'unspecified' {
+/**
+ * Are two compatible subjects the same scope, or merely overlapping? When
+ * both claims are already known to be about the same `environment`, the word
+ * naming it is ignored ("production deployments" ≡ "deployments" in
+ * production): it is recorded separately and was compared already.
+ */
+export function compareScope(
+  a: string,
+  b: string,
+  environment: string | null = null,
+): 'same' | 'overlap' | 'unspecified' {
   if (a === UNSPECIFIED_SUBJECT || b === UNSPECIFIED_SUBJECT) return 'unspecified';
-  const ta = subjectTokens(a);
-  const tb = subjectTokens(b);
+  const drop = (tokens: Set<string>) =>
+    environment ? new Set([...tokens].filter((t) => environmentWord(t) !== environment)) : tokens;
+  const ta = drop(subjectTokens(a));
+  const tb = drop(subjectTokens(b));
+  if (environment && (ta.size === 0 || tb.size === 0)) return 'unspecified';
   if (ta.size !== tb.size) return 'overlap';
   for (const t of ta) if (!tb.has(t)) return 'overlap';
   return 'same';
@@ -368,6 +481,8 @@ function compareScope(a: string, b: string): 'same' | 'overlap' | 'unspecified' 
  *  - two different named owners for the same subject;
  *  - two different values for the same single-valued attribute
  *    (thresholds, limits, retention periods, deadlines).
+ * Claims scoped to two different environments ("in staging" / "in
+ * production") are about different things and never become candidates.
  */
 export function generateCandidates(propositions: Proposition[]): Candidate[] {
   const candidates: Candidate[] = [];
@@ -377,6 +492,7 @@ export function generateCandidates(propositions: Proposition[]): Candidate[] {
       const b = propositions[j]!;
       if (a.predicate !== b.predicate) continue;
       if (!subjectsCompatible(a.subject, b.subject)) continue;
+      if (environmentsDisjoint(a, b)) continue;
 
       if (OPPOSING[a.predicate]?.[a.object] === b.object) {
         if (conditionsOverlap(a.condition, b.condition) === false) continue;
@@ -460,11 +576,19 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
   const findings: Finding[] = [];
   const seen = new Set<string>();
   const statuses = new Set<ContradictionStatus>();
+  const exceptions: HonoredException[] = [];
 
   for (const c of candidates) {
-    const { status, steps, reclassifiedAs } = verifyCandidate(c.a, c.b, evidenceById);
+    const { status, steps, reclassifiedAs, exception } = verifyCandidate(c.a, c.b, evidenceById, now);
     const type: DetectionType = reclassifiedAs ?? c.type;
     statuses.add(status);
+    if (
+      exception &&
+      !exceptions.some(
+        (e) => e.evidenceId === exception.evidenceId && e.rule.evidenceId === exception.rule.evidenceId,
+      )
+    )
+      exceptions.push(exception);
     if (status === 'VERIFIED_CONTRADICTION' || status === 'POTENTIAL_CONTRADICTION') {
       // Duplicate detection: same two evidence ids → one finding.
       const dedupeKey = [c.a.evidenceId, c.b.evidenceId].sort().join('|');
@@ -512,11 +636,15 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
         severity: assessment.severity,
         detectedAt: now.toISOString(),
         affectedWork: input.affectedWork,
-        provenance: [c.a, c.b].map((p) => ({
-          evidenceId: p.evidenceId,
-          sourceSystem: p.sourceSystem,
-          sourceObjectId: p.sourceObjectId,
-        })),
+        provenance: [c.a, c.b].map((p) => {
+          const digest = evidenceById.get(p.evidenceId)?.contentDigest;
+          return {
+            evidenceId: p.evidenceId,
+            sourceSystem: p.sourceSystem,
+            sourceObjectId: p.sourceObjectId,
+            ...(digest ? { contentDigest: digest } : {}),
+          };
+        }),
       });
     }
   }
@@ -533,5 +661,11 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
           ? 'ACCESS_RESTRICTED'
           : 'CONSISTENT';
 
-  return { status: overall, findings, failure: null, evaluatedAt: now.toISOString() };
+  return {
+    status: overall,
+    findings,
+    failure: null,
+    evaluatedAt: now.toISOString(),
+    ...(exceptions.length ? { exceptions } : {}),
+  };
 }

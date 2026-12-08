@@ -392,6 +392,104 @@ export function normalizeValue(raw: string): string {
 }
 
 // ---------------------------------------------------------------------------
+// Claim qualifiers (0.10.0): hedges, environment scope, exception grants.
+// Each can only make a claim weaker or narrower — never create a conflict.
+// ---------------------------------------------------------------------------
+
+/**
+ * Hedged wording. A hedged sentence still yields its proposition (the
+ * disagreement stays visible) but it is never a firm claim. "may" and
+ * "could" are left out on purpose: "only managers may approve" is a rule.
+ */
+const HEDGE =
+  /\b(?:i\s+think|i\s+believe|i\s+guess|i\s+assume|i\s+suppose|i\s+feel\s+like|probably|possibly|perhaps|maybe|might|not\s+(?:sure|certain)|unsure|apparently|seems?\s+(?:like|to)|presumably|afaik|iirc)\b/i;
+
+/** Canonical environment names: a closed list, so no adjective can scope a claim by accident. */
+const ENVIRONMENTS: Record<string, string> = {
+  production: 'production',
+  prod: 'production',
+  staging: 'staging',
+  stage: 'staging',
+  development: 'development',
+  dev: 'development',
+  qa: 'qa',
+  uat: 'uat',
+  sandbox: 'sandbox',
+  preprod: 'preprod',
+  'pre-prod': 'preprod',
+  preproduction: 'preprod',
+  'pre-production': 'preprod',
+  canary: 'canary',
+  test: 'test',
+  testing: 'test',
+};
+const ENV_WORD = String.raw`(?:production|prod|staging|stage|development|dev|qa|uat|sandbox|pre-?prod(?:uction)?|canary)`;
+const ENV_NOUN = String.raw`(?:environments?|envs?|clusters?|regions?|stacks?)`;
+const ENV_SUFFIX = String.raw`(?:\s+${ENV_NOUN})?`;
+/**
+ * "in production", "to the staging environment", "for dev". "test" only
+ * counts with an environment noun ("in the test environment"): "we need to
+ * test …" is not a scope.
+ */
+const ENV_PREPOSITION = new RegExp(
+  String.raw`\b(?:in|on|to|for|within|into)\s+(?:the\s+)?(?:(?<env>${ENV_WORD})${ENV_SUFFIX}|(?<test>test(?:ing)?)\s+${ENV_NOUN})\b`,
+  'gi',
+);
+/** "production deployments", "staging releases": only directly before a deploy-like noun. */
+const ENV_ADJECTIVE = new RegExp(
+  String.raw`\b(?<env>${ENV_WORD})\s+(?=(?:deploy(?:ment)?s?|releases?|changes?|environments?|envs?|clusters?|databases?|dbs?|traffic|rollouts?|builds?|systems?|servers?|data)\b)`,
+  'gi',
+);
+
+/**
+ * The environment a sentence scopes its claim to. A sentence that names two
+ * different environments is treated as unscoped (the pre-0.10 behaviour),
+ * so an ambiguous mention can never narrow a claim.
+ */
+export function extractEnvironment(sentence: string): string | null {
+  const found = new Set<string>();
+  for (const re of [ENV_PREPOSITION, ENV_ADJECTIVE]) {
+    for (const m of sentence.matchAll(re)) {
+      const env = ENVIRONMENTS[(m.groups?.env ?? m.groups?.test ?? '').toLowerCase()];
+      if (env) found.add(env);
+    }
+  }
+  return found.size === 1 ? [...found][0]! : null;
+}
+
+/**
+ * Canonical environment a single subject word names ("prod" → "production"),
+ * or null. Scope comparison uses it to ignore the environment word in a
+ * subject once both claims are known to be about the same environment.
+ */
+export function environmentWord(word: string): string | null {
+  return ENVIRONMENTS[word.toLowerCase()] ?? null;
+}
+
+const EXCEPTION_NOUN = /\b(?:exceptions?|waivers?|waived|carve-?outs?)\b/i;
+/** Rules that mention exceptions ("without a signed exception", "unless an exception…", "no exceptions"). */
+const NOT_AN_EXCEPTION =
+  /\b(?:without|no|unless|absent|barring|pending|except\s+with|requires?|needs?|must\s+(?:have|obtain|get|request))\s+(?:an?\s+|any\s+|the\s+)?(?:[\w-]+\s+){0,2}(?:exceptions?|waivers?|carve-?outs?)\b/i;
+/** An exception that has ended is not an exception any more. */
+export const EXCEPTION_REVOKED =
+  /\b(?:exceptions?|waivers?|carve-?outs?)\s+(?:was|were|is|are|has\s+been|have\s+been)\s+(?:revoked|withdrawn|cancell?ed|rescinded|ended|lifted|closed)\b/i;
+const GRANTOR =
+  /\b(?:granted|approved|authori[sz]ed|signed\s+off|agreed|issued)\s+by\s+(?:the\s+)?(?<g>\[[a-z]+:[0-9a-f]{6}\]|@?[\w.-]+(?:\s+(?:team|squad|guild|group))?)/i;
+const EXPIRY =
+  /\b(?:until|through|thru|till|expires?(?:\s+on)?|expiring(?:\s+on)?|valid\s+(?:until|through|till)|ends?\s+on)\s+(?<d>\d{4}-\d{2}-\d{2})\b/i;
+
+/** Exception metadata when the sentence presents itself as an exception to a rule. */
+export function extractException(
+  sentence: string,
+): { grantor: string | null; expiresAt: string | null } | null {
+  if (!EXCEPTION_NOUN.test(sentence) || NOT_AN_EXCEPTION.test(sentence) || EXCEPTION_REVOKED.test(sentence))
+    return null;
+  const grantor = sentence.match(GRANTOR)?.groups?.g?.replace(/^@/, '').replace(/[.]+$/, '') ?? null;
+  const expiresAt = sentence.match(EXPIRY)?.groups?.d ?? null;
+  return { grantor: grantor || null, expiresAt };
+}
+
+// ---------------------------------------------------------------------------
 // Normalization
 // ---------------------------------------------------------------------------
 
@@ -431,6 +529,12 @@ export function normalizeEvidence(evidence: EvidenceRecord): Proposition[] {
           : p.predicate;
       const object = groups.val !== undefined ? normalizeValue(groups.val) : (p.polarity ?? 'true');
 
+      // Qualifiers (0.10.0) are only attached when present, so propositions
+      // from unqualified sentences are byte-for-byte what they were before.
+      const environment = extractEnvironment(sentence);
+      const exception = extractException(sentence);
+      const hedged = HEDGE.test(sentence);
+
       propositions.push({
         id: nextPropositionId(),
         subject,
@@ -444,6 +548,9 @@ export function normalizeEvidence(evidence: EvidenceRecord): Proposition[] {
         sourceSystem: evidence.sourceSystem,
         sourceObjectId: evidence.sourceObjectId,
         inferred: false,
+        ...(hedged ? { hedged: true } : {}),
+        ...(environment ? { environment } : {}),
+        ...(exception ? { exception } : {}),
       });
       break; // one predicate per sentence — keep normalization conservative
     }

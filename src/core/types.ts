@@ -83,6 +83,16 @@ export interface Proposition {
   sourceObjectId: string;
   /** True when the predicate was inferred rather than explicitly stated. */
   inferred: boolean;
+  /** Hedged wording ("I think…", "probably…"): never a firm claim, never verifies. */
+  hedged?: boolean;
+  /** Deployment environment the claim is scoped to (closed list), when stated. */
+  environment?: string | null;
+  /**
+   * The sentence presents itself as an exception to a rule ("Exception granted
+   * by @cfo … until 2027-01-31"). Honoured only with a named grantor and
+   * before its expiry; otherwise it is a potential conflict.
+   */
+  exception?: { grantor: string | null; expiresAt: string | null } | null;
 }
 
 export type DetectionType =
@@ -119,8 +129,17 @@ export interface Finding {
   severity: Severity;
   detectedAt: string;
   affectedWork: Array<{ type: 'jira_issue'; key: string }>;
-  /** Provenance of how each side was obtained. */
-  provenance: Array<{ evidenceId: string; sourceSystem: SourceSystem; sourceObjectId: string }>;
+  /**
+   * Provenance of how each side was obtained. `contentDigest` (0.10.0) is the
+   * content digest of the source the finding was made on; rulings and their
+   * approvals bind to it, so a later edit to the source is detected.
+   */
+  provenance: Array<{
+    evidenceId: string;
+    sourceSystem: SourceSystem;
+    sourceObjectId: string;
+    contentDigest?: string;
+  }>;
 }
 
 export type ApprovalState =
