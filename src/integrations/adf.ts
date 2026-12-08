@@ -82,3 +82,42 @@ export function textToAdfDoc(text: string): Record<string, unknown> {
     })),
   };
 }
+
+/**
+ * Replace one sentence inside an ADF document (0.10.0, `correct_requirement`).
+ * Safe by refusal: the sentence must occur exactly once in the whole document
+ * and lie entirely inside one text node, so marks, links and structure around
+ * it are untouched. Anything else is refused, never approximated.
+ */
+export function replaceTextInAdf(
+  doc: unknown,
+  find: string,
+  replace: string,
+): { ok: true; doc: Record<string, unknown> } | { ok: false; reason: string } {
+  if (!isAdfDocument(doc)) return { ok: false, reason: 'the description is not an ADF document' };
+  if (!find) return { ok: false, reason: 'nothing to replace' };
+  const copy = JSON.parse(JSON.stringify(doc)) as Record<string, unknown>;
+  const hits: Array<{ text: string; node: { text: string } }> = [];
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') return;
+    const n = node as { type?: unknown; text?: unknown; content?: unknown };
+    if (n.type === 'text' && typeof n.text === 'string' && n.text.includes(find)) {
+      hits.push({ text: n.text, node: n as { text: string } });
+    }
+    if (Array.isArray(n.content)) n.content.forEach(walk);
+  };
+  walk(copy);
+  const occurrences = hits.reduce((sum, h) => sum + (h.text.split(find).length - 1), 0);
+  if (occurrences === 0) {
+    const whole = adfToText(doc);
+    return {
+      ok: false,
+      reason: whole.includes(find)
+        ? 'the sentence spans formatting; correct it by hand'
+        : 'the sentence is no longer in the description',
+    };
+  }
+  if (occurrences > 1) return { ok: false, reason: 'the sentence occurs more than once; correct it by hand' };
+  hits[0]!.node.text = hits[0]!.text.replace(find, replace);
+  return { ok: true, doc: copy };
+}

@@ -385,7 +385,7 @@ export function supersessionInfo(text: string): SupersessionInfo {
   return info;
 }
 
-function mentions(text: string, ref: string): boolean {
+export function mentions(text: string, ref: string): boolean {
   return text.toLowerCase().replace(/\s+/g, ' ').includes(ref);
 }
 

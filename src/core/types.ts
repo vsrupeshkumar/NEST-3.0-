@@ -164,6 +164,11 @@ export interface ApprovalBinding {
   payloadDigest: string;
   approvedAt: string;
   expiresAt: string;
+  /**
+   * Fingerprint of the evidence the approved ruling was made on (0.10.0).
+   * Recomputed from a fresh read before execution; a mismatch refuses the write.
+   */
+  evidenceFingerprint?: string;
 }
 
 export interface RemediationProposal {
@@ -195,6 +200,16 @@ export interface RemediationProposal {
     evidenceRef: string | null;
     verifiedAt: string;
   } | null;
+  /** Ruling proposals (0.10.0): the ruling the approval covers (also inside the payload). */
+  ruling?: import('./ruling').Ruling;
+  /** Fingerprint of the evidence the ruling was made on (also inside the payload). */
+  evidenceFingerprint?: string;
+  /** Set when execution was refused because the evidence changed after approval. */
+  staleEvidence?: { checkedAt: string; changes: string[] } | null;
+  /** Digest of the ruling notice as evidence text, captured when it was read back. */
+  noticeTextDigest?: string | null;
+  /** Latest re-hearing verdict (the full certificates live in the resolution store). */
+  resolution?: { verdict: string; mode: string | null; heardAt: string; digest: string } | null;
 }
 
 export interface AuditEvent {

@@ -17,7 +17,8 @@
  */
 import { assertExecutionAuthorized, bindApproval, SelfApprovalError, transition } from './approval';
 import type { RemediationProposal } from './types';
-import { textToAdfDoc } from '../integrations/adf';
+import { replaceTextInAdf, textToAdfDoc } from '../integrations/adf';
+import { renderNotice, type Ruling } from './ruling';
 import { proposalTraceMarker } from './verification';
 
 /** Structurally identical to the Jira adapter's fetcher; kept local to avoid layer coupling. */
@@ -35,7 +36,9 @@ export class DecisionError extends Error {
       | 'NOT_APPROVER'
       | 'NOT_ACTOR'
       | 'UNAUTHORIZED'
-      | 'UNSUPPORTED_TARGET',
+      | 'UNSUPPORTED_TARGET'
+      | 'EVIDENCE_CHANGED'
+      | 'UNSAFE_CORRECTION',
   ) {
     super(message);
     this.name = 'DecisionError';
@@ -80,6 +83,7 @@ export function decideProposal(args: {
       now: args.now,
       proposalActor: args.proposal.actor,
       validityMs: args.validityMs,
+      evidenceFingerprint: args.proposal.evidenceFingerprint ?? null,
     });
   } catch (err) {
     if (err instanceof SelfApprovalError) {
@@ -96,6 +100,10 @@ export interface ExecutionOutcome {
   detail: string;
   /** Jira resource created/updated, when the operation succeeded. */
   resultRef: string | null;
+  /** Why execution was refused, when it was (e.g. EVIDENCE_CHANGED). */
+  code?: DecisionError['code'];
+  /** EVIDENCE_CHANGED: what changed in the sources since the approval. */
+  changes?: string[];
 }
 
 /**
@@ -109,6 +117,12 @@ export async function executeProposal(args: {
   executedDigests: string[];
   now: Date;
   fetcher: WriteFetcher;
+  /**
+   * Ruling proposals: the fingerprint of a FRESH read of the cited sources,
+   * taken just before this call, and what differs from the approved one.
+   * A proposal bound to evidence is never executed without it.
+   */
+  evidenceCheck?: { fingerprint: string; changes: string[] } | null;
 }): Promise<ExecutionOutcome> {
   const { proposal } = args;
   try {
@@ -121,15 +135,41 @@ export async function executeProposal(args: {
       operation: proposal.operation,
       executedDigests: args.executedDigests,
       now: args.now,
+      evidenceFingerprint: proposal.evidenceFingerprint ?? null,
     });
     if (proposal.binding!.approverUserId !== args.executorUserId) {
       throw new DecisionError('only the approver on record may execute this proposal', 'NOT_APPROVER');
+    }
+    if (proposal.evidenceFingerprint) {
+      if (!args.evidenceCheck) {
+        throw new DecisionError(
+          'a fresh read of the sources is required before this write',
+          'EVIDENCE_CHANGED',
+        );
+      }
+      if (args.evidenceCheck.fingerprint !== proposal.evidenceFingerprint) {
+        const changes = args.evidenceCheck.changes.length
+          ? args.evidenceCheck.changes
+          : ['the cited sources changed'];
+        return {
+          state: 'EXECUTION_FAILED',
+          detail: `stale approval: the evidence changed after it was approved — ${changes.join('; ')}. Nothing was written; draft a new ruling.`,
+          resultRef: null,
+          code: 'EVIDENCE_CHANGED',
+          changes,
+        };
+      }
     }
     const result = await performOperation(proposal, args.executorUserId, args.fetcher);
     return result;
   } catch (err) {
     const detail = err instanceof Error ? err.message : 'execution failed';
-    return { state: 'EXECUTION_FAILED', detail, resultRef: null };
+    return {
+      state: 'EXECUTION_FAILED',
+      detail,
+      resultRef: null,
+      ...(err instanceof DecisionError ? { code: err.code } : {}),
+    };
   }
 }
 
@@ -151,6 +191,9 @@ async function performOperation(
 
   if (proposal.operation === 'create_remediation_issue') {
     return createRemediationIssue(proposal, approverId, fetcher);
+  }
+  if (proposal.operation === 'record_ruling' || proposal.operation === 'correct_requirement') {
+    return applyRuling(proposal, approverId, fetcher);
   }
   return postApprovalComment(proposal, approverId, fetcher);
 }
@@ -234,6 +277,65 @@ async function postApprovalComment(
   return {
     state: 'EXECUTED',
     detail: `posted approval-traced comment on ${proposal.target}`,
+    resultRef: proposal.target,
+  };
+}
+
+/**
+ * Ruling operations (0.10.0). `correct_requirement` first replaces the
+ * overruled sentence in the issue description (refused, with nothing written,
+ * when that cannot be done safely), then both operations post the ruling
+ * notice. Neither claims the conflict is resolved: that is for the re-hearing.
+ */
+async function applyRuling(
+  proposal: RemediationProposal,
+  approverId: string,
+  fetcher: WriteFetcher,
+): Promise<ExecutionOutcome> {
+  const payload = proposal.payload as {
+    ruling?: Ruling;
+    correction?: { find: string; replace: string } | null;
+  };
+  const ruling = payload?.ruling;
+  if (!ruling) throw new DecisionError('ruling proposal carries no ruling', 'UNSUPPORTED_TARGET');
+  const issue = encodeURIComponent(proposal.target);
+  let corrected = false;
+  if (proposal.operation === 'correct_requirement') {
+    const correction = payload.correction;
+    if (!correction)
+      throw new DecisionError('correction missing from the approved payload', 'UNSAFE_CORRECTION');
+    const current = await fetcher(`/rest/api/3/issue/${issue}?fields=description`);
+    if (!current.ok)
+      throw new Error(`could not read the description of ${proposal.target} (status ${current.status})`);
+    const description = (current.json as { fields?: { description?: unknown } })?.fields?.description;
+    const replaced = replaceTextInAdf(description, correction.find, correction.replace);
+    if (!replaced.ok)
+      throw new DecisionError(`requirement not corrected: ${replaced.reason}`, 'UNSAFE_CORRECTION');
+    const put = await fetcher(`/rest/api/3/issue/${issue}`, {
+      method: 'PUT',
+      body: { fields: { description: replaced.doc } },
+    });
+    if (!put.ok)
+      throw new Error(`jira description update failed with status ${put.status} on ${proposal.target}`);
+    corrected = true;
+  }
+  const res = await fetcher(`/rest/api/3/issue/${issue}/comment`, {
+    method: 'POST',
+    body: textToAdfDoc(renderNotice(ruling, approverId, proposal.id)),
+  });
+  if (!res.ok) {
+    if (!corrected) throw new Error(`jira comment failed with status ${res.status} on ${proposal.target}`);
+    return {
+      state: 'EXECUTED',
+      detail: `corrected the requirement on ${proposal.target}; the ruling notice failed (status ${res.status})`,
+      resultRef: proposal.target,
+    };
+  }
+  return {
+    state: 'EXECUTED',
+    detail: corrected
+      ? `corrected the requirement on ${proposal.target} and posted the ruling notice`
+      : `posted the ruling notice on ${proposal.target}`,
     resultRef: proposal.target,
   };
 }
