@@ -383,11 +383,9 @@ modules:
       function: agent-resolution-proof
       actionVerb: GET
       description: >-
-        For each ruling on an issue, report what was ruled and whether the
-        latest re-hearing proved the original conflict gone (RESOLVED), or
-        found it pending, still conflicting, reopened or unconfirmable, with
-        reasons. A posted comment or a landed write is never reported as
-        resolution. Read-only.
+        For each ruling on an issue: what was ruled and the latest re-hearing
+        verdict with reasons. Resolved only when the re-hearing proved the
+        conflict gone; a comment or a write is never proof. Read-only.
       inputs:
         issueKey:
           title: Jira issue key
