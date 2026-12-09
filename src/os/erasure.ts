@@ -32,6 +32,7 @@ export const DERIVED_PREFIXES = [
   'room',
   'osrun',
   'osev',
+  'resolution',
 ] as const;
 
 export interface ErasureReport {

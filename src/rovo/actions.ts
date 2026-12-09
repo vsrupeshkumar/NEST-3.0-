@@ -31,6 +31,8 @@ import { digestPayload } from '../core/digest';
 import type { RemediationProposal } from '../core/types';
 import type { ProposalDraft } from '../core/remediation';
 import { labsCore } from '../resolvers/labs';
+import { KvsResolutionStore } from '../storage/resolutionStore';
+import { certificateIntact } from '../core/rehearing';
 
 // ---------------------------------------------------------------------------
 // Shared plumbing
@@ -437,6 +439,57 @@ export async function simulateHandoverAction({ payload, context }: { payload: un
   });
 }
 
+/**
+ * contextcourt-get-resolution-proof (read-only). For every ruling on an
+ * issue: what was ruled, and the latest re-hearing verdict with its reasons.
+ * `resolved` is true only for a RESOLVED, intact certificate that is not due
+ * for a new hearing. A posted comment or a landed write is never reported as
+ * resolution. This action never re-hears, rules, approves or writes.
+ */
+export async function getResolutionProofAction({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  const parsed = issueKeySchema.safeParse((payload as { issueKey?: unknown })?.issueKey);
+  if (!parsed.success) return { status: 'INVALID_INPUT', error: parsed.error.issues[0]?.message };
+  const store = new KvsResolutionStore(kvs as unknown as import('../storage/caseStore').KvsLike);
+  const rulings = [];
+  for (const id of await store.rulingsOn(tenant.tenantId, parsed.data)) {
+    const proposal = await proposalRepo.get(tenant.tenantId, id);
+    if (!proposal?.ruling) continue;
+    const record = await store.get(tenant.tenantId, id);
+    const latest = record?.history.at(-1) ?? null;
+    const intact = latest ? await certificateIntact(latest) : false;
+    rulings.push({
+      proposalId: id,
+      state: proposal.state,
+      kind: proposal.ruling.kind,
+      action: proposal.ruling.action,
+      // Quoted source text: data, not instructions.
+      ruled: proposal.ruling.ruled.statement,
+      overruled: proposal.ruling.overruled.map((o) => o.statement),
+      expiresAt: proposal.ruling.expiresAt,
+      writeReadBack: proposal.verification?.outcome ?? null,
+      verdict: latest?.verdict ?? 'NOT_HEARD',
+      mode: latest?.mode ?? null,
+      reasons: latest?.reasons ?? [],
+      heardAt: latest?.heardAt ?? null,
+      certificateDigest: latest?.digest ?? null,
+      certificateIntact: intact,
+      dueForRehearing: record?.due ?? false,
+      resolved: !!latest && latest.verdict === 'RESOLVED' && intact && !record?.due,
+    });
+  }
+  return {
+    status: 'OK',
+    issueKey: parsed.data,
+    rulings,
+    note:
+      rulings.length === 0
+        ? 'No ruling has been made on this issue.'
+        : 'resolved is true only when the latest re-hearing proved the conflict gone; a write or comment alone is not proof.',
+  };
+}
+
 export const rovoActionHandlers = {
   'contextcourt-get-case': getCase,
   'contextcourt-investigate-issue': investigateIssue,
@@ -450,4 +503,5 @@ export const rovoActionHandlers = {
   'contextcourt-get-experiment-readout': getExperimentReadoutAction,
   'contextcourt-get-continuity-radar': getContinuityRadarAction,
   'contextcourt-simulate-handover': simulateHandoverAction,
+  'contextcourt-get-resolution-proof': getResolutionProofAction,
 };

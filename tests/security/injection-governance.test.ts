@@ -135,6 +135,7 @@ describe('governance is immune to instructions in content', () => {
       'contextcourt-get-evidence',
       'contextcourt-get-experiment-readout',
       'contextcourt-get-impact',
+      'contextcourt-get-resolution-proof',
       'contextcourt-investigate-issue',
       'contextcourt-prepare-remediation',
       'contextcourt-search-memory',

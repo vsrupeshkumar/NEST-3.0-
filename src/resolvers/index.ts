@@ -37,6 +37,7 @@ import { LabsService } from '../labs/service';
 import { registerLabsResolvers } from './labs';
 import { registerOsResolvers } from './os';
 import { registerPassportResolvers } from './passport';
+import { registerResolutionResolvers, resolutionService } from './resolution';
 import type { EvidenceRecord, Finding, Proposition, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
 
@@ -94,6 +95,13 @@ const jiraBreaker = createCircuitBreaker({
 });
 export const resilientProductionJiraFetcher: JiraFetcher = (path, init) =>
   resilientJiraFetcher(productionJiraFetcher, jiraBreaker)(path, init) as never;
+
+/** Writes go straight to Jira; reads for read-back go through the breaker. */
+const RESOLUTION_WIRING = {
+  jira: productionJiraFetcher,
+  confluence: productionConfluenceFetcher,
+  readBack: resilientProductionJiraFetcher,
+};
 
 // ---------------------------------------------------------------------------
 // Validation schemas
@@ -850,6 +858,19 @@ async function executeClaimed(cloudId: string, accountId: string, proposalIdValu
   const proposal = await repo.get(cloudId, proposalIdValue);
   if (!proposal) return { status: 'NOT_FOUND', error: 'proposal not found for this tenant' };
 
+  // A ruling is applied by the resolution service: the evidence is re-read
+  // first (a stale approval writes nothing) and the case is re-heard after.
+  if (proposal.ruling) {
+    const r = await resolutionService(RESOLUTION_WIRING).execute(cloudId, accountId, proposal.id);
+    if (r.status !== 'OK') return r;
+    return {
+      status: 'OK',
+      outcome: r.outcome,
+      proposal: publicProposal(r.proposal, accountId),
+      certificate: r.certificate,
+    };
+  }
+
   const executed = await repo.executedDigests(cloudId, proposal.id);
   const outcome = await executeProposal({
     proposal,
@@ -1124,6 +1145,24 @@ function publicProposal(p: RemediationProposal, viewerId: string) {
     viewerIsApprover: p.binding?.approverUserId === viewerId,
     decisionRationale: p.decisionRationale ?? null,
     verification: p.verification ?? null,
+    // 0.10.0: a ruling, the evidence it is bound to, and whether the original
+    // conflict is proven resolved (a landed write alone never is).
+    ruling: p.ruling
+      ? {
+          id: p.ruling.id,
+          kind: p.ruling.kind,
+          action: p.ruling.action,
+          ruled: p.ruling.ruled.statement,
+          overruled: p.ruling.overruled.map((o) => o.statement),
+          expiresAt: p.ruling.expiresAt,
+          rationale: p.ruling.rationale,
+          followedRecommendation: p.ruling.recommendation.followed,
+          ruledBy: p.ruling.ruledBy,
+        }
+      : null,
+    evidenceBound: !!p.evidenceFingerprint,
+    staleEvidence: p.staleEvidence ?? null,
+    resolution: p.resolution ?? null,
   };
 }
 
@@ -1213,6 +1252,7 @@ resolver.define('replayDecisionTrace', async (ctx: unknown) => {
 // Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
 registerLabsResolvers(resolver, resilientProductionJiraFetcher);
 registerPassportResolvers(resolver);
+registerResolutionResolvers(resolver, RESOLUTION_WIRING);
 registerOsResolvers(resolver, {
   investigate: (t, u, key, onEvidence) => investigateIssueCore(t, u, key, { onEvidence }),
   prepare: (t, u, p) => prepareProposalCore(t, u, p),

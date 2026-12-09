@@ -80,6 +80,11 @@ modules:
         - When asked why something happened, call
           contextcourt-get-decision-trace and explain it step by step,
           naming which steps were the engine, an agent, or a person.
+        - When asked whether a conflict is resolved, call
+          contextcourt-get-resolution-proof and report its verdict and
+          reasons. Say "resolved" only when the tool's resolved field is
+          true; a posted comment, a created issue or a landed write is not
+          proof. Rulings are made by people in the app, never by you.
       conversationStarters:
         - Investigate this Jira issue for conflicting decisions
         - What evidence supports this requirement?
@@ -89,6 +94,7 @@ modules:
         - What evidence is missing?
         - Has the team resolved this before?
         - Why did ContextCourt flag this issue?
+        - Is this conflict actually resolved?
       actions:
         - contextcourt-investigate-issue
         - contextcourt-get-case
@@ -98,6 +104,7 @@ modules:
         - contextcourt-get-approval-status
         - contextcourt-search-memory
         - contextcourt-get-decision-trace
+        - contextcourt-get-resolution-proof
       skills:
         - contextcourt-skill-evidence-investigation
         - contextcourt-skill-impact-remediation
@@ -371,6 +378,23 @@ modules:
           required: true
           description: Display name as it appears in Jira
 
+    - key: contextcourt-get-resolution-proof
+      name: Get resolution proof
+      function: agent-resolution-proof
+      actionVerb: GET
+      description: >-
+        For each ruling on an issue, report what was ruled and whether the
+        latest re-hearing proved the original conflict gone (RESOLVED), or
+        found it pending, still conflicting, reopened or unconfirmable, with
+        reasons. A posted comment or a landed write is never reported as
+        resolution. Read-only.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue whose rulings to report
+
   rovo:mcp:
     - key: contextcourt-mcp
       name: ContextCourt MCP
@@ -387,6 +411,7 @@ modules:
         - contextcourt-get-experiment-readout
         - contextcourt-get-continuity-radar
         - contextcourt-simulate-handover
+        - contextcourt-get-resolution-proof
 
   rovo:skill:
     - key: contextcourt-skill-evidence-investigation
@@ -448,6 +473,8 @@ modules:
       handler: rovo/index.getContinuityRadarHandler
     - key: agent-handover
       handler: rovo/index.simulateHandoverHandler
+    - key: agent-resolution-proof
+      handler: rovo/index.getResolutionProofHandler
     - key: on-context-changed
       handler: events/index.onIssueContextChanged
 

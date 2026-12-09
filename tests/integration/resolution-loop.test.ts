@@ -10,6 +10,7 @@ import { decideProposal } from '../../src/core/execution';
 import { KvsProposalRepository } from '../../src/storage/proposalStore';
 import { MemorySite } from '../../src/resolution/memorySite';
 import { ResolutionService } from '../../src/resolution/service';
+import { handleContextChange } from '../../src/events';
 import { FakeKvs } from '../helpers/fakeKvs';
 
 const CLOUD = '11111111-2222-3333-4444-555555555555';
@@ -64,12 +65,12 @@ async function setup() {
       decideProposal({ proposal: p, decision: 'approve', approverUserId: approver, now: clock() }),
     );
   };
-  return { site, svc, analysis, finding, pageSide, approve, clock };
+  return { site, svc, analysis, finding, pageSide, approve, clock, kvs };
 }
 
 describe('closed-loop resolution', () => {
   it('detect → rule → approve → correct → read back → re-hear → reopen', async () => {
-    const { site, svc, analysis, finding, pageSide, approve } = await setup();
+    const { site, svc, analysis, finding, pageSide, approve, kvs } = await setup();
     expect(analysis.status).toBe('VERIFIED_CONTRADICTION');
 
     const opts = await svc.options(CLOUD, 'owner-1', finding.findingId);
@@ -126,7 +127,17 @@ describe('closed-loop resolution', () => {
 
     // A teammate re-asserts the overruled claim; the trigger marks it due.
     site.addComment('PAY-1', DEVIATION, 'Bob');
-    expect(await svc.markDue(CLOUD, 'PAY-1')).toBe(1);
+    await handleContextChange(
+      {
+        eventType: 'avi:jira:commented:issue',
+        issue: { key: 'PAY-1' },
+        comment: { author: { accountId: 'bob' } },
+      },
+      { cloudId: CLOUD },
+      kvs as never,
+    );
+    expect((await svc.get(CLOUD, r.proposal.id))!.record!.due).toBe(true);
+    expect(await svc.markDue(CLOUD, 'PAY-1')).toBe(0); // already due: not double-counted
     const [entry] = await svc.forIssue(CLOUD, 'owner-1', 'PAY-1', true);
     expect(entry!.record!.history.map((c) => c.verdict)).toEqual(['RESOLVED', 'REOPENED']);
     expect(entry!.record!.due).toBe(false);

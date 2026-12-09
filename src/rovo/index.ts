@@ -19,6 +19,7 @@ import {
   getContinuityRadarAction,
   getExperimentReadoutAction,
   simulateHandoverAction,
+  getResolutionProofAction,
   getCase,
   getApprovalStatus,
   getDecisionTrace,
@@ -87,3 +88,4 @@ export const designExperimentHandler = wrap(designExperimentAction);
 export const getExperimentReadoutHandler = wrap(getExperimentReadoutAction);
 export const getContinuityRadarHandler = wrap(getContinuityRadarAction);
 export const simulateHandoverHandler = wrap(simulateHandoverAction);
+export const getResolutionProofHandler = wrap(getResolutionProofAction);

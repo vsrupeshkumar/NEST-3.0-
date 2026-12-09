@@ -2,14 +2,17 @@
  * Jira product-event triggers (manifest `trigger` module).
  *
  * When an issue gets a new comment or is updated, its context has changed
- * since its last analysis. The trigger records that ("drift watch") and adds
- * a step to the issue's decision trace. It reads only the event payload (the
+ * since its last analysis. The trigger records that ("drift watch"), adds
+ * a step to the issue's decision trace, and marks every applied ruling on the
+ * issue due for re-hearing: a settled conflict is re-checked, as the next
+ * viewer, before it is shown as settled again. It reads only the event payload (the
  * issue key and the author) — never issue content — because there is no user
  * to read as here, and analysis always reads as a user.
  */
 import { kvs } from '@forge/kvs';
 import { MemoryService } from '../memory/service';
 import type { KvsLike } from '../storage/caseStore';
+import { KvsResolutionStore } from '../storage/resolutionStore';
 
 type Obj = Record<string, unknown>;
 const asObj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
@@ -51,6 +54,7 @@ export async function handleContextChange(
     change.event,
     change.by,
   );
+  await new KvsResolutionStore(kvsClient).markDue(change.tenantId, change.issueKey, new Date());
   return change;
 }
 
