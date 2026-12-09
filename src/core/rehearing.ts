@@ -268,9 +268,17 @@ export async function rehear(input: RehearingInput): Promise<ResolutionCertifica
     verdict = wasSettled ? 'REOPENED' : 'CANNOT_CONFIRM';
     reasons.push(`the ruled decision is no longer stated in its source (${ruled.label})`);
   } else if (conflicts.length) {
-    verdict = 'ORDER_PENDING';
+    // Once resolved, an overruled claim stated again is a regression, not an
+    // outstanding order: the correction was made and then undone, or the
+    // exception that excused it ran out.
+    const regressed = input.previous === 'RESOLVED';
+    verdict = regressed ? 'REOPENED' : 'ORDER_PENDING';
     for (const c of checks.filter((x) => x.role === 'overruled' && x.living && x.statesClaim)) {
-      reasons.push(`the ${c.label} still states "${c.statement}"; its correction is ordered, not done`);
+      reasons.push(
+        regressed
+          ? `the ${c.label} states "${c.statement}" again after the conflict was resolved`
+          : `the ${c.label} still states "${c.statement}"; its correction is ordered, not done`,
+      );
     }
   } else {
     verdict = 'RESOLVED';

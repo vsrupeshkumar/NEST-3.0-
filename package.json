@@ -26,6 +26,7 @@
     "bench:context": "vite-node benchmarks/context-efficiency-cli.ts",
     "bench:compare": "vite-node benchmarks/compare.ts",
     "bench:handoff": "vite-node benchmarks/passport-cli.ts",
+    "bench:resolution": "vite-node benchmarks/resolution-cli.ts",
     "e2e": "playwright test",
     "release:notes": "node scripts/release-notes.mjs"
   },
