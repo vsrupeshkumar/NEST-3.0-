@@ -42,6 +42,34 @@ Same machine, same inputs, median of timed runs after a warm-up. "Before" is the
 The gain grows with size because the old cost was quadratic in findings as well as in claims. Small
 issues were already fast and stay fast.
 
+## Storing the result
+
+Analysis time was not the whole cost. After analysis the resolver wrote every finding with its own
+KVS call, certified and stored a proof certificate for every finding, and put every finding id into one
+case record. For large issues that could not work on Forge:
+
+| Workload             | Findings | Case record before  | KVS calls before | Case record after | KVS calls after |
+| -------------------- | -------- | ------------------- | ---------------- | ----------------- | --------------- |
+| 800-comment thread   | 7,875    | 192 KiB             | 15,752           | 12.5 KiB          | 52              |
+| 1,136 mixed records  | 22,188   | 542 KiB (too big)   | 41,508           | 12.5 KiB          | 52              |
+| 2,000-comment thread | 49,018   | 1,197 KiB (too big) | 98,038           | 12.5 KiB          | 52              |
+
+Forge KVS rejects values above 240 KiB, so the two larger cases failed outright. "KVS calls before"
+counts one write per finding, one per certificate and two for the case; "after" counts batch calls.
+
+Since 0.11.0:
+
+- **A case keeps the 500 most important findings** (`CASE_FINDING_CAP`): verified before potential,
+  then most severe, then most confident. The rest are counted in the case (`findingCount`,
+  `omittedFindings`) and the case view says so. The case title and severity still reflect every finding.
+- **Certificates only for stored findings**, with claim lookup indexed instead of a linear scan.
+- **Batched writes and reads** (`src/storage/batch.ts`): 20 keys per `batchSet` / `batchGet`; keys a
+  batch reports as failed are retried one by one; clients without batching fall back to single calls.
+- Fixed while here: case severity was always stored as `LOW` (the comparison picked the least severe).
+
+Gate: `tests/integration/persistence-scale.test.ts` (2,000-comment case fits under 240 KiB in 27 storage
+calls, kept findings outrank dropped ones, batch failure fallback, severity).
+
 ## Same answers
 
 - Candidate generation is checked against the plain all-pairs scan on both workloads.
@@ -58,3 +86,7 @@ issues were already fast and stay fast.
   contradicts it 30 times still yields one finding per contradicting pair. Grouping them for display
   is a separate, output-changing decision and is not part of this release.
 - Fetching evidence from Jira and Confluence (network) is not measured here; this is engine time.
+- KVS calls are counted against an in-memory store with Forge-style batching, not timed on a live
+  Forge site.
+- Findings beyond the 500 kept are not stored, so they cannot be opened or drafted against; re-run the
+  analysis after resolving the top ones.

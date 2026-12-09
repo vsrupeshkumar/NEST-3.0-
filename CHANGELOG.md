@@ -22,6 +22,8 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 
 - `npm run bench:scale` and `benchmarks/SCALE_RESULTS.md`: engine latency on long issue threads and
   on every labelled scenario pooled into one evidence set.
+- `tests/integration/persistence-scale.test.ts`: the 2,000-comment case fits Forge limits in 27
+  storage calls; kept findings outrank dropped ones; batch-failure fallback; case severity.
 - `tests/unit/scale-gate.test.ts`: candidate generation equals the all-pairs scan; `analyze()` output
   is byte-identical to 0.10.0 on three large workloads (SHA-256); latency budgets in CI.
 

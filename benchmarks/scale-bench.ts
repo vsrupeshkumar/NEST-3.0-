@@ -160,3 +160,80 @@ export function timeWorkload(workload: 'thread' | 'mixed', n: number, repeats = 
     status: last!.result.status,
   };
 }
+
+/**
+ * In-memory KVS that counts round trips (each get / set / batch call is
+ * one), records the largest value written, and supports Forge-style
+ * batchSet / batchGet. Used to measure what persisting an analysis costs.
+ */
+function makeCountingKvs(opts: { batch?: boolean; maxBatch?: number }) {
+  const data = new Map<string, unknown>();
+  const stats = { roundTrips: 0, largestValueBytes: 0, largestBatch: 0 };
+  const size = (v: unknown) => Buffer.byteLength(JSON.stringify(v) ?? '');
+  const client = {
+    data,
+    stats,
+    async set(key: string, value: unknown) {
+      stats.roundTrips += 1;
+      stats.largestValueBytes = Math.max(stats.largestValueBytes, size(value));
+      data.set(key, value);
+    },
+    async get(key: string) {
+      stats.roundTrips += 1;
+      return data.get(key);
+    },
+    async delete(key: string) {
+      stats.roundTrips += 1;
+      data.delete(key);
+    },
+    query() {
+      const all = Array.from(data.entries()).map(([key, value]) => ({ key, value }));
+      const q = { where: () => q, cursor: () => q, limit: () => q, getMany: async () => ({ results: all }) };
+      return q as never;
+    },
+  };
+  if (!opts.batch) return client;
+  const max = opts.maxBatch ?? 25;
+  return Object.assign(client, {
+    async batchSet(items: Array<{ key: string; value: unknown }>) {
+      stats.roundTrips += 1;
+      stats.largestBatch = Math.max(stats.largestBatch, items.length);
+      if (items.length > max) throw new Error(`batch of ${items.length} exceeds ${max}`);
+      for (const it of items) {
+        stats.largestValueBytes = Math.max(stats.largestValueBytes, size(it.value));
+        data.set(it.key, it.value);
+      }
+      return { successfulKeys: items.map((i) => ({ key: i.key })), failedKeys: [] };
+    },
+    async batchGet(items: Array<{ key: string }>) {
+      stats.roundTrips += 1;
+      stats.largestBatch = Math.max(stats.largestBatch, items.length);
+      if (items.length > max) throw new Error(`batch of ${items.length} exceeds ${max}`);
+      return {
+        successfulKeys: items
+          .filter((i) => data.has(i.key))
+          .map((i) => ({ key: i.key, value: data.get(i.key) })),
+        failedKeys: [],
+      };
+    },
+  });
+}
+
+/** Counting KVS without batch support: one round trip per key. */
+export function countingKvs() {
+  return makeCountingKvs({});
+}
+
+/** Counting KVS with Forge-style batchSet / batchGet (at most 25 items per call). */
+export function batchingKvs() {
+  return makeCountingKvs({ batch: true }) as ReturnType<typeof countingKvs> & {
+    batchSet(items: Array<{ key: string; value: unknown }>): Promise<{
+      successfulKeys: Array<{ key: string }>;
+      failedKeys: Array<{ key: string }>;
+    }>;
+    batchGet(items: Array<{ key: string }>): Promise<{
+      successfulKeys: Array<{ key: string; value: unknown }>;
+      failedKeys: Array<{ key: string }>;
+    }>;
+  };
+}

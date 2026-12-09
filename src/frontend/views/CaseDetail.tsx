@@ -18,6 +18,8 @@ interface CaseRecordView {
   status: string;
   severity: string;
   findingIds: string[];
+  findingCount?: number;
+  omittedFindings?: number;
   createdAt: string;
   updatedAt: string;
   owner: string | null;
@@ -209,6 +211,12 @@ export function CaseDetail(props: {
         </div>
       )}
       {!data && !error && <p className="muted">Loading case…</p>}
+      {data && (data.case.omittedFindings ?? 0) > 0 && (
+        <div className="alert" role="note">
+          Showing the {data.case.findingIds.length} most important of {data.case.findingCount} findings
+          (verified first, then most severe). The other {data.case.omittedFindings} were found but not stored.
+        </div>
+      )}
       {data &&
         (data.findings.length === 0 ? (
           <section className="card">

@@ -8,6 +8,8 @@
  * anonymous — and must never be used here; a contract test enforces this.)
  */
 import { certifyFindings } from '../core/certificate';
+import { getMany, setMany } from '../storage/batch';
+export { getMany, setMany, KVS_BATCH_SIZE } from '../storage/batch';
 import Resolver from '@forge/resolver';
 import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
@@ -197,8 +199,12 @@ resolver.define('getCase', async (ctx: unknown) => {
   const kvsClient = kvs as unknown as KvsLike;
   const findings: Finding[] = [];
   let invalidFindings = 0;
+  const stored = await getMany(
+    kvsClient,
+    record.findingIds.map((id) => `finding:${c.context!.cloudId}:${id}`),
+  );
   for (const id of record.findingIds) {
-    const f = await kvsClient.get(`finding:${c.context.cloudId}:${id}`);
+    const f = stored.get(`finding:${c.context.cloudId}:${id}`);
     // Storage-corruption defense (CC-025, now applied on this path too): a
     // malformed record is skipped and counted — never rendered or drafted
     // against as if it were a real finding.
@@ -333,9 +339,10 @@ export async function investigateIssueCore(
       ).catch(() => undefined);
     }
 
-    // Proof-carrying verdicts: each verified finding gets a sealed certificate
-    // that an independent checker can re-derive. Never affects the verdict.
-    await certifyFindings(result.findings, propositions, evidence)
+    // Proof-carrying verdicts: each stored verified finding gets a sealed
+    // certificate that an independent checker can re-derive. Never affects
+    // the verdict. Findings a case does not keep get no certificate.
+    await certifyFindings(findingsToStore(result.findings), propositions, evidence)
       .then((certs) => labs.storeCertificates(cloudId, certs))
       .catch(() => 0);
 
@@ -466,10 +473,44 @@ async function recordAnalysisAuditEvent(
 }
 
 /**
+ * A case keeps at most this many findings. A 2,000-comment issue can yield
+ * ~49,000 findings; one case record listing them all is ~1 MB, above Forge
+ * KVS's value size limit, and writing them one by one takes far longer than
+ * a resolver may run. The most important findings are kept (verified before
+ * potential, then severity, then confidence) and the rest are counted.
+ */
+export const CASE_FINDING_CAP = 500;
+const SEVERITY_ORDER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
+
+/** Most important first: verified, then severity, then confidence; ties keep engine order. */
+export function rankFindings(findings: Finding[]): Finding[] {
+  const sev = (s: string) => {
+    const i = SEVERITY_ORDER.indexOf(s as (typeof SEVERITY_ORDER)[number]);
+    return i < 0 ? SEVERITY_ORDER.length : i;
+  };
+  return findings
+    .map((f, i) => ({ f, i }))
+    .sort(
+      (x, y) =>
+        Number(y.f.status === 'VERIFIED_CONTRADICTION') - Number(x.f.status === 'VERIFIED_CONTRADICTION') ||
+        sev(x.f.severity) - sev(y.f.severity) ||
+        (y.f.confidence ?? 0) - (x.f.confidence ?? 0) ||
+        x.i - y.i,
+    )
+    .map((x) => x.f);
+}
+
+/** The findings a case stores: all of them, or the CASE_FINDING_CAP most important. */
+export function findingsToStore(findings: Finding[]): Finding[] {
+  return findings.length > CASE_FINDING_CAP ? rankFindings(findings).slice(0, CASE_FINDING_CAP) : findings;
+}
+
+/**
  * Persist findings under `finding:{tenant}:{id}` and upsert one case record
  * covering the analysis. Only meaningful results (verified / potential)
  * create a case; CONSISTENT / INSUFFICIENT_EVIDENCE / failed analyses are
- * reported to the caller but not stored as cases.
+ * reported to the caller but not stored as cases. At most CASE_FINDING_CAP
+ * findings are stored, written in batches.
  */
 export async function persistAnalysisResult(
   tenantId: string,
@@ -477,7 +518,7 @@ export async function persistAnalysisResult(
   issueKey: string,
   result: AnalysisResult,
   kvsClient: KvsLike = kvs as unknown as KvsLike,
-): Promise<{ caseId: string } | null> {
+): Promise<{ caseId: string; storedFindings: number; omittedFindings: number } | null> {
   const meaningful =
     result.status === 'VERIFIED_CONTRADICTION' || result.status === 'POTENTIAL_CONTRADICTION';
   if (!meaningful || result.findings.length === 0) return null;
@@ -486,34 +527,47 @@ export async function persistAnalysisResult(
   const now = new Date().toISOString();
   const caseId = `case-${issueKey.toLowerCase()}`;
 
-  for (const finding of result.findings) {
-    await kvsClient.set(`finding:${tenantId}:${finding.findingId}`, finding);
-  }
+  const total = result.findings.length;
+  const kept =
+    total > CASE_FINDING_CAP ? rankFindings(result.findings).slice(0, CASE_FINDING_CAP) : result.findings;
+  await setMany(
+    kvsClient,
+    kept.map((finding) => ({ key: `finding:${tenantId}:${finding.findingId}`, value: finding })),
+  );
 
   const existing = await caseRepo.get(tenantId, caseId);
-  const findingIds = Array.from(
-    new Set([...(existing?.findingIds ?? []), ...result.findings.map((f) => f.findingId)]),
-  );
-  const severities = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
-  const rank = (s: string) => severities.indexOf(s as (typeof severities)[number]);
+  const keptIds = kept.map((f) => f.findingId);
+  let findingIds = Array.from(new Set([...(existing?.findingIds ?? []), ...keptIds]));
+  // Over the cap: this analysis's most important findings first, then
+  // earlier ones while room remains.
+  if (findingIds.length > CASE_FINDING_CAP) {
+    findingIds = Array.from(new Set([...keptIds, ...(existing?.findingIds ?? [])])).slice(
+      0,
+      CASE_FINDING_CAP,
+    );
+  }
+  const rank = (s: string) => SEVERITY_ORDER.indexOf(s as (typeof SEVERITY_ORDER)[number]);
+  // Severity of the case reflects every finding, stored or not.
   const severity = result.findings.reduce<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'>(
-    (max, f) => (rank(f.severity) > rank(max) ? f.severity : max),
+    (max, f) => (rank(f.severity) >= 0 && rank(f.severity) < rank(max) ? f.severity : max),
     'LOW',
   );
+  const omitted = total - kept.length;
 
   const record: CaseRecord = {
     caseId,
     tenantId,
-    title: `${issueKey}: ${result.findings.length} contradiction finding(s)`,
+    title: `${issueKey}: ${total} contradiction finding(s)`,
     status: result.status,
     severity,
     findingIds,
+    ...(omitted > 0 ? { findingCount: total, omittedFindings: omitted } : {}),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
     owner: userId,
   };
   await caseRepo.put(record);
-  return { caseId };
+  return { caseId, storedFindings: kept.length, omittedFindings: omitted };
 }
 
 // ---------------------------------------------------------------------------

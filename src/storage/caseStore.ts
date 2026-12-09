@@ -14,6 +14,13 @@ export interface CaseRecord {
   status: ContradictionStatus;
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
   findingIds: string[];
+  /**
+   * Findings in the latest analysis, when more were found than a case keeps
+   * (`CASE_FINDING_CAP`). The case stores the most important ones; the rest
+   * are counted here, never silently dropped.
+   */
+  findingCount?: number;
+  omittedFindings?: number;
   createdAt: string;
   updatedAt: string;
   owner: string | null;

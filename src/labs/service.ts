@@ -43,6 +43,7 @@ import { digestPayload, sha256Hex } from '../core/digest';
 import { recordAuditEvent, type AuditSink } from '../audit/auditLog';
 import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
 import { KvsCaseRepository, type KvsLike } from '../storage/caseStore';
+import { setMany } from '../storage/batch';
 import { KvsLabRepository, type StoredObservations } from '../storage/labStore';
 import { InAppFlagProvider, type FlagLaunchPlan, type FlagsmithAdapter } from '../integrations/flags';
 import type { EvidenceRecord, Finding } from '../core/types';
@@ -627,8 +628,12 @@ export class LabsService {
   // -------------------------------------------------------------------------
 
   async storeCertificates(tenantId: string, certs: VerdictCertificate[]): Promise<number> {
-    for (const c of certs)
-      if (c.tenantId === tenantId) await this.deps.kvs.set(`cert:${tenantId}:${c.findingId}`, c);
+    await setMany(
+      this.deps.kvs,
+      certs
+        .filter((c) => c.tenantId === tenantId)
+        .map((c) => ({ key: `cert:${tenantId}:${c.findingId}`, value: c })),
+    );
     return certs.length;
   }
 

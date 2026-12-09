@@ -21,7 +21,7 @@ import type { EvidenceRecord, Finding, Proposition } from './types';
 import { normalizeEvidence, UNSPECIFIED_SUBJECT } from './normalizer';
 import { conditionsOverlap } from './conditions';
 import { digestPayload, sha256Hex } from './digest';
-import { verifyCandidate } from './contradiction';
+import { newVerificationMemo, verifyCandidate } from './contradiction';
 
 export const CERTIFICATE_KIND = 'contextcourt.verdict-certificate';
 export const CERTIFICATE_VERSION = 1;
@@ -200,14 +200,23 @@ export async function certifyFindings(
 ): Promise<VerdictCertificate[]> {
   const out: VerdictCertificate[] = [];
   const byId = new Map(evidence.map((e) => [e.id, e]));
+  // First proposition per (evidence, statement), as a linear find would return.
+  const byClaim = new Map<string, Proposition>();
+  for (const p of propositions) {
+    const k = `${p.evidenceId}\u0000${p.originalText}`;
+    if (!byClaim.has(k)) byClaim.set(k, p);
+  }
+  const claim = (c: { evidenceId: string; statement: string } | undefined) =>
+    c ? byClaim.get(`${c.evidenceId}\u0000${c.statement}`) : undefined;
+  const memo = newVerificationMemo();
   for (const f of findings) {
     const [ca, cb] = f.competingClaims;
-    const pa = propositions.find((p) => p.evidenceId === ca?.evidenceId && p.originalText === ca?.statement);
-    const pb = propositions.find((p) => p.evidenceId === cb?.evidenceId && p.originalText === cb?.statement);
+    const pa = claim(ca);
+    const pb = claim(cb);
     // The engine's own gate trail, kept for the reader; the verifier ignores it.
     const gates =
       pa && pb
-        ? verifyCandidate(pa, pb, byId)
+        ? verifyCandidate(pa, pb, byId, now, memo)
             .steps.filter((s) => s.passed)
             .map((s) => `${s.step}: ${s.detail}`)
         : [];

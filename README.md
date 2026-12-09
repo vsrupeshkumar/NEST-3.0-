@@ -14,7 +14,7 @@ evidence changes. A posted comment or a landed write is never called resolved.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`613 / 613 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `6 / 6 demo scenarios`
+`622 / 622 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -202,7 +202,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                             |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                               |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                               |
-| Tests                                             | **613 / 613** (73 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
+| Tests                                             | **622 / 622** (74 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                        |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons   |
 
@@ -755,7 +755,14 @@ faster (same machine, median after warm-up):
 
 CI checks that candidate generation equals the all-pairs scan, that `analyze()` output is byte-identical
 to 0.10.0 on three large workloads, and that the 2,000-comment case stays under 5 s
-(`tests/unit/scale-gate.test.ts`). Details and limits: [benchmarks/SCALE_RESULTS.md](benchmarks/SCALE_RESULTS.md).
+(`tests/unit/scale-gate.test.ts`).
+
+Storing the result was the other half. Before, a 2,000-comment issue needed ~98,000 single KVS calls and a
+1.2 MB case record (Forge's limit is 240 KiB), so it could not be saved. Now a case keeps the 500 most
+important findings (verified, then most severe) and counts the rest, certificates are made only for
+stored findings, and storage is batched: **52 calls and a 12.5 KiB case record**
+(`tests/integration/persistence-scale.test.ts`). Details and limits:
+[benchmarks/SCALE_RESULTS.md](benchmarks/SCALE_RESULTS.md).
 
 ```bash
 npm run bench:scale
@@ -806,7 +813,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (613 / 613 tests, coverage thresholds, 18 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (622 / 622 tests, coverage thresholds, 18 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -875,7 +882,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 613 / 613 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 622 / 622 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---

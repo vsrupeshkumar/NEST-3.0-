@@ -22,6 +22,7 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 
 ## Fixed recently
 
+- Large issues unstorable (49k single KVS writes, 1.2 MB case record) and case severity always `LOW` — 0.11.0, `tests/integration/persistence-scale.test.ts`.
 - Sandbox Approve dead end (viewer treated as author) — `0c62c64`, regression assertions in `tests/integration/sandbox-engine.test.ts`.
 - Blank standalone preview (`@forge/bridge` import throw) — `301b12a`.
 - Polarity inversion / owner "the" capture / scope false positives — `3e43735`.
@@ -53,3 +54,9 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 - A requirement correction edits the issue description only; linked issues and Confluence pages are never written. A ruling over those is recorded and stays `ORDER_PENDING` until a person edits the source.
 - The resolution benchmark is 11 author-built scenarios on one subject; it shows the behaviour exists, not how it generalizes.
 - KVS has no compare-and-swap; the execution lock (ADR-007) is the guard against double application.
+
+## Scale limitations (2026-12-09, 0.11.0)
+
+- A case stores the 500 most important findings; the rest are counted but cannot be opened or drafted against until a re-run after the top ones are resolved.
+- Restated decisions still yield one finding per contradicting pair (49k on a 2,000-comment thread); grouping them is an output change not yet made.
+- Batch sizes and KVS call counts are measured on an in-memory store with Forge-style batching, not on a live site.

@@ -15,6 +15,10 @@ Goal (user): "10× better performance". Probe: `analyze()` was quadratic in clai
 - Same answers: diffed old vs new JSON on 11 workloads (all equal); gate keeps all-pairs equality
   and SHA-256 digests from the old engine. Detection bench unchanged.
 - Results: vitest 613/613 (73 files), coverage thresholds pass.
+- Follow-up ("continue"): persistence was the real wall. 2,000 comments → 49,018 single `kvs.set`,
+  49k certificates, a 1,197 KiB case record (limit 240 KiB). Now: cap 500 ranked findings + counts,
+  certificates for stored findings only, `storage/batch.ts` (batches of 20). 98,038 → 52 calls.
+  Found and fixed: case severity was always `LOW`. vitest 622/622 (74 files).
 
 ## 2026-12-09 — 0.10.0: close the loop and prove it (branch `vsrupeshkumar/affectionate-heisenberg-c2di8n`)
 
