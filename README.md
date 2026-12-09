@@ -198,7 +198,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **556 / 556** (65 files) · coverage thresholds in CI · 16 Playwright tests · `npm audit` 0 |
+| Tests                                             | **556 / 556** (65 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -744,7 +744,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (556 / 556 tests, coverage thresholds, 16 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (556 / 556 tests, coverage thresholds, 18 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |

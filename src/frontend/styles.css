@@ -3093,3 +3093,81 @@ td,
     mask-position: 0% 0;
   }
 }
+
+/* Resolve (0.10.0): rulings, approvals and re-hearing certificates. */
+.resolve-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 8px;
+}
+.resolve-form fieldset {
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: grid;
+  gap: 6px;
+}
+.resolve-side {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.resolve-side .pill {
+  margin-left: 6px;
+}
+.resolve-rationale {
+  display: grid;
+  gap: 4px;
+}
+.resolve-rationale textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+.resolve-message {
+  margin-top: 8px;
+  font-weight: 600;
+}
+.resolve-docket {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.resolve-entry .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.resolve-steps {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--ink-soft);
+}
+.resolve-steps li.done {
+  color: var(--green);
+}
+.resolve-cert {
+  border-top: 1px solid var(--hairline);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.resolve-reasons {
+  margin: 6px 0;
+}
+.resolve-sources {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.resolve-sources caption {
+  text-align: left;
+}
+.resolve-sources th,
+.resolve-sources td {
+  text-align: left;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: top;
+}

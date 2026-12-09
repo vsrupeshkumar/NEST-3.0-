@@ -245,7 +245,15 @@ export async function rehear(input: RehearingInput): Promise<ResolutionCertifica
   let mode: ResolutionMode | null = null;
   if (real.length) {
     verdict = wasSettled ? 'REOPENED' : 'STILL_CONFLICTING';
-    for (const c of real) reasons.push(`still disputed: "${c.claims[0]}" vs "${c.claims[1]}"`);
+    // One sentence per disputed pair of claims; the same pair stated in two
+    // sources stays two conflicts but reads once.
+    const said = new Set<string>();
+    for (const c of real) {
+      const [x, y] = [...c.claims].sort();
+      if (said.has(`${x}|${y}`)) continue;
+      said.add(`${x}|${y}`);
+      reasons.push(`still disputed: "${c.claims[0]}" vs "${c.claims[1]}"`);
+    }
   } else if (unknown.length || unknownPairs) {
     verdict = 'CANNOT_CONFIRM';
     for (const c of unknown) {
