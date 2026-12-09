@@ -33,6 +33,12 @@ modules:
       events:
         - avi:jira:commented:issue
         - avi:jira:updated:issue
+    # A decision page edit fires no Jira event: rulings on every issue that
+    # read the page are marked due for re-hearing (ids only, no page text).
+    - key: contextcourt-decision-page-changed
+      function: on-page-changed
+      events:
+        - avi:confluence:updated:page
 
   rovo:agent:
     - key: contextcourt-investigator
@@ -80,6 +86,11 @@ modules:
         - When asked why something happened, call
           contextcourt-get-decision-trace and explain it step by step,
           naming which steps were the engine, an agent, or a person.
+        - When asked whether a conflict is resolved, call
+          contextcourt-get-resolution-proof and report its verdict and
+          reasons. Say "resolved" only when the tool's resolved field is
+          true; a posted comment, a created issue or a landed write is not
+          proof. Rulings are made by people in the app, never by you.
       conversationStarters:
         - Investigate this Jira issue for conflicting decisions
         - What evidence supports this requirement?
@@ -89,6 +100,7 @@ modules:
         - What evidence is missing?
         - Has the team resolved this before?
         - Why did ContextCourt flag this issue?
+        - Is this conflict actually resolved?
       actions:
         - contextcourt-investigate-issue
         - contextcourt-get-case
@@ -98,6 +110,7 @@ modules:
         - contextcourt-get-approval-status
         - contextcourt-search-memory
         - contextcourt-get-decision-trace
+        - contextcourt-get-resolution-proof
       skills:
         - contextcourt-skill-evidence-investigation
         - contextcourt-skill-impact-remediation
@@ -371,6 +384,21 @@ modules:
           required: true
           description: Display name as it appears in Jira
 
+    - key: contextcourt-get-resolution-proof
+      name: Get resolution proof
+      function: agent-resolution-proof
+      actionVerb: GET
+      description: >-
+        For each ruling on an issue: what was ruled and the latest re-hearing
+        verdict with reasons. Resolved only when the re-hearing proved the
+        conflict gone; a comment or a write is never proof. Read-only.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue whose rulings to report
+
   rovo:mcp:
     - key: contextcourt-mcp
       name: ContextCourt MCP
@@ -387,6 +415,7 @@ modules:
         - contextcourt-get-experiment-readout
         - contextcourt-get-continuity-radar
         - contextcourt-simulate-handover
+        - contextcourt-get-resolution-proof
 
   rovo:skill:
     - key: contextcourt-skill-evidence-investigation
@@ -448,8 +477,12 @@ modules:
       handler: rovo/index.getContinuityRadarHandler
     - key: agent-handover
       handler: rovo/index.simulateHandoverHandler
+    - key: agent-resolution-proof
+      handler: rovo/index.getResolutionProofHandler
     - key: on-context-changed
       handler: events/index.onIssueContextChanged
+    - key: on-page-changed
+      handler: events/index.onDecisionPageChanged
 
 resources:
   - key: main
@@ -474,6 +507,9 @@ permissions:
     # Linked Confluence decision pages are read as evidence, user-scoped
     # (asUser): a page the user cannot read is skipped, never fetched as app.
     - read:page:confluence
+    # Page-edit events only (avi:confluence:updated:page): the trigger reads
+    # the page id from the event, never page content.
+    - read:confluence-content.summary
     - storage:app
   external:
     fetch:

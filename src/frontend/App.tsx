@@ -31,6 +31,7 @@ const Continuity = lazy(() => import('./views/labs/Continuity').then((m) => ({ d
 const CaseRoom = lazy(() => import('./views/labs/CaseRoom').then((m) => ({ default: m.CaseRoom })));
 const Operate = lazy(() => import('./views/Operate').then((m) => ({ default: m.Operate })));
 const Proofs = lazy(() => import('./views/labs/Proofs').then((m) => ({ default: m.Proofs })));
+const Resolve = lazy(() => import('./views/Resolve').then((m) => ({ default: m.Resolve })));
 const Handoff = lazy(() => import('./views/Handoff').then((m) => ({ default: m.Handoff })));
 const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebView })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
@@ -42,6 +43,7 @@ const APP_NAV: NavItem[] = [
   { id: 'operate', label: 'Operate' },
   { id: 'cases', label: 'Cases' },
   { id: 'review', label: 'Review' },
+  { id: 'resolve', label: 'Resolve' },
   { id: 'experiments', label: 'Experiments' },
   { id: 'continuity', label: 'Continuity' },
   { id: 'room', label: 'Room' },
@@ -421,6 +423,7 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
             {active === 'handoff' && <Handoff issueKey={handoffKey ?? issueKey} />}
             {active === 'cases' && <Cases onOpen={openCase} />}
             {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
+            {active === 'resolve' && <Resolve issueKey={issueKey} />}
             {active === 'experiments' && <Experiments />}
             {active === 'continuity' && <Continuity />}
             {active === 'room' && <CaseRoom />}

@@ -18,9 +18,33 @@ interface CaseRecordView {
   status: string;
   severity: string;
   findingIds: string[];
+  findingCount?: number;
+  omittedFindings?: number;
+  conflicts?: ConflictView[];
+  conflictCount?: number;
   createdAt: string;
   updatedAt: string;
   owner: string | null;
+}
+
+interface ConflictView {
+  groupId: string;
+  type: string;
+  status: string;
+  severity: string;
+  question: string;
+  sides: Array<{ answer: string; statements: string[]; evidenceCount: number }>;
+  findingCount: number;
+  representativeFindingId: string;
+}
+
+/** Above this many stored findings, the raw list is folded behind the conflicts. */
+const FOLD_FINDINGS_ABOVE = 10;
+
+function answerLabel(answer: string): string {
+  if (answer === 'true') return 'Yes';
+  if (answer === 'false') return 'No';
+  return answer;
 }
 
 interface TimelineEvent {
@@ -57,7 +81,8 @@ export function CaseDetail(props: {
   const [data, setData] = useState<{ case: CaseRecordView; findings: FindingView[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyFinding, setBusyFinding] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{ text: string; ok: boolean } | null>(null);
+  const [showAllFindings, setShowAllFindings] = useState(false);
   const [timeline, setTimeline] = useState<{
     events: TimelineEvent[];
     proposals: TimelineProposal[];
@@ -125,9 +150,9 @@ export function CaseDetail(props: {
     const citation = `ContextCourt finding ${f.findingId} (${f.type}, ${f.status}, severity ${f.severity}) — ${f.explanation} Evidence: ${f.supportingEvidenceIds.join(', ')}. Detected ${f.detectedAt}.`;
     try {
       await navigator.clipboard.writeText(citation);
-      setFeedback('Citation copied to clipboard.');
+      setFeedback({ text: 'Citation copied to clipboard.', ok: true });
     } catch {
-      setFeedback('Could not copy — clipboard unavailable in this context.');
+      setFeedback({ text: 'Could not copy — clipboard unavailable in this context.', ok: false });
     }
   };
 
@@ -140,8 +165,11 @@ export function CaseDetail(props: {
         const res = await prepareSandboxProposal(data.case.caseId, finding.findingId);
         setFeedback(
           res.status === 'OK'
-            ? 'Fix drafted. See Review.'
-            : `Could not draft a fix (${res.status}). It may be below the severity gate.`,
+            ? { text: 'Fix drafted. See Review.', ok: true }
+            : {
+                text: `Could not draft a fix (${res.status}). It may be below the severity gate.`,
+                ok: false,
+              },
         );
         return;
       }
@@ -151,12 +179,15 @@ export function CaseDetail(props: {
         operation: 'add_decision_reference',
       })) as { status: string; proposalId?: string; error?: string };
       if (res.status === 'OK') {
-        setFeedback(`Proposal ${res.proposalId} prepared — it now waits in the Review queue.`);
+        setFeedback({
+          text: `Proposal ${res.proposalId} prepared — it now waits in the Review queue.`,
+          ok: true,
+        });
       } else {
-        setFeedback(`Could not prepare a proposal: ${res.error ?? res.status}`);
+        setFeedback({ text: `Could not prepare a proposal: ${res.error ?? res.status}`, ok: false });
       }
     } catch (e) {
-      setFeedback(`Could not prepare a proposal: ${String(e)}`);
+      setFeedback({ text: `Could not prepare a proposal: ${String(e)}`, ok: false });
     } finally {
       setBusyFinding(null);
     }
@@ -204,19 +235,97 @@ export function CaseDetail(props: {
         </div>
       )}
       {feedback && (
-        <div className={feedback.includes('Proposal') ? 'alert ok' : 'alert error'} role="status">
-          {feedback}
+        <div className={feedback.ok ? 'alert ok' : 'alert error'} role="status">
+          {feedback.text}
         </div>
       )}
       {!data && !error && <p className="muted">Loading case…</p>}
+      {data && (data.case.omittedFindings ?? 0) > 0 && (
+        <div className="alert" role="note">
+          Showing the {data.case.findingIds.length} most important of {data.case.findingCount} findings
+          (verified first, then most severe). The other {data.case.omittedFindings} were found but not stored.
+        </div>
+      )}
+      {data && (data.case.conflicts?.length ?? 0) > 0 && (
+        <section className="card conflicts" aria-labelledby="conflicts-h">
+          <h2 id="conflicts-h">Conflicts</h2>
+          <p className="muted">
+            {data.case.findingCount ?? data.case.findingIds.length} finding(s) grouped into{' '}
+            {data.case.conflictCount ?? data.case.conflicts!.length} conflict(s). Rule on the conflict:
+            restating a claim adds findings, not new disagreements.
+          </p>
+          <ol className="conflict-list">
+            {data.case.conflicts!.map((g) => {
+              const rep = data.findings.find((f) => f.findingId === g.representativeFindingId);
+              return (
+                <li key={g.groupId} className="conflict-item">
+                  <div className="row">
+                    <StatusPill state={g.status.toLowerCase().replace(/_/g, '-')} />
+                    <SeverityPill severity={g.severity} />
+                    <strong className="conflict-question">{g.question}</strong>
+                    <span className="muted">
+                      {g.findingCount} finding{g.findingCount === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                  <div className="conflict-sides">
+                    {g.sides.map((side) => (
+                      <div className="conflict-side" key={side.answer}>
+                        <span className="conflict-answer">{answerLabel(side.answer)}</span>
+                        <q>{side.statements[0] ?? ''}</q>
+                        <span className="muted">
+                          {' '}
+                          stated in {side.evidenceCount} record{side.evidenceCount === 1 ? '' : 's'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  {rep && (
+                    <div className="row">
+                      <button
+                        className="button subtle"
+                        onClick={() => {
+                          setShowAllFindings(true);
+                          requestAnimationFrame(() =>
+                            document
+                              .getElementById(`finding-${rep.findingId}`)
+                              ?.scrollIntoView({ block: 'start' }),
+                          );
+                        }}
+                      >
+                        Open finding
+                      </button>
+                      {(rep.status === 'VERIFIED_CONTRADICTION' ||
+                        rep.status === 'POTENTIAL_CONTRADICTION') && (
+                        <button
+                          className="button"
+                          disabled={busyFinding === rep.findingId}
+                          onClick={() => prepareRemediation(rep)}
+                        >
+                          {busyFinding === rep.findingId ? 'Drafting…' : 'Draft fix'}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
       {data &&
         (data.findings.length === 0 ? (
           <section className="card">
             <p className="muted">No findings. Re-run the analysis.</p>
           </section>
+        ) : data.findings.length > FOLD_FINDINGS_ABOVE && !showAllFindings ? (
+          <section className="card">
+            <button className="button subtle" onClick={() => setShowAllFindings(true)}>
+              Show all {data.findings.length} stored findings
+            </button>
+          </section>
         ) : (
           data.findings.map((f) => (
-            <section className="card" key={f.findingId}>
+            <section className="card" key={f.findingId} id={`finding-${f.findingId}`}>
               <h2>{f.findingId}</h2>
               <div className="row">
                 <StatusPill state={f.status.toLowerCase().replace(/_/g, '-')} />

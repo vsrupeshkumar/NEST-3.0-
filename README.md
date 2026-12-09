@@ -7,12 +7,17 @@
 **Evidence-driven decision intelligence for Jira and Confluence, built on Atlassian Forge.**
 
 ContextCourt weighs what your team decided against what the work now says.
-It cites both sides, proposes one safe fix, acts only after a person approves,
-then proves the fix landed.
+It cites both sides, lets the right person rule, acts only after a second
+person approves the change _and the evidence it rests on_, corrects the source,
+then re-hears the original conflict to prove it is gone, and reopens it when the
+evidence changes. A posted comment or a landed write is never called resolved.
+It keeps up with long threads: a 2,000-comment issue is analyzed in 0.36 s, and
+thousands of pairwise findings are folded into the handful of questions people
+actually disagree on.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`556 / 556 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`634 / 634 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -28,11 +33,12 @@ Built for Codegeist 2026 (Apps for Software Teams).
 the real engine in your browser over fictional issues. No account, no Jira, nothing sent anywhere.
 **Or locally** (Node 22.12.0 or newer): `npm ci && npm run preview`, then open http://localhost:4173.
 
-| Minute | Click                                                  | You see                                                                                                     |
-| ------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 1      | **Check it yourself** → **Run the check** → **Approve** | 12 claims, each checked by the real engine in your tab. You are the human who approves. Download the report. |
-| 2      | **Sign in** → **Analyst** → **PAY-142**                 | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person.              |
-| 3      | **Web** → **Map all**                                   | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.            |
+| Minute | Click                                                                                                      | You see                                                                                                                                                                      |
+| ------ | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1      | **Check it yourself** → **Run the check** → **Approve**                                                    | 12 claims, each checked by the real engine in your tab. You are the human who approves. Download the report.                                                                 |
+| 2      | **Sign in** → **Analyst** → **PAY-142**                                                                    | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person. The case opens with **Conflicts**: each question once, its Yes and No sides. |
+| 3      | **Web** → **Map all**                                                                                      | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.                                                                            |
+| +1     | **Resolve** → **Hear the case** → rule → **Approve** → **Apply** → **A teammate re-asserts the old claim** | Ruling, second approval, the requirement corrected, the conflict re-heard: Resolved, then Reopened.                                                                          |
 
 What is real: the sandbox is the production engine (`src/core`) running over fictional Jira and Confluence
 text. Live Jira needs the Forge install: see [Status](#status).
@@ -43,6 +49,7 @@ text. Live Jira needs the Forge install: see [Status](#status).
 - [Check it yourself](#check-it-yourself)
 - [The system today](#the-system-today)
 - [What it does](#what-it-does)
+- [Close the loop: rule, approve, prove](#close-the-loop-rule-approve-prove)
 - [Context Relay: hand off a decision](#context-relay-hand-off-a-decision)
 - [See it](#see-it)
 - [The film](#the-film)
@@ -88,6 +95,7 @@ flowchart TB
   SK --> CORE
   subgraph CORE["Decision engine  src/core"]
     NZ[Normalizer] --> CD[Contradiction detectors x5] --> CT[Certificates]
+    CD --> GR[Conflict grouping: findings to questions]
     CD --> RP[Minimal repair] & SV[Survival] & QU[Review queue] & RMD[Remediation]
     XP[Experiments: always-valid stats] --- CN[Continuity] --- RO[Room: cite-or-reject] --- FD[Flag debt]
   end
@@ -95,7 +103,7 @@ flowchart TB
     INJ[Injection sanitizer] --- PII[PII redaction] --- RL[Rate limits]
   end
   CORE --- SEC
-  CORE --> ST[(Forge KVS: cases, findings, proposals, certs, runs, facts)]
+  CORE --> ST[(Forge KVS: cases, findings, proposals, certs, runs, facts<br/>batched writes, bounded case records)]
   CORE --> LED[(Digest-chained audit ledger)]
   RES -. asUser .-> JIRA[(Jira)] & CONF[(Confluence)]
   XP -. optional .-> FS[(Flagsmith)]
@@ -191,28 +199,31 @@ an independently labeled benchmark, storage migrations and usage metering.
 
 ### Benchmarks and checks
 
-| Measure                                           | Result                                                                                    |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                        |
-| Detection-type accuracy (verified true positives) | 80 / 80                                                                                   |
-| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
-| Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
-| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **556 / 556** (65 files) · coverage thresholds in CI · 16 Playwright tests · `npm audit` 0 |
-| Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
-| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
+| Measure                                           | Result                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                         |
+| Detection-type accuracy (verified true positives) | 80 / 80                                                                                    |
+| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                             |
+| Minimal repair vs brute force                     | matches on 300 random graphs                                                               |
+| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                               |
+| Tests                                             | **634 / 634** (75 files) · coverage thresholds in CI · 19 Playwright tests · `npm audit` 0 |
+| Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, 0 page errors         |
+| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons   |
+| Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)            |
+| Conflict grouping                                 | 49,018 findings → 10 conflicts; 22,188 → 91 on a mixed 1,136-record issue                  |
 
 ### What is in the box
 
-| Layer           | Modules                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Decision engine | `core/`: normalizer, 5 detectors, certificates, repair, survival, queue, remediation, execution + read-back verification, experiments, continuity, room, flag debt |
-| Operating loop  | `os/`: planner, governance, engine, skills, kg, telemetry, evaluation, views, service                                                                              |
-| Memory          | `memory/`: context packs, precedents, decision traces                                                                                                              |
-| Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                   |
-| Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                               |
-| Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                   |
-| Surfaces        | Custom UI (11 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
+| Layer           | Modules                                                                                                                                                                                                               |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Decision engine | `core/`: normalizer, 5 detectors, conflict grouping, certificates, repair, survival, queue, remediation, execution + read-back verification, authority, rulings, re-hearing, experiments, continuity, room, flag debt |
+| Operating loop  | `os/`: planner, governance, engine, skills, kg, telemetry, evaluation, views, service                                                                                                                                 |
+| Memory          | `memory/`: context packs, precedents, decision traces                                                                                                                                                                 |
+| Storage         | `storage/`: tenant-scoped repositories, batched KVS reads and writes (`batch.ts`), bounded case records                                                                                                               |
+| Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                                                                      |
+| Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                                                                                  |
+| Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                                                                     |
+| Surfaces        | Custom UI (13 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                                                                       |
 
 ---
 
@@ -226,10 +237,12 @@ Jira comment says it doesn't. Nobody lied; the context just drifted.
 | 1. **Evidence** | Reads the issue, its parent epic, linked issues and linked Confluence pages, sanitized and permission-scoped (it reads as you) | engine       |
 | 2. **Detect**   | Normalizes each sentence into a claim and pairs claims that cannot both hold                                                   | engine       |
 | 3. **Verify**   | Eight checks can only _downgrade_ a verdict; a verified contradiction needs evidence on both sides                             | engine       |
+| 3b. **Group**   | Folds pairwise findings into one conflict per question, with every side's answer and how many records state it                 | engine       |
 | 4. **Propose**  | Drafts one remediation: one target, one operation, digest-bound                                                                | agent (Rovo) |
 | 5. **Approve**  | A second person approves; the drafter never can                                                                                | **human**    |
 | 6. **Execute**  | Writes exactly what was approved, once                                                                                         | engine       |
 | 7. **Prove**    | Reads back to verify it landed; every step is chained in a tamper-evident ledger                                               | engine       |
+| 8. **Re-hear**  | Hears the original question again on fresh evidence: resolved, pending, still conflicting, reopened or cannot confirm          | engine       |
 
 Five detection types run live, over a single issue or across sources:
 
@@ -244,6 +257,43 @@ Five detection types run live, over a single issue or across sources:
 | `EPIC-3`  | **Cross-issue** (epic + child)       | The epic decided; the child issue drifted         |
 | `PAY-150` | Correctly **no** conflict            | `> $10,000` needs approval, `< $1,000` does not   |
 
+## Close the loop: rule, approve, prove
+
+Finding a conflict is half the job. The other half is getting the responsible person's decision,
+updating the source of record, and proving the original conflict is gone, not just that a
+comment was posted.
+
+| Step                 | What happens                                                                                                                                                  | Who        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| **Both sides**       | Each claim with its source kind (decision record, requirement, linked issue, comment) and a recommended side, with reasons you can overrule                   | engine     |
+| **Rule**             | Uphold one claim, or grant a time-boxed exception to it. Hedged claims cannot be upheld. Choose: post the ruling, or correct the requirement too              | **person** |
+| **Approve**          | A second person approves the exact change and a fingerprint of every cited source                                                                             | **person** |
+| **Fresh read**       | Before writing, every cited source is read again as the user. Changed or unreadable: nothing is written                                                       | engine     |
+| **Apply**            | Rewrites the one overruled sentence (exactly one match, or refused), posts an authenticated notice, reads the write back                                      | engine     |
+| **Re-hear**          | The original question, judged again by the same engine on fresh evidence; sealed certificate with reasons and what each source says now                       | engine     |
+| **Reopen on change** | A Jira change, or an edit to a Confluence page it read, marks the ruling due; it is re-heard before it is shown as settled. An edited notice no longer counts | engine     |
+
+Verdicts: **Resolved** (source corrected, superseded by the ruling, or exception in force) ·
+**Order pending** (ruled, but a living source still states the overruled claim) · **Still conflicting** ·
+**Reopened** (was resolved; the evidence changed) · **Cannot confirm** (a source is unreadable or unlinked:
+unreadable is never counted as resolved).
+
+Measured on 11 hard cases (`npm run bench:resolution`, gated in CI): superseded decisions, legitimate
+exceptions, inaccessible sources, stale approvals, reverted fixes, a forged notice.
+
+| Method                                         | Correct | False "resolved" | Writes on stale evidence |
+| ---------------------------------------------- | ------- | ---------------- | ------------------------ |
+| ContextCourt re-hearing                        | 11 / 11 | 0                | 0 / 2                    |
+| Action succeeded (comment or follow-up posted) | 5 / 11  | 6                | n/a                      |
+| Write read back                                | 5 / 11  | 6                | n/a                      |
+| Re-run detection                               | 7 / 11  | 1                | n/a                      |
+| Approval bound to the change only              | n/a     | n/a              | 2 / 2                    |
+
+Approach classes, not vendor products; author-built scenarios on an in-memory site running the production
+code path. Details and limits: [benchmarks/RESOLUTION_RESULTS.md](benchmarks/RESOLUTION_RESULTS.md).
+Rovo can ask `contextcourt-get-resolution-proof`, which says "resolved" only for an intact, current
+**Resolved** certificate; rulings are made by people in the app, never by an agent.
+
 ---
 
 ## Context Relay: hand off a decision
@@ -253,14 +303,14 @@ thread. **Handoff** builds a **Context Passport** from what the engine already s
 
 **DECISION → REASON → EVIDENCE → TIMELINE → CURRENT STATE → NEXT ACTION**, plus the open questions.
 
-| Rule | How |
-| --- | --- |
-| Only what the evidence says | Every statement cites an evidence id; a missing reason is reported as missing, never invented; the verdict is copied, never upgraded |
+| Rule                           | How                                                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Only what the evidence says    | Every statement cites an evidence id; a missing reason is reported as missing, never invented; the verdict is copied, never upgraded                                           |
 | Only what the sender may share | Every source re-checked **as the requester** (fails closed); restricted, stale and excluded evidence travels as an id and a reason only, including inside finding explanations |
-| A person looks first | Sealing is refused until the sender confirms the review; they can untick evidence, choose the audience (teammate / external / AI) and add a note |
-| Edits show | SHA-256 seal over the body plus a digest per quote; the recipient's view says "seal intact" or "seal broken" |
-| Portable | JSON, Markdown, an AI-ready prompt with quotes fenced as data, optional AES-256-GCM passphrase file, a one-minute spoken summary |
-| Honest limits | A copy, not an access grant; not revocable; the seal proves integrity, not authorship (signing is on the roadmap); nothing re-checks the reader |
+| A person looks first           | Sealing is refused until the sender confirms the review; they can untick evidence, choose the audience (teammate / external / AI) and add a note                               |
+| Edits show                     | SHA-256 seal over the body plus a digest per quote; the recipient's view says "seal intact" or "seal broken"                                                                   |
+| Portable                       | JSON, Markdown, an AI-ready prompt with quotes fenced as data, optional AES-256-GCM passphrase file, a one-minute spoken summary                                               |
+| Honest limits                  | A copy, not an access grant; not revocable; the seal proves integrity, not authorship (signing is on the roadmap); nothing re-checks the reader                                |
 
 Start it from **Courtroom → "Hand this decision off"**, from a case, or from the **Handoff** tab. Recipients use
 **Open a passport I received**; they need no Jira access.
@@ -268,14 +318,14 @@ Start it from **Courtroom → "Hand this decision off"**, from a case, or from t
 `npm run bench:handoff` compares it with the pre-change export and two approach-class baselines (raw thread share,
 extractive summary) on the 260 labeled scenarios, with planted personal data, restricted notes and injections:
 
-| | passport | raw thread share | extractive summary |
-| --- | --- | --- | --- |
-| Restricted text leaked | **0 / 52** | 52 / 52 | 29 / 52 |
-| Personal data leaked | **0 / 87** | 87 / 87 | 12 / 87 |
-| Injection outside a data fence | **0 / 38** | 38 / 38 | 6 / 38 |
-| Both sides of a verified contradiction, citable | **130 / 130** | 0 / 130 (not citable) | 0 / 130 |
-| States verdict + next action | **260 / 260** | 0 | 0 |
-| Mean size (tokens) | 584 | 138 | 66 |
+|                                                 | passport      | raw thread share      | extractive summary |
+| ----------------------------------------------- | ------------- | --------------------- | ------------------ |
+| Restricted text leaked                          | **0 / 52**    | 52 / 52               | 29 / 52            |
+| Personal data leaked                            | **0 / 87**    | 87 / 87               | 12 / 87            |
+| Injection outside a data fence                  | **0 / 38**    | 38 / 38               | 6 / 38             |
+| Both sides of a verified contradiction, citable | **130 / 130** | 0 / 130 (not citable) | 0 / 130            |
+| States verdict + next action                    | **260 / 260** | 0                     | 0                  |
+| Mean size (tokens)                              | 584           | 138                   | 66                 |
 
 The passport is **larger** than these short synthetic threads; it is built for safety and structure, not compression.
 Synthetic data, approach classes rather than vendor products, and no human handoff time was measured. Details:
@@ -457,20 +507,20 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 
 `#/verify`, public, no sign-in. One button runs 12 claims through the real engine in the tab:
 
-| #   | Claim                    | How it is checked                                                          |
-| --- | ------------------------ | -------------------------------------------------------------------------- |
-| 1   | Zero false alarms        | The full benchmark runs in the browser; same floors as the CI gate         |
-| 2   | No evidence, no verdict  | PAY-150 (clean) gets no verified finding                                   |
-| 3   | Both sides cited         | PAY-142: two quotes from two sources and a sealed certificate              |
-| 4   | Agents only draft        | The drafted fix is `PENDING_APPROVAL`                                      |
-| 5   | No self-approval         | The core refuses the drafter as approver                                   |
-| 6   | No write before yes      | Executing before approval is refused, 0 writes attempted                   |
-| 7   | Your call                | **Waits for you.** Approve or reject; the check never decides for you      |
-| 8   | Runs what you decided    | Approved: executes once. Rejected: refused, 0 writes                       |
-| 9   | Read back from source    | Independent read-back says `VERIFIED`                                      |
-| 10  | One approval, one run    | A second run of the same approval is refused                               |
-| 11  | Audit chain intact       | The hash chain over every step verifies                                    |
-| 12  | Tampering caught         | One byte changed in a copy of the ledger breaks the chain                  |
+| #   | Claim                   | How it is checked                                                     |
+| --- | ----------------------- | --------------------------------------------------------------------- |
+| 1   | Zero false alarms       | The full benchmark runs in the browser; same floors as the CI gate    |
+| 2   | No evidence, no verdict | PAY-150 (clean) gets no verified finding                              |
+| 3   | Both sides cited        | PAY-142: two quotes from two sources and a sealed certificate         |
+| 4   | Agents only draft       | The drafted fix is `PENDING_APPROVAL`                                 |
+| 5   | No self-approval        | The core refuses the drafter as approver                              |
+| 6   | No write before yes     | Executing before approval is refused, 0 writes attempted              |
+| 7   | Your call               | **Waits for you.** Approve or reject; the check never decides for you |
+| 8   | Runs what you decided   | Approved: executes once. Rejected: refused, 0 writes                  |
+| 9   | Read back from source   | Independent read-back says `VERIFIED`                                 |
+| 10  | One approval, one run   | A second run of the same approval is refused                          |
+| 11  | Audit chain intact      | The hash chain over every step verifies                               |
+| 12  | Tampering caught        | One byte changed in a copy of the ledger breaks the chain             |
 
 The refusal checks use read-only probes (`probeSelfApproval`, `probeExecution`, `probeTamper` in
 `sandbox/sandboxEngine.ts`): the real core rules, never saved, so the trail stays clean. The run leaves its
@@ -617,7 +667,7 @@ flowchart LR
 
 ### Scripts
 
-`npm run typecheck` · `lint` · `format:check` · `test` · `build` · `bench` · `bench:compare` · `bench:context` · `preview` · `build:registers`
+`npm run typecheck` · `lint` · `format:check` · `test` · `build` · `bench` · `bench:compare` · `bench:context` · `bench:scale` · `preview` · `build:registers`
 
 ---
 
@@ -699,6 +749,52 @@ npm run bench
 npm run bench -- benchmarks/unseen-probe.json
 ```
 
+### Large issues
+
+Long-running issues collect hundreds of comments. The engine compares only claims that can
+conflict and does per-record work once, so answers stay identical while large issues get much
+faster (same machine, median after warm-up):
+
+| Workload                       | Before (0.10.0) | After (0.11.0) | Speed-up |
+| ------------------------------ | --------------- | -------------- | -------- |
+| 800-comment issue thread       | 576 ms          | 52 ms          | 11×      |
+| 1,136 pooled benchmark records | 4.7 s           | 0.15 s         | 31×      |
+| 2,000-comment issue thread     | 24.2 s          | 0.36 s         | 68×      |
+
+CI checks that candidate generation equals the all-pairs scan, that `analyze()` output is byte-identical
+to 0.10.0 on three large workloads, and that the 2,000-comment case stays under 5 s
+(`tests/unit/scale-gate.test.ts`).
+
+Storing the result was the other half. Before, a 2,000-comment issue needed ~98,000 single KVS calls and a
+1.2 MB case record (Forge's limit is 240 KiB), so it could not be saved. Now a case keeps the 500 most
+important findings (verified, then most severe) and counts the rest, certificates are made only for
+stored findings, and storage is batched: **52 calls and a 12.5 KiB case record**
+(`tests/integration/persistence-scale.test.ts`). Details and limits:
+[benchmarks/SCALE_RESULTS.md](benchmarks/SCALE_RESULTS.md).
+
+```bash
+npm run bench:scale
+```
+
+### Conflicts, not pairs
+
+The engine reports one finding per contradicting pair of statements, so a decision restated in 270
+comments and contradicted in 30 is 8,100 findings about **one** disagreement. A case groups its
+findings into conflicts: one per question ("Does "data exports" need additional approval?", "Who owns
+"payments service"?"), with every answer given, an example statement for each, how many records state
+it, and a **Draft fix** for the conflict. A pair across two thresholds ($500 / $1,000) is its own
+question; three owners named for one component are one conflict with three answers.
+
+| Workload                       | Findings | Conflicts |
+| ------------------------------ | -------- | --------- |
+| 800-comment issue thread       | 7,875    | 10        |
+| 2,000-comment issue thread     | 49,018   | 10        |
+| 1,136 pooled benchmark records | 22,188   | 91        |
+
+Grouping is a view: it never changes a finding or a verdict, and every finding is in exactly one
+conflict. When a case stores only 500 findings, every conflict keeps its most important finding first,
+so a heavily restated conflict cannot crowd a different one out (`tests/unit/grouping.test.ts`).
+
 ---
 
 ## Architecture
@@ -723,17 +819,17 @@ flowchart TD
   EV & F & P & H & X & RB -.-> L[(Audit ledger<br/>SHA-256 chain)]
 ```
 
-| Folder              | Contents                                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `src/core/`         | domain model, normalizer, contradiction engine, severity, queue, approval state machine, execution, verification |
-| `src/integrations/` | Jira adapter (user-scoped REST, ADF), linked-issue and Confluence evidence, Teamwork Graph (not wired)           |
-| `src/resolvers/`    | Forge resolvers (analysis, cases, proposals, decisions, execution, health)                                       |
-| `src/rovo/`         | Rovo agent actions and MCP tools: agents investigate and draft, **never approve or execute**                     |
-| `src/labs/`         | Decision Labs service and its Forge-free core (experiments, continuity, rooms); the sandbox runs the same core   |
-| `benchmarks/`       | contradiction benchmark, unseen probe, approach-class baselines (`bench:compare`)                                |
-| `src/storage/`      | tenant-isolated Forge KVS repositories                                                                           |
-| `src/frontend/`     | Custom UI (React); the sandbox runs the real `src/core` engine in the browser                                    |
-| `tests/`            | unit, security, integration (full approval → execution loop), sandbox engine, contract tests                     |
+| Folder              | Contents                                                                                                                            |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `src/core/`         | domain model, normalizer, contradiction engine, conflict grouping, severity, queue, approval state machine, execution, verification |
+| `src/integrations/` | Jira adapter (user-scoped REST, ADF), linked-issue and Confluence evidence, Teamwork Graph (not wired)                              |
+| `src/resolvers/`    | Forge resolvers (analysis, cases, proposals, decisions, execution, health)                                                          |
+| `src/rovo/`         | Rovo agent actions and MCP tools: agents investigate and draft, **never approve or execute**                                        |
+| `src/labs/`         | Decision Labs service and its Forge-free core (experiments, continuity, rooms); the sandbox runs the same core                      |
+| `benchmarks/`       | contradiction benchmark, unseen probe, approach-class baselines (`bench:compare`), scale bench (`bench:scale`)                      |
+| `src/storage/`      | tenant-isolated Forge KVS repositories, batched reads and writes                                                                    |
+| `src/frontend/`     | Custom UI (React); the sandbox runs the real `src/core` engine in the browser                                                       |
+| `tests/`            | unit, security, integration (full approval → execution loop), sandbox engine, contract tests                                        |
 
 ---
 
@@ -742,28 +838,29 @@ flowchart TD
 Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 `BLOCKED — EXTERNAL ACTION REQUIRED`.
 
-| Workstream                                                                        | Status                                                                                                   |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (556 / 556 tests, coverage thresholds, 16 Playwright tests in CI)                       |
-| Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
-| Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
-| Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
-| Competitive benchmarks vs approach-class baselines + CI gate                      | VERIFIED LOCALLY (`npm run bench:compare`, `competitive-gate.test.ts`)                                   |
-| Flagsmith launch plan / apply                                                     | IMPLEMENTED — UNVERIFIED LIVE (read shape checked against a real response)                               |
-| Five detection types + language-aware normalizer                                  | VERIFIED LOCALLY (`detectors.test.ts`, `normalizer-language.test.ts`)                                    |
-| Cross-source evidence: parent epic, linked issues, Confluence pages               | VERIFIED LOCALLY (`cross-source-evidence.test.ts`, sandbox DOC-7 / EPIC-3)                               |
-| Benchmark: 260 scenarios, P 1.000, R 0.867, F1 0.929, FPR 0.000, CI gate          | VERIFIED LOCALLY (`npm run bench`)                                                                       |
-| Human approval loop, replay-proof execution, separation of duties                 | VERIFIED LOCALLY                                                                                         |
-| Independent post-execution read-back verification                                 | VERIFIED LOCALLY                                                                                         |
-| Digest-chained audit ledger                                                       | VERIFIED LOCALLY                                                                                         |
-| Documented queue ordering                                                         | VERIFIED LOCALLY (`queue-ordering.test.ts`)                                                              |
-| Forge manifest                                                                    | VERIFIED LOCALLY (`@forge/manifest` validate: 0 errors)                                                  |
-| Custom UI + sandbox + film                                                        | VERIFIED LOCALLY (build, Playwright, 0 page errors)                                                      |
-| Live demo data on a Jira site (9 issues, label `contextcourt-demo`)               | SEEDED; Confluence pages pending (Confluence not yet on the site)                                        |
-| Live Forge deployment                                                             | BLOCKED — EXTERNAL ACTION REQUIRED (Atlassian API token)                                                 |
-| Rovo agents (3) + actions (12) + MCP tools                                        | EXPERIMENTAL — never invoked; needs the live deployment                                                  |
-| Teamwork Graph adapter                                                            | EXPERIMENTAL — not wired, not verified                                                                   |
-| Marketplace listing                                                               | NOT STARTED                                                                                              |
+| Workstream                                                                        | Status                                                                                                          |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (634 / 634 tests, coverage thresholds, 19 Playwright tests in CI)                              |
+| Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors)        |
+| Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                              |
+| Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                            |
+| Scale: 2,000-comment analysis in 0.36 s, batched storage, conflict grouping       | VERIFIED LOCALLY (`npm run bench:scale`, `scale-gate.test.ts`, `persistence-scale.test.ts`, `grouping.test.ts`) |
+| Competitive benchmarks vs approach-class baselines + CI gate                      | VERIFIED LOCALLY (`npm run bench:compare`, `competitive-gate.test.ts`)                                          |
+| Flagsmith launch plan / apply                                                     | IMPLEMENTED — UNVERIFIED LIVE (read shape checked against a real response)                                      |
+| Five detection types + language-aware normalizer                                  | VERIFIED LOCALLY (`detectors.test.ts`, `normalizer-language.test.ts`)                                           |
+| Cross-source evidence: parent epic, linked issues, Confluence pages               | VERIFIED LOCALLY (`cross-source-evidence.test.ts`, sandbox DOC-7 / EPIC-3)                                      |
+| Benchmark: 260 scenarios, P 1.000, R 0.867, F1 0.929, FPR 0.000, CI gate          | VERIFIED LOCALLY (`npm run bench`)                                                                              |
+| Human approval loop, replay-proof execution, separation of duties                 | VERIFIED LOCALLY                                                                                                |
+| Independent post-execution read-back verification                                 | VERIFIED LOCALLY                                                                                                |
+| Digest-chained audit ledger                                                       | VERIFIED LOCALLY                                                                                                |
+| Documented queue ordering                                                         | VERIFIED LOCALLY (`queue-ordering.test.ts`)                                                                     |
+| Forge manifest                                                                    | VERIFIED LOCALLY (`@forge/manifest` validate: 0 errors)                                                         |
+| Custom UI + sandbox + film                                                        | VERIFIED LOCALLY (build, Playwright, 0 page errors)                                                             |
+| Live demo data on a Jira site (9 issues, label `contextcourt-demo`)               | SEEDED; Confluence pages pending (Confluence not yet on the site)                                               |
+| Live Forge deployment                                                             | BLOCKED — EXTERNAL ACTION REQUIRED (Atlassian API token)                                                        |
+| Rovo agents (3) + actions (12) + MCP tools                                        | EXPERIMENTAL — never invoked; needs the live deployment                                                         |
+| Teamwork Graph adapter                                                            | EXPERIMENTAL — not wired, not verified                                                                          |
+| Marketplace listing                                                               | NOT STARTED                                                                                                     |
 
 See `docs/` and `project-memory/` for the full verification trail.
 
@@ -812,8 +909,12 @@ npm run validate:registers
 npm run bench:compare
 ```
 
+```bash
+npm run bench:scale
+```
+
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 556 / 556 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 634 / 634 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -874,19 +975,22 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 
 ## Releases
 
-Current: **v0.9.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.12.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
-| Version | Date       | Headline                                                        |
-| ------- | ---------- | --------------------------------------------------------------- |
-| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo   |
-| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                      |
-| 0.7.0   | 2026-12-05 | Live layer, Atlassian Design System look, short copy, icons      |
-| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                          |
-| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                           |
-| 0.4.0   | 2026-12-03 | Decision Labs                                                   |
-| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence    |
-| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox    |
-| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                       |
+| Version | Date       | Headline                                                      |
+| ------- | ---------- | ------------------------------------------------------------- |
+| 0.12.0  | 2026-12-09 | Conflicts: findings grouped by disagreement                   |
+| 0.11.0  | 2026-12-09 | Large issues: 11–68× faster analysis, storable on Forge       |
+| 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing  |
+| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo |
+| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                    |
+| 0.7.0   | 2026-12-05 | Live layer, Atlassian Design System look, short copy, icons   |
+| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                       |
+| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                         |
+| 0.4.0   | 2026-12-03 | Decision Labs                                                 |
+| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence  |
+| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox  |
+| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                     |
 
 To cut a release: bump the version (`npm version minor --no-git-tag-version`), add its section at the top
 of `CHANGELOG.md`, commit, then tag and push the tag (`git tag -a vX.Y.Z -m vX.Y.Z`). The

@@ -4,6 +4,45 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-09 — 0.12.0: conflicts, not pairs
+
+Goal (user): "make it even better". Findings were pairs: 49,018 on a 2,000-comment thread, and the
+500-finding cap could fill with one restated conflict and hide another. Added `core/grouping.ts`
+(question key = type, predicate, canonical subject, both conditions, environment; owners/values are
+N-way), conflict-fair selection, conflicts on case records, Case detail section, plain-language
+questions. Found and fixed: analysis response returned every finding; sandbox severity compared as
+text; Case detail styled success as error. vitest 634/634 (75 files), Playwright 19.
+
+## 2026-12-09 — 0.11.0: large issues 11–68× faster, identical answers
+
+Goal (user): "10× better performance". Probe: `analyze()` was quadratic in claims _and_ findings
+(all-pairs scan; per-pair supersession parsing; `findings.some` id check). 2,000 comments: 24.2 s.
+- Fix: predicate buckets (same pair order), cached subject tokens, `VerificationMemo` (also in
+  re-hearing), sets for finding ids / exceptions, one id prefix per run.
+- Measured old vs new in one process: thread 800 576→52 ms (11×), 2,000 24.2 s→0.36 s (68×);
+  mixed 1,136 4.7 s→0.15 s (31×). Small inputs 4–8×.
+- Same answers: diffed old vs new JSON on 11 workloads (all equal); gate keeps all-pairs equality
+  and SHA-256 digests from the old engine. Detection bench unchanged.
+- Results: vitest 613/613 (73 files), coverage thresholds pass.
+- Follow-up ("continue"): persistence was the real wall. 2,000 comments → 49,018 single `kvs.set`,
+  49k certificates, a 1,197 KiB case record (limit 240 KiB). Now: cap 500 ranked findings + counts,
+  certificates for stored findings only, `storage/batch.ts` (batches of 20). 98,038 → 52 calls.
+  Found and fixed: case severity was always `LOW`. vitest 622/622 (74 files).
+
+## 2026-12-09 — 0.10.0: close the loop and prove it (branch `vsrupeshkumar/affectionate-heisenberg-c2di8n`)
+
+Goal (user): beat the Codegeist field on resolution, not detection: owner's decision, approved
+source update, proof the original conflict is gone, reopen on change; never treat a comment or
+follow-up issue as proof; measured on hard cases.
+- Detection: exceptions, disjoint environments, hedged claims (`b2b2446`).
+- Core: authority, rulings, evidence-bound approval, correction + notice, re-hearing (`069f258`).
+- Wiring: resolvers, delegated execution, trigger → due, Rovo proof action, erasure, demo court.
+- UI: Resolve view; Review queue shows ruling/verdict. Playwright 18/18.
+- Bench: `bench:resolution` ContextCourt 11/11, 0 false resolved; action-success 5/11; read-back 5/11;
+  naive re-run 7/11; stale writes 0/2 vs 2/2 unbound.
+- Results: vitest 604/604 (72 files); detection bench unchanged (P 1.000, R 0.867, FPR 0.000).
+- CI e2e flake (reduced-motion canvas sampled before layout settled) fixed in the test.
+
 ## 2026-12-05 — Release versions (v0.1.0 … v0.9.0)
 
 At the user's request ("add release versions"):

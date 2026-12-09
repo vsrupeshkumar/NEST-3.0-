@@ -83,6 +83,16 @@ export interface Proposition {
   sourceObjectId: string;
   /** True when the predicate was inferred rather than explicitly stated. */
   inferred: boolean;
+  /** Hedged wording ("I think…", "probably…"): never a firm claim, never verifies. */
+  hedged?: boolean;
+  /** Deployment environment the claim is scoped to (closed list), when stated. */
+  environment?: string | null;
+  /**
+   * The sentence presents itself as an exception to a rule ("Exception granted
+   * by @cfo … until 2027-01-31"). Honoured only with a named grantor and
+   * before its expiry; otherwise it is a potential conflict.
+   */
+  exception?: { grantor: string | null; expiresAt: string | null } | null;
 }
 
 export type DetectionType =
@@ -119,8 +129,17 @@ export interface Finding {
   severity: Severity;
   detectedAt: string;
   affectedWork: Array<{ type: 'jira_issue'; key: string }>;
-  /** Provenance of how each side was obtained. */
-  provenance: Array<{ evidenceId: string; sourceSystem: SourceSystem; sourceObjectId: string }>;
+  /**
+   * Provenance of how each side was obtained. `contentDigest` (0.10.0) is the
+   * content digest of the source the finding was made on; rulings and their
+   * approvals bind to it, so a later edit to the source is detected.
+   */
+  provenance: Array<{
+    evidenceId: string;
+    sourceSystem: SourceSystem;
+    sourceObjectId: string;
+    contentDigest?: string;
+  }>;
 }
 
 export type ApprovalState =
@@ -145,6 +164,11 @@ export interface ApprovalBinding {
   payloadDigest: string;
   approvedAt: string;
   expiresAt: string;
+  /**
+   * Fingerprint of the evidence the approved ruling was made on (0.10.0).
+   * Recomputed from a fresh read before execution; a mismatch refuses the write.
+   */
+  evidenceFingerprint?: string;
 }
 
 export interface RemediationProposal {
@@ -176,6 +200,16 @@ export interface RemediationProposal {
     evidenceRef: string | null;
     verifiedAt: string;
   } | null;
+  /** Ruling proposals (0.10.0): the ruling the approval covers (also inside the payload). */
+  ruling?: import('./ruling').Ruling;
+  /** Fingerprint of the evidence the ruling was made on (also inside the payload). */
+  evidenceFingerprint?: string;
+  /** Set when execution was refused because the evidence changed after approval. */
+  staleEvidence?: { checkedAt: string; changes: string[] } | null;
+  /** Digest of the ruling notice as evidence text, captured when it was read back. */
+  noticeTextDigest?: string | null;
+  /** Latest re-hearing verdict (the full certificates live in the resolution store). */
+  resolution?: { verdict: string; mode: string | null; heardAt: string; digest: string } | null;
 }
 
 export interface AuditEvent {

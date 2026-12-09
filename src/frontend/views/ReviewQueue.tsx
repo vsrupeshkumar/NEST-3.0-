@@ -14,6 +14,7 @@ import { invoke } from '../bridge';
 import { StatusPill } from '../components/Pills';
 import { Icon } from '../components/Icon';
 import { useSandbox } from '../sandbox/SandboxContext';
+import { VerdictPill } from './Resolve';
 import {
   cancelSandboxProposal,
   decideSandboxProposal,
@@ -57,6 +58,19 @@ export interface ProposalView {
     evidenceRef: string | null;
     verifiedAt: string;
   } | null;
+  /** 0.10.0: a ruling and whether the original conflict is proven resolved. */
+  ruling?: {
+    id: string;
+    kind: 'uphold' | 'exception';
+    action: 'record_ruling' | 'correct_requirement';
+    ruled: string;
+    overruled: string[];
+    expiresAt: string | null;
+    rationale: string;
+  } | null;
+  evidenceBound?: boolean;
+  staleEvidence?: { checkedAt: string; changes: string[] } | null;
+  resolution?: { verdict: string; mode: string | null; heardAt: string; digest: string } | null;
 }
 
 function remainingLabel(expiresAt: string): string {
@@ -361,6 +375,36 @@ function ProposalCard(props: {
         </p>
       )}
       {p.decisionRationale && <p className="muted">Rationale: “{p.decisionRationale}”</p>}
+      {p.ruling && (
+        <p>
+          Ruling: {p.ruling.kind === 'exception' ? 'exception to' : 'uphold'} “{p.ruling.ruled}”
+          {p.ruling.expiresAt ? ` until ${p.ruling.expiresAt}` : ''}
+          {p.ruling.overruled.length > 0 && (
+            <> over {p.ruling.overruled.map((o) => `“${o}”`).join(', ')}</>
+          )}.{' '}
+          <span className="muted">
+            {p.ruling.action === 'correct_requirement'
+              ? 'Corrects the issue description, then posts the ruling.'
+              : 'Posts the ruling on the issue.'}
+            {p.evidenceBound && ' Approval is bound to the evidence as it reads now.'}
+          </span>
+        </p>
+      )}
+      {p.staleEvidence && (
+        <p className="alert" role="note">
+          Refused: the evidence changed after approval ({p.staleEvidence.changes.join('; ')}). Nothing was
+          written.
+        </p>
+      )}
+      {p.resolution && (
+        <div className="row">
+          <VerdictPill verdict={p.resolution.verdict} />
+          <span className="muted">
+            Re-heard {p.resolution.heardAt.slice(0, 16).replace('T', ' ')} · the original conflict, not just
+            the write. See Resolve for the certificate.
+          </span>
+        </div>
+      )}
       {p.verification && (
         <div className="row">
           <StatusPill state={`verification-${p.verification.outcome.toLowerCase()}`} />

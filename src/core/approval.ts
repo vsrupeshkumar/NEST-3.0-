@@ -68,6 +68,8 @@ export interface ExecuteApprovalRequest {
   /** Ids of payload digests already executed for this proposal. */
   executedDigests: string[];
   now: Date;
+  /** The proposal's evidence fingerprint, when it carries one (ruling proposals). */
+  evidenceFingerprint?: string | null;
 }
 
 /** Validate everything required before executing an approved write. */
@@ -90,6 +92,9 @@ export function assertExecutionAuthorized(req: ExecuteApprovalRequest): void {
   if (new Date(req.binding.expiresAt) <= req.now) {
     throw new Error('approval expired');
   }
+  if ((req.binding.evidenceFingerprint ?? null) !== (req.evidenceFingerprint ?? null)) {
+    throw new Error('approval evidence fingerprint mismatch');
+  }
   if (req.executedDigests.includes(req.payloadDigest)) {
     throw new ReplayError(req.payloadDigest);
   }
@@ -106,6 +111,8 @@ export function bindApproval(args: {
   proposalActor: string;
   /** Approval validity window; defaults to 1 hour. */
   validityMs?: number;
+  /** Evidence fingerprint of the proposal; bound into the approval when present. */
+  evidenceFingerprint?: string | null;
 }): ApprovalBinding {
   if (args.approverUserId === args.proposalActor) {
     throw new SelfApprovalError(args.approverUserId);
@@ -119,5 +126,6 @@ export function bindApproval(args: {
     payloadDigest: args.payloadDigest,
     approvedAt: args.now.toISOString(),
     expiresAt: new Date(args.now.getTime() + validityMs).toISOString(),
+    ...(args.evidenceFingerprint ? { evidenceFingerprint: args.evidenceFingerprint } : {}),
   };
 }

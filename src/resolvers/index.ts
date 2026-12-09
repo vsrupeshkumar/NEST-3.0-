@@ -8,6 +8,10 @@
  * anonymous — and must never be used here; a contract test enforces this.)
  */
 import { certifyFindings } from '../core/certificate';
+import { getMany, setMany } from '../storage/batch';
+import { groupFindings, maxSeverity, selectFindings, type ConflictGroup } from '../core/grouping';
+export { rankFindings } from '../core/grouping';
+export { getMany, setMany, KVS_BATCH_SIZE } from '../storage/batch';
 import Resolver from '@forge/resolver';
 import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
@@ -37,6 +41,7 @@ import { LabsService } from '../labs/service';
 import { registerLabsResolvers } from './labs';
 import { registerOsResolvers } from './os';
 import { registerPassportResolvers } from './passport';
+import { registerResolutionResolvers, resolutionService } from './resolution';
 import type { EvidenceRecord, Finding, Proposition, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
 
@@ -94,6 +99,13 @@ const jiraBreaker = createCircuitBreaker({
 });
 export const resilientProductionJiraFetcher: JiraFetcher = (path, init) =>
   resilientJiraFetcher(productionJiraFetcher, jiraBreaker)(path, init) as never;
+
+/** Writes go straight to Jira; reads for read-back go through the breaker. */
+const RESOLUTION_WIRING = {
+  jira: productionJiraFetcher,
+  confluence: productionConfluenceFetcher,
+  readBack: resilientProductionJiraFetcher,
+};
 
 // ---------------------------------------------------------------------------
 // Validation schemas
@@ -189,8 +201,12 @@ resolver.define('getCase', async (ctx: unknown) => {
   const kvsClient = kvs as unknown as KvsLike;
   const findings: Finding[] = [];
   let invalidFindings = 0;
+  const stored = await getMany(
+    kvsClient,
+    record.findingIds.map((id) => `finding:${c.context!.cloudId}:${id}`),
+  );
   for (const id of record.findingIds) {
-    const f = await kvsClient.get(`finding:${c.context.cloudId}:${id}`);
+    const f = stored.get(`finding:${c.context.cloudId}:${id}`);
     // Storage-corruption defense (CC-025, now applied on this path too): a
     // malformed record is skipped and counted — never rendered or drafted
     // against as if it were a real finding.
@@ -310,7 +326,7 @@ export async function investigateIssueCore(
 
     // Persist findings + case so downstream actions (get-case, get-impact,
     // prepare-remediation, review queue) can operate on stored state.
-    const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient);
+    const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient, propositions);
     if (deps.onEvidence) {
       const authored = LabsService.authoredRecords(evidence, [
         issue,
@@ -325,9 +341,16 @@ export async function investigateIssueCore(
       ).catch(() => undefined);
     }
 
-    // Proof-carrying verdicts: each verified finding gets a sealed certificate
-    // that an independent checker can re-derive. Never affects the verdict.
-    await certifyFindings(result.findings, propositions, evidence)
+    // Proof-carrying verdicts: each stored verified finding gets a sealed
+    // certificate that an independent checker can re-derive. Never affects
+    // the verdict. Findings a case does not keep get no certificate.
+    // What the case keeps is what callers, certificates and memory work on:
+    // a large issue's full finding list would not fit a resolver response,
+    // an agent's context or Forge storage. Conflicts summarize all of them.
+    const keptIds = stored ? new Set(stored.storedFindingIds) : null;
+    const keptFindings = keptIds ? result.findings.filter((f) => keptIds.has(f.findingId)) : result.findings;
+    const conflicts = stored?.conflictSummaries ?? [];
+    await certifyFindings(keptFindings, propositions, evidence)
       .then((certs) => labs.storeCertificates(cloudId, certs))
       .catch(() => 0);
 
@@ -343,7 +366,7 @@ export async function investigateIssueCore(
         evidence,
         propositions,
         status: result.status,
-        findings: result.findings,
+        findings: keptFindings,
         sourceTitles: [
           ...context.pages.map((pg) => pg.title),
           ...context.linkedIssues.map(({ issue: li }) => li.summary),
@@ -377,7 +400,10 @@ export async function investigateIssueCore(
     return {
       status: result.status,
       issue: { key: issue.key, summary: issue.summary, status: issue.status },
-      findings: result.findings,
+      findings: keptFindings,
+      findingCount: result.findings.length,
+      ...(conflicts.length ? { conflicts } : {}),
+      ...(stored && stored.omittedFindings > 0 ? { omittedFindings: stored.omittedFindings } : {}),
       evidenceCount: evidence.length,
       sources: {
         linkedIssues: context.linkedIssues.map(({ issue: li, relation }) => ({
@@ -458,10 +484,35 @@ async function recordAnalysisAuditEvent(
 }
 
 /**
+ * A case keeps at most this many findings. A 2,000-comment issue can yield
+ * ~49,000 findings; one case record listing them all is ~1 MB, above Forge
+ * KVS's value size limit, and writing them one by one takes far longer than
+ * a resolver may run. The most important findings are kept (verified before
+ * potential, then severity, then confidence) and the rest are counted.
+ */
+export const CASE_FINDING_CAP = 500;
+/** Conflict summaries a case keeps (most important first); the rest are counted. */
+export const CASE_CONFLICT_CAP = 100;
+
+/**
+ * The findings a case stores: all of them, or CASE_FINDING_CAP chosen so that
+ * every conflict keeps its most important finding before any conflict gets
+ * a second one.
+ */
+export function findingsToStore(
+  findings: Finding[],
+  propositions: Proposition[] = [],
+  groups: ConflictGroup[] = findings.length > CASE_FINDING_CAP ? groupFindings(findings, propositions) : [],
+): Finding[] {
+  return findings.length > CASE_FINDING_CAP ? selectFindings(findings, groups, CASE_FINDING_CAP) : findings;
+}
+
+/**
  * Persist findings under `finding:{tenant}:{id}` and upsert one case record
  * covering the analysis. Only meaningful results (verified / potential)
  * create a case; CONSISTENT / INSUFFICIENT_EVIDENCE / failed analyses are
- * reported to the caller but not stored as cases.
+ * reported to the caller but not stored as cases. At most CASE_FINDING_CAP
+ * findings are stored, written in batches.
  */
 export async function persistAnalysisResult(
   tenantId: string,
@@ -469,7 +520,16 @@ export async function persistAnalysisResult(
   issueKey: string,
   result: AnalysisResult,
   kvsClient: KvsLike = kvs as unknown as KvsLike,
-): Promise<{ caseId: string } | null> {
+  propositions: Proposition[] = [],
+): Promise<{
+  caseId: string;
+  storedFindings: number;
+  omittedFindings: number;
+  conflicts: number;
+  storedFindingIds: string[];
+  /** The case's conflict summaries (at most CASE_CONFLICT_CAP). */
+  conflictSummaries: ConflictGroup[];
+} | null> {
   const meaningful =
     result.status === 'VERIFIED_CONTRADICTION' || result.status === 'POTENTIAL_CONTRADICTION';
   if (!meaningful || result.findings.length === 0) return null;
@@ -478,34 +538,53 @@ export async function persistAnalysisResult(
   const now = new Date().toISOString();
   const caseId = `case-${issueKey.toLowerCase()}`;
 
-  for (const finding of result.findings) {
-    await kvsClient.set(`finding:${tenantId}:${finding.findingId}`, finding);
-  }
+  const total = result.findings.length;
+  const groups = groupFindings(result.findings, propositions);
+  const kept = findingsToStore(result.findings, propositions, groups);
+  const summaries = groups.slice(0, CASE_CONFLICT_CAP);
+  await setMany(
+    kvsClient,
+    kept.map((finding) => ({ key: `finding:${tenantId}:${finding.findingId}`, value: finding })),
+  );
 
   const existing = await caseRepo.get(tenantId, caseId);
-  const findingIds = Array.from(
-    new Set([...(existing?.findingIds ?? []), ...result.findings.map((f) => f.findingId)]),
-  );
-  const severities = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
-  const rank = (s: string) => severities.indexOf(s as (typeof severities)[number]);
-  const severity = result.findings.reduce<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'>(
-    (max, f) => (rank(f.severity) > rank(max) ? f.severity : max),
-    'LOW',
-  );
+  const keptIds = kept.map((f) => f.findingId);
+  let findingIds = Array.from(new Set([...(existing?.findingIds ?? []), ...keptIds]));
+  // Over the cap: this analysis's most important findings first, then
+  // earlier ones while room remains.
+  if (findingIds.length > CASE_FINDING_CAP) {
+    findingIds = Array.from(new Set([...keptIds, ...(existing?.findingIds ?? [])])).slice(
+      0,
+      CASE_FINDING_CAP,
+    );
+  }
+  // Severity of the case reflects every finding, stored or not.
+  const severity = maxSeverity(result.findings);
+  const omitted = total - kept.length;
 
   const record: CaseRecord = {
     caseId,
     tenantId,
-    title: `${issueKey}: ${result.findings.length} contradiction finding(s)`,
+    title: `${issueKey}: ${total} contradiction finding(s)`,
     status: result.status,
     severity,
     findingIds,
+    ...(omitted > 0 ? { findingCount: total, omittedFindings: omitted } : {}),
+    conflicts: summaries,
+    ...(groups.length > CASE_CONFLICT_CAP ? { conflictCount: groups.length } : {}),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
     owner: userId,
   };
   await caseRepo.put(record);
-  return { caseId };
+  return {
+    caseId,
+    storedFindings: kept.length,
+    omittedFindings: omitted,
+    conflicts: groups.length,
+    storedFindingIds: keptIds,
+    conflictSummaries: summaries,
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -850,6 +929,19 @@ async function executeClaimed(cloudId: string, accountId: string, proposalIdValu
   const proposal = await repo.get(cloudId, proposalIdValue);
   if (!proposal) return { status: 'NOT_FOUND', error: 'proposal not found for this tenant' };
 
+  // A ruling is applied by the resolution service: the evidence is re-read
+  // first (a stale approval writes nothing) and the case is re-heard after.
+  if (proposal.ruling) {
+    const r = await resolutionService(RESOLUTION_WIRING).execute(cloudId, accountId, proposal.id);
+    if (r.status !== 'OK') return r;
+    return {
+      status: 'OK',
+      outcome: r.outcome,
+      proposal: publicProposal(r.proposal, accountId),
+      certificate: r.certificate,
+    };
+  }
+
   const executed = await repo.executedDigests(cloudId, proposal.id);
   const outcome = await executeProposal({
     proposal,
@@ -1124,6 +1216,24 @@ function publicProposal(p: RemediationProposal, viewerId: string) {
     viewerIsApprover: p.binding?.approverUserId === viewerId,
     decisionRationale: p.decisionRationale ?? null,
     verification: p.verification ?? null,
+    // 0.10.0: a ruling, the evidence it is bound to, and whether the original
+    // conflict is proven resolved (a landed write alone never is).
+    ruling: p.ruling
+      ? {
+          id: p.ruling.id,
+          kind: p.ruling.kind,
+          action: p.ruling.action,
+          ruled: p.ruling.ruled.statement,
+          overruled: p.ruling.overruled.map((o) => o.statement),
+          expiresAt: p.ruling.expiresAt,
+          rationale: p.ruling.rationale,
+          followedRecommendation: p.ruling.recommendation.followed,
+          ruledBy: p.ruling.ruledBy,
+        }
+      : null,
+    evidenceBound: !!p.evidenceFingerprint,
+    staleEvidence: p.staleEvidence ?? null,
+    resolution: p.resolution ?? null,
   };
 }
 
@@ -1213,6 +1323,7 @@ resolver.define('replayDecisionTrace', async (ctx: unknown) => {
 // Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
 registerLabsResolvers(resolver, resilientProductionJiraFetcher);
 registerPassportResolvers(resolver);
+registerResolutionResolvers(resolver, RESOLUTION_WIRING);
 registerOsResolvers(resolver, {
   investigate: (t, u, key, onEvidence) => investigateIssueCore(t, u, key, { onEvidence }),
   prepare: (t, u, p) => prepareProposalCore(t, u, p),

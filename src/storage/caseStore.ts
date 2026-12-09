@@ -7,6 +7,7 @@
  */
 
 import type { ContradictionStatus } from '../core/types';
+import type { ConflictGroup } from '../core/grouping';
 export interface CaseRecord {
   caseId: string;
   tenantId: string;
@@ -14,6 +15,20 @@ export interface CaseRecord {
   status: ContradictionStatus;
   severity: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
   findingIds: string[];
+  /**
+   * Findings in the latest analysis, when more were found than a case keeps
+   * (`CASE_FINDING_CAP`). The case stores the most important ones; the rest
+   * are counted here, never silently dropped.
+   */
+  findingCount?: number;
+  omittedFindings?: number;
+  /**
+   * The case's findings grouped into conflicts (0.12.0): one entry per
+   * disagreement, however often it was restated. At most CASE_CONFLICT_CAP;
+   * `conflictCount` is set when there were more.
+   */
+  conflicts?: ConflictGroup[];
+  conflictCount?: number;
   createdAt: string;
   updatedAt: string;
   owner: string | null;

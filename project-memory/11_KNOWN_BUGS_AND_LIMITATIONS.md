@@ -22,6 +22,8 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 
 ## Fixed recently
 
+- Sandbox case severity compared as text; Case detail success messages styled as errors; analysis response returned every finding — 0.12.0.
+- Large issues unstorable (49k single KVS writes, 1.2 MB case record) and case severity always `LOW` — 0.11.0, `tests/integration/persistence-scale.test.ts`.
 - Sandbox Approve dead end (viewer treated as author) — `0c62c64`, regression assertions in `tests/integration/sandbox-engine.test.ts`.
 - Blank standalone preview (`@forge/bridge` import throw) — `301b12a`.
 - Polarity inversion / owner "the" capture / scope false positives — `3e43735`.
@@ -45,3 +47,17 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 - A passport is about 450 tokens of fixed structure, larger than short threads.
 - Dictation uses the browser's speech service, which may send audio to the browser vendor. It is disclosed in the UI.
 - The passport resolvers have run only against fakes, not on a live site.
+
+## Closed-loop resolution limitations (2026-12-09)
+
+- Ruling resolvers, the delegated execution path and the trigger have run only against fakes and the in-memory site, not on a live Jira/Confluence site.
+- Jira issue events and Confluence page-edit events mark rulings due; the Confluence trigger and its `read:confluence-content.summary` scope are unverified on a live site. Pages are indexed when a ruling is prepared, so a page linked later is caught only by the next Jira event or "Re-hear now".
+- A requirement correction edits the issue description only; linked issues and Confluence pages are never written. A ruling over those is recorded and stays `ORDER_PENDING` until a person edits the source.
+- The resolution benchmark is 11 author-built scenarios on one subject; it shows the behaviour exists, not how it generalizes.
+- KVS has no compare-and-swap; the execution lock (ADR-007) is the guard against double application.
+
+## Scale limitations (2026-12-09, 0.11.0)
+
+- A case stores the 500 most important findings; the rest are counted but cannot be opened or drafted against until a re-run after the top ones are resolved.
+- Restated decisions still yield one finding per pair; since 0.12.0 a case groups them into conflicts (49k findings → 10). Grouping keys on normalized propositions: two wordings the normalizer maps to different subjects stay separate conflicts.
+- Batch sizes and KVS call counts are measured on an in-memory store with Forge-style batching, not on a live site.

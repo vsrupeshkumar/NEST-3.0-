@@ -111,7 +111,10 @@ export async function verifyExecutionOutcome(args: {
 
     // Comment operations: read the target issue and search its comments for
     // this proposal's unique trace marker.
-    const res = await fetcher(`/rest/api/3/issue/${encodeURIComponent(proposal.target)}?fields=comment`);
+    const correcting = proposal.operation === 'correct_requirement';
+    const res = await fetcher(
+      `/rest/api/3/issue/${encodeURIComponent(proposal.target)}?fields=${correcting ? 'comment,description' : 'comment'}`,
+    );
     if (!res.ok) {
       return {
         outcome: 'UNVERIFIED',
@@ -139,9 +142,28 @@ export async function verifyExecutionOutcome(args: {
         verifiedAt,
       };
     }
+    if (correcting) {
+      // The description edit is read back too: the replacement is present and
+      // the overruled sentence is gone.
+      const correction = (proposal.payload as { correction?: { find: string; replace: string } | null })
+        ?.correction;
+      const description = extractText(
+        (res.json as { fields?: { description?: unknown } })?.fields?.description,
+      );
+      if (!correction || !description.includes(correction.replace) || description.includes(correction.find)) {
+        return {
+          outcome: 'MISMATCH',
+          detail: `the ruling notice is on ${proposal.target}, but its description does not show the approved correction`,
+          evidenceRef: null,
+          verifiedAt,
+        };
+      }
+    }
     return {
       outcome: 'VERIFIED',
-      detail: `found the executed comment (trace marker ${marker}) on ${proposal.target}`,
+      detail: correcting
+        ? `read back the corrected description and the ruling notice (trace marker ${marker}) on ${proposal.target}`
+        : `found the executed comment (trace marker ${marker}) on ${proposal.target}`,
       evidenceRef: `${proposal.target}#comment-${(found as { id?: unknown }).id ?? '?'}`,
       verifiedAt,
     };
