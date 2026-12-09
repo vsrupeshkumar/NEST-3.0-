@@ -7,6 +7,45 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.10.0] - 2026-12-09
+
+### Added
+- **Close the loop, and prove it closed.** A person rules on a verified contradiction: which
+  claim stands, or a time-boxed exception to it. ContextCourt recommends a side from source
+  authority (decision record over requirement and comments, firm over hedged, explicit
+  supersession, then recency) and records whether the ruling followed it.
+- **Approval bound to the evidence.** A second person approves the exact change *and* a
+  fingerprint of every cited source. Before the write, the sources are read again as the user;
+  if any changed or became unreadable, nothing is written (`EVIDENCE_CHANGED`).
+- **Correct the requirement.** A ruling can rewrite the one overruled sentence in the issue
+  description (exactly one occurrence, in one text node, or it is refused), then posts an
+  authenticated ruling notice. The write is read back.
+- **Re-hearing.** After the write, the *original question* is heard again on fresh evidence:
+  `RESOLVED` (source corrected, superseded by the ruling, or exception in force),
+  `ORDER_PENDING`, `STILL_CONFLICTING`, `REOPENED` or `CANNOT_CONFIRM`, with reasons and what
+  each source says now, sealed with a digest. A comment, a follow-up issue or a landed write is
+  never reported as resolution.
+- **Reopen on change.** The Jira trigger marks every applied ruling on an issue due; it is
+  re-heard before it is shown as settled again. A notice edited after posting no longer counts.
+- **Resolve view** (live and sandbox): both sides, the recommendation, the ruling form, the
+  second approval, apply, the certificate, and world events (re-assert, edit the decision page,
+  lose access) to watch the verdict follow the evidence. The Review queue shows ruling, stale
+  refusals and verdict next to the read-back.
+- Resolvers `getRulingOptions`, `prepareRuling`, `listRulings`, `rehearCase`, `getResolution`;
+  read-only Rovo action and MCP tool `contextcourt-get-resolution-proof`.
+- **Resolution benchmark** (`npm run bench:resolution`, gated in CI): 11 hard cases. ContextCourt
+  11/11 with 0 false "resolved"; action-success and write read-back 5/11; naive re-run 7/11.
+  Stale approvals: 0/2 writes vs 2/2 for an evidence-unbound approval. Author-built scenarios;
+  see `benchmarks/RESOLUTION_RESULTS.md` for the limits.
+- Detection: legitimate exceptions (an explicit carve-out for a scope is not a contradiction),
+  disjoint environments, and hedged claims (never verified against a firm one).
+
+### Changed
+- Resolution records are erased with their source (`resolution:` joins tenant erasure).
+
+### Fixed
+- Reduced-motion e2e sampled the hero canvas before layout settled on slow runners.
+
 ## [0.9.0] - 2026-12-05
 
 ### Added
@@ -115,6 +154,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.10.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.6.0...v0.7.0

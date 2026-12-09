@@ -17,6 +17,7 @@ export default defineConfig({
         'src/labs/**',
         'src/memory/**',
         'src/audit/**',
+        'src/resolution/**',
       ],
       reporter: ['text-summary', 'json-summary'],
       // Ratchet: set just under the measured baseline (2026-12-03); raise, never lower.

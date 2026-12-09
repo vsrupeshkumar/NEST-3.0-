@@ -63,6 +63,16 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 | F49 | Self-check ("Check it yourself") | "Prove it without installing anything" | `#/verify` (public), landing hero and bar, ⌘K | `sandbox/selfCheck.ts`, `gate/Verify.tsx`, probes in `sandbox/sandboxEngine.ts` | IMPLEMENTED (sandbox: real engine, fictional issues; the reader approves) | N/A (sandbox page) | `self-check.test.ts`, `e2e/verify.spec.ts` |
 | F50 | Hosted demo (GitHub Pages) | "Open it in one click" | `.github/workflows/pages.yml` | build + gate/self-check smoke + deploy | IMPLEMENTED — NOT LIVE until the owner enables Pages and sets `PAGES_DEMO=on` | N/A | sub-path build checked locally (0 failed requests) |
 
+## Closed-loop resolution (0.10.0, 2026-12-09)
+
+- Rulings (uphold / time-boxed exception; record or correct the requirement), source-authority recommendation: `core/authority.ts`, `core/ruling.ts`. [FACT: unit-tested]
+- Evidence-bound approval, fresh read before write, requirement correction + authenticated notice: `core/execution.ts`, `resolution/service.ts`. [FACT: integration-tested on `MemorySite`]
+- Re-hearing certificates (RESOLVED / ORDER_PENDING / STILL_CONFLICTING / REOPENED / CANNOT_CONFIRM): `core/rehearing.ts`, `storage/resolutionStore.ts`. [FACT]
+- Resolvers `getRulingOptions`, `prepareRuling`, `listRulings`, `rehearCase`, `getResolution`; `executeProposal` delegates rulings. [FACT: tested with fakes; not run on a live site]
+- Jira trigger marks rulings due; Rovo `contextcourt-get-resolution-proof`. [FACT: tested with fakes]
+- Resolve view + Review queue display; sandbox court (`resolution/court.ts`). [FACT: Playwright]
+- `npm run bench:resolution` + `resolution-gate.test.ts`. [FACT]
+
 ## Missing connections (frontend ↔ backend)
 
 - ✅ FIXED 2026-12-03: Review lists verified cases without a proposal and drafts one via `prepareProposal` (live) or the sandbox engine. [FACT]

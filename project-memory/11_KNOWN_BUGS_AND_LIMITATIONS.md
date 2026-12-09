@@ -45,3 +45,11 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 - A passport is about 450 tokens of fixed structure, larger than short threads.
 - Dictation uses the browser's speech service, which may send audio to the browser vendor. It is disclosed in the UI.
 - The passport resolvers have run only against fakes, not on a live site.
+
+## Closed-loop resolution limitations (2026-12-09)
+
+- Ruling resolvers, the delegated execution path and the trigger have run only against fakes and the in-memory site, not on a live Jira/Confluence site.
+- Only a Jira event marks rulings due. A Confluence page edit fires nothing; it is caught on the next Jira event on the issue, on "Re-hear now", or at the fresh read before a write.
+- A requirement correction edits the issue description only; linked issues and Confluence pages are never written. A ruling over those is recorded and stays `ORDER_PENDING` until a person edits the source.
+- The resolution benchmark is 11 author-built scenarios on one subject; it shows the behaviour exists, not how it generalizes.
+- KVS has no compare-and-swap; the execution lock (ADR-007) is the guard against double application.

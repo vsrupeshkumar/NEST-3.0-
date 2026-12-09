@@ -7,12 +7,14 @@
 **Evidence-driven decision intelligence for Jira and Confluence, built on Atlassian Forge.**
 
 ContextCourt weighs what your team decided against what the work now says.
-It cites both sides, proposes one safe fix, acts only after a person approves,
-then proves the fix landed.
+It cites both sides, lets the right person rule, acts only after a second
+person approves the change *and the evidence it rests on*, corrects the source,
+then re-hears the original conflict to prove it is gone, and reopens it when the
+evidence changes. A posted comment or a landed write is never called resolved.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`556 / 556 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `6 / 6 demo scenarios`
+`604 / 604 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -33,6 +35,7 @@ the real engine in your browser over fictional issues. No account, no Jira, noth
 | 1      | **Check it yourself** → **Run the check** → **Approve** | 12 claims, each checked by the real engine in your tab. You are the human who approves. Download the report. |
 | 2      | **Sign in** → **Analyst** → **PAY-142**                 | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person.              |
 | 3      | **Web** → **Map all**                                   | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.            |
+| +1     | **Resolve** → **Hear the case** → rule → **Approve** → **Apply** → **A teammate re-asserts the old claim** | Ruling, second approval, the requirement corrected, the conflict re-heard: Resolved, then Reopened.           |
 
 What is real: the sandbox is the production engine (`src/core`) running over fictional Jira and Confluence
 text. Live Jira needs the Forge install: see [Status](#status).
@@ -43,6 +46,7 @@ text. Live Jira needs the Forge install: see [Status](#status).
 - [Check it yourself](#check-it-yourself)
 - [The system today](#the-system-today)
 - [What it does](#what-it-does)
+- [Close the loop: rule, approve, prove](#close-the-loop-rule-approve-prove)
 - [Context Relay: hand off a decision](#context-relay-hand-off-a-decision)
 - [See it](#see-it)
 - [The film](#the-film)
@@ -198,7 +202,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **556 / 556** (65 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
+| Tests                                             | **604 / 604** (72 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -206,13 +210,13 @@ an independently labeled benchmark, storage migrations and usage metering.
 
 | Layer           | Modules                                                                                                                                                            |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Decision engine | `core/`: normalizer, 5 detectors, certificates, repair, survival, queue, remediation, execution + read-back verification, experiments, continuity, room, flag debt |
+| Decision engine | `core/`: normalizer, 5 detectors, certificates, repair, survival, queue, remediation, execution + read-back verification, authority, rulings, re-hearing, experiments, continuity, room, flag debt |
 | Operating loop  | `os/`: planner, governance, engine, skills, kg, telemetry, evaluation, views, service                                                                              |
 | Memory          | `memory/`: context packs, precedents, decision traces                                                                                                              |
 | Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                   |
 | Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                               |
 | Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                   |
-| Surfaces        | Custom UI (11 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
+| Surfaces        | Custom UI (13 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
 
 ---
 
@@ -230,6 +234,7 @@ Jira comment says it doesn't. Nobody lied; the context just drifted.
 | 5. **Approve**  | A second person approves; the drafter never can                                                                                | **human**    |
 | 6. **Execute**  | Writes exactly what was approved, once                                                                                         | engine       |
 | 7. **Prove**    | Reads back to verify it landed; every step is chained in a tamper-evident ledger                                               | engine       |
+| 8. **Re-hear**  | Hears the original question again on fresh evidence: resolved, pending, still conflicting, reopened or cannot confirm           | engine       |
 
 Five detection types run live, over a single issue or across sources:
 
@@ -243,6 +248,43 @@ Five detection types run live, over a single issue or across sources:
 | `DOC-7`   | **Cross-source** (Jira + Confluence) | Decision page vs. a Jira comment                  |
 | `EPIC-3`  | **Cross-issue** (epic + child)       | The epic decided; the child issue drifted         |
 | `PAY-150` | Correctly **no** conflict            | `> $10,000` needs approval, `< $1,000` does not   |
+
+## Close the loop: rule, approve, prove
+
+Finding a conflict is half the job. The other half is getting the responsible person's decision,
+updating the source of record, and proving the original conflict is gone, not just that a
+comment was posted.
+
+| Step                 | What happens                                                                                                                                       | Who        |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| **Both sides**       | Each claim with its source kind (decision record, requirement, linked issue, comment) and a recommended side, with reasons you can overrule        | engine     |
+| **Rule**             | Uphold one claim, or grant a time-boxed exception to it. Hedged claims cannot be upheld. Choose: post the ruling, or correct the requirement too | **person** |
+| **Approve**          | A second person approves the exact change and a fingerprint of every cited source                                                                  | **person** |
+| **Fresh read**       | Before writing, every cited source is read again as the user. Changed or unreadable: nothing is written                                            | engine     |
+| **Apply**            | Rewrites the one overruled sentence (exactly one match, or refused), posts an authenticated notice, reads the write back                           | engine     |
+| **Re-hear**          | The original question, judged again by the same engine on fresh evidence; sealed certificate with reasons and what each source says now            | engine     |
+| **Reopen on change** | A Jira change marks the ruling due; it is re-heard before it is shown as settled. An edited notice no longer counts                                 | engine     |
+
+Verdicts: **Resolved** (source corrected, superseded by the ruling, or exception in force) ·
+**Order pending** (ruled, but a living source still states the overruled claim) · **Still conflicting** ·
+**Reopened** (was resolved; the evidence changed) · **Cannot confirm** (a source is unreadable or unlinked:
+unreadable is never counted as resolved).
+
+Measured on 11 hard cases (`npm run bench:resolution`, gated in CI): superseded decisions, legitimate
+exceptions, inaccessible sources, stale approvals, reverted fixes, a forged notice.
+
+| Method                                         | Correct | False "resolved" | Writes on stale evidence |
+| ---------------------------------------------- | ------- | ---------------- | ------------------------ |
+| ContextCourt re-hearing                        | 11 / 11 | 0                | 0 / 2                    |
+| Action succeeded (comment or follow-up posted) | 5 / 11  | 6                | n/a                      |
+| Write read back                                | 5 / 11  | 6                | n/a                      |
+| Re-run detection                               | 7 / 11  | 1                | n/a                      |
+| Approval bound to the change only              | n/a     | n/a              | 2 / 2                    |
+
+Approach classes, not vendor products; author-built scenarios on an in-memory site running the production
+code path. Details and limits: [benchmarks/RESOLUTION_RESULTS.md](benchmarks/RESOLUTION_RESULTS.md).
+Rovo can ask `contextcourt-get-resolution-proof`, which says "resolved" only for an intact, current
+**Resolved** certificate; rulings are made by people in the app, never by an agent.
 
 ---
 
@@ -744,7 +786,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (556 / 556 tests, coverage thresholds, 18 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (604 / 604 tests, coverage thresholds, 18 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -813,7 +855,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 556 / 556 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 604 / 604 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -874,10 +916,11 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 
 ## Releases
 
-Current: **v0.9.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.10.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                        |
 | ------- | ---------- | --------------------------------------------------------------- |
+| 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing     |
 | 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo   |
 | 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                      |
 | 0.7.0   | 2026-12-05 | Live layer, Atlassian Design System look, short copy, icons      |
