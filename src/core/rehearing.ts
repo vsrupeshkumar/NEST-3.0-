@@ -27,7 +27,7 @@
  * remove claims from consideration, and only claims it names, so it can never
  * create a contradiction (verification still only downgrades).
  */
-import { generateCandidates, verifyCandidate } from './contradiction';
+import { generateCandidates, newVerificationMemo, verifyCandidate } from './contradiction';
 import { digestPayload, sha256Hex } from './digest';
 import { normalizeAll } from './normalizer';
 import {
@@ -217,12 +217,13 @@ export async function rehear(input: RehearingInput): Promise<ResolutionCertifica
   const conflicts: RemainingConflict[] = [];
   const seen = new Set<string>();
   let unknownPairs = 0;
+  const memo = newVerificationMemo();
   for (const c of generateCandidates(remaining)) {
     if (!onQuestion(q, c.a) || !onQuestion(q, c.b)) continue;
     const key = [c.a.evidenceId, c.b.evidenceId, c.a.originalText, c.b.originalText].sort().join('|');
     if (seen.has(key)) continue;
     seen.add(key);
-    const { status } = verifyCandidate(c.a, c.b, byId, now);
+    const { status } = verifyCandidate(c.a, c.b, byId, now, memo);
     if (status === 'STALE_EVIDENCE' || status === 'ACCESS_RESTRICTED') unknownPairs++;
     if (status !== 'VERIFIED_CONTRADICTION' && status !== 'POTENTIAL_CONTRADICTION') continue;
     const pendingSide = (p: typeof c.a) =>

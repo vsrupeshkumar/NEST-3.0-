@@ -8,13 +8,13 @@
 
 ContextCourt weighs what your team decided against what the work now says.
 It cites both sides, lets the right person rule, acts only after a second
-person approves the change *and the evidence it rests on*, corrects the source,
+person approves the change _and the evidence it rests on_, corrects the source,
 then re-hears the original conflict to prove it is gone, and reopens it when the
 evidence changes. A posted comment or a landed write is never called resolved.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`605 / 605 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `6 / 6 demo scenarios`
+`613 / 613 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -30,12 +30,12 @@ Built for Codegeist 2026 (Apps for Software Teams).
 the real engine in your browser over fictional issues. No account, no Jira, nothing sent anywhere.
 **Or locally** (Node 22.12.0 or newer): `npm ci && npm run preview`, then open http://localhost:4173.
 
-| Minute | Click                                                  | You see                                                                                                     |
-| ------ | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| 1      | **Check it yourself** → **Run the check** → **Approve** | 12 claims, each checked by the real engine in your tab. You are the human who approves. Download the report. |
-| 2      | **Sign in** → **Analyst** → **PAY-142**                 | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person.              |
-| 3      | **Web** → **Map all**                                   | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.            |
-| +1     | **Resolve** → **Hear the case** → rule → **Approve** → **Apply** → **A teammate re-asserts the old claim** | Ruling, second approval, the requirement corrected, the conflict re-heard: Resolved, then Reopened.           |
+| Minute | Click                                                                                                      | You see                                                                                                      |
+| ------ | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 1      | **Check it yourself** → **Run the check** → **Approve**                                                    | 12 claims, each checked by the real engine in your tab. You are the human who approves. Download the report. |
+| 2      | **Sign in** → **Analyst** → **PAY-142**                                                                    | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person.              |
+| 3      | **Web** → **Map all**                                                                                      | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.            |
+| +1     | **Resolve** → **Hear the case** → rule → **Approve** → **Apply** → **A teammate re-asserts the old claim** | Ruling, second approval, the requirement corrected, the conflict re-heard: Resolved, then Reopened.          |
 
 What is real: the sandbox is the production engine (`src/core`) running over fictional Jira and Confluence
 text. Live Jira needs the Forge install: see [Status](#status).
@@ -195,28 +195,28 @@ an independently labeled benchmark, storage migrations and usage metering.
 
 ### Benchmarks and checks
 
-| Measure                                           | Result                                                                                    |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                        |
-| Detection-type accuracy (verified true positives) | 80 / 80                                                                                   |
-| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
-| Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
-| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **605 / 605** (72 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
-| Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
-| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
+| Measure                                           | Result                                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                         |
+| Detection-type accuracy (verified true positives) | 80 / 80                                                                                    |
+| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                             |
+| Minimal repair vs brute force                     | matches on 300 random graphs                                                               |
+| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                               |
+| Tests                                             | **613 / 613** (73 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
+| Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                        |
+| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons   |
 
 ### What is in the box
 
-| Layer           | Modules                                                                                                                                                            |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layer           | Modules                                                                                                                                                                                            |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Decision engine | `core/`: normalizer, 5 detectors, certificates, repair, survival, queue, remediation, execution + read-back verification, authority, rulings, re-hearing, experiments, continuity, room, flag debt |
-| Operating loop  | `os/`: planner, governance, engine, skills, kg, telemetry, evaluation, views, service                                                                              |
-| Memory          | `memory/`: context packs, precedents, decision traces                                                                                                              |
-| Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                   |
-| Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                               |
-| Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                   |
-| Surfaces        | Custom UI (13 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                     |
+| Operating loop  | `os/`: planner, governance, engine, skills, kg, telemetry, evaluation, views, service                                                                                                              |
+| Memory          | `memory/`: context packs, precedents, decision traces                                                                                                                                              |
+| Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                                                   |
+| Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                                                               |
+| Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                                                  |
+| Surfaces        | Custom UI (13 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                                                    |
 
 ---
 
@@ -234,7 +234,7 @@ Jira comment says it doesn't. Nobody lied; the context just drifted.
 | 5. **Approve**  | A second person approves; the drafter never can                                                                                | **human**    |
 | 6. **Execute**  | Writes exactly what was approved, once                                                                                         | engine       |
 | 7. **Prove**    | Reads back to verify it landed; every step is chained in a tamper-evident ledger                                               | engine       |
-| 8. **Re-hear**  | Hears the original question again on fresh evidence: resolved, pending, still conflicting, reopened or cannot confirm           | engine       |
+| 8. **Re-hear**  | Hears the original question again on fresh evidence: resolved, pending, still conflicting, reopened or cannot confirm          | engine       |
 
 Five detection types run live, over a single issue or across sources:
 
@@ -255,15 +255,15 @@ Finding a conflict is half the job. The other half is getting the responsible pe
 updating the source of record, and proving the original conflict is gone, not just that a
 comment was posted.
 
-| Step                 | What happens                                                                                                                                       | Who        |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
-| **Both sides**       | Each claim with its source kind (decision record, requirement, linked issue, comment) and a recommended side, with reasons you can overrule        | engine     |
-| **Rule**             | Uphold one claim, or grant a time-boxed exception to it. Hedged claims cannot be upheld. Choose: post the ruling, or correct the requirement too | **person** |
-| **Approve**          | A second person approves the exact change and a fingerprint of every cited source                                                                  | **person** |
-| **Fresh read**       | Before writing, every cited source is read again as the user. Changed or unreadable: nothing is written                                            | engine     |
-| **Apply**            | Rewrites the one overruled sentence (exactly one match, or refused), posts an authenticated notice, reads the write back                           | engine     |
-| **Re-hear**          | The original question, judged again by the same engine on fresh evidence; sealed certificate with reasons and what each source says now            | engine     |
-| **Reopen on change** | A Jira change, or an edit to a Confluence page it read, marks the ruling due; it is re-heard before it is shown as settled. An edited notice no longer counts | engine |
+| Step                 | What happens                                                                                                                                                  | Who        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| **Both sides**       | Each claim with its source kind (decision record, requirement, linked issue, comment) and a recommended side, with reasons you can overrule                   | engine     |
+| **Rule**             | Uphold one claim, or grant a time-boxed exception to it. Hedged claims cannot be upheld. Choose: post the ruling, or correct the requirement too              | **person** |
+| **Approve**          | A second person approves the exact change and a fingerprint of every cited source                                                                             | **person** |
+| **Fresh read**       | Before writing, every cited source is read again as the user. Changed or unreadable: nothing is written                                                       | engine     |
+| **Apply**            | Rewrites the one overruled sentence (exactly one match, or refused), posts an authenticated notice, reads the write back                                      | engine     |
+| **Re-hear**          | The original question, judged again by the same engine on fresh evidence; sealed certificate with reasons and what each source says now                       | engine     |
+| **Reopen on change** | A Jira change, or an edit to a Confluence page it read, marks the ruling due; it is re-heard before it is shown as settled. An edited notice no longer counts | engine     |
 
 Verdicts: **Resolved** (source corrected, superseded by the ruling, or exception in force) ·
 **Order pending** (ruled, but a living source still states the overruled claim) · **Still conflicting** ·
@@ -295,14 +295,14 @@ thread. **Handoff** builds a **Context Passport** from what the engine already s
 
 **DECISION → REASON → EVIDENCE → TIMELINE → CURRENT STATE → NEXT ACTION**, plus the open questions.
 
-| Rule | How |
-| --- | --- |
-| Only what the evidence says | Every statement cites an evidence id; a missing reason is reported as missing, never invented; the verdict is copied, never upgraded |
+| Rule                           | How                                                                                                                                                                            |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Only what the evidence says    | Every statement cites an evidence id; a missing reason is reported as missing, never invented; the verdict is copied, never upgraded                                           |
 | Only what the sender may share | Every source re-checked **as the requester** (fails closed); restricted, stale and excluded evidence travels as an id and a reason only, including inside finding explanations |
-| A person looks first | Sealing is refused until the sender confirms the review; they can untick evidence, choose the audience (teammate / external / AI) and add a note |
-| Edits show | SHA-256 seal over the body plus a digest per quote; the recipient's view says "seal intact" or "seal broken" |
-| Portable | JSON, Markdown, an AI-ready prompt with quotes fenced as data, optional AES-256-GCM passphrase file, a one-minute spoken summary |
-| Honest limits | A copy, not an access grant; not revocable; the seal proves integrity, not authorship (signing is on the roadmap); nothing re-checks the reader |
+| A person looks first           | Sealing is refused until the sender confirms the review; they can untick evidence, choose the audience (teammate / external / AI) and add a note                               |
+| Edits show                     | SHA-256 seal over the body plus a digest per quote; the recipient's view says "seal intact" or "seal broken"                                                                   |
+| Portable                       | JSON, Markdown, an AI-ready prompt with quotes fenced as data, optional AES-256-GCM passphrase file, a one-minute spoken summary                                               |
+| Honest limits                  | A copy, not an access grant; not revocable; the seal proves integrity, not authorship (signing is on the roadmap); nothing re-checks the reader                                |
 
 Start it from **Courtroom → "Hand this decision off"**, from a case, or from the **Handoff** tab. Recipients use
 **Open a passport I received**; they need no Jira access.
@@ -310,14 +310,14 @@ Start it from **Courtroom → "Hand this decision off"**, from a case, or from t
 `npm run bench:handoff` compares it with the pre-change export and two approach-class baselines (raw thread share,
 extractive summary) on the 260 labeled scenarios, with planted personal data, restricted notes and injections:
 
-| | passport | raw thread share | extractive summary |
-| --- | --- | --- | --- |
-| Restricted text leaked | **0 / 52** | 52 / 52 | 29 / 52 |
-| Personal data leaked | **0 / 87** | 87 / 87 | 12 / 87 |
-| Injection outside a data fence | **0 / 38** | 38 / 38 | 6 / 38 |
-| Both sides of a verified contradiction, citable | **130 / 130** | 0 / 130 (not citable) | 0 / 130 |
-| States verdict + next action | **260 / 260** | 0 | 0 |
-| Mean size (tokens) | 584 | 138 | 66 |
+|                                                 | passport      | raw thread share      | extractive summary |
+| ----------------------------------------------- | ------------- | --------------------- | ------------------ |
+| Restricted text leaked                          | **0 / 52**    | 52 / 52               | 29 / 52            |
+| Personal data leaked                            | **0 / 87**    | 87 / 87               | 12 / 87            |
+| Injection outside a data fence                  | **0 / 38**    | 38 / 38               | 6 / 38             |
+| Both sides of a verified contradiction, citable | **130 / 130** | 0 / 130 (not citable) | 0 / 130            |
+| States verdict + next action                    | **260 / 260** | 0                     | 0                  |
+| Mean size (tokens)                              | 584           | 138                   | 66                 |
 
 The passport is **larger** than these short synthetic threads; it is built for safety and structure, not compression.
 Synthetic data, approach classes rather than vendor products, and no human handoff time was measured. Details:
@@ -499,20 +499,20 @@ An agent can draft but never approve or execute (`src/core/approval.ts`,
 
 `#/verify`, public, no sign-in. One button runs 12 claims through the real engine in the tab:
 
-| #   | Claim                    | How it is checked                                                          |
-| --- | ------------------------ | -------------------------------------------------------------------------- |
-| 1   | Zero false alarms        | The full benchmark runs in the browser; same floors as the CI gate         |
-| 2   | No evidence, no verdict  | PAY-150 (clean) gets no verified finding                                   |
-| 3   | Both sides cited         | PAY-142: two quotes from two sources and a sealed certificate              |
-| 4   | Agents only draft        | The drafted fix is `PENDING_APPROVAL`                                      |
-| 5   | No self-approval         | The core refuses the drafter as approver                                   |
-| 6   | No write before yes      | Executing before approval is refused, 0 writes attempted                   |
-| 7   | Your call                | **Waits for you.** Approve or reject; the check never decides for you      |
-| 8   | Runs what you decided    | Approved: executes once. Rejected: refused, 0 writes                       |
-| 9   | Read back from source    | Independent read-back says `VERIFIED`                                      |
-| 10  | One approval, one run    | A second run of the same approval is refused                               |
-| 11  | Audit chain intact       | The hash chain over every step verifies                                    |
-| 12  | Tampering caught         | One byte changed in a copy of the ledger breaks the chain                  |
+| #   | Claim                   | How it is checked                                                     |
+| --- | ----------------------- | --------------------------------------------------------------------- |
+| 1   | Zero false alarms       | The full benchmark runs in the browser; same floors as the CI gate    |
+| 2   | No evidence, no verdict | PAY-150 (clean) gets no verified finding                              |
+| 3   | Both sides cited        | PAY-142: two quotes from two sources and a sealed certificate         |
+| 4   | Agents only draft       | The drafted fix is `PENDING_APPROVAL`                                 |
+| 5   | No self-approval        | The core refuses the drafter as approver                              |
+| 6   | No write before yes     | Executing before approval is refused, 0 writes attempted              |
+| 7   | Your call               | **Waits for you.** Approve or reject; the check never decides for you |
+| 8   | Runs what you decided   | Approved: executes once. Rejected: refused, 0 writes                  |
+| 9   | Read back from source   | Independent read-back says `VERIFIED`                                 |
+| 10  | One approval, one run   | A second run of the same approval is refused                          |
+| 11  | Audit chain intact      | The hash chain over every step verifies                               |
+| 12  | Tampering caught        | One byte changed in a copy of the ledger breaks the chain             |
 
 The refusal checks use read-only probes (`probeSelfApproval`, `probeExecution`, `probeTamper` in
 `sandbox/sandboxEngine.ts`): the real core rules, never saved, so the trail stays clean. The run leaves its
@@ -741,6 +741,26 @@ npm run bench
 npm run bench -- benchmarks/unseen-probe.json
 ```
 
+### Large issues
+
+Long-running issues collect hundreds of comments. The engine compares only claims that can
+conflict and does per-record work once, so answers stay identical while large issues get much
+faster (same machine, median after warm-up):
+
+| Workload                       | Before (0.10.0) | After (0.11.0) | Speed-up |
+| ------------------------------ | --------------- | -------------- | -------- |
+| 800-comment issue thread       | 576 ms          | 52 ms          | 11×      |
+| 1,136 pooled benchmark records | 4.7 s           | 0.15 s         | 31×      |
+| 2,000-comment issue thread     | 24.2 s          | 0.36 s         | 68×      |
+
+CI checks that candidate generation equals the all-pairs scan, that `analyze()` output is byte-identical
+to 0.10.0 on three large workloads, and that the 2,000-comment case stays under 5 s
+(`tests/unit/scale-gate.test.ts`). Details and limits: [benchmarks/SCALE_RESULTS.md](benchmarks/SCALE_RESULTS.md).
+
+```bash
+npm run bench:scale
+```
+
 ---
 
 ## Architecture
@@ -786,7 +806,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (605 / 605 tests, coverage thresholds, 18 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (613 / 613 tests, coverage thresholds, 18 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -855,7 +875,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 605 / 605 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 613 / 613 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -916,20 +936,21 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 
 ## Releases
 
-Current: **v0.10.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.11.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
-| Version | Date       | Headline                                                        |
-| ------- | ---------- | --------------------------------------------------------------- |
-| 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing     |
-| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo   |
-| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                      |
-| 0.7.0   | 2026-12-05 | Live layer, Atlassian Design System look, short copy, icons      |
-| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                          |
-| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                           |
-| 0.4.0   | 2026-12-03 | Decision Labs                                                   |
-| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence    |
-| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox    |
-| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                       |
+| Version | Date       | Headline                                                      |
+| ------- | ---------- | ------------------------------------------------------------- |
+| 0.11.0  | 2026-12-09 | Large issues: 11–68× faster analysis, identical answers       |
+| 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing  |
+| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo |
+| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                    |
+| 0.7.0   | 2026-12-05 | Live layer, Atlassian Design System look, short copy, icons   |
+| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                       |
+| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                         |
+| 0.4.0   | 2026-12-03 | Decision Labs                                                 |
+| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence  |
+| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox  |
+| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                     |
 
 To cut a release: bump the version (`npm version minor --no-git-tag-version`), add its section at the top
 of `CHANGELOG.md`, commit, then tag and push the tag (`git tag -a vX.Y.Z -m vX.Y.Z`). The

@@ -74,12 +74,17 @@ export function findingIdFor(parts: {
   type: string;
   evidenceIds: string[];
 }): string {
-  const key = [
-    parts.tenantId,
-    [...parts.affectedKeys].sort().join(','),
-    parts.type,
-    [...parts.evidenceIds].sort().join(','),
-  ].join('|');
+  return findingIdFromKey(
+    [
+      parts.tenantId,
+      [...parts.affectedKeys].sort().join(','),
+      parts.type,
+      [...parts.evidenceIds].sort().join(','),
+    ].join('|'),
+  );
+}
+
+function findingIdFromKey(key: string): string {
   const a = fnv1a(key, 0x811c9dc5).toString(36).padStart(7, '0');
   const b = fnv1a(key, 0x01234567).toString(36).padStart(7, '0');
   return `finding_${a}${b}`;
@@ -171,12 +176,41 @@ export function environmentsDisjoint(
   return !!a.environment && !!b.environment && a.environment !== b.environment;
 }
 
+/**
+ * Per-record text work (supersession parsing, folded text) depends only on
+ * the record, not the pair. analyze() shares one memo across all candidate
+ * pairs so it is done once per record instead of once per pair.
+ */
+export interface VerificationMemo {
+  supersession: Map<EvidenceRecord, SupersessionInfo>;
+  folded: Map<EvidenceRecord, string>;
+}
+
+export function newVerificationMemo(): VerificationMemo {
+  return { supersession: new Map(), folded: new Map() };
+}
+
+function memoSupersession(ev: EvidenceRecord, memo?: VerificationMemo): SupersessionInfo {
+  if (!memo) return supersessionInfo(ev.extractedText);
+  let info = memo.supersession.get(ev);
+  if (!info) memo.supersession.set(ev, (info = supersessionInfo(ev.extractedText)));
+  return info;
+}
+
+function memoMentions(ev: EvidenceRecord, ref: string, memo?: VerificationMemo): boolean {
+  if (!memo) return mentions(ev.extractedText, ref);
+  let folded = memo.folded.get(ev);
+  if (folded === undefined) memo.folded.set(ev, (folded = foldText(ev.extractedText)));
+  return folded.includes(ref);
+}
+
 /** Run the full verification pipeline for a candidate pair of propositions. */
 export function verifyCandidate(
   a: Proposition,
   b: Proposition,
   evidenceById: Map<string, EvidenceRecord>,
   now: Date = new Date(),
+  memo?: VerificationMemo,
 ): CandidateVerification {
   const steps: VerificationStep[] = [];
   const evA = evidenceById.get(a.evidenceId);
@@ -209,8 +243,8 @@ export function verifyCandidate(
   // record that supersedes an earlier decision is the current authority —
   // and if the other side still relies on that earlier decision, that is a
   // decision-supersession conflict with evidence on both sides.
-  const supA = supersessionInfo(evA.extractedText);
-  const supB = supersessionInfo(evB.extractedText);
+  const supA = memoSupersession(evA, memo);
+  const supB = memoSupersession(evB, memo);
   if (supA.selfSuperseded || supB.selfSuperseded || supA.ambiguous || supB.ambiguous) {
     steps.push({
       step: 'supersession_check',
@@ -223,8 +257,8 @@ export function verifyCandidate(
     return { status: 'POTENTIAL_CONTRADICTION', steps };
   }
   const reliesOnSuperseded =
-    supA.supersedes.find((ref) => mentions(evB.extractedText, ref)) ??
-    supB.supersedes.find((ref) => mentions(evA.extractedText, ref)) ??
+    supA.supersedes.find((ref) => memoMentions(evB, ref, memo)) ??
+    supB.supersedes.find((ref) => memoMentions(evA, ref, memo)) ??
     null;
   steps.push({
     step: 'supersession_check',
@@ -385,8 +419,12 @@ export function supersessionInfo(text: string): SupersessionInfo {
   return info;
 }
 
+function foldText(text: string): string {
+  return text.toLowerCase().replace(/\s+/g, ' ');
+}
+
 export function mentions(text: string, ref: string): boolean {
-  return text.toLowerCase().replace(/\s+/g, ' ').includes(ref);
+  return foldText(text).includes(ref);
 }
 
 /** Age in days of the newest evidence record backing a candidate pair. */
@@ -394,12 +432,17 @@ function newestEvidenceAgeDays(
   props: Proposition[],
   evidenceById: Map<string, EvidenceRecord>,
   now: Date,
+  parsed?: Map<string, number>,
 ): number {
   let newest = Number.POSITIVE_INFINITY;
   for (const p of props) {
-    const ev = evidenceById.get(p.evidenceId);
-    if (!ev) continue;
-    const t = Date.parse(ev.sourceUpdatedAt || ev.observedAt);
+    let t = parsed?.get(p.evidenceId);
+    if (t === undefined) {
+      const ev = evidenceById.get(p.evidenceId);
+      if (!ev) continue;
+      t = Date.parse(ev.sourceUpdatedAt || ev.observedAt);
+      parsed?.set(p.evidenceId, t);
+    }
     if (!Number.isNaN(t)) newest = Math.min(newest, t);
   }
   if (!Number.isFinite(newest)) return 0;
@@ -432,7 +475,20 @@ const POLARITY_TYPE: Record<string, DetectionType> = {
 /** Content tokens of a subject, singularized and stopword-free. */
 const STOPWORDS = new Set(['the', 'a', 'an', 'this', 'that', 'these', 'those', 'is', 'are', 'was', 'were']);
 
+const subjectTokenCache = new Map<string, Set<string>>();
+const SUBJECT_TOKEN_CACHE_LIMIT = 4096;
+
+/** Tokens are pure in the subject string, so they are computed once per subject. */
 function subjectTokens(subject: string): Set<string> {
+  const cached = subjectTokenCache.get(subject);
+  if (cached) return cached;
+  const tokens = tokenizeSubject(subject);
+  if (subjectTokenCache.size >= SUBJECT_TOKEN_CACHE_LIMIT) subjectTokenCache.clear();
+  subjectTokenCache.set(subject, tokens);
+  return tokens;
+}
+
+function tokenizeSubject(subject: string): Set<string> {
   return new Set(
     subject
       .toLowerCase()
@@ -485,21 +541,41 @@ export function compareScope(
  * production") are about different things and never become candidates.
  */
 export function generateCandidates(propositions: Proposition[]): Candidate[] {
+  // Only propositions on the same predicate can ever conflict, so each one is
+  // compared with the later members of its own predicate bucket instead of
+  // with every later proposition. Pairs are still visited in ascending
+  // (i, j) order, so the candidate list is identical to the all-pairs scan.
+  const laterByPredicate = new Map<string, number[]>();
+  propositions.forEach((p, i) => {
+    const bucket = laterByPredicate.get(p.predicate);
+    if (bucket) bucket.push(i);
+    else laterByPredicate.set(p.predicate, [i]);
+  });
+  const position = new Map<number, number>();
+  for (const bucket of laterByPredicate.values()) bucket.forEach((idx, k) => position.set(idx, k));
+
   const candidates: Candidate[] = [];
   for (let i = 0; i < propositions.length; i++) {
-    for (let j = i + 1; j < propositions.length; j++) {
-      const a = propositions[i]!;
-      const b = propositions[j]!;
-      if (a.predicate !== b.predicate) continue;
+    const a = propositions[i]!;
+    const opposing = Object.hasOwn(OPPOSING, a.predicate) ? OPPOSING[a.predicate] : undefined;
+    const isOwner = a.predicate === 'owner';
+    const isValue = a.predicate.startsWith('value:');
+    if (!opposing && !isOwner && !isValue) continue; // this predicate never forms a candidate
+    const bucket = laterByPredicate.get(a.predicate)!;
+    for (let k = position.get(i)! + 1; k < bucket.length; k++) {
+      const b = propositions[bucket[k]!]!;
+      if (opposing) {
+        if (opposing[a.object] !== b.object) continue;
+      } else if (a.object === b.object) continue;
       if (!subjectsCompatible(a.subject, b.subject)) continue;
       if (environmentsDisjoint(a, b)) continue;
 
-      if (OPPOSING[a.predicate]?.[a.object] === b.object) {
+      if (opposing) {
         if (conditionsOverlap(a.condition, b.condition) === false) continue;
         candidates.push({ type: POLARITY_TYPE[a.predicate] ?? 'direct_semantic_contradiction', a, b });
-      } else if (a.predicate === 'owner' && a.object !== b.object) {
+      } else if (isOwner) {
         candidates.push({ type: 'ownership_inconsistency', a, b });
-      } else if (a.predicate.startsWith('value:') && a.object !== b.object) {
+      } else {
         candidates.push({ type: 'incompatible_requirements', a, b });
       }
     }
@@ -574,24 +650,37 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
   }
 
   const findings: Finding[] = [];
+  const findingIds = new Set<string>();
   const seen = new Set<string>();
   const statuses = new Set<ContradictionStatus>();
   const exceptions: HonoredException[] = [];
+  const exceptionKeys = new Set<string>();
+  const memo = newVerificationMemo();
+  const evidenceTimes = new Map<string, number>();
+  // findingIdFor's key, minus the parts that vary per finding, built once.
+  const idPrefix = `${input.tenantId}|${input.affectedWork
+    .map((w) => w.key)
+    .sort()
+    .join(',')}|`;
 
   for (const c of candidates) {
-    const { status, steps, reclassifiedAs, exception } = verifyCandidate(c.a, c.b, evidenceById, now);
+    const { status, steps, reclassifiedAs, exception } = verifyCandidate(c.a, c.b, evidenceById, now, memo);
     const type: DetectionType = reclassifiedAs ?? c.type;
     statuses.add(status);
-    if (
-      exception &&
-      !exceptions.some(
-        (e) => e.evidenceId === exception.evidenceId && e.rule.evidenceId === exception.rule.evidenceId,
-      )
-    )
-      exceptions.push(exception);
+    if (exception) {
+      const key = `${exception.evidenceId}\u0000${exception.rule.evidenceId}`;
+      if (!exceptionKeys.has(key)) {
+        exceptionKeys.add(key);
+        exceptions.push(exception);
+      }
+    }
     if (status === 'VERIFIED_CONTRADICTION' || status === 'POTENTIAL_CONTRADICTION') {
       // Duplicate detection: same two evidence ids → one finding.
-      const dedupeKey = [c.a.evidenceId, c.b.evidenceId].sort().join('|');
+      const [lo, hi] =
+        c.a.evidenceId <= c.b.evidenceId
+          ? [c.a.evidenceId, c.b.evidenceId]
+          : [c.b.evidenceId, c.a.evidenceId];
+      const dedupeKey = `${lo}|${hi}`;
       if (seen.has(dedupeKey)) continue;
       seen.add(dedupeKey);
 
@@ -603,22 +692,18 @@ export function analyze(input: AnalysisInput, failure: AnalysisFailure | null = 
           affectedWorkCount: input.affectedWork.length,
           // Real age of the pair's evidence — a hardcoded 0 would make the
           // recency term always maximal and inflate severity (defect CC-005).
-          newestEvidenceAgeDays: newestEvidenceAgeDays([c.a, c.b], evidenceById, now),
+          newestEvidenceAgeDays: newestEvidenceAgeDays([c.a, c.b], evidenceById, now, evidenceTimes),
           hasVerifiedDependency: false,
         },
         now,
       );
 
       const failing = status === 'POTENTIAL_CONTRADICTION' && failedStep;
-      let findingId = findingIdFor({
-        tenantId: input.tenantId,
-        affectedKeys: input.affectedWork.map((w) => w.key),
-        type,
-        evidenceIds: [c.a.evidenceId, c.b.evidenceId],
-      });
+      // Same key as findingIdFor({tenantId, affectedKeys, type, evidenceIds}).
+      let findingId = findingIdFromKey(`${idPrefix}${type}|${lo},${hi}`);
       // Same pair and type twice in one run (different propositions): keep ids unique.
-      for (let n = 2; findings.some((f) => f.findingId === findingId); n++)
-        findingId = `${findingId.replace(/-\d+$/, '')}-${n}`;
+      for (let n = 2; findingIds.has(findingId); n++) findingId = `${findingId.replace(/-\d+$/, '')}-${n}`;
+      findingIds.add(findingId);
       findings.push({
         findingId,
         tenantId: input.tenantId,

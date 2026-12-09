@@ -7,20 +7,39 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.11.0] - 2026-12-09
+
+### Changed
+
+- **Large issues are 11–68× faster to analyze, with identical answers.** Candidate generation
+  compares each claim only with later claims on the same predicate (same pairs, same order as the
+  all-pairs scan), subject tokens are computed once per subject, supersession parsing and text
+  folding run once per record instead of once per pair (also in re-hearing), and finding-id and
+  exception bookkeeping use sets instead of rescanning the findings list. A 2,000-comment issue
+  thread drops from 24.2 s to 0.36 s; 800 comments from 576 ms to 52 ms.
+
+### Added
+
+- `npm run bench:scale` and `benchmarks/SCALE_RESULTS.md`: engine latency on long issue threads and
+  on every labelled scenario pooled into one evidence set.
+- `tests/unit/scale-gate.test.ts`: candidate generation equals the all-pairs scan; `analyze()` output
+  is byte-identical to 0.10.0 on three large workloads (SHA-256); latency budgets in CI.
+
 ## [0.10.0] - 2026-12-09
 
 ### Added
+
 - **Close the loop, and prove it closed.** A person rules on a verified contradiction: which
   claim stands, or a time-boxed exception to it. ContextCourt recommends a side from source
   authority (decision record over requirement and comments, firm over hedged, explicit
   supersession, then recency) and records whether the ruling followed it.
-- **Approval bound to the evidence.** A second person approves the exact change *and* a
+- **Approval bound to the evidence.** A second person approves the exact change _and_ a
   fingerprint of every cited source. Before the write, the sources are read again as the user;
   if any changed or became unreadable, nothing is written (`EVIDENCE_CHANGED`).
 - **Correct the requirement.** A ruling can rewrite the one overruled sentence in the issue
   description (exactly one occurrence, in one text node, or it is refused), then posts an
   authenticated ruling notice. The write is read back.
-- **Re-hearing.** After the write, the *original question* is heard again on fresh evidence:
+- **Re-hearing.** After the write, the _original question_ is heard again on fresh evidence:
   `RESOLVED` (source corrected, superseded by the ruling, or exception in force),
   `ORDER_PENDING`, `STILL_CONFLICTING`, `REOPENED` or `CANNOT_CONFIRM`, with reasons and what
   each source says now, sealed with a digest. A comment, a follow-up issue or a landed write is
@@ -43,14 +62,17 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
   disjoint environments, and hedged claims (never verified against a firm one).
 
 ### Changed
+
 - Resolution records are erased with their source (`resolution:` joins tenant erasure).
 
 ### Fixed
+
 - Reduced-motion e2e sampled the hero canvas before layout settled on slow runners.
 
 ## [0.9.0] - 2026-12-05
 
 ### Added
+
 - **Three pages, not one:** landing (`#/`), sign-in (`#/sign-in`), dashboard (`#/app/<view>`).
   The dashboard opens only with a seat; links survive sign-in; Back, Forward and reload work.
 - **Take a seat:** Analyst, Reviewer or Lead, each showing what is waiting for it. Sandbox seats,
@@ -62,16 +84,19 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - README: a 3-minute judge path; `readme-facts.test.ts` keeps its numbers true.
 
 ### Changed
+
 - The seat and the "Acting as" picker are one identity.
 - Node requirement: 22.12.0 or newer (what every check runs on); `.nvmrc` keeps 24.22.1 for Forge.
 
 ### Fixed
+
 - Effects returning `scrollTo`'s Promise crashed React on unmount; now a lint rule.
 - Command palette: Escape closes it from anywhere.
 
 ## [0.8.0] - 2026-12-05
 
 ### Added
+
 - **People web:** who said what, about which subject, in which issue; red lines where people clash;
   time travel through the knowledge graph.
 - **Contrast lens:** two clashing statements side by side, the differing words marked.
@@ -81,53 +106,64 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 ## [0.7.0] - 2026-12-05
 
 ### Added
+
 - Live layer: dot-matrix field, tickers, field notes, status rail (pausable, reduced-motion aware).
 - One icon set; motion in every view.
 
 ### Changed
+
 - Atlassian Design System colour and type, then a glassier, bluer classic-serif headline layer.
 - Short, crisp copy everywhere.
 - Toolchain: eslint 10.
 
 ### Fixed
+
 - Contrast and layout issues from visual QA; the os-determinism test flake at its root.
 
 ## [0.6.0] - 2026-12-04
 
 ### Added
+
 - **Context Relay:** sealed, permission-filtered Context Passports a decision can travel with,
   optionally encrypted; tampering breaks the seal.
 
 ### Fixed
+
 - Forge egress format and Vitest config warnings.
 
 ## [0.5.0] - 2026-12-03
 
 ### Added
+
 - **Proofs:** verdict certificates, minimal consistency repair, decision survival.
 - **Operating loop (Operate):** intent to verified, governed execution, with a temporal knowledge graph.
 - PII governance, feature-flag debt, hackathon theme map.
 - Playwright browser tests in CI; coverage thresholds across every backend module.
 
 ### Changed
+
 - Hardening: locks, fact correction, erasure, retention purge, fail-closed read budgets,
   jittered backoff, paged event history, injected clocks.
 
 ### Security
+
 - Both moderate npm advisories resolved via overrides.
 
 ## [0.4.0] - 2026-12-03
 
 ### Added
+
 - **Decision Labs:** governed experiments, knowledge continuity, case rooms (sandbox and live).
 - Labels and Rovo skills.
 
 ### Fixed
+
 - Finding-id collisions and hygiene bugs.
 
 ## [0.3.0] - 2026-12-03
 
 ### Added
+
 - Five detection types with a language-aware normalizer, and a benchmark gate in CI.
 - Landing page and product film.
 - Cross-source evidence: parent epics, linked issues, Confluence decision pages.
@@ -135,11 +171,13 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Seeded live demo issues on a Jira site.
 
 ### Fixed
+
 - The live Forge path; a blank standalone preview.
 
 ## [0.2.0] - 2026-10-31
 
 ### Added
+
 - **Human approval loop** with separation of duties, cancel and revoke, rejection rationale.
 - Independent post-execution read-back verification; documented review-queue ordering.
 - Standalone browser preview: the whole product clickable with no Atlassian credentials.
@@ -147,15 +185,18 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Reliability: idempotent retries, rate limiting, audit logical clock.
 
 ### Fixed
+
 - Audit chain order.
 
 ## [0.1.0] - 2026-10-28
 
 ### Added
+
 - Forge app scaffold; evidence engine ("no evidence, no verified contradiction").
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.11.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.7.0...v0.8.0

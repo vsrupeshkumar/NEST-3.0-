@@ -4,6 +4,18 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-09 — 0.11.0: large issues 11–68× faster, identical answers
+
+Goal (user): "10× better performance". Probe: `analyze()` was quadratic in claims _and_ findings
+(all-pairs scan; per-pair supersession parsing; `findings.some` id check). 2,000 comments: 24.2 s.
+- Fix: predicate buckets (same pair order), cached subject tokens, `VerificationMemo` (also in
+  re-hearing), sets for finding ids / exceptions, one id prefix per run.
+- Measured old vs new in one process: thread 800 576→52 ms (11×), 2,000 24.2 s→0.36 s (68×);
+  mixed 1,136 4.7 s→0.15 s (31×). Small inputs 4–8×.
+- Same answers: diffed old vs new JSON on 11 workloads (all equal); gate keeps all-pairs equality
+  and SHA-256 digests from the old engine. Detection bench unchanged.
+- Results: vitest 613/613 (73 files), coverage thresholds pass.
+
 ## 2026-12-09 — 0.10.0: close the loop and prove it (branch `vsrupeshkumar/affectionate-heisenberg-c2di8n`)
 
 Goal (user): beat the Codegeist field on resolution, not detection: owner's decision, approved
