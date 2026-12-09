@@ -41,4 +41,4 @@ Approach classes, not vendor products. Synthetic, author-built scenarios on an i
 - 11 synthetic scenarios on one decision subject, written by the same author as the system and used while building it. This shows the behaviour is implemented; it is not an independent evaluation.
 - The baselines are approach classes implemented here, not vendor products.
 - Ambiguous (hedged) wording is not in this table: a hedged claim cannot be upheld, and the ruling is refused before approval (`tests/unit/resolution-core.test.ts`).
-- Confluence edits fire no Jira trigger. The benchmark re-hears explicitly; in the app, a re-hearing runs on the next Jira event on the issue or on "Re-hear now".
+- The benchmark re-hears explicitly. In the app, a Jira event on the issue or a Confluence edit to a page its rulings read marks them due, and they are re-heard when next shown (or on "Re-hear now").

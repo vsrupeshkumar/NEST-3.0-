@@ -14,7 +14,7 @@ evidence changes. A posted comment or a landed write is never called resolved.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`604 / 604 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `6 / 6 demo scenarios`
+`605 / 605 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -202,7 +202,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                            |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                              |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                              |
-| Tests                                             | **604 / 604** (72 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
+| Tests                                             | **605 / 605** (72 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                       |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons  |
 
@@ -263,7 +263,7 @@ comment was posted.
 | **Fresh read**       | Before writing, every cited source is read again as the user. Changed or unreadable: nothing is written                                            | engine     |
 | **Apply**            | Rewrites the one overruled sentence (exactly one match, or refused), posts an authenticated notice, reads the write back                           | engine     |
 | **Re-hear**          | The original question, judged again by the same engine on fresh evidence; sealed certificate with reasons and what each source says now            | engine     |
-| **Reopen on change** | A Jira change marks the ruling due; it is re-heard before it is shown as settled. An edited notice no longer counts                                 | engine     |
+| **Reopen on change** | A Jira change, or an edit to a Confluence page it read, marks the ruling due; it is re-heard before it is shown as settled. An edited notice no longer counts | engine |
 
 Verdicts: **Resolved** (source corrected, superseded by the ruling, or exception in force) ·
 **Order pending** (ruled, but a living source still states the overruled claim) · **Still conflicting** ·
@@ -786,7 +786,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (604 / 604 tests, coverage thresholds, 18 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (605 / 605 tests, coverage thresholds, 18 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -855,7 +855,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 604 / 604 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 605 / 605 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---

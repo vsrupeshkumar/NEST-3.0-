@@ -238,6 +238,13 @@ export class ResolutionService {
     };
     await this.proposals.put(proposal);
     await this.store.index(tenantId, issueKey, proposal.id);
+    // Every Confluence page read for this issue, cited or not: an edit to any
+    // of them can change the answer to the question.
+    await this.store.indexPages(
+      tenantId,
+      issueKey,
+      view.evidence.map((e) => e.sourceObjectId),
+    );
     await this.record(tenantId, userId, 'ruling_prepared', proposal.id, 'success', [
       ruling.ruled.evidenceId,
       ...ruling.overruled.map((o) => o.evidenceId),

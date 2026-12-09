@@ -22,6 +22,7 @@ export interface ResolutionRecord {
 }
 
 const HISTORY_CAP = 20;
+const PAGE_ISSUE_CAP = 200;
 const NOTICE_CAP = 500;
 
 function tenantOk(tenantId: string): void {
@@ -62,6 +63,27 @@ export class KvsResolutionStore {
     const ids = await this.rulingsOn(tenantId, issueKey);
     if (!ids.includes(proposalId))
       await this.kvs.set(`rulings:${tenantId}:${issueKey}`, [...ids, proposalId]);
+  }
+
+  /**
+   * Remember which issues' rulings rest on a Confluence page, so a page edit
+   * (which fires no Jira event) can mark them due too. Ids only, no text.
+   */
+  async indexPages(tenantId: string, issueKey: string, sourceObjectIds: string[]): Promise<void> {
+    tenantOk(tenantId);
+    for (const id of new Set(sourceObjectIds)) {
+      const m = /^confluence:page:(\d+)$/.exec(id);
+      if (!m) continue;
+      const keys = await this.issuesCitingPage(tenantId, m[1]!);
+      if (!keys.includes(issueKey))
+        await this.kvs.set(`pagerulings:${tenantId}:${m[1]}`, [...keys, issueKey].slice(-PAGE_ISSUE_CAP));
+    }
+  }
+
+  async issuesCitingPage(tenantId: string, pageId: string): Promise<string[]> {
+    tenantOk(tenantId);
+    const v = await this.kvs.get(`pagerulings:${tenantId}:${pageId}`);
+    return Array.isArray(v) ? (v as string[]) : [];
   }
 
   /** Mark every heard ruling on an issue as due for a new hearing. Returns how many. */

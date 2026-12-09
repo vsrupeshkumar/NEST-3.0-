@@ -2,6 +2,7 @@
  * The demo court the sandbox runs: the real pipeline over an in-memory site.
  */
 import { describe, expect, it } from 'vitest';
+import { handleConfluenceChange, parseConfluenceEvent } from '../../src/events';
 import { demoCourt, demoEvents, DEMO_ISSUE, DEMO_RULE, MemoryKvs } from '../../src/resolution/court';
 
 const ANALYST = 'sandbox-analyst';
@@ -85,5 +86,31 @@ describe('resolution court (sandbox world)', () => {
     expect((await court.decide('prop_nope', REVIEWER, 'approve')).status).toBe('NOT_FOUND');
     const none = demoCourt();
     expect(await none.findings('case-none')).toEqual([]);
+  });
+
+  it('a Confluence page edit marks rulings that read the page due, and the re-hearing reopens', async () => {
+    const { court, id } = await ruled();
+    await court.decide(id, REVIEWER, 'approve');
+    const r = await court.svc.execute(court.tenantId, REVIEWER, id);
+    if (r.status !== 'OK') throw new Error(r.error);
+    expect(r.certificate!.verdict).toBe('RESOLVED');
+
+    // The decision page is rewritten and no longer states the rule.
+    court.site.pages.get('7001')!.text = 'Decision record. Export controls are under discussion.';
+    const ctx = { installContext: `ari:cloud:confluence::site/${court.tenantId}` };
+    expect(await handleConfluenceChange({ content: { id: '7001', type: 'page' } }, ctx, court.kvs)).toEqual([
+      DEMO_ISSUE,
+    ]);
+    const [entry] = await court.svc.forIssue(court.tenantId, ANALYST, DEMO_ISSUE, true);
+    expect(entry!.record!.history.map((c) => c.verdict)).toEqual(['RESOLVED', 'REOPENED']);
+
+    // Unrelated pages and malformed events mark nothing.
+    expect(await handleConfluenceChange({ content: { id: 999 } }, ctx, court.kvs)).toEqual([]);
+    expect(parseConfluenceEvent({ content: { id: 'x' } }, ctx)).toBeNull();
+    expect(parseConfluenceEvent({ content: { id: 7001 } }, {})).toBeNull();
+    expect(parseConfluenceEvent({ page: { id: 7001 } }, { cloudId: court.tenantId })).toEqual({
+      tenantId: court.tenantId,
+      pageId: '7001',
+    });
   });
 });

@@ -62,3 +62,45 @@ export async function handleContextChange(
 export const onIssueContextChanged = async (event: unknown, context?: unknown) => {
   await handleContextChange(event, context);
 };
+
+export interface PageChange {
+  tenantId: string;
+  pageId: string;
+}
+
+/** Parse a Forge Confluence page event. Null for anything not attributable. */
+export function parseConfluenceEvent(event: unknown, context?: unknown): PageChange | null {
+  const e = asObj(event);
+  const ctx = asObj(context);
+  const ari = str(ctx.installContext) ?? str(asObj(e.context).installContext) ?? str(e.installContext);
+  const tenantId =
+    (ari && /::site\/([0-9a-f-]{36})/i.exec(ari)?.[1]) ?? str(asObj(e.context).cloudId) ?? str(ctx.cloudId);
+  const content = asObj(e.content ?? e.page);
+  const raw = content.id;
+  const pageId = typeof raw === 'number' ? String(raw) : str(raw);
+  if (!tenantId || !pageId || !/^\d+$/.test(pageId)) return null;
+  return { tenantId, pageId };
+}
+
+/**
+ * A Confluence page changed. Rulings on every issue that read this page are
+ * marked due for re-hearing; nothing is read from the page here (there is no
+ * user to read as). Returns the issues marked.
+ */
+export async function handleConfluenceChange(
+  event: unknown,
+  context?: unknown,
+  kvsClient: KvsLike = kvs as unknown as KvsLike,
+): Promise<string[]> {
+  const change = parseConfluenceEvent(event, context);
+  if (!change) return [];
+  const store = new KvsResolutionStore(kvsClient);
+  const issues = await store.issuesCitingPage(change.tenantId, change.pageId);
+  for (const key of issues) await store.markDue(change.tenantId, key, new Date());
+  return issues;
+}
+
+/** Forge trigger handler for Confluence page edits. */
+export const onDecisionPageChanged = async (event: unknown, context?: unknown) => {
+  await handleConfluenceChange(event, context);
+};

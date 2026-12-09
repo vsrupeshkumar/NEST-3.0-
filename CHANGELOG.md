@@ -25,8 +25,10 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
   `ORDER_PENDING`, `STILL_CONFLICTING`, `REOPENED` or `CANNOT_CONFIRM`, with reasons and what
   each source says now, sealed with a digest. A comment, a follow-up issue or a landed write is
   never reported as resolution.
-- **Reopen on change.** The Jira trigger marks every applied ruling on an issue due; it is
-  re-heard before it is shown as settled again. A notice edited after posting no longer counts.
+- **Reopen on change.** A Jira change on the issue, or an edit to any Confluence page its rulings
+  read, marks those rulings due; they are re-heard before they are shown as settled again. A notice
+  edited after posting no longer counts. New scope `read:confluence-content.summary` (page-edit
+  events only; the trigger reads the page id, never the content).
 - **Resolve view** (live and sandbox): both sides, the recommendation, the ruling form, the
   second approval, apply, the certificate, and world events (re-assert, edit the decision page,
   lose access) to watch the verdict follow the evidence. The Review queue shows ruling, stale

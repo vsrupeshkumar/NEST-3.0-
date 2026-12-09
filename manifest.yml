@@ -33,6 +33,12 @@ modules:
       events:
         - avi:jira:commented:issue
         - avi:jira:updated:issue
+    # A decision page edit fires no Jira event: rulings on every issue that
+    # read the page are marked due for re-hearing (ids only, no page text).
+    - key: contextcourt-decision-page-changed
+      function: on-page-changed
+      events:
+        - avi:confluence:updated:page
 
   rovo:agent:
     - key: contextcourt-investigator
@@ -475,6 +481,8 @@ modules:
       handler: rovo/index.getResolutionProofHandler
     - key: on-context-changed
       handler: events/index.onIssueContextChanged
+    - key: on-page-changed
+      handler: events/index.onDecisionPageChanged
 
 resources:
   - key: main
@@ -499,6 +507,9 @@ permissions:
     # Linked Confluence decision pages are read as evidence, user-scoped
     # (asUser): a page the user cannot read is skipped, never fetched as app.
     - read:page:confluence
+    # Page-edit events only (avi:confluence:updated:page): the trigger reads
+    # the page id from the event, never page content.
+    - read:confluence-content.summary
     - storage:app
   external:
     fetch:

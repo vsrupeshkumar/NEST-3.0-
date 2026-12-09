@@ -49,7 +49,7 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 ## Closed-loop resolution limitations (2026-12-09)
 
 - Ruling resolvers, the delegated execution path and the trigger have run only against fakes and the in-memory site, not on a live Jira/Confluence site.
-- Only a Jira event marks rulings due. A Confluence page edit fires nothing; it is caught on the next Jira event on the issue, on "Re-hear now", or at the fresh read before a write.
+- Jira issue events and Confluence page-edit events mark rulings due; the Confluence trigger and its `read:confluence-content.summary` scope are unverified on a live site. Pages are indexed when a ruling is prepared, so a page linked later is caught only by the next Jira event or "Re-hear now".
 - A requirement correction edits the issue description only; linked issues and Confluence pages are never written. A ruling over those is recorded and stays `ORDER_PENDING` until a person edits the source.
 - The resolution benchmark is 11 author-built scenarios on one subject; it shows the behaviour exists, not how it generalizes.
 - KVS has no compare-and-swap; the execution lock (ADR-007) is the guard against double application.
