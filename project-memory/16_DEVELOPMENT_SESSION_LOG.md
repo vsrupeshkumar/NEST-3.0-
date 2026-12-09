@@ -4,6 +4,15 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-09 — 0.12.0: conflicts, not pairs
+
+Goal (user): "make it even better". Findings were pairs: 49,018 on a 2,000-comment thread, and the
+500-finding cap could fill with one restated conflict and hide another. Added `core/grouping.ts`
+(question key = type, predicate, canonical subject, both conditions, environment; owners/values are
+N-way), conflict-fair selection, conflicts on case records, Case detail section, plain-language
+questions. Found and fixed: analysis response returned every finding; sandbox severity compared as
+text; Case detail styled success as error. vitest 634/634 (75 files), Playwright 19.
+
 ## 2026-12-09 — 0.11.0: large issues 11–68× faster, identical answers
 
 Goal (user): "10× better performance". Probe: `analyze()` was quadratic in claims _and_ findings

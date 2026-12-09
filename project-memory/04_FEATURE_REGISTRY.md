@@ -72,6 +72,7 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 - Jira trigger marks rulings due; Rovo `contextcourt-get-resolution-proof`. [FACT: tested with fakes]
 - Resolve view + Review queue display; sandbox court (`resolution/court.ts`). [FACT: Playwright]
 - `npm run bench:resolution` + `resolution-gate.test.ts`. [FACT]
+- Conflicts (0.12.0): `core/grouping.ts` groups findings by question; stored on cases, shown in Case detail, returned by analysis and Rovo get-case. [FACT: unit + Playwright]
 - Scale (0.11.0): predicate-bucketed candidates + per-record memo; `npm run bench:scale`, `scale-gate.test.ts` (identical output, latency budget). [FACT]
 
 ## Missing connections (frontend ↔ backend)

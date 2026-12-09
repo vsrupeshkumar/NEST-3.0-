@@ -3171,3 +3171,38 @@ td,
   border-bottom: 1px solid var(--hairline);
   vertical-align: top;
 }
+
+/* Conflicts (0.12.0): findings grouped by disagreement */
+.conflict-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.conflict-item {
+  border: 1px solid var(--ds-border);
+  border-radius: 6px;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+.conflict-question {
+  overflow-wrap: anywhere;
+}
+.conflict-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.conflict-side {
+  background: var(--ds-surface-sunken);
+  border-radius: 4px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.conflict-answer {
+  display: inline-block;
+  font-weight: 600;
+  margin-right: 6px;
+}

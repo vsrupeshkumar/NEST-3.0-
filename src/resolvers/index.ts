@@ -9,6 +9,8 @@
  */
 import { certifyFindings } from '../core/certificate';
 import { getMany, setMany } from '../storage/batch';
+import { groupFindings, maxSeverity, selectFindings, type ConflictGroup } from '../core/grouping';
+export { rankFindings } from '../core/grouping';
 export { getMany, setMany, KVS_BATCH_SIZE } from '../storage/batch';
 import Resolver from '@forge/resolver';
 import api, { assumeTrustedRoute } from '@forge/api';
@@ -324,7 +326,7 @@ export async function investigateIssueCore(
 
     // Persist findings + case so downstream actions (get-case, get-impact,
     // prepare-remediation, review queue) can operate on stored state.
-    const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient);
+    const stored = await persistAnalysisResult(cloudId, userId, issue.key, result, kvsClient, propositions);
     if (deps.onEvidence) {
       const authored = LabsService.authoredRecords(evidence, [
         issue,
@@ -342,7 +344,13 @@ export async function investigateIssueCore(
     // Proof-carrying verdicts: each stored verified finding gets a sealed
     // certificate that an independent checker can re-derive. Never affects
     // the verdict. Findings a case does not keep get no certificate.
-    await certifyFindings(findingsToStore(result.findings), propositions, evidence)
+    // What the case keeps is what callers, certificates and memory work on:
+    // a large issue's full finding list would not fit a resolver response,
+    // an agent's context or Forge storage. Conflicts summarize all of them.
+    const keptIds = stored ? new Set(stored.storedFindingIds) : null;
+    const keptFindings = keptIds ? result.findings.filter((f) => keptIds.has(f.findingId)) : result.findings;
+    const conflicts = stored?.conflictSummaries ?? [];
+    await certifyFindings(keptFindings, propositions, evidence)
       .then((certs) => labs.storeCertificates(cloudId, certs))
       .catch(() => 0);
 
@@ -358,7 +366,7 @@ export async function investigateIssueCore(
         evidence,
         propositions,
         status: result.status,
-        findings: result.findings,
+        findings: keptFindings,
         sourceTitles: [
           ...context.pages.map((pg) => pg.title),
           ...context.linkedIssues.map(({ issue: li }) => li.summary),
@@ -392,7 +400,10 @@ export async function investigateIssueCore(
     return {
       status: result.status,
       issue: { key: issue.key, summary: issue.summary, status: issue.status },
-      findings: result.findings,
+      findings: keptFindings,
+      findingCount: result.findings.length,
+      ...(conflicts.length ? { conflicts } : {}),
+      ...(stored && stored.omittedFindings > 0 ? { omittedFindings: stored.omittedFindings } : {}),
       evidenceCount: evidence.length,
       sources: {
         linkedIssues: context.linkedIssues.map(({ issue: li, relation }) => ({
@@ -480,29 +491,20 @@ async function recordAnalysisAuditEvent(
  * potential, then severity, then confidence) and the rest are counted.
  */
 export const CASE_FINDING_CAP = 500;
-const SEVERITY_ORDER = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'] as const;
+/** Conflict summaries a case keeps (most important first); the rest are counted. */
+export const CASE_CONFLICT_CAP = 100;
 
-/** Most important first: verified, then severity, then confidence; ties keep engine order. */
-export function rankFindings(findings: Finding[]): Finding[] {
-  const sev = (s: string) => {
-    const i = SEVERITY_ORDER.indexOf(s as (typeof SEVERITY_ORDER)[number]);
-    return i < 0 ? SEVERITY_ORDER.length : i;
-  };
-  return findings
-    .map((f, i) => ({ f, i }))
-    .sort(
-      (x, y) =>
-        Number(y.f.status === 'VERIFIED_CONTRADICTION') - Number(x.f.status === 'VERIFIED_CONTRADICTION') ||
-        sev(x.f.severity) - sev(y.f.severity) ||
-        (y.f.confidence ?? 0) - (x.f.confidence ?? 0) ||
-        x.i - y.i,
-    )
-    .map((x) => x.f);
-}
-
-/** The findings a case stores: all of them, or the CASE_FINDING_CAP most important. */
-export function findingsToStore(findings: Finding[]): Finding[] {
-  return findings.length > CASE_FINDING_CAP ? rankFindings(findings).slice(0, CASE_FINDING_CAP) : findings;
+/**
+ * The findings a case stores: all of them, or CASE_FINDING_CAP chosen so that
+ * every conflict keeps its most important finding before any conflict gets
+ * a second one.
+ */
+export function findingsToStore(
+  findings: Finding[],
+  propositions: Proposition[] = [],
+  groups: ConflictGroup[] = findings.length > CASE_FINDING_CAP ? groupFindings(findings, propositions) : [],
+): Finding[] {
+  return findings.length > CASE_FINDING_CAP ? selectFindings(findings, groups, CASE_FINDING_CAP) : findings;
 }
 
 /**
@@ -518,7 +520,16 @@ export async function persistAnalysisResult(
   issueKey: string,
   result: AnalysisResult,
   kvsClient: KvsLike = kvs as unknown as KvsLike,
-): Promise<{ caseId: string; storedFindings: number; omittedFindings: number } | null> {
+  propositions: Proposition[] = [],
+): Promise<{
+  caseId: string;
+  storedFindings: number;
+  omittedFindings: number;
+  conflicts: number;
+  storedFindingIds: string[];
+  /** The case's conflict summaries (at most CASE_CONFLICT_CAP). */
+  conflictSummaries: ConflictGroup[];
+} | null> {
   const meaningful =
     result.status === 'VERIFIED_CONTRADICTION' || result.status === 'POTENTIAL_CONTRADICTION';
   if (!meaningful || result.findings.length === 0) return null;
@@ -528,8 +539,9 @@ export async function persistAnalysisResult(
   const caseId = `case-${issueKey.toLowerCase()}`;
 
   const total = result.findings.length;
-  const kept =
-    total > CASE_FINDING_CAP ? rankFindings(result.findings).slice(0, CASE_FINDING_CAP) : result.findings;
+  const groups = groupFindings(result.findings, propositions);
+  const kept = findingsToStore(result.findings, propositions, groups);
+  const summaries = groups.slice(0, CASE_CONFLICT_CAP);
   await setMany(
     kvsClient,
     kept.map((finding) => ({ key: `finding:${tenantId}:${finding.findingId}`, value: finding })),
@@ -546,12 +558,8 @@ export async function persistAnalysisResult(
       CASE_FINDING_CAP,
     );
   }
-  const rank = (s: string) => SEVERITY_ORDER.indexOf(s as (typeof SEVERITY_ORDER)[number]);
   // Severity of the case reflects every finding, stored or not.
-  const severity = result.findings.reduce<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW'>(
-    (max, f) => (rank(f.severity) >= 0 && rank(f.severity) < rank(max) ? f.severity : max),
-    'LOW',
-  );
+  const severity = maxSeverity(result.findings);
   const omitted = total - kept.length;
 
   const record: CaseRecord = {
@@ -562,12 +570,21 @@ export async function persistAnalysisResult(
     severity,
     findingIds,
     ...(omitted > 0 ? { findingCount: total, omittedFindings: omitted } : {}),
+    conflicts: summaries,
+    ...(groups.length > CASE_CONFLICT_CAP ? { conflictCount: groups.length } : {}),
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
     owner: userId,
   };
   await caseRepo.put(record);
-  return { caseId, storedFindings: kept.length, omittedFindings: omitted };
+  return {
+    caseId,
+    storedFindings: kept.length,
+    omittedFindings: omitted,
+    conflicts: groups.length,
+    storedFindingIds: keptIds,
+    conflictSummaries: summaries,
+  };
 }
 
 // ---------------------------------------------------------------------------

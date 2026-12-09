@@ -20,6 +20,7 @@ import { sanitizeUntrusted } from '../../security/injection';
 import { redactPii } from '../../security/pii';
 import { sha256Hex } from '../../core/digest';
 import { certifyFindings, type VerdictCertificate } from '../../core/certificate';
+import { groupFindings, maxSeverity } from '../../core/grouping';
 import { MemoryService } from '../../memory/service';
 import { draftPassportFor, sealPassportFor, type PassportDeps } from '../../memory/passport';
 import type { KvsLike } from '../../storage/caseStore';
@@ -513,7 +514,9 @@ export async function runSandboxAnalysis(issueKey: string) {
       caseId,
       title: `${key}: ${scenario.summary}`,
       status: result.status,
-      severity: result.findings.reduce((max, f) => (f.severity > max ? f.severity : max), 'LOW' as string),
+      // Ranked, not compared as text ('MEDIUM' > 'HIGH' as strings).
+      severity: maxSeverity(result.findings),
+      conflicts: groupFindings(result.findings, propositions),
       findingIds: Array.from(
         new Set([...(existing?.findingIds ?? []), ...result.findings.map((f) => f.findingId)]),
       ),

@@ -10,6 +10,7 @@ export interface CaseRecordLite {
   status: string;
   severity: string;
   findingIds: string[];
+  conflicts?: import('../../core/grouping').ConflictGroup[];
   createdAt: string;
   updatedAt: string;
   owner: string | null;

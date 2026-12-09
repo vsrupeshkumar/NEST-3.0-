@@ -7,6 +7,7 @@
  */
 
 import type { ContradictionStatus } from '../core/types';
+import type { ConflictGroup } from '../core/grouping';
 export interface CaseRecord {
   caseId: string;
   tenantId: string;
@@ -21,6 +22,13 @@ export interface CaseRecord {
    */
   findingCount?: number;
   omittedFindings?: number;
+  /**
+   * The case's findings grouped into conflicts (0.12.0): one entry per
+   * disagreement, however often it was restated. At most CASE_CONFLICT_CAP;
+   * `conflictCount` is set when there were more.
+   */
+  conflicts?: ConflictGroup[];
+  conflictCount?: number;
   createdAt: string;
   updatedAt: string;
   owner: string | null;

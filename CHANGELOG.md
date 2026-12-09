@@ -7,6 +7,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.12.0] - 2026-12-09
+
+### Added
+
+- **Conflicts, not pairs.** A case groups its findings into conflicts: one per question (predicate,
+  subject, conditions, environment), with every answer given, sample statements, how many records
+  state each answer, and the conflict's most important finding. Questions read as plain questions
+  ("Who owns "payments service"?"). The case view lists conflicts first with **Draft fix** per
+  conflict and folds the raw findings when there are more than ten. A 2,000-comment issue's 49,018
+  findings are 10 conflicts. Conflicts are stored on the case (at most 100, `conflictCount` beyond)
+  and returned by the analysis and by Rovo `contextcourt-get-case`. Grouping never changes a finding.
+
+### Changed
+
+- When a case stores at most 500 findings, every conflict keeps its most important finding before
+  any conflict gets a second one; ranking alone let a heavily restated conflict hide another.
+- The analysis response returns the stored findings plus `findingCount`, `conflicts` and
+  `omittedFindings` instead of every finding (49,018 objects would not fit a resolver response or an
+  agent's context). Collective memory works on the stored findings.
+
+### Fixed
+
+- Sandbox case severity compared severities as text (`MEDIUM` beat `HIGH` and `CRITICAL`).
+- Case view showed "Fix drafted" and "Citation copied" as errors.
+
 ## [0.11.0] - 2026-12-09
 
 ### Changed
@@ -198,6 +223,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.12.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.8.0...v0.9.0

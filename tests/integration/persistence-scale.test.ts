@@ -8,8 +8,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
+  CASE_CONFLICT_CAP,
   CASE_FINDING_CAP,
   KVS_BATCH_SIZE,
+  findingsToStore,
   getMany,
   persistAnalysisResult,
   rankFindings,
@@ -36,10 +38,11 @@ describe('persisting a 2,000-comment analysis', () => {
     const stored = await persistAnalysisResult('scale', 'u1', 'SCALE-1', result, kvs as never);
     const persistTrips = kvs.stats.roundTrips;
 
-    expect(stored).toEqual({
+    expect(stored).toMatchObject({
       caseId: 'case-scale-1',
       storedFindings: CASE_FINDING_CAP,
       omittedFindings: 49018 - CASE_FINDING_CAP,
+      conflicts: 10,
     });
     const record = (await new KvsCaseRepository(kvs as never).get('scale', 'case-scale-1')) as CaseRecord;
     expect(record.findingIds).toHaveLength(CASE_FINDING_CAP);
@@ -78,6 +81,30 @@ describe('persisting a 2,000-comment analysis', () => {
   });
 });
 
+describe('conflicts in the case record (0.12.0)', () => {
+  it('every stored conflict keeps its representative finding, within Forge limits', async () => {
+    const { propositions, result } = analyzeWorkload(mixedWorkload(1136));
+    const kvs = batchingKvs();
+    const stored = await persistAnalysisResult('scale', 'u1', 'MIX-9', result, kvs as never, propositions);
+    const record = (await new KvsCaseRepository(kvs as never).get('scale', 'case-mix-9')) as CaseRecord;
+    expect(stored!.conflicts).toBeGreaterThan(50);
+    expect(record.conflicts!.length).toBe(Math.min(stored!.conflicts, CASE_CONFLICT_CAP));
+    const ids = new Set(record.findingIds);
+    for (const g of record.conflicts!) expect(ids.has(g.representativeFindingId)).toBe(true);
+    expect(kvs.stats.largestValueBytes).toBeLessThan(FORGE_VALUE_LIMIT_BYTES);
+  });
+
+  it('a 2,000-comment issue is 10 conflicts', async () => {
+    const { propositions, result } = analyzeWorkload(threadWorkload(2000));
+    const kvs = batchingKvs();
+    await persistAnalysisResult('scale', 'u1', 'T-9', result, kvs as never, propositions);
+    const record = (await new KvsCaseRepository(kvs as never).get('scale', 'case-t-9')) as CaseRecord;
+    expect(record.conflicts).toHaveLength(10);
+    expect(record.conflicts!.reduce((n, g) => n + g.findingCount, 0)).toBe(49018);
+    expect(record).not.toHaveProperty('conflictCount');
+  });
+});
+
 describe('case bookkeeping', () => {
   it('case severity is the most severe finding (it was always LOW before 0.11.0)', async () => {
     const { result } = analyzeWorkload(mixedWorkload(284));
@@ -107,15 +134,11 @@ describe('case bookkeeping', () => {
     const kvs = batchingKvs();
     const first = analyzeWorkload(mixedWorkload(284)).result;
     await persistAnalysisResult('scale', 'u1', 'RE-1', first, kvs as never);
-    const second = analyzeWorkload(threadWorkload(800)).result;
-    await persistAnalysisResult('scale', 'u1', 'RE-1', second, kvs as never);
+    const { result: second, propositions } = analyzeWorkload(threadWorkload(800));
+    await persistAnalysisResult('scale', 'u1', 'RE-1', second, kvs as never, propositions);
     const record = (await new KvsCaseRepository(kvs as never).get('scale', 'case-re-1')) as CaseRecord;
     expect(record.findingIds).toHaveLength(CASE_FINDING_CAP);
-    expect(record.findingIds).toEqual(
-      rankFindings(second.findings)
-        .slice(0, CASE_FINDING_CAP)
-        .map((f) => f.findingId),
-    );
+    expect(record.findingIds).toEqual(findingsToStore(second.findings, propositions).map((f) => f.findingId));
   });
 });
 

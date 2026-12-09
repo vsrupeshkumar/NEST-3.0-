@@ -14,7 +14,7 @@ evidence changes. A posted comment or a landed write is never called resolved.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`622 / 622 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `6 / 6 demo scenarios`
+`634 / 634 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -202,7 +202,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                             |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                               |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                               |
-| Tests                                             | **622 / 622** (74 files) · coverage thresholds in CI · 18 Playwright tests · `npm audit` 0 |
+| Tests                                             | **634 / 634** (75 files) · coverage thresholds in CI · 19 Playwright tests · `npm audit` 0 |
 | Browser (Playwright)                              | Operate flow + Handoff (seal, open, tamper, encrypt), 0 page errors                        |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons   |
 
@@ -768,6 +768,25 @@ stored findings, and storage is batched: **52 calls and a 12.5 KiB case record**
 npm run bench:scale
 ```
 
+### Conflicts, not pairs
+
+The engine reports one finding per contradicting pair of statements, so a decision restated in 270
+comments and contradicted in 30 is 8,100 findings about **one** disagreement. A case groups its
+findings into conflicts: one per question ("Does "data exports" need additional approval?", "Who owns
+"payments service"?"), with every answer given, an example statement for each, how many records state
+it, and a **Draft fix** for the conflict. A pair across two thresholds ($500 / $1,000) is its own
+question; three owners named for one component are one conflict with three answers.
+
+| Workload                       | Findings | Conflicts |
+| ------------------------------ | -------- | --------- |
+| 800-comment issue thread       | 7,875    | 10        |
+| 2,000-comment issue thread     | 49,018   | 10        |
+| 1,136 pooled benchmark records | 22,188   | 91        |
+
+Grouping is a view: it never changes a finding or a verdict, and every finding is in exactly one
+conflict. When a case stores only 500 findings, every conflict keeps its most important finding first,
+so a heavily restated conflict cannot crowd a different one out (`tests/unit/grouping.test.ts`).
+
 ---
 
 ## Architecture
@@ -813,7 +832,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                   |
 | --------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (622 / 622 tests, coverage thresholds, 18 Playwright tests in CI)                       |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (634 / 634 tests, coverage thresholds, 19 Playwright tests in CI)                       |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors) |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                       |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                     |
@@ -882,7 +901,7 @@ npm run bench:compare
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 622 / 622 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 634 / 634 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -943,11 +962,12 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 
 ## Releases
 
-Current: **v0.11.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.12.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                      |
 | ------- | ---------- | ------------------------------------------------------------- |
-| 0.11.0  | 2026-12-09 | Large issues: 11–68× faster analysis, identical answers       |
+| 0.12.0  | 2026-12-09 | Conflicts: findings grouped by disagreement                   |
+| 0.11.0  | 2026-12-09 | Large issues: 11–68× faster analysis, storable on Forge       |
 | 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing  |
 | 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo |
 | 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                    |
