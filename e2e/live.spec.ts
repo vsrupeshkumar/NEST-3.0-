@@ -64,7 +64,18 @@ test.describe('reduced motion', () => {
   test('the field holds one still frame and tickers stand still', async ({ page }) => {
     await page.goto('/');
     const field = page.locator('canvas.hero-field');
-    const a = await field.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+    // The still frame is redrawn when the canvas is resized (fonts and layout
+    // settling), so sample only once two reads a beat apart agree.
+    await page.evaluate(() => document.fonts.ready);
+    let a = '';
+    await expect
+      .poll(async () => {
+        const prev = a;
+        await page.waitForTimeout(150);
+        a = await field.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+        return prev === a;
+      })
+      .toBe(true);
     await page.waitForTimeout(500);
     expect(await field.evaluate((c: HTMLCanvasElement) => c.toDataURL())).toBe(a);
     await expect(page.locator('.ticker-toggle')).toHaveCount(0);
