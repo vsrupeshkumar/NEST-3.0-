@@ -112,13 +112,58 @@ interface Detector {
 const DETECTORS: Detector[] = [
   // Secrets first, so a token containing digits is not half-eaten by another detector.
   {
+    // Private key blocks (PEM, OpenSSH, PGP). The body never contains '-', so
+    // the match stops at the next dash run and stays linear.
     kind: 'secret',
-    re: /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bxox[abposr]-[A-Za-z0-9-]{10,}\b|\bAKIA[0-9A-Z]{16}\b|\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g,
+    re: /-----BEGIN [A-Z ]{0,30}PRIVATE KEY(?: BLOCK)?-----[^-]{1,16384}-----END [A-Z ]{0,30}PRIVATE KEY(?: BLOCK)?-----/g,
+    accept: (m) => m,
+  },
+  {
+    kind: 'secret',
+    re: /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{16,256}\b|\bgh[pousr]_[A-Za-z0-9]{30,256}\b|\bxox[abposr]-[A-Za-z0-9-]{10,256}\b|\bAKIA[0-9A-Z]{16}\b|\beyJ[A-Za-z0-9_-]{10,8192}\.[A-Za-z0-9_-]{10,8192}\.[A-Za-z0-9_-]{10,8192}\b/g,
+    accept: (m) => m,
+  },
+  {
+    // Atlassian API tokens and Bitbucket app passwords, Google API keys,
+    // GitLab, npm, SendGrid, Shopify, Stripe webhook secrets, Twilio API keys.
+    kind: 'secret',
+    re: /\bATATT[A-Za-z0-9_=-]{20,512}|\bATBB[A-Za-z0-9]{20,64}\b|\bAIza[0-9A-Za-z_-]{35}\b|\bglpat-[0-9A-Za-z_-]{20,64}\b|\bnpm_[A-Za-z0-9]{36}\b|\bSG\.[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{43}\b|\bshp(?:at|ca|pa|ss)_[a-fA-F0-9]{32}\b|\bwhsec_[A-Za-z0-9]{24,128}\b|\bSK[0-9a-f]{32}\b/g,
+    accept: (m) => m,
+  },
+  {
+    // OpenAI and Anthropic keys. A slug such as "sk-learn-pipeline" is not a
+    // key: real keys are long and mix upper case, lower case and digits.
+    kind: 'secret',
+    re: /\bsk-(?:proj-|svcacct-|admin-|ant-(?:api|admin)\d{2}-)?[A-Za-z0-9_-]{32,256}/g,
+    accept: (m) => (/[A-Z]/.test(m) && /[a-z]/.test(m) && /\d/.test(m) ? m : null),
+  },
+  {
+    // Incoming webhooks are bearer credentials: anyone with the URL can post.
+    kind: 'secret',
+    re: /https:\/\/hooks\.slack\.com\/services\/T[A-Z0-9]{6,12}\/B[A-Z0-9]{6,12}\/[A-Za-z0-9]{20,32}|https:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/\d{17,20}\/[\w-]{60,100}/g,
+    accept: (m) => m,
+  },
+  {
+    // A value assigned to a credential-named key (password, db_password,
+    // client_secret, api-key ...): only the value is replaced, so
+    // "password: [secret:1a2b3c]" still reads as a statement about a password.
+    // A bare "key" or "token" is not enough: "primary_key: tenant_id" is schema.
+    kind: 'secret',
+    re: /(?<=\b(?:[A-Za-z0-9]{1,30}[_-]){0,3}(?:password|passwd|passphrase|secret|client[_-]?secret|api[_-]?key|access[_-]?key|secret[_-]?key|private[_-]?key|signing[_-]?key|access[_-]?token|auth[_-]?token|refresh[_-]?token|bearer[_-]?token|AccountKey)\s{0,3}[:=]\s{0,3}["']?)[^\s"',;]{8,256}/gi,
+    accept: (m) => m,
+  },
+  {
+    // Environment-variable style (GITHUB_TOKEN=..., STRIPE_KEY: ...). Upper
+    // case only, which is how secrets are named in .env files and CI logs.
+    kind: 'secret',
+    re: /(?<=\b[A-Z][A-Z0-9]{0,30}(?:_[A-Z0-9]{1,30}){0,4}_(?:KEY|TOKEN|SECRET|PASSWORD|PASSWD|PASS|PWD|CREDENTIALS?)\s{0,3}[:=]\s{0,3}["']?)[^\s"',;]{8,256}/g,
     accept: (m) => m,
   },
   {
     kind: 'email',
-    re: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/g,
+    // Bounded by RFC 5321 limits (64-char local part, 63-char labels): unbounded
+    // runs made "x.x.x.x..." quadratic, 1.3 s for one 30,000-character comment.
+    re: /\b[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,8}\.[A-Za-z]{2,24}\b/g,
     accept: (m) => m.toLowerCase(),
   },
   {
