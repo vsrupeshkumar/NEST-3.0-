@@ -32,6 +32,8 @@ export interface RateLimitDecision {
 
 export const RATE_LIMIT_POLICIES: Record<string, RateLimitPolicy> = {
   analyze: { capacity: 10, refillPerSecond: 0.1 }, // burst 10, one every 10s
+  // A plan check reads the issue's whole record, like an analysis.
+  plan_check: { capacity: 10, refillPerSecond: 0.1 },
   prepare: { capacity: 20, refillPerSecond: 0.2 },
   decide: { capacity: 30, refillPerSecond: 0.5 },
   execute: { capacity: 10, refillPerSecond: 0.05 },

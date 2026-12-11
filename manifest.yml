@@ -91,6 +91,11 @@ modules:
           reasons. Say "resolved" only when the tool's resolved field is
           true; a posted comment, a created issue or a landed write is not
           proof. Rulings are made by people in the app, never by you.
+        - Before work starts (a plan, a pull request description, a new
+          ticket), call contextcourt-check-plan with the issue key and the
+          plan text. Report the verdict exactly: STOP, REVIEW, CLEAR or
+          UNCHECKED. For STOP and REVIEW quote both sides and cite the
+          source. UNCHECKED is never a pass: say what was missing.
       conversationStarters:
         - Investigate this Jira issue for conflicting decisions
         - What evidence supports this requirement?
@@ -101,7 +106,9 @@ modules:
         - Has the team resolved this before?
         - Why did ContextCourt flag this issue?
         - Is this conflict actually resolved?
+        - Does this plan go against anything we decided?
       actions:
+        - contextcourt-check-plan
         - contextcourt-investigate-issue
         - contextcourt-get-case
         - contextcourt-get-evidence
@@ -114,6 +121,7 @@ modules:
       skills:
         - contextcourt-skill-evidence-investigation
         - contextcourt-skill-impact-remediation
+        - contextcourt-skill-plan-check
 
     - key: contextcourt-experiment-analyst
       name: ContextCourt Experiments
@@ -180,6 +188,26 @@ modules:
         - contextcourt-skill-knowledge-handover
 
   action:
+    - key: contextcourt-check-plan
+      name: Check a plan against decisions
+      function: agent-check-plan
+      actionVerb: GET
+      description: >-
+        Before work starts, check a plan, PR description or ticket against the
+        decisions on record for a Jira issue. Returns STOP, REVIEW, CLEAR or
+        UNCHECKED, quoting both sides of every conflict. Read-only.
+      inputs:
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: true
+          description: The issue whose decisions the plan must respect, for example PAY-142
+        plan:
+          title: Plan text
+          type: string
+          required: true
+          description: The proposed work in plain text (plan, PR description or ticket body)
+
     - key: contextcourt-investigate-issue
       name: Investigate issue
       function: agent-investigate-issue
@@ -403,6 +431,7 @@ modules:
     - key: contextcourt-mcp
       name: ContextCourt MCP
       tools:
+        - contextcourt-check-plan
         - contextcourt-get-case
         - contextcourt-investigate-issue
         - contextcourt-get-evidence
@@ -418,6 +447,13 @@ modules:
         - contextcourt-get-resolution-proof
 
   rovo:skill:
+    - key: contextcourt-skill-plan-check
+      source:
+        dir: skills/plan-check
+      dependencies:
+        tools:
+          - contextcourt-check-plan
+
     - key: contextcourt-skill-evidence-investigation
       source:
         dir: skills/evidence-investigation
@@ -457,6 +493,8 @@ modules:
       handler: rovo/index.getCaseHandler
     - key: agent-investigate-issue
       handler: rovo/index.investigateIssueHandler
+    - key: agent-check-plan
+      handler: rovo/index.checkPlanHandler
     - key: agent-get-evidence
       handler: rovo/index.getEvidenceHandler
     - key: agent-get-impact

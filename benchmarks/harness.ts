@@ -51,9 +51,9 @@ export interface ScenarioOutcome {
   types: DetectionType[];
 }
 
-const NOW = new Date('2026-10-28T00:00:00Z');
+export const NOW = new Date('2026-10-28T00:00:00Z');
 
-function ev(
+export function ev(
   id: string,
   text: string,
   sourceSystem: SourceSystem,

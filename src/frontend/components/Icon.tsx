@@ -10,6 +10,7 @@ const PATHS = {
   home: 'M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20',
   courtroom: 'M14.5 4.5l5 5M12 7l5 5M9.5 9.5l-6 6 2.5 2.5 6-6M13 3l8 8M4 21h9',
   handoff: 'M21 3 10 14M21 3l-7 18-4-7-7-4z',
+  plan: 'M8.5 3h7L21 8.5v7L15.5 21h-7L3 15.5v-7zM8.5 12.5l2.5 2.5 4.5-5',
   operate: 'M13 2 4 14h7l-1 8 9-12h-7z',
   cases: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   review:
@@ -111,6 +112,7 @@ export const VIEW_ICON: Record<string, IconName> = {
   overview: 'courtroom',
   web: 'web',
   handoff: 'handoff',
+  plan: 'plan',
   operate: 'operate',
   cases: 'cases',
   review: 'review',

@@ -3206,3 +3206,97 @@ td,
   font-weight: 600;
   margin-right: 6px;
 }
+
+/* Plan check (0.13.0) */
+.plan-view .plan-form {
+  display: grid;
+  gap: 12px;
+}
+.plan-view .plan-text {
+  min-height: 96px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.45;
+}
+.plan-view .plan-result {
+  border-left: 4px solid var(--hairline);
+  display: grid;
+  gap: 14px;
+}
+.plan-view .plan-verdict {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.plan-view .plan-verdict-word {
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1;
+  min-width: 132px;
+}
+.plan-view .plan-summary {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.plan-view .verdict-stop {
+  border-left-color: var(--red);
+}
+.plan-view .verdict-stop .plan-verdict-word {
+  color: var(--red);
+}
+.plan-view .verdict-review {
+  border-left-color: var(--amber-ink);
+}
+.plan-view .verdict-review .plan-verdict-word {
+  color: var(--amber-ink);
+}
+.plan-view .verdict-clear {
+  border-left-color: var(--green);
+}
+.plan-view .verdict-clear .plan-verdict-word {
+  color: var(--green);
+}
+.plan-view .verdict-unchecked .plan-verdict-word {
+  color: var(--ink-2);
+}
+.plan-view .plan-list h3,
+.plan-view .plan-agents h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+.plan-view .plan-list p {
+  margin: 4px 0;
+}
+.plan-view .plan-snippet {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background: var(--glass);
+  font-size: 12.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .plan-view .plan-verdict {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+.plan-view .plan-form .field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.plan-view .plan-form .field > span {
+  font-size: 13px;
+  font-weight: 600;
+}
+.plan-view .plan-form .input {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.plan-view .plan-form textarea.input {
+  border-radius: var(--r-sm);
+  padding: 10px 14px;
+}

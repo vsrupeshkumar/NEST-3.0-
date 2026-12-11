@@ -4,7 +4,7 @@
  * side: what must NOT be reported as verified.
  */
 import { analyze, resetFindingIds, supersessionInfo } from '../../src/core/contradiction';
-import { conditionsOverlap } from '../../src/core/conditions';
+import { conditionCovers, conditionsOverlap } from '../../src/core/conditions';
 import { normalizeAll, resetPropositionIds } from '../../src/core/normalizer';
 import type { EvidenceRecord } from '../../src/core/types';
 
@@ -69,6 +69,18 @@ describe('condition-aware contradictions', () => {
     expect(conditionsOverlap('amount > 100', 'amount = 100')).toBe(false);
     expect(conditionsOverlap(null, 'amount < 5')).toBe(true);
     expect(conditionsOverlap('weird', 'amount < 5')).toBe('unknown');
+  });
+
+  it('conditionCovers: the outer range must contain every amount of the inner one', () => {
+    expect(conditionCovers('amount < 1000', 'amount < 500')).toBe(true);
+    expect(conditionCovers('amount > 10000', 'amount = 20000')).toBe(true);
+    expect(conditionCovers('amount >= 100', 'amount > 100')).toBe(true);
+    expect(conditionCovers('amount > 100', 'amount >= 100')).toBe(false);
+    expect(conditionCovers('amount < 1000', 'amount > 10000')).toBe(false);
+    expect(conditionCovers('amount < 1000', 'amount < 5000')).toBe(false);
+    expect(conditionCovers(null, 'amount < 5')).toBe(true);
+    expect(conditionCovers('amount < 5', null)).toBe(false);
+    expect(conditionCovers('amount ~ 5', 'amount < 5')).toBe(false);
   });
 
   it('two agreeing negations in different surface forms stay CONSISTENT', () => {

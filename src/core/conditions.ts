@@ -129,3 +129,23 @@ export function conditionsOverlap(a: string | null, b: string | null): boolean |
   const hiClosed2 = y.hi === hi ? !y.hiOpen : true;
   return loClosed && loClosed2 && hiClosed && hiClosed2;
 }
+
+/**
+ * Does `outer` cover every amount `inner` speaks about? A claim only agrees
+ * with a rule when the rule applies to the whole of the claim's range: "below
+ * $500" is covered by "below $1,000"; "above $10,000" is not. Unconditional
+ * covers everything; nothing conditional covers an unconditional claim; an
+ * unparseable condition covers nothing (agreement is never assumed).
+ */
+export function conditionCovers(outer: string | null, inner: string | null): boolean {
+  if (outer === null) return true;
+  if (inner === null) return false;
+  const co = parseCondition(outer);
+  const ci = parseCondition(inner);
+  if (!co || !ci) return false;
+  const o = toInterval(co);
+  const i = toInterval(ci);
+  const loOk = i.lo > o.lo || (i.lo === o.lo && (!o.loOpen || i.loOpen));
+  const hiOk = i.hi < o.hi || (i.hi === o.hi && (!o.hiOpen || i.hiOpen));
+  return loOk && hiOk;
+}

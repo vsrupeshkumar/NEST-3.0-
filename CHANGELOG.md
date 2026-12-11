@@ -7,6 +7,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.13.0] - 2026-12-11
+
+### Added
+
+- **Plan check: before the work.** A plan, PR description, ticket or coding agent's intended change is
+  checked against the decisions on record for a Jira issue (its description, comments, linked issues and
+  linked Confluence pages, read exactly as the investigation reads them) and gets one verdict: **STOP**
+  (a recorded decision is verifiably contradicted; both sides quoted verbatim), **REVIEW** (a person
+  decides: hedged, different scope, superseded or stale, or the record disagrees with itself), **CLEAR**
+  (the plan states what the record states and nothing conflicts) or **UNCHECKED** (nothing to check
+  against; not a pass). New **Plan check** tab with examples, Rovo action and MCP tool
+  `contextcourt-check-plan`, the `plan-check` Rovo skill, and the same check in the browser sandbox.
+  Read-only and rate-limited; the plan is screened for injected instructions and personal data and its
+  text is never stored (the audit ledger keeps a digest); every result carries a `pc_` receipt. A plan is
+  never stopped on a decision the record itself disputes, and a claim follows a decision only inside the
+  decision's range (`conditionCovers`): "below \$500" follows "below \$1,000", "above \$10,000" does not.
+- `npm run bench:plan`: the production plan check on the 260 labeled scenarios and the unseen probe beside
+  two approach-class baselines. STOP precision 1.000 on every split, 130 / 130 provable contradictions
+  stopped (unseen 10 / 12), 0 contradictions cleared (baselines 55 and 33). Gated in CI.
+
+### Changed
+
+- The issue's record (description, comments, linked issues, linked pages, lab decisions) is read by one
+  function, `readIssueRecord`, shared by the investigation and the plan check.
+
 ## [0.12.0] - 2026-12-09
 
 ### Added
@@ -223,6 +248,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.13.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.9.0...v0.10.0
