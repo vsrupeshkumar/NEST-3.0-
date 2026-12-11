@@ -28,6 +28,8 @@ import { consumeRateLimitToken } from '../core/rateLimit';
 import { claimExecution, type LockKvs } from '../storage/execLock';
 import { createCircuitBreaker, resilientJiraFetcher } from '../core/reliability';
 import { draftProposal } from '../core/remediation';
+import { hardenResolver, publicMessage } from '../security/guard';
+import { APP_VERSION } from '../core/version';
 
 import { KvsCaseRepository, type KvsLike, type CaseRecord } from '../storage/caseStore';
 import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
@@ -117,7 +119,9 @@ const issueKeySchema = z.string().regex(/^[A-Z][A-Z0-9]*-\d+$/, 'valid Jira issu
 // Resolver handlers
 // ---------------------------------------------------------------------------
 
-const resolver = new Resolver();
+// Every resolver below, and every one the register* helpers add, runs behind
+// the request guard (payload shape, platform ids, error hygiene).
+const resolver = hardenResolver(new Resolver());
 
 /**
  * Health must be measured, not asserted (defect CC-004): the Jira state is
@@ -167,7 +171,7 @@ export async function healthCore(jiraFetcher: JiraFetcher, confluenceFetcher: Co
   }
   return {
     app: 'contextcourt-ai',
-    version: '0.1.0',
+    version: APP_VERSION,
     integrations,
     checkedAt: new Date().toISOString(),
   };
@@ -369,7 +373,7 @@ export async function investigateIssueCore(
           skipped: context.skipped.length,
         },
       })
-      .catch((err: unknown) => ({ error: err instanceof Error ? err.message : 'memory unavailable' }));
+      .catch((err: unknown) => ({ error: publicMessage(err, 'memory unavailable', 'analyzeIssue') }));
 
     // Knowledge continuity: who stated which claim, from the same reads.
     // Never affects the verdict; a failure here is swallowed.
@@ -410,15 +414,16 @@ export async function investigateIssueCore(
       memory: memoryView(memory),
     };
   } catch (err) {
+    const message = publicMessage(err, 'analysis failed', 'analyzeIssue', { cloudId, accountId: userId });
     await recordAnalysisAuditEvent(auditSink, cloudId, userId, issueKey, {
       result: 'failure',
-      detail: err instanceof Error ? err.message : 'jira request failed',
+      detail: message,
       linkedEvidenceIds: evidence.map((e) => e.id),
       findingCount: 0,
     }).catch(() => undefined);
     return {
       status: 'ANALYSIS_FAILED',
-      error: err instanceof Error ? err.message : 'jira request failed',
+      error: message,
     };
   }
 }
@@ -698,7 +703,7 @@ export async function prepareProposalCore(
   } catch (err) {
     return {
       status: 'PROPOSAL_FAILED',
-      error: err instanceof Error ? err.message : 'proposal generation failed',
+      error: publicMessage(err, 'proposal generation failed', 'prepareProposal'),
     };
   }
 }
@@ -858,7 +863,7 @@ export async function decideProposalCore(
     if (err instanceof DecisionError) {
       return { status: 'DECISION_REJECTED', error: err.message, code: err.code };
     }
-    return { status: 'DECISION_FAILED', error: err instanceof Error ? err.message : 'decision failed' };
+    return { status: 'DECISION_FAILED', error: publicMessage(err, 'decision failed', 'decideProposal') };
   }
 }
 
@@ -1097,7 +1102,7 @@ resolver.define('cancelProposal', async (ctx: unknown) => {
     if (err instanceof DecisionError) {
       return { status: 'DECISION_REJECTED', error: err.message, code: err.code };
     }
-    return { status: 'CANCEL_FAILED', error: err instanceof Error ? err.message : 'cancel failed' };
+    return { status: 'CANCEL_FAILED', error: publicMessage(err, 'cancel failed', 'cancelProposal') };
   }
 });
 

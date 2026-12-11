@@ -4,7 +4,12 @@
  * happens where the stored state lives (the server when live).
  */
 import { invoke } from './bridge';
-import { sandboxAnalyzedIssues, sandboxPassportDraft, sandboxSealPassport } from './sandbox/sandboxEngine';
+import {
+  sandboxAnalyzedIssues,
+  sandboxPassportDraft,
+  sandboxSealPassport,
+  sandboxSigningKeyInfo,
+} from './sandbox/sandboxEngine';
 import type { Passport, PassportAudience, PassportDraft } from '../core/passport';
 
 export interface DraftResponse {
@@ -39,6 +44,22 @@ export async function sealPassportApi(sandbox: boolean, req: SealRequest): Promi
     return (await sandboxSealPassport({ ...req })) as SealResponse;
   }
   return invoke<SealResponse>('sealPassport', { ...req });
+}
+
+export interface SigningKeyResponse {
+  status: string;
+  label?: string;
+  publicKey?: string;
+  fingerprint?: string;
+  /** First 128 bits of the fingerprint, grouped for reading aloud. */
+  display?: string;
+  error?: string;
+}
+
+/** The public half of the key this installation (or this sandbox tab) signs with. */
+export async function signingKeyApi(sandbox: boolean): Promise<SigningKeyResponse> {
+  if (sandbox) return sandboxSigningKeyInfo();
+  return invoke<SigningKeyResponse>('passportSigningKey');
 }
 
 /** Issues a passport can be built for (each needs a stored analysis). */

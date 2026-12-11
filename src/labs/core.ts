@@ -13,6 +13,7 @@ import type { KvsLike } from '../storage/caseStore';
 import type { AuditSinkLike } from '../storage/auditStore';
 import type { ExperimentContract, Observations } from '../core/experiments';
 import type { FlagsmithAdapter } from '../integrations/flags';
+import { publicMessage } from '../security/guard';
 
 export type Kvs = KvsLike & AuditSinkLike;
 
@@ -61,7 +62,7 @@ const motionSchema = z.object({
 
 function fail(err: unknown) {
   if (err instanceof LabsError) return { status: err.code, error: err.message };
-  return { status: 'FAILED', error: err instanceof Error ? err.message : 'unexpected error' };
+  return { status: 'FAILED', error: publicMessage(err, 'unexpected error', 'labs') };
 }
 
 async function limited(store: Kvs, tenantId: string, userId: string, action: 'labs' | 'scan') {

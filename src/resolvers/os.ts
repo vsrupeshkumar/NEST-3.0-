@@ -18,6 +18,7 @@ import type { OsDeps, AnalysisOutcome } from '../os/skills';
 import type { OsKvs } from '../os/store';
 import { InMemoryOsKvs } from '../os/memoryKvs';
 import { consumeRateLimitToken, type RateLimitStore } from '../core/rateLimit';
+import { publicMessage } from '../security/guard';
 
 type Ctx = { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
 
@@ -196,7 +197,7 @@ export function registerOsResolvers(resolver: Resolver, core: OsCore): void {
       try {
         return await fn(svc(), t, u, c.payload);
       } catch (e) {
-        return { status: 'FAILED', error: e instanceof Error ? e.message : 'operating loop error' };
+        return { status: 'FAILED', error: publicMessage(e, 'operating loop error', name, c.context) };
       }
     });
   on('osParseIntent', (s, t, u, p) => s.parse(t, u, p));

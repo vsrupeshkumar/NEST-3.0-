@@ -3,7 +3,9 @@
  * and real passport code in the browser):
  *  sender: empty state → analyze → review (exclude, audience, note) → refuse
  *          to seal unreviewed → seal → download;
- *  recipient: open the file → seal intact → read; tampered file → seal broken;
+ *  recipient: open the file → seal intact, signed → trust the key → read;
+ *          relabelled signer → signature broken; stripped → unsigned;
+ *          tampered file → seal broken;
  *          encrypted file → wrong passphrase refused → right one opens it.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -57,11 +59,28 @@ test('seal a reviewed passport, then open it as the recipient', async ({ page },
   expect(json).toContain('"kind": "contextcourt.context-passport"');
   expect(json).not.toContain('sandbox-reviewer');
 
-  // Recipient: intact.
+  // Recipient: intact, and signed with a key the recipient has not confirmed yet.
   await page.getByRole('tab', { name: 'Open a passport I received' }).click();
   await page.getByLabel(/Choose a passport file/).setInputFiles(file);
   await expect(page.getByText(/Seal intact/)).toBeVisible();
   await expect(page.locator('.passport')).toContainText('Refunds over $500 require finance approval.');
+  await expect(page.locator('[data-signature="unconfirmed"]')).toContainText('ContextCourt sandbox');
+  await page.getByRole('button', { name: 'trust this key' }).click();
+  await expect(page.locator('[data-signature="trusted"]')).toContainText('a key you confirmed earlier');
+
+  // Recipient: a relabelled signer breaks the signature; a stripped one reads as unsigned.
+  const relabelled = info.outputPath('relabelled.json');
+  const parsed = JSON.parse(json) as { signature: { signer: string } };
+  writeFileSync(
+    relabelled,
+    JSON.stringify({ ...parsed, signature: { ...parsed.signature, signer: 'Finance team' } }),
+  );
+  await page.getByLabel(/Choose a passport file/).setInputFiles(relabelled);
+  await expect(page.getByText(/signature does not match/)).toBeVisible();
+  const stripped = info.outputPath('stripped.json');
+  writeFileSync(stripped, JSON.stringify({ ...parsed, signature: undefined }));
+  await page.getByLabel(/Choose a passport file/).setInputFiles(stripped);
+  await expect(page.getByText(/Unsigned/)).toBeVisible();
 
   // Recipient: tampered.
   const tampered = info.outputPath('tampered.json');

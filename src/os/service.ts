@@ -24,6 +24,7 @@ import { SKILLS, type OsDeps } from './skills';
 import type { Fact } from './kg';
 import type { OsKvs } from './store';
 import { scan } from './store';
+import { publicMessage } from '../security/guard';
 
 export interface OsServiceOptions {
   kvs: OsKvs;
@@ -46,7 +47,7 @@ const isoDate = z.string().datetime();
 
 function fail(e: unknown): Out {
   if (e instanceof LoopError) return { status: e.code, error: e.message };
-  return { status: 'FAILED', error: e instanceof Error ? e.message : String(e) };
+  return { status: 'FAILED', error: publicMessage(e, 'operating loop error', 'os') };
 }
 
 function summary(r: Run) {

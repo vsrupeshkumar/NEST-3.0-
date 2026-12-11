@@ -13,6 +13,7 @@ import { kvs } from '@forge/kvs';
 import { MemoryService } from '../memory/service';
 import type { KvsLike } from '../storage/caseStore';
 import { KvsResolutionStore } from '../storage/resolutionStore';
+import { logSecurityEvent, screenRequest } from '../security/guard';
 
 type Obj = Record<string, unknown>;
 const asObj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
@@ -60,8 +61,26 @@ export async function handleContextChange(
 
 /** Forge trigger handler. */
 export const onIssueContextChanged = async (event: unknown, context?: unknown) => {
-  await handleContextChange(event, context);
+  if (screenRequest('event.onIssueContextChanged', { event, context }, undefined)) return;
+  await guardedTrigger('event.onIssueContextChanged', () => handleContextChange(event, context));
 };
+
+/**
+ * A trigger has no caller to answer, so a failure is logged (once, without
+ * event content) and rethrown for the platform's retry.
+ */
+async function guardedTrigger<T>(entry: string, run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (err) {
+    logSecurityEvent({
+      event: 'trigger_failed',
+      entry,
+      error: err instanceof Error ? err.name : typeof err,
+    });
+    throw err;
+  }
+}
 
 export interface PageChange {
   tenantId: string;
@@ -102,5 +121,6 @@ export async function handleConfluenceChange(
 
 /** Forge trigger handler for Confluence page edits. */
 export const onDecisionPageChanged = async (event: unknown, context?: unknown) => {
-  await handleConfluenceChange(event, context);
+  if (screenRequest('event.onDecisionPageChanged', { event, context }, undefined)) return;
+  await guardedTrigger('event.onDecisionPageChanged', () => handleConfluenceChange(event, context));
 };

@@ -24,6 +24,12 @@ import { groupFindings, maxSeverity } from '../../core/grouping';
 import { buildPlanEvidence, checkPlan, planCheckReceipt } from '../../core/planCheck';
 import { MemoryService } from '../../memory/service';
 import { draftPassportFor, sealPassportFor, type PassportDeps } from '../../memory/passport';
+import {
+  formatFingerprint,
+  generateSigningKey,
+  keyFingerprint,
+  type SigningKey,
+} from '../../core/passportSignature';
 import type { KvsLike } from '../../storage/caseStore';
 import type {
   AuditEvent,
@@ -1069,6 +1075,31 @@ function sandboxPassportDeps(): PassportDeps {
           verification: p.verification ?? null,
         })),
     audit: auditSink,
+    signer: async () => ({ key: await sandboxSigningKey(), label: SANDBOX_SIGNER }),
+  };
+}
+
+const SANDBOX_SIGNER = 'ContextCourt sandbox (this browser tab)';
+let sandboxKey: Promise<SigningKey> | null = null;
+
+/**
+ * The sandbox signs with a key made in this tab. Its private half is not
+ * extractable: no script can read it out, and it is gone when the tab closes.
+ */
+function sandboxSigningKey(): Promise<SigningKey> {
+  sandboxKey ??= generateSigningKey(false);
+  return sandboxKey;
+}
+
+export async function sandboxSigningKeyInfo() {
+  const key = await sandboxSigningKey();
+  const fingerprint = await keyFingerprint(key.publicKey);
+  return {
+    status: 'OK',
+    label: SANDBOX_SIGNER,
+    publicKey: key.publicKey,
+    fingerprint,
+    display: formatFingerprint(fingerprint),
   };
 }
 

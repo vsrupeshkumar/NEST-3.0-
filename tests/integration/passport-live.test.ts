@@ -7,7 +7,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { decideProposalCore, investigateIssueCore } from '../../src/resolvers';
-import { forgePassportDeps } from '../../src/resolvers/passport';
+import { forgePassportDeps, installationLabel, type SecretStore } from '../../src/resolvers/passport';
 import { draftPassportFor, sealPassportFor } from '../../src/memory/passport';
 import { verifyPassport, passportToJson } from '../../src/core/passport';
 import { draftProposal } from '../../src/core/remediation';
@@ -171,5 +171,58 @@ describe('context passport (live resolver path)', () => {
     const done = await seal();
     expect(done.currentState.resolution).toBe('fixed-verified');
     expect(done.nextAction.action).toMatch(/No action needed/);
+  });
+
+  it('signs every sealed passport with the installation key, the same key each time', async () => {
+    const { kvs } = await analyzed();
+    const secrets = new Map<string, unknown>();
+    const store: SecretStore = {
+      getSecret: async (k) => secrets.get(k),
+      setSecret: async (k, v, o) => {
+        if (o.keyPolicy === 'FAIL_IF_EXISTS' && secrets.has(k)) throw new Error('KEY_ALREADY_EXISTS');
+        secrets.set(k, v);
+      },
+    };
+    const deps = forgePassportDeps(kvs as never, readAll, store);
+    const seal = async (who: string) => {
+      const s = await sealPassportFor(deps, CLOUD, who, {
+        issueKey: 'PAY-142',
+        audience: 'external',
+        confirmed: true,
+      });
+      if (s.status !== 'OK') throw new Error(s.error);
+      return s.passport;
+    };
+    const [a, b] = [await seal('newcomer'), await seal('another-teammate')];
+    const [ca, cb] = [await verifyPassport(a), await verifyPassport(b)];
+    expect(ca.intact && cb.intact).toBe(true);
+    if (ca.signature.state !== 'valid' || cb.signature.state !== 'valid')
+      throw new Error('expected signatures');
+    expect(ca.signature.fingerprint).toBe(cb.signature.fingerprint);
+    expect(ca.signature.signer).toBe(await installationLabel(CLOUD));
+    // The label names the installation without its cloud id, even for an external audience.
+    expect(passportToJson(a)).not.toContain(CLOUD);
+    // The private key is stored as a secret and never appears in a passport.
+    const stored = [...secrets.values()][0] as { privateJwk: { d: string } };
+    expect(passportToJson(a)).not.toContain(stored.privateJwk.d);
+  });
+
+  it('seals unsigned, and says so, when the signing key is unavailable', async () => {
+    const { kvs } = await analyzed();
+    const broken: SecretStore = {
+      getSecret: async () => {
+        throw new Error('secret storage unavailable');
+      },
+      setSecret: async () => undefined,
+    };
+    const s = await sealPassportFor(forgePassportDeps(kvs as never, readAll, broken), CLOUD, 'newcomer', {
+      issueKey: 'PAY-142',
+      audience: 'teammate',
+      confirmed: true,
+    });
+    if (s.status !== 'OK') throw new Error(s.error);
+    const check = await verifyPassport(s.passport);
+    expect(check.intact).toBe(true);
+    expect(check.signature).toEqual({ state: 'absent' });
   });
 });

@@ -79,6 +79,7 @@ export interface Room {
 }
 
 export class RoomRuleError extends Error {
+  override readonly name = 'RoomRuleError';
   constructor(
     public readonly rule:
       | 'uncited_claim'

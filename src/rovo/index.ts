@@ -30,6 +30,7 @@ import {
   investigateIssue,
   prepareRemediation,
 } from './actions';
+import { screenRequest, toPublicError } from '../security/guard';
 
 type Obj = Record<string, unknown>;
 const asObj = (v: unknown): Obj => (v && typeof v === 'object' ? (v as Obj) : {});
@@ -72,22 +73,33 @@ export function normalizeRovoInvocation(payload: unknown, context?: unknown): No
   };
 }
 
-const wrap =
-  <R>(fn: (args: { payload: unknown; context: unknown }) => Promise<R>) =>
-  async (payload: unknown, context?: unknown): Promise<R> =>
-    fn(normalizeRovoInvocation(payload, context));
+/** What an agent gets back when the guard stops a call or a step fails unexpectedly. */
+export interface GuardedFailure {
+  status: 'INVALID_INPUT' | 'UNAUTHENTICATED' | 'ERROR';
+  error: string;
+  ref?: string;
+}
 
-export const getCaseHandler = wrap(getCase);
-export const investigateIssueHandler = wrap(investigateIssue);
-export const getEvidenceHandler = wrap(getEvidence);
-export const getImpactHandler = wrap(getImpact);
-export const prepareRemediationHandler = wrap(prepareRemediation);
-export const getApprovalStatusHandler = wrap(getApprovalStatus);
-export const searchMemoryHandler = wrap(searchMemoryAction);
-export const getDecisionTraceHandler = wrap(getDecisionTrace);
-export const designExperimentHandler = wrap(designExperimentAction);
-export const getExperimentReadoutHandler = wrap(getExperimentReadoutAction);
-export const getContinuityRadarHandler = wrap(getContinuityRadarAction);
-export const simulateHandoverHandler = wrap(simulateHandoverAction);
-export const getResolutionProofHandler = wrap(getResolutionProofAction);
-export const checkPlanHandler = wrap(checkPlanAction);
+/**
+ * Every action runs behind the request guard: the raw platform payload is
+ * shape-checked before it is normalized, platform ids must look like ids, and
+ * a failure reaches the agent as a short message with a reference, never as
+ * internals.
+ */
+const wrap =
+  <R>(entry: string, fn: (args: { payload: unknown; context: unknown }) => Promise<R>) =>
+  async (payload: unknown, context?: unknown): Promise<R | GuardedFailure> => {
+    const shape = screenRequest(entry, { payload, context }, undefined);
+    if (shape) return shape;
+    const invocation = normalizeRovoInvocation(payload, context);
+    const refusal = screenRequest(entry, undefined, invocation.context.context);
+    if (refusal) return refusal;
+    try {
+      return await fn(invocation);
+    } catch (err) {
+      const e = toPublicError(err, entry, invocation.context.context);
+      return { status: 'ERROR', error: e.message, ref: e.ref };
+    }
+  };
+
+

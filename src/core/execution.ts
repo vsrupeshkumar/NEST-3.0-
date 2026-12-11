@@ -28,6 +28,7 @@ export type WriteFetcher = (
 ) => Promise<{ ok: boolean; status: number; json: unknown }>;
 
 export class DecisionError extends Error {
+  override readonly name = 'DecisionError';
   constructor(
     message: string,
     public readonly code:

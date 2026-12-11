@@ -15,11 +15,13 @@ import {
   draftPassport,
   PassportError,
   sealPassport,
+  signPassport,
   type Passport,
   type PassportDraft,
   type PassportReview,
   type PassportSource,
 } from '../core/passport';
+import { keyFingerprint, type SigningKey } from '../core/passportSignature';
 import type { Finding } from '../core/types';
 import type { KvsLike } from '../storage/caseStore';
 import { MemoryService } from './service';
@@ -58,6 +60,12 @@ export interface PassportDeps {
   audit?: AuditSink;
   engineVersion?: string;
   now?: () => Date;
+  /**
+   * The installation's signing key and how it names itself. When present,
+   * every sealed passport is also signed. Null means signing is unavailable
+   * right now: the passport is sealed unsigned and says so.
+   */
+  signer?: (tenantId: string) => Promise<{ key: SigningKey; label: string } | null>;
 }
 
 export type DraftResult =
@@ -132,6 +140,10 @@ export async function sealPassportFor(
       return { status: 'NOT_REVIEWED', error: e.message };
     throw e;
   }
+  // Signing never blocks a handoff: if the key is unavailable the passport is
+  // sealed unsigned, and the reader's check says "unsigned" rather than lying.
+  const signer = deps.signer ? await deps.signer(tenantId).catch(() => null) : null;
+  if (signer) passport = await signPassport(passport, signer.key, signer.label, now);
   if (deps.audit) {
     await recordAuditEvent(
       deps.audit,
@@ -148,6 +160,7 @@ export async function sealPassportFor(
           audience: passport.audience,
           seal: passport.seal.digest,
           withheld: passport.withheld.length,
+          signedBy: passport.signature ? await keyFingerprint(passport.signature.publicKey) : null,
         }),
       },
       now,

@@ -17,6 +17,7 @@ import type { AuditSinkLike } from '../storage/auditStore';
 import { KvsProposalRepository } from '../storage/proposalStore';
 import { MemorySite } from './memorySite';
 import { ResolutionService } from './service';
+import { publicMessage } from '../security/guard';
 
 /** A tiny in-memory KVS with the query surface the repositories use. */
 export class MemoryKvs implements KvsLike {
@@ -161,7 +162,10 @@ export class ResolutionCourt {
       await repo.put(updated);
       return { status: 'OK' as const, proposal: updated };
     } catch (err) {
-      return { status: 'DECISION_REJECTED' as const, error: err instanceof Error ? err.message : 'refused' };
+      return {
+        status: 'DECISION_REJECTED' as const,
+        error: publicMessage(err, 'refused', 'resolution.court'),
+      };
     }
   }
 

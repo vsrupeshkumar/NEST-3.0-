@@ -35,7 +35,7 @@ import type { ProposalDraft } from '../core/remediation';
 import { labsCore } from '../resolvers/labs';
 import { KvsResolutionStore } from '../storage/resolutionStore';
 import { certificateIntact } from '../core/rehearing';
-import { checkPlanCore } from '../resolvers/planCheck';
+
 
 // ---------------------------------------------------------------------------
 // Shared plumbing
@@ -157,7 +157,7 @@ export async function getEvidence({ payload, context }: { payload: unknown; cont
   } catch (err) {
     return {
       status: 'UNAVAILABLE',
-      error: err instanceof Error ? err.message : 'jira request failed',
+      error: publicMessage(err, 'jira request failed', 'rovo'),
     };
   }
 }
@@ -202,7 +202,7 @@ export async function getImpact({ payload, context }: { payload: unknown; contex
   } catch (err) {
     return {
       status: 'UNAVAILABLE',
-      error: err instanceof Error ? err.message : 'jira request failed',
+      error: publicMessage(err, 'jira request failed', 'rovo'),
     };
   }
 }
@@ -299,7 +299,7 @@ export async function prepareRemediation({ payload, context }: { payload: unknow
   } catch (err) {
     return {
       status: 'PROPOSAL_FAILED',
-      error: err instanceof Error ? err.message : 'proposal generation failed',
+      error: publicMessage(err, 'proposal generation failed', 'rovo.prepareRemediation'),
     };
   }
 }

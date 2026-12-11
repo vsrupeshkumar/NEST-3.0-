@@ -33,7 +33,9 @@ import {
   type PassportDraft,
 } from '../../core/passport';
 import { downloadFile } from '../download';
-import { draftPassportApi, handoffCandidates, sealPassportApi } from '../passportApi';
+import { draftPassportApi, handoffCandidates, sealPassportApi, signingKeyApi } from '../passportApi';
+import { formatFingerprint } from '../../core/passportSignature';
+import { isPinned, pinKey } from '../pinnedKeys';
 import { useSandbox } from '../sandbox/SandboxContext';
 import { runSandboxAnalysis, SANDBOX_DEMO_KEYS } from '../sandbox/sandboxEngine';
 import { StatusPill } from '../components/Pills';
@@ -385,7 +387,8 @@ function Sender({ initialKey }: { initialKey: string | null }) {
             <h2 id="sealed-h" ref={sealedRef} tabIndex={-1}>
               3 · Sealed. Send it.
             </h2>
-            <SealBadge passport={passport} />
+            <SealBadge passport={passport} own />
+            <SigningKeyNote />
             <ExportBar passport={passport} />
             <div className="row">
               <button className="button subtle" onClick={() => setPassport(null)}>
@@ -723,24 +726,90 @@ function Receiver() {
   );
 }
 
-function SealBadge({ passport }: { passport: Passport }) {
+function SealBadge({ passport, own = false }: { passport: Passport; own?: boolean }) {
   const [check, setCheck] = useState<PassportCheck | null>(null);
+  const [pinned, setPinned] = useState(false);
   useEffect(() => {
-    void verifyPassport(passport).then(setCheck);
+    void verifyPassport(passport).then((c) => {
+      setCheck(c);
+      setPinned(c.signature.state === 'valid' && isPinned(c.signature.fingerprint));
+    });
   }, [passport]);
   if (!check) return <p className="muted">Checking the seal…</p>;
-  return check.intact ? (
-    <div className="alert ok seal-badge" role="status">
-      <Icon name="verified" size={16} /> Seal intact: unchanged since {passport.provenance.reviewedBy}{' '}
-      reviewed it on {passport.provenance.reviewedAt.slice(0, 10)}.{' '}
-      <span className="mono">SHA-256 {passport.seal.digest.slice(0, 16)}…</span> Confirm with the sender
-      separately: the seal shows edits, not who sent it.
+  if (!check.intact)
+    return (
+      <div className="alert error seal-badge" role="alert">
+        <Icon name="alarm" size={16} /> Seal broken: changed after sealing
+        {check.quotesIntact ? '' : ' (a quote was edited)'}. Don't rely on it. Ask for a fresh copy.
+      </div>
+    );
+  const sig = check.signature;
+  const sealLine = (
+    <>
+      Seal intact: unchanged since {passport.provenance.reviewedBy} reviewed it on{' '}
+      {passport.provenance.reviewedAt.slice(0, 10)}.{' '}
+      <span className="mono">SHA-256 {passport.seal.digest.slice(0, 16)}…</span>
+    </>
+  );
+  if (sig.state === 'invalid')
+    return (
+      <div className="alert error seal-badge" role="alert">
+        <Icon name="alarm" size={16} /> The body is unchanged, but the signature does not match ({sig.reason}
+        ). Someone re-signed or altered it. Don't rely on who it claims to be from.
+      </div>
+    );
+  if (sig.state === 'absent')
+    return (
+      <div className="alert ok seal-badge" role="status">
+        <Icon name="verified" size={16} /> {sealLine} Unsigned (made before signing existed, or signing was
+        unavailable): confirm with the sender separately.
+      </div>
+    );
+  const key = formatFingerprint(sig.fingerprint);
+  if (own || pinned)
+    return (
+      <div className="alert ok seal-badge" role="status" data-signature="trusted">
+        <Icon name="verified" size={16} /> {sealLine} Signed by {sig.signer}{' '}
+        <span className="mono">key {key}</span>
+        {own ? ': your signing key.' : ', a key you confirmed earlier.'}
+      </div>
+    );
+  return (
+    <div className="alert warn seal-badge" role="status" data-signature="unconfirmed">
+      <Icon name="verified" size={16} /> {sealLine} Signed by {sig.signer}, with a key you have not confirmed
+      yet: <span className="mono">{key}</span>. Ask the sender to read you the fingerprint their Handoff page
+      shows. If it matches,{' '}
+      <button
+        className="button subtle"
+        onClick={() => {
+          pinKey(sig.fingerprint, sig.signer);
+          setPinned(true);
+        }}
+      >
+        trust this key
+      </button>{' '}
+      and later passports from them are checked automatically.
     </div>
-  ) : (
-    <div className="alert error seal-badge" role="alert">
-      <Icon name="alarm" size={16} /> Seal broken: changed after sealing
-      {check.quotesIntact ? '' : ' (a quote was edited)'}. Don't rely on it. Ask for a fresh copy.
-    </div>
+  );
+}
+
+/** The sender's own key, to read out to a recipient once. */
+function SigningKeyNote() {
+  const { sandbox } = useSandbox();
+  const [info, setInfo] = useState<{ label: string; display: string } | null>(null);
+  useEffect(() => {
+    void signingKeyApi(sandbox)
+      .then((r) =>
+        r.status === 'OK' && r.display && r.label ? setInfo({ label: r.label, display: r.display }) : null,
+      )
+      .catch(() => undefined);
+  }, [sandbox]);
+  if (!info) return null;
+  return (
+    <p className="muted signing-key-note">
+      Signed with {info.label}. Key fingerprint: <span className="mono">{info.display}</span>. Read it to the
+      recipient once (call, chat, in person); their browser remembers it after that.
+    </p>
   );
 }
 
