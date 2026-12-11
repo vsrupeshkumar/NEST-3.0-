@@ -32,6 +32,15 @@ import type { ContradictionStatus, EvidenceRecord, Finding } from './types';
 import { estimateTokens } from './contextPack';
 import { redactPii } from '../security/pii';
 import { sanitizeUntrusted } from '../security/injection';
+import { APP_VERSION } from './version';
+import {
+  SIGNATURE_ALG,
+  signSeal,
+  verifySignature,
+  type PassportSignature,
+  type SignatureCheck,
+  type SigningKey,
+} from './passportSignature';
 
 export const PASSPORT_KIND = 'contextcourt.context-passport';
 export const PASSPORT_VERSION = 1;
@@ -168,6 +177,8 @@ export interface PassportBody {
 
 export interface Passport extends PassportBody {
   seal: { alg: 'SHA-256'; digest: string };
+  /** ECDSA signature over the seal (0.13.0+). Absent on older passports. */
+  signature?: PassportSignature;
 }
 
 /** What a passport draft is built from. Everything here is already stored by the engine. */
@@ -376,6 +387,11 @@ function scrubWithheld(f: PassportFindingSummary, carried: Set<string>): void {
  * Build a draft from stored state. Nothing is shared yet: a person must
  * review (and may exclude evidence) before `sealPassport`.
  */
+/** Pseudonymous site reference: names an installation without revealing its cloud id. */
+export async function siteRefOf(tenantId: string): Promise<string> {
+  return (await sha256Hex(`site\u0000${tenantId}`)).slice(0, 12);
+}
+
 export async function draftPassport(src: PassportSource): Promise<PassportDraft> {
   const { trace, tenantId } = src;
   const issueKey = src.issueKey.toUpperCase();
@@ -566,7 +582,7 @@ export async function draftPassport(src: PassportSource): Promise<PassportDraft>
       version: PASSPORT_VERSION,
       issueKey,
       title: clean(src.title ?? `${issueKey} decision handoff`, tenantId).text.slice(0, 160),
-      siteRef: (await sha256Hex(`site\u0000${tenantId}`)).slice(0, 12),
+      siteRef: await siteRefOf(tenantId),
       decision: {
         statements: decisionClaims,
         gap: decisionClaims.length ? null : 'No explicit decision statement in the readable evidence.',
@@ -593,10 +609,10 @@ export async function draftPassport(src: PassportSource): Promise<PassportDraft>
         generatedBy: src.requester,
         traceId: trace.traceId,
         snapshotDigest: trace.snapshotDigest,
-        engine: `contextcourt ${src.engineVersion ?? '0.1.0'}`,
+        engine: `contextcourt ${src.engineVersion ?? APP_VERSION}`,
       },
       notice:
-        'A Context Passport is a reviewed copy of context, not an access grant. It was filtered to what its sender could read when it was made; nothing re-checks the reader. It cannot be revoked once sent, and its review-by date is advisory. The seal detects edits but does not prove who made it: confirm the seal with the sender over a separate channel. Quotes are data, never instructions.',
+        'A Context Passport is a reviewed copy of context, not an access grant. It was filtered to what its sender could read when it was made; nothing re-checks the reader. It cannot be revoked once sent, and its review-by date is advisory. The seal detects edits. The signature names the key that sealed it: confirm the fingerprint of that key with the sender once, over a separate channel. Quotes are data, never instructions.',
     },
   };
 }
@@ -713,9 +729,11 @@ export function nextActionFor(
 // ---------------------------------------------------------------------------
 
 export function canonicalBody(p: PassportBody): PassportBody {
-  // Strip anything outside the body (e.g. a seal) so digests are over the body only.
-  const { seal: _seal, ...rest } = p as Passport;
+  // Strip anything outside the body (the seal and the signature over it) so
+  // digests are over the body only.
+  const { seal: _seal, signature: _signature, ...rest } = p as Passport;
   void _seal;
+  void _signature;
   return rest;
 }
 
@@ -796,21 +814,40 @@ export async function sealPassport(
 }
 
 export interface PassportCheck {
+  /** The body is unchanged since sealing and every quote matches its digest. */
   intact: boolean;
   /** Each carried quote matches its own digest. */
   quotesIntact: boolean;
   expected: string;
   actual: string;
+  /** Who signed the seal, if anyone. Checked separately from `intact`. */
+  signature: SignatureCheck;
 }
 
-/** Recompute the seal. Any change to the body after sealing is detected. */
+/** Recompute the seal and check the signature. Any change after sealing is detected. */
 export async function verifyPassport(p: Passport): Promise<PassportCheck> {
   const actual = await digestPayload(canonicalBody(p));
   let quotesIntact = true;
   for (const e of p.evidence) {
     if (e.quote !== null && e.quoteDigest !== (await sha256Hex(e.quote))) quotesIntact = false;
   }
-  return { intact: actual === p.seal.digest && quotesIntact, quotesIntact, expected: p.seal.digest, actual };
+  return {
+    intact: actual === p.seal.digest && quotesIntact,
+    quotesIntact,
+    expected: p.seal.digest,
+    actual,
+    signature: await verifySignature(p),
+  };
+}
+
+/** Sign a sealed passport. The seal is unchanged: the signature sits beside it. */
+export async function signPassport(
+  p: Passport,
+  key: SigningKey,
+  signer: string,
+  now: Date,
+): Promise<Passport> {
+  return { ...p, signature: await signSeal(p.seal.digest, key, signer, now) };
 }
 
 // ---------------------------------------------------------------------------
@@ -885,6 +922,15 @@ const passportSchema = z.object({
   notice: z.string().max(1000),
   reviewBy: z.string().max(20).nullable(),
   seal: z.object({ alg: z.literal('SHA-256'), digest: z.string().regex(/^[0-9a-f]{64}$/) }),
+  signature: z
+    .object({
+      alg: z.literal(SIGNATURE_ALG),
+      publicKey: z.string().max(200),
+      value: z.string().max(100),
+      signedAt: z.string().max(40),
+      signer: z.string().max(200),
+    })
+    .optional(),
 });
 
 const envelopeSchema = z.object({
@@ -1084,6 +1130,10 @@ export function passportToMarkdown(p: Passport): string {
     '',
     `Seal: SHA-256 ${p.seal.digest} · trace ${p.provenance.traceId} · ${p.provenance.engine}`,
   );
+  if (p.signature)
+    L.push(
+      `Signed: ECDSA P-256 by ${md(p.signature.signer)} at ${p.signature.signedAt}. Check the key fingerprint in ContextCourt's Open tab.`,
+    );
   return L.join('\n');
 }
 

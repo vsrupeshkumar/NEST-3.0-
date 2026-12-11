@@ -31,6 +31,7 @@ import { claimExecution, type LockKvs } from '../storage/execLock';
 import { createCircuitBreaker, resilientJiraFetcher } from '../core/reliability';
 import { draftProposal } from '../core/remediation';
 import { hardenResolver, publicMessage } from '../security/guard';
+import { APP_VERSION } from '../core/version';
 
 import { KvsCaseRepository, type KvsLike, type CaseRecord } from '../storage/caseStore';
 import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
@@ -170,7 +171,7 @@ export async function healthCore(jiraFetcher: JiraFetcher, confluenceFetcher: Co
   }
   return {
     app: 'contextcourt-ai',
-    version: '0.1.0',
+    version: APP_VERSION,
     integrations,
     checkedAt: new Date().toISOString(),
   };
