@@ -16,9 +16,7 @@ import Resolver from '@forge/resolver';
 import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
 import { JiraAdapter } from '../integrations/jira';
-import { buildContextEvidence, buildIssueEvidence } from '../integrations/evidence';
-import { ConfluenceAdapter, type ConfluenceFetcher } from '../integrations/confluence';
-import { gatherIssueContext } from '../integrations/context';
+import type { ConfluenceFetcher } from '../integrations/confluence';
 import { normalizeAll } from '../core/normalizer';
 import { analyze, type AnalysisResult } from '../core/contradiction';
 import { digestPayload, sha256Hex } from '../core/digest';
@@ -41,6 +39,8 @@ import { LabsService } from '../labs/service';
 import { registerLabsResolvers } from './labs';
 import { registerOsResolvers } from './os';
 import { registerPassportResolvers } from './passport';
+import { registerPlanCheckResolvers } from './planCheck';
+import { readIssueRecord } from './record';
 import { registerResolutionResolvers, resolutionService } from './resolution';
 import type { EvidenceRecord, Finding, Proposition, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
@@ -295,26 +295,17 @@ export async function investigateIssueCore(
   const adapter = new JiraAdapter(fetcher);
   let evidence: EvidenceRecord[] = [];
   try {
-    const issue = await adapter.getIssue(issueKey);
-
-    // Build evidence from authorized Jira content (description + comments)…
-    const own = await buildIssueEvidence(cloudId, userId, issue);
-    // …and from the issue's context: parent / linked issues and linked
-    // Confluence decision pages, each read as the invoking user. Unreadable
-    // sources are skipped and reported, never guessed.
-    const confluenceFetcher =
-      deps.confluenceFetcher === undefined ? productionConfluenceFetcher : deps.confluenceFetcher;
-    const context = await gatherIssueContext(
-      issue,
-      adapter,
-      confluenceFetcher ? new ConfluenceAdapter(confluenceFetcher) : null,
-    );
-    const contextual = await buildContextEvidence(cloudId, userId, context);
-    // Experiment decisions linked to this issue are decision evidence too: a
-    // comment that ships the losing variant is drift like any other.
     const labs = new LabsService({ kvs: kvsClient, audit: auditSink });
-    const decided = await labs.decisionEvidence(cloudId, issue.key, userId).catch(() => []);
-    evidence = [...own, ...contextual].map((b) => b.evidence).concat(decided);
+    const record = await readIssueRecord(
+      cloudId,
+      userId,
+      issueKey,
+      adapter,
+      deps.confluenceFetcher === undefined ? productionConfluenceFetcher : deps.confluenceFetcher,
+      labs,
+    );
+    const { issue, context } = record;
+    evidence = record.evidence;
 
     const propositions = normalizeAll(evidence);
     const result = analyze({
@@ -1323,6 +1314,10 @@ resolver.define('replayDecisionTrace', async (ctx: unknown) => {
 // Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
 registerLabsResolvers(resolver, resilientProductionJiraFetcher);
 registerPassportResolvers(resolver);
+registerPlanCheckResolvers(resolver, {
+  jiraFetcher: resilientProductionJiraFetcher,
+  confluenceFetcher: productionConfluenceFetcher,
+});
 registerResolutionResolvers(resolver, RESOLUTION_WIRING);
 registerOsResolvers(resolver, {
   investigate: (t, u, key, onEvidence) => investigateIssueCore(t, u, key, { onEvidence }),

@@ -13,11 +13,12 @@ then re-hears the original conflict to prove it is gone, and reopens it when the
 evidence changes. A posted comment or a landed write is never called resolved.
 It keeps up with long threads: a 2,000-comment issue is analyzed in 0.36 s, and
 thousands of pairwise findings are folded into the handful of questions people
-actually disagree on.
+actually disagree on. Before work starts, **Plan check** tells a person or a coding
+agent whether a plan breaks a decision on record: STOP, REVIEW, CLEAR or UNCHECKED.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`634 / 634 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `6 / 6 demo scenarios`
+`671 / 671 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `6 / 6 demo scenarios`
 
 Built for Codegeist 2026 (Apps for Software Teams).
 
@@ -39,6 +40,7 @@ the real engine in your browser over fictional issues. No account, no Jira, noth
 | 2      | **Sign in** → **Analyst** → **PAY-142**                                                                    | A verified contradiction: both sides quoted, sealed certificate, a fix that waits for a person. The case opens with **Conflicts**: each question once, its Yes and No sides. |
 | 3      | **Web** → **Map all**                                                                                      | Who said what. Red lines where people clash. The Contrast lens marks the exact words that differ.                                                                            |
 | +1     | **Resolve** → **Hear the case** → rule → **Approve** → **Apply** → **A teammate re-asserts the old claim** | Ruling, second approval, the requirement corrected, the conflict re-heard: Resolved, then Reopened.                                                                          |
+| +1     | **Plan check** → **Breaks the rule** → **Check plan**                                                      | STOP: the plan breaks a recorded decision, both sides quoted, with a receipt. **Follows the rule** gives CLEAR; **Not on record** gives UNCHECKED, which is not a pass.      |
 
 What is real: the sandbox is the production engine (`src/core`) running over fictional Jira and Confluence
 text. Live Jira needs the Forge install: see [Status](#status).
@@ -51,6 +53,7 @@ text. Live Jira needs the Forge install: see [Status](#status).
 - [What it does](#what-it-does)
 - [Close the loop: rule, approve, prove](#close-the-loop-rule-approve-prove)
 - [Context Relay: hand off a decision](#context-relay-hand-off-a-decision)
+- [Plan check: before the work](#plan-check-before-the-work)
 - [See it](#see-it)
 - [The film](#the-film)
 - [How it decides: the math](#how-it-decides-the-math)
@@ -199,18 +202,19 @@ an independently labeled benchmark, storage migrations and usage metering.
 
 ### Benchmarks and checks
 
-| Measure                                           | Result                                                                                     |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                         |
-| Detection-type accuracy (verified true positives) | 80 / 80                                                                                    |
-| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                             |
-| Minimal repair vs brute force                     | matches on 300 random graphs                                                               |
-| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                               |
-| Tests                                             | **634 / 634** (75 files) · coverage thresholds in CI · 19 Playwright tests · `npm audit` 0 |
-| Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, 0 page errors         |
-| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons   |
-| Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)            |
-| Conflict grouping                                 | 49,018 findings → 10 conflicts; 22,188 → 91 on a mixed 1,136-record issue                  |
+| Measure                                           | Result                                                                                                                                                   |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Detection benchmark, 260 scenarios                | precision **1.000**, recall **0.867**, F1 **0.929**, FPR **0.000**                                                                                       |
+| Detection-type accuracy (verified true positives) | 80 / 80                                                                                                                                                  |
+| Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                                                                                           |
+| Minimal repair vs brute force                     | matches on 300 random graphs                                                                                                                             |
+| Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                                                                                             |
+| Tests                                             | **671 / 671** (78 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0                                                               |
+| Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, Plan check verdicts, 0 page errors                                                  |
+| Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons                                                                 |
+| Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)                                                                          |
+| Conflict grouping                                 | 49,018 findings → 10 conflicts; 22,188 → 91 on a mixed 1,136-record issue                                                                                |
+| Plan check, 284 plans (`bench:plan`)              | STOP precision **1.000** on every split; 130 / 130 provable contradictions stopped (unseen 10 / 12); **0** contradictions cleared (baselines: 55 and 33) |
 
 ### What is in the box
 
@@ -223,7 +227,8 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Security        | `security/`: injection sanitizer, PII redaction; rate limits; tenant-scoped keys                                                                                                                                      |
 | Integrations    | Jira + Confluence (asUser), Flagsmith (optional), Teamwork Graph adapter (not wired)                                                                                                                                  |
 | Context Relay   | `core/passport`, `memory/passport`, `resolvers/passport`: reviewed, permission-filtered, sealed Context Passports                                                                                                     |
-| Surfaces        | Custom UI (13 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                                                                       |
+| Plan check      | `core/planCheck`, `resolvers/planCheck`, `resolvers/record`: a plan checked against the issue's record before work starts                                                                                             |
+| Surfaces        | Custom UI (14 tabs + film), Rovo agents and actions, MCP tools, browser sandbox                                                                                                                                       |
 
 ---
 
@@ -332,6 +337,46 @@ Synthetic data, approach classes rather than vendor products, and no human hando
 [docs/CONTEXT_RELAY_SPEC.md](docs/CONTEXT_RELAY_SPEC.md) · [docs/CONTEXTCOURT_EVALUATION_STRATEGY.md](docs/CONTEXTCOURT_EVALUATION_STRATEGY.md) ·
 positioning and competitors: [docs/CONTEXTCOURT_PRODUCT_POSITIONING.md](docs/CONTEXTCOURT_PRODUCT_POSITIONING.md),
 [docs/COMPETITIVE_GAP_ANALYSIS.md](docs/COMPETITIVE_GAP_ANALYSIS.md), [docs/COMPETITIVE_ROADMAP.md](docs/COMPETITIVE_ROADMAP.md).
+
+---
+
+## Plan check: before the work
+
+Drift is cheapest to catch before anyone builds on it. **Plan check** takes a plan, a PR description, a ticket or
+a coding agent's intended change, plus the Jira issue whose decisions apply, and checks every claim in the plan
+against the same record an investigation reads: the issue, its comments, linked issues and linked Confluence pages.
+
+| Verdict       | Meaning                                                                                                                     | Next                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| **STOP**      | A recorded decision is verifiably contradicted. Both sides are quoted verbatim, the decision with its source.               | Change the plan, or ask the decision owner                    |
+| **REVIEW**    | A possible conflict: hedged wording, a different scope, a superseded or stale rule, or a record that disagrees with itself. | A person decides                                              |
+| **CLEAR**     | The plan states what the record states, inside the decision's range, and nothing conflicts.                                 | Proceed; `unchecked` lists claims nothing on record speaks to |
+| **UNCHECKED** | Nothing on record to check against, nothing checkable in the plan, or no decision speaks to it.                             | Not a pass                                                    |
+
+- A plan is never stopped on a decision the record itself disputes; that is REVIEW.
+- A claim only follows a decision whose range covers it: "below \$500" follows "below \$1,000"; "above
+  \$10,000" does not, and a stopped claim is never listed as followed.
+- The plan is screened for injected instructions and personal data before it is checked, and its text is never
+  stored: the audit ledger keeps a digest. Read-only, rate-limited, and every result carries a receipt (`pc_…`)
+  over the plan, the record and the verdict.
+- Coding agents get the same check as the Rovo action and MCP tool `contextcourt-check-plan` (`{ issueKey, plan }`)
+  and the [`plan-check` skill](skills/plan-check/SKILL.md): stop on STOP, never read REVIEW or UNCHECKED as a pass.
+
+`npm run bench:plan` runs the production path on the 260 labeled scenarios and the 24-scenario unseen probe (the
+implementation is the plan, the policy is the record), beside two approach-class baselines tuned on the dev split:
+
+|                                              | plan check                    | keyword negation      | similarity + polarity |
+| -------------------------------------------- | ----------------------------- | --------------------- | --------------------- |
+| STOP precision (dev / held-out / unseen)     | **1.000 / 1.000 / 1.000**     | 0.769 / 0.769 / 0.700 | 0.800 / 0.800 / 0.643 |
+| Provable contradictions stopped              | **130 / 130**; unseen 10 / 12 | 90 / 130; 7 / 12      | 110 / 130; 9 / 12     |
+| Contradictions cleared, all splits           | **0**                         | 55                    | 33                    |
+| Plans with nothing to check against, cleared | **0**                         | 20                    | 20                    |
+| Consistent plans cleared (dev)               | 0.444                         | 0.667                 | 0.667                 |
+
+The baselines clear more consistent plans because they clear everything they do not flag; the plan check leaves
+the rest UNCHECKED or sends them to a person, and never stops them. Synthetic, author-generated scenarios; approach
+classes, not vendor products. Full table: [benchmarks/PLAN_CHECK_RESULTS.md](benchmarks/PLAN_CHECK_RESULTS.md),
+gated in CI by `tests/unit/plan-check-gate.test.ts`.
 
 ---
 
@@ -840,7 +885,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                          |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (634 / 634 tests, coverage thresholds, 19 Playwright tests in CI)                              |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (671 / 671 tests, coverage thresholds, 20 Playwright tests in CI)                              |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors)        |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                              |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                            |
@@ -914,7 +959,7 @@ npm run bench:scale
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 634 / 634 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 671 / 671 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -975,10 +1020,11 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 
 ## Releases
 
-Current: **v0.12.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.13.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                      |
 | ------- | ---------- | ------------------------------------------------------------- |
+| 0.13.0  | 2026-12-11 | Plan check: a plan checked against the record before work     |
 | 0.12.0  | 2026-12-09 | Conflicts: findings grouped by disagreement                   |
 | 0.11.0  | 2026-12-09 | Large issues: 11–68× faster analysis, storable on Forge       |
 | 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing  |

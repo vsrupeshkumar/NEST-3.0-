@@ -61,3 +61,11 @@ Back to [00](00_MASTER_CONTEXT.md). Full evidence for B-01…B-09 in [09](09_SEC
 - A case stores the 500 most important findings; the rest are counted but cannot be opened or drafted against until a re-run after the top ones are resolved.
 - Restated decisions still yield one finding per pair; since 0.12.0 a case groups them into conflicts (49k findings → 10). Grouping keys on normalized propositions: two wordings the normalizer maps to different subjects stay separate conflicts.
 - Batch sizes and KVS call counts are measured on an in-memory store with Forge-style batching, not on a live site.
+
+## Plan check limitations (2026-12-11, 0.13.0)
+
+- Reads one issue's record (description, comments, linked issues, linked pages, lab decisions); no space-wide or Teamwork Graph search yet.
+- Questions, double negations and past-tense reports ("we shipped it without sign-off") yield no claims, so UNCHECKED: safe, but a miss (unseen probe recall 10 / 12).
+- A narrower or wider subject than the decision ("this contract" vs "enterprise contracts") is REVIEW, never STOP or CLEAR.
+- Agreement needs the same predicate: "was approved by the controller" does not count as following "must be approved by the controller" (UNCHECKED).
+- Not run on a live Forge site yet (CC-P0-4).

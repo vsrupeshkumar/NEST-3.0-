@@ -75,6 +75,14 @@ MOCKED · PLACEHOLDER · PLANNED · BROKEN · UNVERIFIED. Two columns matter:
 - Conflicts (0.12.0): `core/grouping.ts` groups findings by question; stored on cases, shown in Case detail, returned by analysis and Rovo get-case. [FACT: unit + Playwright]
 - Scale (0.11.0): predicate-bucketed candidates + per-record memo; `npm run bench:scale`, `scale-gate.test.ts` (identical output, latency budget). [FACT]
 
+## Plan check (0.13.0, 2026-12-11)
+
+- Core: `core/planCheck.ts` (`checkPlan`, `planCheckReceipt`, `buildPlanEvidence`); verdicts STOP / REVIEW / CLEAR / UNCHECKED; a disputed record never STOPs; agreement only inside the decision's range (`conditionCovers` in `core/conditions.ts`). [FACT: unit-tested]
+- Record: `resolvers/record.ts` `readIssueRecord`, shared with the investigation. Resolver `checkPlan` (`resolvers/planCheck.ts`): validation, rate limit `plan_check`, audit without plan text. [FACT: integration-tested on `MemorySite`; not run on a live site]
+- Rovo action + MCP tool `contextcourt-check-plan`, skill `skills/plan-check/SKILL.md`, agent starter. [FACT: forge lint + governance test]
+- UI: **Plan check** tab (`views/PlanCheck.tsx`), sandbox `sandboxCheckPlan`. [FACT: Playwright `e2e/plan.spec.ts`]
+- `npm run bench:plan` + `plan-check-gate.test.ts`: STOP precision 1.000 on dev / held-out / unseen; 0 contradictions cleared. [FACT]
+
 ## Missing connections (frontend ↔ backend)
 
 - ✅ FIXED 2026-12-03: Review lists verified cases without a proposal and drafts one via `prepareProposal` (live) or the sandbox engine. [FACT]
