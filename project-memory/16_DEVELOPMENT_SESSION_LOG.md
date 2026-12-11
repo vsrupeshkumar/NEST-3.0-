@@ -4,6 +4,18 @@ Back to [00](00_MASTER_CONTEXT.md). Newest first. Record real command results on
 
 ---
 
+## 2026-12-11 — 0.13.0: plan check, before the work
+
+Goal (user): find the best competing projects and make ContextCourt better than them everywhere. Measured 30
+Codegeist repositories (docs/COMPETITOR_RESEARCH_2026-12-11.md); the field's next front is plans and coding agents.
+Built the plan check: `core/planCheck.ts`, `resolvers/record.ts` (shared record read), `resolvers/planCheck.ts`,
+Rovo action / MCP tool / skill, Plan check tab, sandbox. Found and fixed during the work: a plan was STOPped on a
+decision the record itself disputed (now REVIEW); a stopped claim was also listed as "follows" a decision on a
+disjoint range (`conditionCovers`). `npm run bench:plan`: STOP precision 1.000 on every split, 0 contradictions
+cleared (baselines 55 / 33). vitest 671/671 (78 files), Playwright 20, forge lint clean.
+
+---
+
 ## 2026-12-09 — 0.12.0: conflicts, not pairs
 
 Goal (user): "make it even better". Findings were pairs: 49,018 on a 2,000-comment thread, and the

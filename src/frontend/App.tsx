@@ -33,11 +33,13 @@ const Operate = lazy(() => import('./views/Operate').then((m) => ({ default: m.O
 const Proofs = lazy(() => import('./views/labs/Proofs').then((m) => ({ default: m.Proofs })));
 const Resolve = lazy(() => import('./views/Resolve').then((m) => ({ default: m.Resolve })));
 const Handoff = lazy(() => import('./views/Handoff').then((m) => ({ default: m.Handoff })));
+const PlanCheck = lazy(() => import('./views/PlanCheck').then((m) => ({ default: m.PlanCheck })));
 const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebView })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
   { id: 'overview', label: 'Courtroom' },
+  { id: 'plan', label: 'Plan check' },
   { id: 'web', label: 'Web' },
   { id: 'handoff', label: 'Handoff' },
   { id: 'operate', label: 'Operate' },
@@ -421,6 +423,7 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
             )}
             {active === 'web' && <WebView onOpenOperate={() => navigate('operate')} />}
             {active === 'handoff' && <Handoff issueKey={handoffKey ?? issueKey} />}
+            {active === 'plan' && <PlanCheck issueKey={issueKey} />}
             {active === 'cases' && <Cases onOpen={openCase} />}
             {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
             {active === 'resolve' && <Resolve issueKey={issueKey} />}

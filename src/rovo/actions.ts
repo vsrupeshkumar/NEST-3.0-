@@ -13,7 +13,9 @@ import { kvs } from '@forge/kvs';
 import {
   decisionTraceCore,
   investigateIssueCore,
+  productionConfluenceFetcher,
   productionJiraFetcher,
+  resilientProductionJiraFetcher,
   searchMemoryCore,
 } from '../resolvers';
 import { MemoryService } from '../memory/service';
@@ -33,7 +35,7 @@ import type { ProposalDraft } from '../core/remediation';
 import { labsCore } from '../resolvers/labs';
 import { KvsResolutionStore } from '../storage/resolutionStore';
 import { certificateIntact } from '../core/rehearing';
-import { publicMessage } from '../security/guard';
+
 
 // ---------------------------------------------------------------------------
 // Shared plumbing
@@ -98,6 +100,26 @@ export async function investigateIssue({ payload, context }: { payload: unknown;
   if (!parsed.success) return { status: 'INVALID_INPUT', error: 'valid Jira issue key required' };
   // The agent's runs are recorded as agent steps in the decision trace.
   return investigateIssueCore(tenant.tenantId, tenant.userId, parsed.data, { actorKind: 'agent' });
+}
+
+/**
+ * contextcourt-check-plan — hold a plan (an agent's plan, a PR description, a
+ * new ticket) against the decisions on record before work starts. Read-only.
+ */
+export async function checkPlanAction({ payload, context }: { payload: unknown; context: unknown }) {
+  const tenant = tenantContext(context);
+  if (!tenant) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
+  const p = (payload ?? {}) as { issueKey?: unknown; plan?: unknown };
+  return checkPlanCore(
+    tenant.tenantId,
+    tenant.userId,
+    { issueKey: p.issueKey, plan: p.plan },
+    {
+      jiraFetcher: resilientProductionJiraFetcher,
+      confluenceFetcher: productionConfluenceFetcher,
+      actorKind: 'agent',
+    },
+  );
 }
 
 /** contextcourt-get-evidence */
@@ -505,4 +527,5 @@ export const rovoActionHandlers = {
   'contextcourt-get-continuity-radar': getContinuityRadarAction,
   'contextcourt-simulate-handover': simulateHandoverAction,
   'contextcourt-get-resolution-proof': getResolutionProofAction,
+  'contextcourt-check-plan': checkPlanAction,
 };

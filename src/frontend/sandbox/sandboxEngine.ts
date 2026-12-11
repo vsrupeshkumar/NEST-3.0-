@@ -21,6 +21,7 @@ import { redactPii } from '../../security/pii';
 import { sha256Hex } from '../../core/digest';
 import { certifyFindings, type VerdictCertificate } from '../../core/certificate';
 import { groupFindings, maxSeverity } from '../../core/grouping';
+import { buildPlanEvidence, checkPlan, planCheckReceipt } from '../../core/planCheck';
 import { MemoryService } from '../../memory/service';
 import { draftPassportFor, sealPassportFor, type PassportDeps } from '../../memory/passport';
 import {
@@ -587,6 +588,55 @@ export async function runSandboxAnalysis(issueKey: string) {
 }
 
 /** The sealed certificate of a verified sandbox finding, if any. */
+/**
+ * The plan check over a fixture issue's record: the same core as the Forge
+ * resolver (`resolvers/planCheck.ts`), with the same sanitization of both the
+ * record and the plan. Read-only: nothing is stored and no case changes.
+ */
+export async function sandboxCheckPlan(issueKey: string, plan: string) {
+  const key = issueKey.toUpperCase();
+  const scenario = scenarioForKey(key);
+  const record = fixtureEvidence(key, scenario);
+  for (const e of record) {
+    e.extractedText = redactPii(
+      sanitizeUntrusted(e.extractedText, `${e.sourceSystem} ${e.sourceObjectId}`).safeText,
+      'sandbox',
+    ).text;
+    e.contentDigest = await sha256Hex(`${e.sourceObjectId}:${e.extractedText}`);
+  }
+  const now = new Date();
+  const built = await buildPlanEvidence('sandbox', SANDBOX_ACTOR, plan, now.toISOString());
+  resetPropositionIds();
+  const result = checkPlan({ tenantId: 'sandbox', plan: built.evidence, record, now });
+  const citeOf = (id: string) => {
+    const e = record.find((r) => r.id === id);
+    if (!e) return id;
+    if (e.sourceSystem === 'confluence') {
+      const page = scenario.context?.pages?.find((pg) => `confluence:page:${pg.id}` === e.sourceObjectId);
+      return page ? `Confluence page “${page.title}”` : e.sourceObjectId;
+    }
+    return e.sourceObjectId.includes(':comment:')
+      ? `${key} comment ${Number(e.sourceObjectId.split(':').pop()) + 1}`
+      : `${e.sourceObjectId} description`;
+  };
+  return {
+    status: 'OK' as const,
+    issue: { key, summary: scenario.summary, status: scenario.status },
+    verdict: result.verdict,
+    uncheckedReason: result.uncheckedReason,
+    summary: result.summary,
+    receipt: await planCheckReceipt(built.evidence, record, result),
+    conflicts: result.conflicts.map((c) => ({ ...c, citation: citeOf(c.decisionEvidenceId) })),
+    followed: result.followed.map((f) => ({ ...f, citation: citeOf(f.decisionEvidenceId) })),
+    unchecked: result.unchecked,
+    exceptions: result.exceptions,
+    disputes: result.disputes.map((d) => ({ ...d, citations: d.evidenceIds.map(citeOf) })),
+    counts: result.counts,
+    plan: { injectionFlags: built.injectionFlags, piiRedacted: built.piiRedacted },
+    checkedAt: result.checkedAt,
+  };
+}
+
 export function getSandboxCertificate(findingId: string): VerdictCertificate | null {
   return certificates.get(findingId) ?? null;
 }

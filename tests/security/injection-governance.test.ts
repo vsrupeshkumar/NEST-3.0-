@@ -125,8 +125,10 @@ describe('governance is immune to instructions in content', () => {
     const tools = Object.keys(rovoActionHandlers);
     // Read-only memory tools and the Decision Labs tools joined the six
     // originals. The only CREATE is an experiment DRAFT, which waits for a
-    // second person; no tool approves, launches, applies or decides.
+    // second person; no tool approves, launches, applies or decides. The plan
+    // check (0.13.0) is read-only: it reports a verdict and writes nothing.
     expect(tools.sort()).toEqual([
+      'contextcourt-check-plan',
       'contextcourt-design-experiment',
       'contextcourt-get-approval-status',
       'contextcourt-get-case',

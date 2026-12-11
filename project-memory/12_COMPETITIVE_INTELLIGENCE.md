@@ -53,3 +53,12 @@ Full table with links and measured results: [docs/COMPETITIVE_BENCHMARKS.md](../
 - **Contradictions:** Anchorr / Slack Agent+ / EthicGuard method classes benchmarked as
   similarity and keyword baselines (unseen-probe F1 0.909 vs 0.692; FPR 0 vs 0.417).
 - Baselines are method classes, not vendor code; vendor capabilities are listing claims.
+
+## 2026-12-11 — Codegeist 2026 field (30 repositories measured)
+
+Full tables: [docs/COMPETITOR_RESEARCH_2026-12-11.md](../docs/COMPETITOR_RESEARCH_2026-12-11.md). [FACT: GitHub search API + shallow clones, counted locally]
+
+- Field converged on "decision memory + drift warning"; the next front is plans and coding agents (kketchup777-cpu/specfence, softkleenex/precedent, harshkumarsingh12/precedent, thebigheadlab/countersign).
+- Largest competitors: specfence (13.9k src lines, 206 test cases, install link + 2:30 video), mandate-decision-debt (10.8k, 365 cases). Ours: 38.6k, 671 tests.
+- They lead on: install link + demo video (specfence, demonjd2026-afk/precedent, softkleenex/precedent); wired Teamwork Graph reads (demonjd2026-afk/precedent); scheduled re-checks (9 of 30); Forge LLM (7 of 30).
+- Answered this session: plan check (0.13.0), measured: STOP precision 1.000, 0 broken plans cleared in 284 checks vs 55 / 33 for baselines.
