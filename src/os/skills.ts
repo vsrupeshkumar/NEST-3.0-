@@ -62,6 +62,7 @@ export interface SkillContext {
 
 /** A check that failed: never retried, fails the run. */
 export class VerificationFailed extends Error {
+  override readonly name = 'VerificationFailed';
   readonly nonRetryable = true;
 }
 

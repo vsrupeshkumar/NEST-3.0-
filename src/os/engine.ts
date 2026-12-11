@@ -105,6 +105,7 @@ export interface RunEvent {
 }
 
 export class LoopError extends Error {
+  override readonly name = 'LoopError';
   constructor(
     readonly code: 'INVALID_INPUT' | 'NOT_FOUND' | 'FORBIDDEN' | 'CONFLICT',
     message: string,
