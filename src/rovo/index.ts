@@ -102,4 +102,20 @@ const wrap =
     }
   };
 
-
+export const getCaseHandler = wrap('rovo.getCase', getCase);
+export const investigateIssueHandler = wrap('rovo.investigateIssue', investigateIssue);
+export const getEvidenceHandler = wrap('rovo.getEvidence', getEvidence);
+export const getImpactHandler = wrap('rovo.getImpact', getImpact);
+export const prepareRemediationHandler = wrap('rovo.prepareRemediation', prepareRemediation);
+export const getApprovalStatusHandler = wrap('rovo.getApprovalStatus', getApprovalStatus);
+export const searchMemoryHandler = wrap('rovo.searchMemoryAction', searchMemoryAction);
+export const getDecisionTraceHandler = wrap('rovo.getDecisionTrace', getDecisionTrace);
+export const designExperimentHandler = wrap('rovo.designExperimentAction', designExperimentAction);
+export const getExperimentReadoutHandler = wrap(
+  'rovo.getExperimentReadoutAction',
+  getExperimentReadoutAction,
+);
+export const getContinuityRadarHandler = wrap('rovo.getContinuityRadarAction', getContinuityRadarAction);
+export const simulateHandoverHandler = wrap('rovo.simulateHandoverAction', simulateHandoverAction);
+export const getResolutionProofHandler = wrap('rovo.getResolutionProofAction', getResolutionProofAction);
+export const checkPlanHandler = wrap('rovo.checkPlanAction', checkPlanAction);

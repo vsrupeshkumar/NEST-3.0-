@@ -35,7 +35,8 @@ import type { ProposalDraft } from '../core/remediation';
 import { labsCore } from '../resolvers/labs';
 import { KvsResolutionStore } from '../storage/resolutionStore';
 import { certificateIntact } from '../core/rehearing';
-
+import { publicMessage } from '../security/guard';
+import { checkPlanCore } from '../resolvers/planCheck';
 
 // ---------------------------------------------------------------------------
 // Shared plumbing
