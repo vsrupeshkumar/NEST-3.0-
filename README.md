@@ -966,7 +966,9 @@ scenarios, and the clickable UI.
 
 ## Deploying to Forge
 
-Forge deployment requires an authenticated Atlassian account:
+Forge deployment needs your own Atlassian account. Codegeist judges install
+from an installation link, and that link only works for the **production**
+environment:
 
 ```bash
 npm install -g @forge/cli@latest
@@ -977,16 +979,26 @@ forge login
 ```
 
 ```bash
-forge register
+npm ci && npm run build && forge lint
 ```
 
 ```bash
-forge deploy
+forge deploy --environment production
 ```
 
 ```bash
-forge install
+forge install --environment production --site YOUR-SITE.atlassian.net --product jira
 ```
+
+```bash
+forge install --environment production --site YOUR-SITE.atlassian.net --product confluence
+```
+
+Run `forge register` only if `forge deploy` says the app id in `manifest.yml`
+is not yours. Then create the installation link in the developer console
+(Distribution, Sharing). The full sequence, judge instructions, demo video
+script and Devpost text are in
+[docs/CODEGEIST_SUBMISSION.md](docs/CODEGEIST_SUBMISSION.md).
 
 Secrets are never committed. Use interactive `forge login` or CI secrets,
 never API tokens in files.

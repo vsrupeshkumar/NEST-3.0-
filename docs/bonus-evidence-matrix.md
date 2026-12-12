@@ -1,7 +1,9 @@
 # Bonus prize evidence matrix (updated 2026-10-28)
 
-At most ONE bonus prize can be won per submission (official rules). This matrix
-tracks readiness for all four so the strongest one can be selected.
+The official rules (checked 2026-12-11) allow one Grand Prize and one Bonus
+Prize per submission, and more than one bonus category can be selected. Claim
+A and B once they answer on the live site; do not claim C or D. See
+[CODEGEIST_SUBMISSION.md](CODEGEIST_SUBMISSION.md).
 
 ## A — Best Agents (Rovo)
 
