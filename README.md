@@ -987,12 +987,15 @@ forge deploy --environment production
 ```
 
 ```bash
-forge install --environment production --site YOUR-SITE.atlassian.net --product jira
+forge site provision
 ```
 
 ```bash
-forge install --environment production --site YOUR-SITE.atlassian.net --product confluence
+forge install --environment production --demo-site
 ```
+
+`forge site provision` creates the free, Rovo-enabled Codegeist development
+site (Jira, Confluence, Rovo, Studio, 90 days).
 
 Run `forge register` only if `forge deploy` says the app id in `manifest.yml`
 is not yours. Then create the installation link in the developer console

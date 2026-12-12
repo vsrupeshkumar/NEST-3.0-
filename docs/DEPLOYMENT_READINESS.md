@@ -15,8 +15,8 @@ Authorized deploy sequence (requires an Atlassian account):
 npm i -g @forge/cli@latest
 forge login
 forge deploy --environment production   # run forge register first only if the app id is not yours
-forge install --environment production --site YOUR-SITE.atlassian.net --product jira
-forge install --environment production --site YOUR-SITE.atlassian.net --product confluence
+forge site provision                     # free Rovo-enabled Codegeist development site
+forge install --environment production --demo-site
 ```
 Then create the installation link (Distribution, Sharing) as described in
 [CODEGEIST_SUBMISSION.md](CODEGEIST_SUBMISSION.md).
