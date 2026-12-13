@@ -1,3 +1,8 @@
+> **Superseded for the Codegeist video (2026-12-11).** Use the 3-minute live
+> Jira script and shot list in
+> [CODEGEIST_SUBMISSION.md](CODEGEIST_SUBMISSION.md#demo-video-script-and-shot-list).
+> This older script runs about 6 minutes and predates the live demo site.
+
 # Hackathon Demo Script — ContextCourt AI
 
 Total runtime: ~6 minutes live + optional re-run proof. Every command below is
