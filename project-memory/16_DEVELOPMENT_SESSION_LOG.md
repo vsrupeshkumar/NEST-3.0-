@@ -510,3 +510,24 @@ standalone preview, one-click demo keys.
 
 See [10](10_GIT_HISTORY_AND_DECISIONS.md). Detailed narrative is in
 `docs/EXECUTION_STATE.md`, `docs/ENGINEERING_COMPLETION_REPORT.md` (partially stale).
+
+## 2026-12-15 — Retarget to ContextCon (Meko + YugabyteDB), v0.14.0
+
+**Goal:** enter ContextCourt in ContextCon (theme 07, Show Your Work) instead of Codegeist.
+
+**Files:** `src/meko/{client,inMemory,court,report}.ts` (new), `benchmarks/meko-set.ts` (Northwind record +
+14 plans), `scripts/meko-court.ts` (`npm run meko`), `tests/unit/meko-court.test.ts` (11 tests),
+`docs/CONTEXTCON_SUBMISSION.md`, `docs/contextcon/{AUDIT_REPORT.md,run.json}` (generated), README,
+CHANGELOG 0.14.0, `.env.example` (`MEKO_MCP_URL`, `MEKO_TOKEN`, `MEKO_DATAPACK`).
+
+**Commands (real results):** `npx vitest run` 794 / 794 (84 files); `npm run lint`, `npm run typecheck`,
+`npm run format:check` clean; `npm run meko` (in-memory stand-in): 85.7% fewer tokens, 14 / 14 same verdict as
+the whole record, 0 contradictions cleared, 2 / 2 repeats recognized, 14 / 14 replayed.
+
+**Decisions:** Meko chooses what the judge reads; the verdict stays with the deterministic plan check.
+The pooled benchmark dataset holds both sides of the same questions, so the demo uses a hand-written,
+self-consistent record. Decision digests are content-based so an edited decision breaks replay (a test
+caught the id-based digest). Core engine untouched; known REVIEW noise: subjects sharing "service".
+
+**Not done / next:** no live Meko run yet (needs a Meko Cloud key or local `meko start`);
+`conversation_add_message` argument names unconfirmed live; knowledge-base upload not used yet.

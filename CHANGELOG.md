@@ -7,6 +7,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.14.0] - 2026-12-15
+
+### Added
+
+- **ContextCourt on Meko, for ContextCon (theme 07, Show Your Work).** The team's record, every plan-check
+  ruling and every decision trace now live in one shared [Meko](https://mekodata.ai) datapack (YugabyteDB).
+  A clerk agent puts each decision on record (`memory_add`); coding agents submit plans
+  (`conversation_add_message`); the judge agent reads only the slice `context_search` returns and runs the
+  deterministic plan check over it; the auditor agent saves each STOP or REVIEW as a ruling, promotes a STOP
+  to collective memory (`memory_promote`) and stores the receipt (`artifact_put`). A plan one agent was
+  stopped on is recognized when another agent submits it. `src/meko/` holds a dependency-free MCP client
+  (Streamable HTTP, JSON or SSE replies, Meko's in-band errors), an in-memory stand-in with Meko's reply
+  shapes, the court and the audit report.
+- `npm run meko`: the run on the Northwind record (31 decisions, 14 plans from Claude Code, Cursor and
+  Codex), live when `MEKO_MCP_URL` and `MEKO_TOKEN` are set, otherwise on the stand-in. Every decision is
+  replayed from its trace, and `docs/contextcon/AUDIT_REPORT.md` is written from trace data alone: 86% fewer
+  tokens than stuffing the record, the same verdict in 14 / 14, 0 contradictions cleared, 2 / 2 repeats
+  recognized, 14 / 14 replayed. Exits non-zero if a contradiction is cleared or a replay differs.
+
 ## [0.13.0] - 2026-12-11
 
 ### Added
@@ -248,6 +267,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.14.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.10.0...v0.11.0

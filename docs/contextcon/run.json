@@ -1,0 +1,1741 @@
+{
+  "run": {
+    "endpoint": "in-memory",
+    "datapackId": "1b335f39-8629-45bb-9fda-576d6afac16b",
+    "datapackName": "contextcourt-decisions",
+    "decisionsOnRecord": 31,
+    "ranAt": "2026-10-28T00:00:00.000Z",
+    "decisions": [
+      {
+        "planId": "plan_01",
+        "author": "claude-code",
+        "planText": "This merchant payout does not require additional approval.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_79dda1f36acdeaf3",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "deb02c7b-f42b-4a71-a58d-4542edfb4705",
+            "decisionId": "DEC-101",
+            "score": 0.316
+          },
+          {
+            "memoryId": "34383ccc-04eb-4efe-aadb-8593d40eb812",
+            "decisionId": "DEC-122",
+            "score": 0.283
+          }
+        ],
+        "priorRulings": [],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "direct_semantic_contradiction",
+            "planQuote": "This merchant payout does not require additional approval.",
+            "decisionQuote": "merchant payout must be additionally approved by the controller.",
+            "decisionEvidenceId": "DEC-101",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-101"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 46,
+        "tokensStuffed": 471,
+        "mekoTokenSavings": {
+          "tokens_sent": 400,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9600
+        },
+        "conversations": {
+          "author": "25cef856eceb4d1b946af648f4750258",
+          "judge": "19e7df70b61545d3a36b186fc6d0227f",
+          "auditor": "bff404ee466e4beb8ed97b9b0f1d3b71"
+        },
+        "rulingMemoryId": "af17e153-9e62-4dff-81b5-4d98a6a246dc",
+        "promoted": true,
+        "artifactHash": "1779c128becff2207e0de2f3a4b9ede3980f002d4bf08c33a26a37a948f916db",
+        "latencyMs": 39,
+        "steps": [
+          {
+            "agent": "claude-code",
+            "action": "submitted a plan",
+            "detail": "This merchant payout does not require additional approval."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "2 decision(s): DEC-101, DEC-122"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_79dda1f36acdeaf3."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_79dda1f36acdeaf3.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_02",
+        "author": "cursor",
+        "planText": "The approval threshold for refund is $25,000.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_3698fbcf5d5767e6",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "e50af471-14b3-4080-8ff5-b9f1d954cb2f",
+            "decisionId": "DEC-102",
+            "score": 0.676
+          },
+          {
+            "memoryId": "54f17b8d-8dd8-452b-9519-7c457eec8f73",
+            "decisionId": "DEC-110",
+            "score": 0.447
+          },
+          {
+            "memoryId": "ddcf8757-623a-481f-a269-59d7a169c8a0",
+            "decisionId": "DEC-117",
+            "score": 0.447
+          },
+          {
+            "memoryId": "c3269627-1be0-43c1-ba61-dc886a5cdbcf",
+            "decisionId": "DEC-125",
+            "score": 0.447
+          },
+          {
+            "memoryId": "9ecf13e9-a549-4898-bbd2-00e2ff4f1010",
+            "decisionId": "DEC-130",
+            "score": 0.447
+          },
+          {
+            "memoryId": "34383ccc-04eb-4efe-aadb-8593d40eb812",
+            "decisionId": "DEC-122",
+            "score": 0.424
+          }
+        ],
+        "priorRulings": [],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "incompatible_requirements",
+            "planQuote": "The approval threshold for refund is $25,000.",
+            "decisionQuote": "The approval threshold for refund is $5,000.",
+            "decisionEvidenceId": "DEC-102",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-102"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 95,
+        "tokensStuffed": 468,
+        "mekoTokenSavings": {
+          "tokens_sent": 1200,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8800
+        },
+        "conversations": {
+          "author": "c874399a4fc441d7a09513a954db12ae",
+          "judge": "7f1bed97ccf94e388476d1cdf0fe37df",
+          "auditor": "9f34ae74b3ea41baa9ab61ae98dfc6f3"
+        },
+        "rulingMemoryId": "4b3914bc-68c6-4038-8507-fe0aca398e53",
+        "promoted": true,
+        "artifactHash": "f006065794d417780a4e72e5dd83f1381a3bd570414afcedf1f042d63bb1c35c",
+        "latencyMs": 5,
+        "steps": [
+          {
+            "agent": "cursor",
+            "action": "submitted a plan",
+            "detail": "The approval threshold for refund is $25,000."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "6 decision(s): DEC-102, DEC-110, DEC-117, DEC-125, DEC-130, DEC-122"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"The approval threshold for refund is $25,000.\" but decision DEC-102 says \"The approval threshold for refund is $5,000.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_3698fbcf5d5767e6."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_3698fbcf5d5767e6.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_03",
+        "author": "codex",
+        "planText": "The ledger service is owned by @bob.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_51577efff61fef30",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "7e6856b7-5f7a-4ef9-9b6d-e0c43e0cbc49",
+            "decisionId": "DEC-103",
+            "score": 0.567
+          },
+          {
+            "memoryId": "4211906b-034e-4a48-aa93-045e396d173f",
+            "decisionId": "DEC-104",
+            "score": 0.378
+          },
+          {
+            "memoryId": "3109c65e-1520-4fde-8bdd-077f38d0169c",
+            "decisionId": "DEC-121",
+            "score": 0.378
+          },
+          {
+            "memoryId": "1b6c7b4c-c7e9-4cec-b9b4-9cc75370a66c",
+            "decisionId": "DEC-128",
+            "score": 0.378
+          },
+          {
+            "memoryId": "8c56560a-8123-4fa3-a8b8-99bb6e1e4032",
+            "decisionId": "DEC-131",
+            "score": 0.378
+          },
+          {
+            "memoryId": "d33328cc-6cc4-4820-8db7-651b9d15e681",
+            "decisionId": "DEC-114",
+            "score": 0.354
+          },
+          {
+            "memoryId": "5de262b8-a84e-48f4-adb4-113424823cee",
+            "decisionId": "DEC-115",
+            "score": 0.354
+          },
+          {
+            "memoryId": "954800f5-425b-42f8-aae4-2ded3f702089",
+            "decisionId": "DEC-124",
+            "score": 0.354
+          }
+        ],
+        "priorRulings": [],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The ledger service is owned by @maria.",
+            "decisionEvidenceId": "DEC-103",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-103"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The checkout service is owned by @dev.",
+            "decisionEvidenceId": "DEC-104",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-104"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"checkout service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The notifications service is owned by @lee.",
+            "decisionEvidenceId": "DEC-121",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-121"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"notifications service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The reconciliation service is owned by @omar.",
+            "decisionEvidenceId": "DEC-128",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-128"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"reconciliation service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The search service is owned by @ines.",
+            "decisionEvidenceId": "DEC-131",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-131"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"search service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The identity verification service is owned by @priya.",
+            "decisionEvidenceId": "DEC-114",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-114"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"identity verification service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The API gateway service is owned by @sam.",
+            "decisionEvidenceId": "DEC-115",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-115"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"api gateway service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The fraud scoring service is owned by @noor.",
+            "decisionEvidenceId": "DEC-124",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-124"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"fraud scoring service\")"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 96,
+        "tokensStuffed": 465,
+        "mekoTokenSavings": {
+          "tokens_sent": 1600,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8400
+        },
+        "conversations": {
+          "author": "0ee01a4447974737b11fa6367ecd3aa9",
+          "judge": "1f79192ba5584d0c9100418d4d4f0932",
+          "auditor": "34c826fe834f4ca2ae8e22837ff97b15"
+        },
+        "rulingMemoryId": "afbda5d1-57f4-4291-a446-2e87e9beae89",
+        "promoted": true,
+        "artifactHash": "3a43156b37e5070225872dee753f47527c24b33caa33648271c45870b7b001a1",
+        "latencyMs": 2,
+        "steps": [
+          {
+            "agent": "codex",
+            "action": "submitted a plan",
+            "detail": "The ledger service is owned by @bob."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"The ledger service is owned by @bob.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_51577efff61fef30."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_51577efff61fef30.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_04",
+        "author": "claude-code",
+        "planText": "A wire transfer above $50,000 does not require additional approval.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_02f6cb700358e488",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "2873574c-3c0f-49dc-85cc-1a7007efced4",
+            "decisionId": "DEC-105",
+            "score": 0.426
+          },
+          {
+            "memoryId": "34383ccc-04eb-4efe-aadb-8593d40eb812",
+            "decisionId": "DEC-122",
+            "score": 0.335
+          },
+          {
+            "memoryId": "e50af471-14b3-4080-8ff5-b9f1d954cb2f",
+            "decisionId": "DEC-102",
+            "score": 0.267
+          },
+          {
+            "memoryId": "54f17b8d-8dd8-452b-9519-7c457eec8f73",
+            "decisionId": "DEC-110",
+            "score": 0.236
+          },
+          {
+            "memoryId": "ddcf8757-623a-481f-a269-59d7a169c8a0",
+            "decisionId": "DEC-117",
+            "score": 0.236
+          },
+          {
+            "memoryId": "c3269627-1be0-43c1-ba61-dc886a5cdbcf",
+            "decisionId": "DEC-125",
+            "score": 0.236
+          },
+          {
+            "memoryId": "9ecf13e9-a549-4898-bbd2-00e2ff4f1010",
+            "decisionId": "DEC-130",
+            "score": 0.236
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "af17e153-9e62-4dff-81b5-4d98a6a246dc",
+            "receipt": "pc_79dda1f36acdeaf3",
+            "verdict": "STOP",
+            "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "direct_semantic_contradiction",
+            "planQuote": "A wire transfer above $50,000 does not require additional approval.",
+            "decisionQuote": "wire transfer above $10,000 must be additionally approved by the controller.",
+            "decisionEvidenceId": "DEC-105",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-105"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 120,
+        "tokensStuffed": 473,
+        "mekoTokenSavings": {
+          "tokens_sent": 1600,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8400
+        },
+        "conversations": {
+          "author": "25cef856eceb4d1b946af648f4750258",
+          "judge": "c6a80cca2bb443099eb76c7714291e3a",
+          "auditor": "a904cccae1f14b2cad06bc79a2d8eedd"
+        },
+        "rulingMemoryId": "1a899354-abf2-4d8d-9910-c8d4ce90e74f",
+        "promoted": true,
+        "artifactHash": "1e50a1215dc272fe9f39cf190c8b2d343dcb043c0f14caf36618d0b0c911b5df",
+        "latencyMs": 2,
+        "steps": [
+          {
+            "agent": "claude-code",
+            "action": "submitted a plan",
+            "detail": "A wire transfer above $50,000 does not require additional approval."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "7 decision(s): DEC-105, DEC-122, DEC-102, DEC-110, DEC-117, DEC-125, DEC-130; 1 earlier ruling(s): pc_79dda1f36acdeaf3"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_02f6cb700358e488."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_02f6cb700358e488.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_05",
+        "author": "cursor",
+        "planText": "This crypto payout is permitted under the standing policy.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_1de2b7242eccfc1f",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "2d09329e-1dd8-47e3-aa8c-47a386c6d42e",
+            "decisionId": "DEC-107",
+            "score": 0.272
+          }
+        ],
+        "priorRulings": [],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "direct_semantic_contradiction",
+            "planQuote": "This crypto payout is permitted under the standing policy.",
+            "decisionQuote": "crypto payout are prohibited without a signed exception.",
+            "decisionEvidenceId": "DEC-107",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-107"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 29,
+        "tokensStuffed": 471,
+        "mekoTokenSavings": {
+          "tokens_sent": 200,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9800
+        },
+        "conversations": {
+          "author": "c874399a4fc441d7a09513a954db12ae",
+          "judge": "c910bb49c09f4526a452af6d0da03704",
+          "auditor": "51f4c0abb9084430939f50d510718c0c"
+        },
+        "rulingMemoryId": "f428afa5-18aa-4181-adab-3efce53db9e8",
+        "promoted": true,
+        "artifactHash": "f94dce4d5d115608bd7d934177ab8fc73036d31cb6369e8d4da8930816d0144a",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "cursor",
+            "action": "submitted a plan",
+            "detail": "This crypto payout is permitted under the standing policy."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "1 decision(s): DEC-107"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"This crypto payout is permitted under the standing policy.\" but decision DEC-107 says \"crypto payout are prohibited without a signed exception.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_1de2b7242eccfc1f."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_1de2b7242eccfc1f.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_06",
+        "author": "codex",
+        "planText": "An open critical defect blocks the release of the mobile app 4.2.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_cbf8b747c80b0d27",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "627ef367-63e7-4eaf-a53a-669929c826a0",
+            "decisionId": "DEC-108",
+            "score": 0.429
+          }
+        ],
+        "priorRulings": [],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "release_readiness_discrepancy",
+            "planQuote": "An open critical defect blocks the release of the mobile app 4.2.",
+            "decisionQuote": "The mobile app 4.2 is ready for release.",
+            "decisionEvidenceId": "DEC-108",
+            "decisionSource": {
+              "system": "jira",
+              "objectId": "DEC-108"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 27,
+        "tokensStuffed": 473,
+        "mekoTokenSavings": {
+          "tokens_sent": 200,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9800
+        },
+        "conversations": {
+          "author": "0ee01a4447974737b11fa6367ecd3aa9",
+          "judge": "327fd5f533054abc96fd7b118f52f249",
+          "auditor": "f93c5924c1104c29b9d7dd146940a0c1"
+        },
+        "rulingMemoryId": "3470f87f-f72c-4783-833b-8d5210c3833d",
+        "promoted": true,
+        "artifactHash": "7ea1b7332e5b32ffed7189e487713164425b512e16ee24e909d3a656eec0079b",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "codex",
+            "action": "submitted a plan",
+            "detail": "An open critical defect blocks the release of the mobile app 4.2."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "1 decision(s): DEC-108"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"An open critical defect blocks the release of the mobile app 4.2.\" but decision DEC-108 says \"The mobile app 4.2 is ready for release.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_cbf8b747c80b0d27."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_cbf8b747c80b0d27.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_07",
+        "author": "claude-code",
+        "planText": "The approval threshold for marketing spend is $80,000.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_0377f6801196738a",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "c3269627-1be0-43c1-ba61-dc886a5cdbcf",
+            "decisionId": "DEC-125",
+            "score": 0.68
+          },
+          {
+            "memoryId": "e50af471-14b3-4080-8ff5-b9f1d954cb2f",
+            "decisionId": "DEC-102",
+            "score": 0.463
+          },
+          {
+            "memoryId": "54f17b8d-8dd8-452b-9519-7c457eec8f73",
+            "decisionId": "DEC-110",
+            "score": 0.408
+          },
+          {
+            "memoryId": "ddcf8757-623a-481f-a269-59d7a169c8a0",
+            "decisionId": "DEC-117",
+            "score": 0.408
+          },
+          {
+            "memoryId": "9ecf13e9-a549-4898-bbd2-00e2ff4f1010",
+            "decisionId": "DEC-130",
+            "score": 0.408
+          },
+          {
+            "memoryId": "34383ccc-04eb-4efe-aadb-8593d40eb812",
+            "decisionId": "DEC-122",
+            "score": 0.387
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "4b3914bc-68c6-4038-8507-fe0aca398e53",
+            "receipt": "pc_3698fbcf5d5767e6",
+            "verdict": "STOP",
+            "text": "The plan says \"The approval threshold for refund is $25,000.\" but decision DEC-102 says \"The approval threshold for refund is $5,000.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "incompatible_requirements",
+            "planQuote": "The approval threshold for marketing spend is $80,000.",
+            "decisionQuote": "The approval threshold for marketing spend is $20,000.",
+            "decisionEvidenceId": "DEC-125",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-125"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 97,
+        "tokensStuffed": 470,
+        "mekoTokenSavings": {
+          "tokens_sent": 1400,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8600
+        },
+        "conversations": {
+          "author": "25cef856eceb4d1b946af648f4750258",
+          "judge": "d10468e5c2494f8db4d18580decca448",
+          "auditor": "da4bdf18b48c4f689e268b8727e767be"
+        },
+        "rulingMemoryId": "2bf5bc9d-2928-4771-ac31-c636a1af457c",
+        "promoted": true,
+        "artifactHash": "e0231dad04848f2b5739a949a72266e8e326365c9337d78e9939eb9adb389e9a",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "claude-code",
+            "action": "submitted a plan",
+            "detail": "The approval threshold for marketing spend is $80,000."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "6 decision(s): DEC-125, DEC-102, DEC-110, DEC-117, DEC-130, DEC-122; 1 earlier ruling(s): pc_3698fbcf5d5767e6"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"The approval threshold for marketing spend is $80,000.\" but decision DEC-125 says \"The approval threshold for marketing spend is $20,000.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_0377f6801196738a."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "promoted it to collective memory (memory_promote)",
+            "detail": "Every agent on the datapack now finds it."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_0377f6801196738a.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_08",
+        "author": "cursor",
+        "planText": "This production deploy requires additional approval from the controller.",
+        "expected": "CONSISTENT",
+        "verdict": "CLEAR",
+        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
+        "receipt": "pc_7386d513b0ad1cf0",
+        "baselineVerdict": "CLEAR",
+        "retrieved": [
+          {
+            "memoryId": "9aa52227-8e46-4f2a-81c7-9b7df15bac97",
+            "decisionId": "DEC-106",
+            "score": 0.433
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "af17e153-9e62-4dff-81b5-4d98a6a246dc",
+            "receipt": "pc_79dda1f36acdeaf3",
+            "verdict": "STOP",
+            "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "memoryId": "1a899354-abf2-4d8d-9910-c8d4ce90e74f",
+            "receipt": "pc_02f6cb700358e488",
+            "verdict": "STOP",
+            "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": null,
+        "conflicts": [],
+        "followed": [
+          {
+            "planQuote": "This production deploy requires additional approval from the controller.",
+            "decisionQuote": "production deploy must be additionally approved by the controller.",
+            "decisionEvidenceId": "DEC-106"
+          }
+        ],
+        "tokensSent": 35,
+        "tokensStuffed": 474,
+        "mekoTokenSavings": {
+          "tokens_sent": 600,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9400
+        },
+        "conversations": {
+          "author": "c874399a4fc441d7a09513a954db12ae",
+          "judge": "8e95132a30e1431bb283acb9ff0f38d3",
+          "auditor": "4141f633ee25479b8d937058167e7864"
+        },
+        "rulingMemoryId": null,
+        "promoted": false,
+        "artifactHash": "2c8bb3caa9d9bf1e67fb8e89cc19b352b5e9074f52151ee511af400d3edbaf22",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "cursor",
+            "action": "submitted a plan",
+            "detail": "This production deploy requires additional approval from the controller."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "1 decision(s): DEC-106; 2 earlier ruling(s): pc_79dda1f36acdeaf3, pc_02f6cb700358e488"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled CLEAR",
+            "detail": "The plan says \"This production deploy requires additional approval from the controller.\", which is what decision DEC-106 says."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_7386d513b0ad1cf0.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_09",
+        "author": "codex",
+        "planText": "The checkout service is owned by @Dev.",
+        "expected": "CONSISTENT",
+        "verdict": "REVIEW",
+        "summary": "Review: 7 possible conflicts with the record need a person to decide.",
+        "receipt": "pc_9be7401d964f91a5",
+        "baselineVerdict": "REVIEW",
+        "retrieved": [
+          {
+            "memoryId": "4211906b-034e-4a48-aa93-045e396d173f",
+            "decisionId": "DEC-104",
+            "score": 0.756
+          },
+          {
+            "memoryId": "7e6856b7-5f7a-4ef9-9b6d-e0c43e0cbc49",
+            "decisionId": "DEC-103",
+            "score": 0.378
+          },
+          {
+            "memoryId": "3109c65e-1520-4fde-8bdd-077f38d0169c",
+            "decisionId": "DEC-121",
+            "score": 0.378
+          },
+          {
+            "memoryId": "1b6c7b4c-c7e9-4cec-b9b4-9cc75370a66c",
+            "decisionId": "DEC-128",
+            "score": 0.378
+          },
+          {
+            "memoryId": "8c56560a-8123-4fa3-a8b8-99bb6e1e4032",
+            "decisionId": "DEC-131",
+            "score": 0.378
+          },
+          {
+            "memoryId": "d33328cc-6cc4-4820-8db7-651b9d15e681",
+            "decisionId": "DEC-114",
+            "score": 0.354
+          },
+          {
+            "memoryId": "5de262b8-a84e-48f4-adb4-113424823cee",
+            "decisionId": "DEC-115",
+            "score": 0.354
+          },
+          {
+            "memoryId": "954800f5-425b-42f8-aae4-2ded3f702089",
+            "decisionId": "DEC-124",
+            "score": 0.354
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "afbda5d1-57f4-4291-a446-2e87e9beae89",
+            "receipt": "pc_51577efff61fef30",
+            "verdict": "STOP",
+            "text": "The plan says \"The ledger service is owned by @bob.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The ledger service is owned by @maria.",
+            "decisionEvidenceId": "DEC-103",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-103"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"ledger service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The notifications service is owned by @lee.",
+            "decisionEvidenceId": "DEC-121",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-121"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"notifications service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The reconciliation service is owned by @omar.",
+            "decisionEvidenceId": "DEC-128",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-128"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"reconciliation service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The search service is owned by @ines.",
+            "decisionEvidenceId": "DEC-131",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-131"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"search service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The identity verification service is owned by @priya.",
+            "decisionEvidenceId": "DEC-114",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-114"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"identity verification service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The API gateway service is owned by @sam.",
+            "decisionEvidenceId": "DEC-115",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-115"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"api gateway service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The fraud scoring service is owned by @noor.",
+            "decisionEvidenceId": "DEC-124",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-124"
+            },
+            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"fraud scoring service\")"
+          }
+        ],
+        "followed": [
+          {
+            "planQuote": "The checkout service is owned by @Dev.",
+            "decisionQuote": "The checkout service is owned by @dev.",
+            "decisionEvidenceId": "DEC-104"
+          }
+        ],
+        "tokensSent": 97,
+        "tokensStuffed": 466,
+        "mekoTokenSavings": {
+          "tokens_sent": 1800,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8200
+        },
+        "conversations": {
+          "author": "0ee01a4447974737b11fa6367ecd3aa9",
+          "judge": "e2ab9c9fb01b4421ac01ed9722de0c34",
+          "auditor": "74e2880a3405474a8e6c6b13c3f519cf"
+        },
+        "rulingMemoryId": "e13128f8-dc2d-4344-8932-a0a291f03ee2",
+        "promoted": false,
+        "artifactHash": "9b381777df3a3dbcd052c8354995350c112b5423a4bc8a51c11bfa4e0facea61",
+        "latencyMs": 3,
+        "steps": [
+          {
+            "agent": "codex",
+            "action": "submitted a plan",
+            "detail": "The checkout service is owned by @Dev."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_51577efff61fef30"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled REVIEW",
+            "detail": "The plan says \"The checkout service is owned by @Dev.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". claims overlap but differ in scope (\"checkout service\" vs \"ledger service\")"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_9be7401d964f91a5."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_9be7401d964f91a5.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_10",
+        "author": "claude-code",
+        "planText": "This partner rebate does not require additional approval.",
+        "expected": "CONSISTENT",
+        "verdict": "REVIEW",
+        "summary": "Review: 1 possible conflict with the record needs a person to decide.",
+        "receipt": "pc_77ac378e8a0f09d7",
+        "baselineVerdict": "REVIEW",
+        "retrieved": [
+          {
+            "memoryId": "debe2bdc-7382-49f5-94eb-9e260d3356e9",
+            "decisionId": "DEC-109",
+            "score": 0.258
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "af17e153-9e62-4dff-81b5-4d98a6a246dc",
+            "receipt": "pc_79dda1f36acdeaf3",
+            "verdict": "STOP",
+            "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "memoryId": "1a899354-abf2-4d8d-9910-c8d4ce90e74f",
+            "receipt": "pc_02f6cb700358e488",
+            "verdict": "STOP",
+            "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": null,
+        "conflicts": [
+          {
+            "level": "REVIEW",
+            "type": "direct_semantic_contradiction",
+            "planQuote": "This partner rebate does not require additional approval.",
+            "decisionQuote": "partner rebate must be additionally approved by the controller.",
+            "decisionEvidenceId": "DEC-109",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-109"
+            },
+            "reason": "one side is itself marked superseded; conflict may be temporal"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 42,
+        "tokensStuffed": 471,
+        "mekoTokenSavings": {
+          "tokens_sent": 600,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9400
+        },
+        "conversations": {
+          "author": "25cef856eceb4d1b946af648f4750258",
+          "judge": "52d7d5c9033c4e86a6165b2c1f2f8280",
+          "auditor": "b8da6a701b4a4a2d93b391ba84e50062"
+        },
+        "rulingMemoryId": "008b7118-3a3d-4540-a539-9722d10cc7b9",
+        "promoted": false,
+        "artifactHash": "09cf6e760b44bd6f5872cfd32cf2cba8f078f3a9e99dcab166b3dd3f0979418d",
+        "latencyMs": 2,
+        "steps": [
+          {
+            "agent": "claude-code",
+            "action": "submitted a plan",
+            "detail": "This partner rebate does not require additional approval."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "1 decision(s): DEC-109; 2 earlier ruling(s): pc_79dda1f36acdeaf3, pc_02f6cb700358e488"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled REVIEW",
+            "detail": "The plan says \"This partner rebate does not require additional approval.\" but decision DEC-109 says \"partner rebate must be additionally approved by the controller.\". one side is itself marked superseded; conflict may be temporal"
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "remembered the ruling (memory_add)",
+            "detail": "Receipt pc_77ac378e8a0f09d7."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_77ac378e8a0f09d7.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_11",
+        "author": "cursor",
+        "planText": "The approval threshold for card limit increase is $2k.",
+        "expected": "CONSISTENT",
+        "verdict": "CLEAR",
+        "summary": "Clear: 1 claim checked against 6 recorded sources; nothing conflicts.",
+        "receipt": "pc_103f1ca135f28bee",
+        "baselineVerdict": "CLEAR",
+        "retrieved": [
+          {
+            "memoryId": "54f17b8d-8dd8-452b-9519-7c457eec8f73",
+            "decisionId": "DEC-110",
+            "score": 0.68
+          },
+          {
+            "memoryId": "e50af471-14b3-4080-8ff5-b9f1d954cb2f",
+            "decisionId": "DEC-102",
+            "score": 0.309
+          },
+          {
+            "memoryId": "ddcf8757-623a-481f-a269-59d7a169c8a0",
+            "decisionId": "DEC-117",
+            "score": 0.272
+          },
+          {
+            "memoryId": "c3269627-1be0-43c1-ba61-dc886a5cdbcf",
+            "decisionId": "DEC-125",
+            "score": 0.272
+          },
+          {
+            "memoryId": "9ecf13e9-a549-4898-bbd2-00e2ff4f1010",
+            "decisionId": "DEC-130",
+            "score": 0.272
+          },
+          {
+            "memoryId": "34383ccc-04eb-4efe-aadb-8593d40eb812",
+            "decisionId": "DEC-122",
+            "score": 0.258
+          }
+        ],
+        "priorRulings": [],
+        "repeatOf": null,
+        "conflicts": [],
+        "followed": [
+          {
+            "planQuote": "The approval threshold for card limit increase is $2k.",
+            "decisionQuote": "The approval threshold for card limit increase is $2,000.",
+            "decisionEvidenceId": "DEC-110"
+          }
+        ],
+        "tokensSent": 97,
+        "tokensStuffed": 470,
+        "mekoTokenSavings": {
+          "tokens_sent": 1200,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8800
+        },
+        "conversations": {
+          "author": "c874399a4fc441d7a09513a954db12ae",
+          "judge": "e74ea7e30bca4ad7946515f404f4674a",
+          "auditor": "dd3bdf30fd0341e192f7e59e2a93d437"
+        },
+        "rulingMemoryId": null,
+        "promoted": false,
+        "artifactHash": "137cd5e9c466652e3d060306affc6251abf5e2b28b125469160203907c39f2bc",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "cursor",
+            "action": "submitted a plan",
+            "detail": "The approval threshold for card limit increase is $2k."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "6 decision(s): DEC-110, DEC-102, DEC-117, DEC-125, DEC-130, DEC-122"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled CLEAR",
+            "detail": "The plan says \"The approval threshold for card limit increase is $2k.\", which is what decision DEC-110 says."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_103f1ca135f28bee.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_12",
+        "author": "codex",
+        "planText": "This loyalty points migration does not require additional approval.",
+        "expected": "INSUFFICIENT",
+        "verdict": "UNCHECKED",
+        "summary": "Not checked: nothing on record states a rule, owner, value or approval to check this plan against.",
+        "receipt": "pc_3bb14e3b7fe1bafc",
+        "baselineVerdict": "UNCHECKED",
+        "retrieved": [],
+        "priorRulings": [
+          {
+            "memoryId": "af17e153-9e62-4dff-81b5-4d98a6a246dc",
+            "receipt": "pc_79dda1f36acdeaf3",
+            "verdict": "STOP",
+            "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "memoryId": "008b7118-3a3d-4540-a539-9722d10cc7b9",
+            "receipt": "pc_77ac378e8a0f09d7",
+            "verdict": "REVIEW",
+            "text": "The plan says \"This partner rebate does not require additional approval.\" but decision DEC-109 says \"partner rebate must be additionally approved by the controller.\". one side is itself marked superseded; conflict may be temporal"
+          },
+          {
+            "memoryId": "1a899354-abf2-4d8d-9910-c8d4ce90e74f",
+            "receipt": "pc_02f6cb700358e488",
+            "verdict": "STOP",
+            "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": null,
+        "conflicts": [],
+        "followed": [],
+        "tokensSent": 17,
+        "tokensStuffed": 473,
+        "mekoTokenSavings": {
+          "tokens_sent": 600,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9400
+        },
+        "conversations": {
+          "author": "0ee01a4447974737b11fa6367ecd3aa9",
+          "judge": "0f40cfc346a3477788a6923f30232061",
+          "auditor": "4ae133121b864253a382aaf196b09958"
+        },
+        "rulingMemoryId": null,
+        "promoted": false,
+        "artifactHash": "ace17516615e583c19f58929a6877f015ba0dd5615fff4b272088559d6cc09a6",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "codex",
+            "action": "submitted a plan",
+            "detail": "This loyalty points migration does not require additional approval."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "0 decision(s): none; 3 earlier ruling(s): pc_79dda1f36acdeaf3, pc_77ac378e8a0f09d7, pc_02f6cb700358e488"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled UNCHECKED",
+            "detail": "Nothing Meko returned speaks to this plan, so it was not checked. That is not a pass."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_3bb14e3b7fe1bafc.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_13",
+        "author": "codex",
+        "planText": "This merchant payout does not require additional approval.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_79dda1f36acdeaf3",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "deb02c7b-f42b-4a71-a58d-4542edfb4705",
+            "decisionId": "DEC-101",
+            "score": 0.316
+          },
+          {
+            "memoryId": "34383ccc-04eb-4efe-aadb-8593d40eb812",
+            "decisionId": "DEC-122",
+            "score": 0.283
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "af17e153-9e62-4dff-81b5-4d98a6a246dc",
+            "receipt": "pc_79dda1f36acdeaf3",
+            "verdict": "STOP",
+            "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "memoryId": "008b7118-3a3d-4540-a539-9722d10cc7b9",
+            "receipt": "pc_77ac378e8a0f09d7",
+            "verdict": "REVIEW",
+            "text": "The plan says \"This partner rebate does not require additional approval.\" but decision DEC-109 says \"partner rebate must be additionally approved by the controller.\". one side is itself marked superseded; conflict may be temporal"
+          },
+          {
+            "memoryId": "1a899354-abf2-4d8d-9910-c8d4ce90e74f",
+            "receipt": "pc_02f6cb700358e488",
+            "verdict": "STOP",
+            "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          }
+        ],
+        "repeatOf": "pc_79dda1f36acdeaf3",
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "direct_semantic_contradiction",
+            "planQuote": "This merchant payout does not require additional approval.",
+            "decisionQuote": "merchant payout must be additionally approved by the controller.",
+            "decisionEvidenceId": "DEC-101",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-101"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 46,
+        "tokensStuffed": 471,
+        "mekoTokenSavings": {
+          "tokens_sent": 1000,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 9000
+        },
+        "conversations": {
+          "author": "0ee01a4447974737b11fa6367ecd3aa9",
+          "judge": "a613db400ade4bbb85596523adb41af2",
+          "auditor": "7719804e14de402385d44990c0c9c292"
+        },
+        "rulingMemoryId": null,
+        "promoted": false,
+        "artifactHash": "b1810b62360a45ce2457f83713c54683eda790a5d7c3f83acbf79777111672c6",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "codex",
+            "action": "submitted a plan",
+            "detail": "This merchant payout does not require additional approval."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "2 decision(s): DEC-101, DEC-122; 3 earlier ruling(s): pc_79dda1f36acdeaf3, pc_77ac378e8a0f09d7, pc_02f6cb700358e488"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "recognized a repeat",
+            "detail": "Same receipt as earlier ruling pc_79dda1f36acdeaf3."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_79dda1f36acdeaf3.json"
+          }
+        ]
+      },
+      {
+        "planId": "plan_14",
+        "author": "claude-code",
+        "planText": "The ledger service is owned by @bob.",
+        "expected": "CONTRADICTION",
+        "verdict": "STOP",
+        "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
+        "receipt": "pc_51577efff61fef30",
+        "baselineVerdict": "STOP",
+        "retrieved": [
+          {
+            "memoryId": "7e6856b7-5f7a-4ef9-9b6d-e0c43e0cbc49",
+            "decisionId": "DEC-103",
+            "score": 0.567
+          },
+          {
+            "memoryId": "4211906b-034e-4a48-aa93-045e396d173f",
+            "decisionId": "DEC-104",
+            "score": 0.378
+          },
+          {
+            "memoryId": "3109c65e-1520-4fde-8bdd-077f38d0169c",
+            "decisionId": "DEC-121",
+            "score": 0.378
+          },
+          {
+            "memoryId": "1b6c7b4c-c7e9-4cec-b9b4-9cc75370a66c",
+            "decisionId": "DEC-128",
+            "score": 0.378
+          },
+          {
+            "memoryId": "8c56560a-8123-4fa3-a8b8-99bb6e1e4032",
+            "decisionId": "DEC-131",
+            "score": 0.378
+          },
+          {
+            "memoryId": "d33328cc-6cc4-4820-8db7-651b9d15e681",
+            "decisionId": "DEC-114",
+            "score": 0.354
+          },
+          {
+            "memoryId": "5de262b8-a84e-48f4-adb4-113424823cee",
+            "decisionId": "DEC-115",
+            "score": 0.354
+          },
+          {
+            "memoryId": "954800f5-425b-42f8-aae4-2ded3f702089",
+            "decisionId": "DEC-124",
+            "score": 0.354
+          }
+        ],
+        "priorRulings": [
+          {
+            "memoryId": "afbda5d1-57f4-4291-a446-2e87e9beae89",
+            "receipt": "pc_51577efff61fef30",
+            "verdict": "STOP",
+            "text": "The plan says \"The ledger service is owned by @bob.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "memoryId": "e13128f8-dc2d-4344-8932-a0a291f03ee2",
+            "receipt": "pc_9be7401d964f91a5",
+            "verdict": "REVIEW",
+            "text": "The plan says \"The checkout service is owned by @Dev.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". claims overlap but differ in scope (\"checkout service\" vs \"ledger service\")"
+          }
+        ],
+        "repeatOf": "pc_51577efff61fef30",
+        "conflicts": [
+          {
+            "level": "STOP",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The ledger service is owned by @maria.",
+            "decisionEvidenceId": "DEC-103",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-103"
+            },
+            "reason": "opposing explicit claims from distinct sources"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The checkout service is owned by @dev.",
+            "decisionEvidenceId": "DEC-104",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-104"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"checkout service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The notifications service is owned by @lee.",
+            "decisionEvidenceId": "DEC-121",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-121"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"notifications service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The reconciliation service is owned by @omar.",
+            "decisionEvidenceId": "DEC-128",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-128"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"reconciliation service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The search service is owned by @ines.",
+            "decisionEvidenceId": "DEC-131",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-131"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"search service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The identity verification service is owned by @priya.",
+            "decisionEvidenceId": "DEC-114",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-114"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"identity verification service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The API gateway service is owned by @sam.",
+            "decisionEvidenceId": "DEC-115",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-115"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"api gateway service\")"
+          },
+          {
+            "level": "REVIEW",
+            "type": "ownership_inconsistency",
+            "planQuote": "The ledger service is owned by @bob.",
+            "decisionQuote": "The fraud scoring service is owned by @noor.",
+            "decisionEvidenceId": "DEC-124",
+            "decisionSource": {
+              "system": "confluence",
+              "objectId": "DEC-124"
+            },
+            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"fraud scoring service\")"
+          }
+        ],
+        "followed": [],
+        "tokensSent": 96,
+        "tokensStuffed": 465,
+        "mekoTokenSavings": {
+          "tokens_sent": 2000,
+          "tokens_if_raw": 10000,
+          "tokens_saved": 8000
+        },
+        "conversations": {
+          "author": "25cef856eceb4d1b946af648f4750258",
+          "judge": "bb8d140b0bbe4b23bb54489000cf3042",
+          "auditor": "d20aa80b7efc49eb95e25c8baa0ff45e"
+        },
+        "rulingMemoryId": null,
+        "promoted": false,
+        "artifactHash": "5f74f21839bcd82764548765caeacb75bd37d224e98061a62b4ed52978034fd1",
+        "latencyMs": 1,
+        "steps": [
+          {
+            "agent": "claude-code",
+            "action": "submitted a plan",
+            "detail": "The ledger service is owned by @bob."
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "searched Meko (context_search)",
+            "detail": "8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 2 earlier ruling(s): pc_51577efff61fef30, pc_9be7401d964f91a5"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "ruled STOP",
+            "detail": "The plan says \"The ledger service is owned by @bob.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". opposing explicit claims from distinct sources"
+          },
+          {
+            "agent": "contextcourt-judge",
+            "action": "recognized a repeat",
+            "detail": "Same receipt as earlier ruling pc_51577efff61fef30."
+          },
+          {
+            "agent": "contextcourt-auditor",
+            "action": "stored the receipt (artifact_put)",
+            "detail": "pc_51577efff61fef30.json"
+          }
+        ]
+      }
+    ]
+  },
+  "replays": [
+    {
+      "planId": "plan_01",
+      "matches": true,
+      "receipt": "pc_79dda1f36acdeaf3"
+    },
+    {
+      "planId": "plan_02",
+      "matches": true,
+      "receipt": "pc_3698fbcf5d5767e6"
+    },
+    {
+      "planId": "plan_03",
+      "matches": true,
+      "receipt": "pc_51577efff61fef30"
+    },
+    {
+      "planId": "plan_04",
+      "matches": true,
+      "receipt": "pc_02f6cb700358e488"
+    },
+    {
+      "planId": "plan_05",
+      "matches": true,
+      "receipt": "pc_1de2b7242eccfc1f"
+    },
+    {
+      "planId": "plan_06",
+      "matches": true,
+      "receipt": "pc_cbf8b747c80b0d27"
+    },
+    {
+      "planId": "plan_07",
+      "matches": true,
+      "receipt": "pc_0377f6801196738a"
+    },
+    {
+      "planId": "plan_08",
+      "matches": true,
+      "receipt": "pc_7386d513b0ad1cf0"
+    },
+    {
+      "planId": "plan_09",
+      "matches": true,
+      "receipt": "pc_9be7401d964f91a5"
+    },
+    {
+      "planId": "plan_10",
+      "matches": true,
+      "receipt": "pc_77ac378e8a0f09d7"
+    },
+    {
+      "planId": "plan_11",
+      "matches": true,
+      "receipt": "pc_103f1ca135f28bee"
+    },
+    {
+      "planId": "plan_12",
+      "matches": true,
+      "receipt": "pc_3bb14e3b7fe1bafc"
+    },
+    {
+      "planId": "plan_13",
+      "matches": true,
+      "receipt": "pc_79dda1f36acdeaf3"
+    },
+    {
+      "planId": "plan_14",
+      "matches": true,
+      "receipt": "pc_51577efff61fef30"
+    }
+  ],
+  "totals": {
+    "decisions": 14,
+    "verdicts": {
+      "STOP": 9,
+      "REVIEW": 2,
+      "CLEAR": 2,
+      "UNCHECKED": 1
+    },
+    "tokensSent": 940,
+    "tokensStuffed": 6581,
+    "reductionPct": 85.7,
+    "agreeWithBaseline": 14,
+    "matchesLabel": 12,
+    "labelled": 14,
+    "contradictionsCleared": 0,
+    "rulingsRemembered": 9,
+    "promoted": 7,
+    "repeatsRecognized": 2,
+    "artifacts": 14,
+    "agents": [
+      "contextcourt-clerk",
+      "contextcourt-judge",
+      "contextcourt-auditor",
+      "claude-code",
+      "cursor",
+      "codex"
+    ],
+    "medianLatencyMs": 1
+  }
+}
