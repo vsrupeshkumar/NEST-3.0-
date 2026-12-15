@@ -18,7 +18,7 @@ agent whether a plan breaks a decision on record: STOP, REVIEW, CLEAR or UNCHECK
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`794 / 794 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `86% fewer tokens on Meko, same verdict 14 / 14` · `6 / 6 demo scenarios`
+`805 / 805 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `86% fewer tokens on Meko, same verdict 14 / 14` · `6 / 6 demo scenarios`
 
 Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 *Show Your Work*: the record, the rulings and every decision trace live in one shared [Meko](https://mekodata.ai) datapack. See [ContextCon: ContextCourt on Meko](#contextcon-contextcourt-on-meko).
 
@@ -240,7 +240,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                                                                                           |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                                                                                             |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                                                                                             |
-| Tests                                             | **794 / 794** (84 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0                                                               |
+| Tests                                             | **805 / 805** (84 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0 high or critical                                              |
 | Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, Plan check verdicts, 0 page errors                                                  |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons                                                                 |
 | Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)                                                                          |
@@ -916,7 +916,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                          |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (794 / 794 tests, coverage thresholds, 20 Playwright tests in CI)                              |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (805 / 805 tests, coverage thresholds, 20 Playwright tests in CI)                              |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors)        |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                              |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                            |
@@ -990,7 +990,7 @@ npm run bench:scale
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 794 / 794 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 805 / 805 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---

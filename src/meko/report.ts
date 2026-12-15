@@ -6,6 +6,7 @@
  * verdict changed when the judge read less.
  */
 import type { PlanVerdict } from '../core/planCheck';
+import type { Json } from './client';
 import type { CourtDecision, CourtRun } from './court';
 
 export interface Replay {
@@ -30,9 +31,17 @@ export interface RunTotals {
   rulingsRemembered: number;
   promoted: number;
   repeatsRecognized: number;
+  /** Repeats of a ruling Meko already held before this run. */
+  repeatsFromEarlierRuns: number;
+  /** Memories tagged as the record or a ruling that another agent wrote, ignored by the judge. */
+  ignored: number;
   artifacts: number;
   agents: string[];
   medianLatencyMs: number;
+  /** Meko's own token_savings estimate, summed over the judge's searches; null when Meko gave none. */
+  mekoTokensSaved: number | null;
+  /** How many of the judge's searches Meko rated in each match-quality band. */
+  matchQuality: Record<string, number>;
 }
 
 const EXPECTED: Record<NonNullable<CourtDecision['expected']>, PlanVerdict> = {
@@ -40,6 +49,18 @@ const EXPECTED: Record<NonNullable<CourtDecision['expected']>, PlanVerdict> = {
   CONSISTENT: 'CLEAR',
   INSUFFICIENT: 'UNCHECKED',
 };
+
+/** Meko's estimate of tokens one search saved, from `token_savings`: a total, or one per source. */
+export function mekoSaved(savings: Json | null): number | null {
+  if (!savings) return null;
+  if (typeof savings.tokens_saved === 'number') return savings.tokens_saved;
+  let total: number | null = null;
+  for (const v of Object.values(savings)) {
+    const saved = v && typeof v === 'object' ? (v as Json).tokens_saved : undefined;
+    if (typeof saved === 'number') total = (total ?? 0) + saved;
+  }
+  return total;
+}
 
 export function totals(run: CourtRun): RunTotals {
   const ds = run.decisions;
@@ -50,6 +71,10 @@ export function totals(run: CourtRun): RunTotals {
   const lat = ds.map((d) => d.latencyMs).sort((a, b) => a - b);
   const agents = new Set<string>(['contextcourt-clerk', 'contextcourt-judge', 'contextcourt-auditor']);
   for (const d of ds) agents.add(d.author);
+  const saved = ds.map((d) => mekoSaved(d.mekoTokenSavings)).filter((n): n is number => n !== null);
+  const matchQuality: Record<string, number> = {};
+  for (const d of ds)
+    if (d.matchQuality) matchQuality[d.matchQuality] = (matchQuality[d.matchQuality] ?? 0) + 1;
   return {
     decisions: ds.length,
     verdicts,
@@ -63,9 +88,13 @@ export function totals(run: CourtRun): RunTotals {
     rulingsRemembered: ds.filter((d) => d.rulingMemoryId).length,
     promoted: ds.filter((d) => d.promoted).length,
     repeatsRecognized: ds.filter((d) => d.repeatOf).length,
+    repeatsFromEarlierRuns: ds.filter((d) => d.repeatOf && !d.repeatOfPlan).length,
+    ignored: ds.reduce((n, d) => n + d.ignored, 0),
     artifacts: ds.filter((d) => d.artifactHash).length,
     agents: [...agents],
     medianLatencyMs: lat.length ? lat[Math.floor(lat.length / 2)]! : 0,
+    mekoTokensSaved: saved.length ? saved.reduce((a, b) => a + b, 0) : null,
+    matchQuality,
   };
 }
 
@@ -117,6 +146,15 @@ export function renderAuditReport(run: CourtRun, replays: Replay[] = []): string
     `Ran ${run.ranAt}. ${run.decisionsOnRecord} decisions on record. ${t.decisions} plans checked by ${t.agents.length} agents: ${t.agents.map((a) => `\`${a}\``).join(', ')}.`,
   );
   out.push('');
+  out.push(
+    (run.datapackCreated
+      ? `This run made the datapack \`${run.datapackName}\`. `
+      : `The datapack \`${run.datapackName}\` already existed. `) +
+      (run.recordAdded
+        ? `The clerk put ${run.recordAdded} decisions on record and filed manifest \`${run.recordManifest.slice(0, 12)}\`.`
+        : `The record was already on file (manifest \`${run.recordManifest.slice(0, 12)}\`), so the clerk added nothing.`),
+  );
+  out.push('');
   out.push('## Summary');
   out.push('');
   out.push('| Measure | Value |');
@@ -133,8 +171,22 @@ export function renderAuditReport(run: CourtRun, replays: Replay[] = []): string
   out.push(
     `| Rulings saved as shared memory | ${t.rulingsRemembered} (${t.promoted} promoted to collective memory) |`,
   );
-  out.push(`| Repeats recognized from another agent's ruling | ${t.repeatsRecognized} |`);
+  out.push(
+    `| Repeats recognized from an earlier ruling | ${t.repeatsRecognized}` +
+      (t.repeatsFromEarlierRuns ? ` (${t.repeatsFromEarlierRuns} from an earlier run)` : '') +
+      ' |',
+  );
+  out.push(`| Tagged memories from other agents, ignored | ${t.ignored} |`);
   out.push(`| Receipts stored as artifacts | ${t.artifacts} |`);
+  if (!offline && t.mekoTokensSaved !== null)
+    out.push(
+      `| Meko's own \`token_savings\` estimate, summed over the judge's searches | ${t.mekoTokensSaved.toLocaleString('en-US')} tokens saved |`,
+    );
+  const bands = Object.entries(t.matchQuality);
+  if (!offline && bands.length)
+    out.push(
+      `| Meko's match quality for the judge's searches | ${bands.map(([b, k]) => `${b} ${k}`).join(' · ')} |`,
+    );
   if (replays.length)
     out.push(
       `| Decisions replayed from their trace to the same receipt | ${replays.filter((r) => r.matches).length} / ${replays.length} |`,

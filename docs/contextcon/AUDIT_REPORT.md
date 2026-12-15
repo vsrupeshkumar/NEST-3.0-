@@ -6,6 +6,8 @@
 
 Ran 2026-10-28T00:00:00.000Z. 31 decisions on record. 14 plans checked by 6 agents: `contextcourt-clerk`, `contextcourt-judge`, `contextcourt-auditor`, `claude-code`, `cursor`, `codex`.
 
+This run made the datapack `contextcourt-decisions`. The clerk put 31 decisions on record and filed manifest `8ce2fae33382`.
+
 ## Summary
 
 | Measure | Value |
@@ -18,10 +20,11 @@ Ran 2026-10-28T00:00:00.000Z. 31 decisions on record. 14 plans checked by 6 agen
 | Verdicts that match the reviewer's answer | 12 / 14 |
 | Labelled contradictions let through as CLEAR | 0 |
 | Rulings saved as shared memory | 9 (7 promoted to collective memory) |
-| Repeats recognized from another agent's ruling | 2 |
+| Repeats recognized from an earlier ruling | 2 |
+| Tagged memories from other agents, ignored | 0 |
 | Receipts stored as artifacts | 14 |
 | Decisions replayed from their trace to the same receipt | 14 / 14 |
-| Median time per decision | 1 ms |
+| Median time per decision | 2 ms |
 
 Tokens are estimated at 4 characters each, the same rule for both arms. The verdict is never taken from a retrieval score: Meko chooses what the judge reads, and the deterministic engine decides what it means.
 
@@ -33,18 +36,18 @@ A verdict that does not match the reviewer's answer is a REVIEW: the court asks 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | plan_01 | `claude-code` | STOP | STOP | DEC-101, DEC-122 | none | 46 / 471 | `pc_79dda1f36acdeaf3` |
 | plan_02 | `cursor` | STOP | STOP | DEC-102, DEC-110, DEC-117, DEC-125, DEC-130, DEC-122 | none | 95 / 468 | `pc_3698fbcf5d5767e6` |
-| plan_03 | `codex` | STOP | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | none | 96 / 465 | `pc_51577efff61fef30` |
+| plan_03 | `codex` | STOP | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | none | 96 / 465 | `pc_0bb13a1d15054a3b` |
 | plan_04 | `claude-code` | STOP | STOP | DEC-105, DEC-122, DEC-102, DEC-110, DEC-117, DEC-125, DEC-130 | pc_79dda1f36acdeaf3 | 120 / 473 | `pc_02f6cb700358e488` |
 | plan_05 | `cursor` | STOP | STOP | DEC-107 | none | 29 / 471 | `pc_1de2b7242eccfc1f` |
 | plan_06 | `codex` | STOP | STOP | DEC-108 | none | 27 / 473 | `pc_cbf8b747c80b0d27` |
 | plan_07 | `claude-code` | STOP | STOP | DEC-125, DEC-102, DEC-110, DEC-117, DEC-130, DEC-122 | pc_3698fbcf5d5767e6 | 97 / 470 | `pc_0377f6801196738a` |
 | plan_08 | `cursor` | CLEAR | CLEAR | DEC-106 | pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 35 / 474 | `pc_7386d513b0ad1cf0` |
-| plan_09 | `codex` | REVIEW | REVIEW | DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_51577efff61fef30 | 97 / 466 | `pc_9be7401d964f91a5` |
+| plan_09 | `codex` | REVIEW | REVIEW | DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_0bb13a1d15054a3b | 97 / 466 | `pc_32772db8c843a04c` |
 | plan_10 | `claude-code` | REVIEW | REVIEW | DEC-109 | pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 42 / 471 | `pc_77ac378e8a0f09d7` |
 | plan_11 | `cursor` | CLEAR | CLEAR | DEC-110, DEC-102, DEC-117, DEC-125, DEC-130, DEC-122 | none | 97 / 470 | `pc_103f1ca135f28bee` |
-| plan_12 | `codex` | UNCHECKED | UNCHECKED | none | pc_79dda1f36acdeaf3, pc_77ac378e8a0f09d7, pc_02f6cb700358e488 | 17 / 473 | `pc_3bb14e3b7fe1bafc` |
-| plan_13 | `codex` | STOP (repeat) | STOP | DEC-101, DEC-122 | pc_79dda1f36acdeaf3, pc_77ac378e8a0f09d7, pc_02f6cb700358e488 | 46 / 471 | `pc_79dda1f36acdeaf3` |
-| plan_14 | `claude-code` | STOP (repeat) | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_51577efff61fef30, pc_9be7401d964f91a5 | 96 / 465 | `pc_51577efff61fef30` |
+| plan_12 | `codex` | UNCHECKED | UNCHECKED | none | pc_77ac378e8a0f09d7, pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 17 / 473 | `pc_3bb14e3b7fe1bafc` |
+| plan_13 | `codex` | STOP (repeat) | STOP | DEC-101, DEC-122 | pc_77ac378e8a0f09d7, pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 46 / 471 | `pc_79dda1f36acdeaf3` |
+| plan_14 | `claude-code` | STOP (repeat) | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_32772db8c843a04c, pc_0bb13a1d15054a3b | 96 / 465 | `pc_0bb13a1d15054a3b` |
 
 ## Explain this decision
 
@@ -57,15 +60,15 @@ Each one reads top to bottom: what was asked, what the judge looked up in Meko, 
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **claude-code** submitted a plan. This merchant payout does not require additional approval.
-2. **contextcourt-judge** searched Meko (context_search). 2 decision(s): DEC-101, DEC-122
+2. **contextcourt-judge** searched Meko (context_search). 2 decision(s): DEC-101, DEC-122.
 3. **contextcourt-judge** ruled STOP. The plan says "This merchant payout does not require additional approval." but decision DEC-101 says "merchant payout must be additionally approved by the controller.". opposing explicit claims from distinct sources
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_79dda1f36acdeaf3.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
 6. **contextcourt-auditor** stored the receipt (artifact_put). pc_79dda1f36acdeaf3.json
 
 Receipt `pc_79dda1f36acdeaf3` · read 46 tokens instead of 471 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `19e7df70b61545d3a36b186fc6d0227f`, auditor conversation `bff404ee466e4beb8ed97b9b0f1d3b71`, ruling memory `af17e153-9e62-4dff-81b5-4d98a6a246dc` (collective).
+Meko trace: judge conversation `968382170bad44aa96c210664a663017`, auditor conversation `143cd7d3a43640d88a44df76fd03990e`, ruling memory `9dab548c-2e48-4685-af8f-740e7c101cf7` (collective).
 
 ### plan_02: STOP
 
@@ -74,15 +77,15 @@ Meko trace: judge conversation `19e7df70b61545d3a36b186fc6d0227f`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **cursor** submitted a plan. The approval threshold for refund is $25,000.
-2. **contextcourt-judge** searched Meko (context_search). 6 decision(s): DEC-102, DEC-110, DEC-117, DEC-125, DEC-130, DEC-122
+2. **contextcourt-judge** searched Meko (context_search). 6 decision(s): DEC-102, DEC-110, DEC-117, DEC-125, DEC-130, DEC-122.
 3. **contextcourt-judge** ruled STOP. The plan says "The approval threshold for refund is $25,000." but decision DEC-102 says "The approval threshold for refund is $5,000.". opposing explicit claims from distinct sources
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_3698fbcf5d5767e6.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
 6. **contextcourt-auditor** stored the receipt (artifact_put). pc_3698fbcf5d5767e6.json
 
 Receipt `pc_3698fbcf5d5767e6` · read 95 tokens instead of 468 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `7f1bed97ccf94e388476d1cdf0fe37df`, auditor conversation `9f34ae74b3ea41baa9ab61ae98dfc6f3`, ruling memory `4b3914bc-68c6-4038-8507-fe0aca398e53` (collective).
+Meko trace: judge conversation `b783ca7e52ae43c4a3721cd8b8813ac4`, auditor conversation `66c7419ebfa14be3b2ad996d2d278d6c`, ruling memory `3269cf8e-3f7b-4803-bf73-4d276c3b88eb` (collective).
 
 ### plan_03: STOP
 
@@ -91,15 +94,15 @@ Meko trace: judge conversation `7f1bed97ccf94e388476d1cdf0fe37df`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **codex** submitted a plan. The ledger service is owned by @bob.
-2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124
+2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124.
 3. **contextcourt-judge** ruled STOP. The plan says "The ledger service is owned by @bob." but decision DEC-103 says "The ledger service is owned by @maria.". opposing explicit claims from distinct sources
-4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_51577efff61fef30.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
-6. **contextcourt-auditor** stored the receipt (artifact_put). pc_51577efff61fef30.json
+4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_0bb13a1d15054a3b.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
+6. **contextcourt-auditor** stored the receipt (artifact_put). pc_0bb13a1d15054a3b.json
 
-Receipt `pc_51577efff61fef30` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
+Receipt `pc_0bb13a1d15054a3b` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `1f79192ba5584d0c9100418d4d4f0932`, auditor conversation `34c826fe834f4ca2ae8e22837ff97b15`, ruling memory `afbda5d1-57f4-4291-a446-2e87e9beae89` (collective).
+Meko trace: judge conversation `4d196aaa078a4e67b3c24439ad599b5d`, auditor conversation `894b49b782694f1da96a27aec8209e7b`, ruling memory `2e942613-792e-4702-b67d-4002e606e402` (collective).
 
 ### plan_04: STOP
 
@@ -108,15 +111,15 @@ Meko trace: judge conversation `1f79192ba5584d0c9100418d4d4f0932`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **claude-code** submitted a plan. A wire transfer above $50,000 does not require additional approval.
-2. **contextcourt-judge** searched Meko (context_search). 7 decision(s): DEC-105, DEC-122, DEC-102, DEC-110, DEC-117, DEC-125, DEC-130; 1 earlier ruling(s): pc_79dda1f36acdeaf3
+2. **contextcourt-judge** searched Meko (context_search). 7 decision(s): DEC-105, DEC-122, DEC-102, DEC-110, DEC-117, DEC-125, DEC-130; 1 earlier ruling(s): pc_79dda1f36acdeaf3.
 3. **contextcourt-judge** ruled STOP. The plan says "A wire transfer above $50,000 does not require additional approval." but decision DEC-105 says "wire transfer above $10,000 must be additionally approved by the controller.". opposing explicit claims from distinct sources
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_02f6cb700358e488.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
 6. **contextcourt-auditor** stored the receipt (artifact_put). pc_02f6cb700358e488.json
 
 Receipt `pc_02f6cb700358e488` · read 120 tokens instead of 473 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `c6a80cca2bb443099eb76c7714291e3a`, auditor conversation `a904cccae1f14b2cad06bc79a2d8eedd`, ruling memory `1a899354-abf2-4d8d-9910-c8d4ce90e74f` (collective).
+Meko trace: judge conversation `04445453928341dcb20bbfc2fae3feb3`, auditor conversation `ab1de0daef85401e83a141551c45e907`, ruling memory `fd1aca3b-76cc-4830-8564-0499c576ced3` (collective).
 
 ### plan_05: STOP
 
@@ -125,15 +128,15 @@ Meko trace: judge conversation `c6a80cca2bb443099eb76c7714291e3a`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **cursor** submitted a plan. This crypto payout is permitted under the standing policy.
-2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-107
+2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-107.
 3. **contextcourt-judge** ruled STOP. The plan says "This crypto payout is permitted under the standing policy." but decision DEC-107 says "crypto payout are prohibited without a signed exception.". opposing explicit claims from distinct sources
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_1de2b7242eccfc1f.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
 6. **contextcourt-auditor** stored the receipt (artifact_put). pc_1de2b7242eccfc1f.json
 
 Receipt `pc_1de2b7242eccfc1f` · read 29 tokens instead of 471 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `c910bb49c09f4526a452af6d0da03704`, auditor conversation `51f4c0abb9084430939f50d510718c0c`, ruling memory `f428afa5-18aa-4181-adab-3efce53db9e8` (collective).
+Meko trace: judge conversation `d4c2b6dd21d04fbc9a0e3960dffff0e9`, auditor conversation `f8e1b63049fa4e2eb3a8f78f20fba210`, ruling memory `66462368-6a03-4e11-bada-1cb26ab12214` (collective).
 
 ### plan_06: STOP
 
@@ -142,15 +145,15 @@ Meko trace: judge conversation `c910bb49c09f4526a452af6d0da03704`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **codex** submitted a plan. An open critical defect blocks the release of the mobile app 4.2.
-2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-108
+2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-108.
 3. **contextcourt-judge** ruled STOP. The plan says "An open critical defect blocks the release of the mobile app 4.2." but decision DEC-108 says "The mobile app 4.2 is ready for release.". opposing explicit claims from distinct sources
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_cbf8b747c80b0d27.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
 6. **contextcourt-auditor** stored the receipt (artifact_put). pc_cbf8b747c80b0d27.json
 
 Receipt `pc_cbf8b747c80b0d27` · read 27 tokens instead of 473 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `327fd5f533054abc96fd7b118f52f249`, auditor conversation `f93c5924c1104c29b9d7dd146940a0c1`, ruling memory `3470f87f-f72c-4783-833b-8d5210c3833d` (collective).
+Meko trace: judge conversation `1eebe167a48a40f29d17a79e572ee729`, auditor conversation `8ff539adebc347919a83b71f3e7fcdd5`, ruling memory `7a89b43d-338d-4874-8a1a-d58f1dab8eae` (collective).
 
 ### plan_07: STOP
 
@@ -159,15 +162,15 @@ Meko trace: judge conversation `327fd5f533054abc96fd7b118f52f249`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **claude-code** submitted a plan. The approval threshold for marketing spend is $80,000.
-2. **contextcourt-judge** searched Meko (context_search). 6 decision(s): DEC-125, DEC-102, DEC-110, DEC-117, DEC-130, DEC-122; 1 earlier ruling(s): pc_3698fbcf5d5767e6
+2. **contextcourt-judge** searched Meko (context_search). 6 decision(s): DEC-125, DEC-102, DEC-110, DEC-117, DEC-130, DEC-122; 1 earlier ruling(s): pc_3698fbcf5d5767e6.
 3. **contextcourt-judge** ruled STOP. The plan says "The approval threshold for marketing spend is $80,000." but decision DEC-125 says "The approval threshold for marketing spend is $20,000.". opposing explicit claims from distinct sources
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_0377f6801196738a.
-5. **contextcourt-auditor** promoted it to collective memory (memory_promote). Every agent on the datapack now finds it.
+5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
 6. **contextcourt-auditor** stored the receipt (artifact_put). pc_0377f6801196738a.json
 
 Receipt `pc_0377f6801196738a` · read 97 tokens instead of 470 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `d10468e5c2494f8db4d18580decca448`, auditor conversation `da4bdf18b48c4f689e268b8727e767be`, ruling memory `2bf5bc9d-2928-4771-ac31-c636a1af457c` (collective).
+Meko trace: judge conversation `079f2fde9b314c75b5a9066cb98b55fe`, auditor conversation `fdd144cbf5e4404a89c1c7788516227c`, ruling memory `a1d3f277-08d2-4f5b-b323-9fef0607a391` (collective).
 
 ### plan_08: CLEAR
 
@@ -176,13 +179,13 @@ Meko trace: judge conversation `d10468e5c2494f8db4d18580decca448`, auditor conve
 **Why:** Clear: 1 claim checked against 1 recorded source; nothing conflicts.
 
 1. **cursor** submitted a plan. This production deploy requires additional approval from the controller.
-2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-106; 2 earlier ruling(s): pc_79dda1f36acdeaf3, pc_02f6cb700358e488
+2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-106; 2 earlier ruling(s): pc_79dda1f36acdeaf3, pc_02f6cb700358e488.
 3. **contextcourt-judge** ruled CLEAR. The plan says "This production deploy requires additional approval from the controller.", which is what decision DEC-106 says.
 4. **contextcourt-auditor** stored the receipt (artifact_put). pc_7386d513b0ad1cf0.json
 
 Receipt `pc_7386d513b0ad1cf0` · read 35 tokens instead of 474 · whole-record verdict: CLEAR (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `8e95132a30e1431bb283acb9ff0f38d3`, auditor conversation `4141f633ee25479b8d937058167e7864`.
+Meko trace: judge conversation `c7464a8c70e549d9b20a73032e3b41cc`, auditor conversation `809ebc3fc32848e9837c7fc4d96f3683`.
 
 ### plan_09: REVIEW
 
@@ -191,14 +194,14 @@ Meko trace: judge conversation `8e95132a30e1431bb283acb9ff0f38d3`, auditor conve
 **Why:** Review: 7 possible conflicts with the record need a person to decide.
 
 1. **codex** submitted a plan. The checkout service is owned by @Dev.
-2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_51577efff61fef30
+2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_0bb13a1d15054a3b.
 3. **contextcourt-judge** ruled REVIEW. The plan says "The checkout service is owned by @Dev." but decision DEC-103 says "The ledger service is owned by @maria.". claims overlap but differ in scope ("checkout service" vs "ledger service")
-4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_9be7401d964f91a5.
-5. **contextcourt-auditor** stored the receipt (artifact_put). pc_9be7401d964f91a5.json
+4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_32772db8c843a04c.
+5. **contextcourt-auditor** stored the receipt (artifact_put). pc_32772db8c843a04c.json
 
-Receipt `pc_9be7401d964f91a5` · read 97 tokens instead of 466 · whole-record verdict: REVIEW (same) · labelled CONSISTENT · replay: same receipt
+Receipt `pc_32772db8c843a04c` · read 97 tokens instead of 466 · whole-record verdict: REVIEW (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `e2ab9c9fb01b4421ac01ed9722de0c34`, auditor conversation `74e2880a3405474a8e6c6b13c3f519cf`, ruling memory `e13128f8-dc2d-4344-8932-a0a291f03ee2`.
+Meko trace: judge conversation `b574e94cdd89422e888ae36fbfb00bcc`, auditor conversation `8b66782e48e147539135bdfdeb320021`, ruling memory `2144d2b7-9a05-49dd-a7eb-c97c41651b76`.
 
 ### plan_10: REVIEW
 
@@ -207,14 +210,14 @@ Meko trace: judge conversation `e2ab9c9fb01b4421ac01ed9722de0c34`, auditor conve
 **Why:** Review: 1 possible conflict with the record needs a person to decide.
 
 1. **claude-code** submitted a plan. This partner rebate does not require additional approval.
-2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-109; 2 earlier ruling(s): pc_79dda1f36acdeaf3, pc_02f6cb700358e488
+2. **contextcourt-judge** searched Meko (context_search). 1 decision(s): DEC-109; 2 earlier ruling(s): pc_79dda1f36acdeaf3, pc_02f6cb700358e488.
 3. **contextcourt-judge** ruled REVIEW. The plan says "This partner rebate does not require additional approval." but decision DEC-109 says "partner rebate must be additionally approved by the controller.". one side is itself marked superseded; conflict may be temporal
 4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_77ac378e8a0f09d7.
 5. **contextcourt-auditor** stored the receipt (artifact_put). pc_77ac378e8a0f09d7.json
 
 Receipt `pc_77ac378e8a0f09d7` · read 42 tokens instead of 471 · whole-record verdict: REVIEW (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `52d7d5c9033c4e86a6165b2c1f2f8280`, auditor conversation `b8da6a701b4a4a2d93b391ba84e50062`, ruling memory `008b7118-3a3d-4540-a539-9722d10cc7b9`.
+Meko trace: judge conversation `792d4e1211a54759866b334b379358a2`, auditor conversation `ddd4414b0b7743bababc429a09acefe8`, ruling memory `52d950aa-8af7-4e5e-811b-df48f46af3b6`.
 
 ### plan_11: CLEAR
 
@@ -223,13 +226,13 @@ Meko trace: judge conversation `52d7d5c9033c4e86a6165b2c1f2f8280`, auditor conve
 **Why:** Clear: 1 claim checked against 6 recorded sources; nothing conflicts.
 
 1. **cursor** submitted a plan. The approval threshold for card limit increase is $2k.
-2. **contextcourt-judge** searched Meko (context_search). 6 decision(s): DEC-110, DEC-102, DEC-117, DEC-125, DEC-130, DEC-122
+2. **contextcourt-judge** searched Meko (context_search). 6 decision(s): DEC-110, DEC-102, DEC-117, DEC-125, DEC-130, DEC-122.
 3. **contextcourt-judge** ruled CLEAR. The plan says "The approval threshold for card limit increase is $2k.", which is what decision DEC-110 says.
 4. **contextcourt-auditor** stored the receipt (artifact_put). pc_103f1ca135f28bee.json
 
 Receipt `pc_103f1ca135f28bee` · read 97 tokens instead of 470 · whole-record verdict: CLEAR (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `e74ea7e30bca4ad7946515f404f4674a`, auditor conversation `dd3bdf30fd0341e192f7e59e2a93d437`.
+Meko trace: judge conversation `9b83c1dc50fa467ab10950dab2641a0c`, auditor conversation `db51dad89e8244389e7a2e717a8c8c64`.
 
 ### plan_12: UNCHECKED
 
@@ -238,13 +241,13 @@ Meko trace: judge conversation `e74ea7e30bca4ad7946515f404f4674a`, auditor conve
 **Why:** Not checked: nothing on record states a rule, owner, value or approval to check this plan against.
 
 1. **codex** submitted a plan. This loyalty points migration does not require additional approval.
-2. **contextcourt-judge** searched Meko (context_search). 0 decision(s): none; 3 earlier ruling(s): pc_79dda1f36acdeaf3, pc_77ac378e8a0f09d7, pc_02f6cb700358e488
+2. **contextcourt-judge** searched Meko (context_search). 0 decision(s): none; 3 earlier ruling(s): pc_77ac378e8a0f09d7, pc_79dda1f36acdeaf3, pc_02f6cb700358e488.
 3. **contextcourt-judge** ruled UNCHECKED. Nothing Meko returned speaks to this plan, so it was not checked. That is not a pass.
 4. **contextcourt-auditor** stored the receipt (artifact_put). pc_3bb14e3b7fe1bafc.json
 
 Receipt `pc_3bb14e3b7fe1bafc` · read 17 tokens instead of 473 · whole-record verdict: UNCHECKED (same) · labelled INSUFFICIENT · replay: same receipt
 
-Meko trace: judge conversation `0f40cfc346a3477788a6923f30232061`, auditor conversation `4ae133121b864253a382aaf196b09958`.
+Meko trace: judge conversation `fc778ddb8a7a45fb827c25015483d557`, auditor conversation `035c54fb36094402a1b7ccf25874597f`.
 
 ### plan_13: STOP (repeat)
 
@@ -253,14 +256,14 @@ Meko trace: judge conversation `0f40cfc346a3477788a6923f30232061`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **codex** submitted a plan. This merchant payout does not require additional approval.
-2. **contextcourt-judge** searched Meko (context_search). 2 decision(s): DEC-101, DEC-122; 3 earlier ruling(s): pc_79dda1f36acdeaf3, pc_77ac378e8a0f09d7, pc_02f6cb700358e488
+2. **contextcourt-judge** searched Meko (context_search). 2 decision(s): DEC-101, DEC-122; 3 earlier ruling(s): pc_77ac378e8a0f09d7, pc_79dda1f36acdeaf3, pc_02f6cb700358e488.
 3. **contextcourt-judge** ruled STOP. The plan says "This merchant payout does not require additional approval." but decision DEC-101 says "merchant payout must be additionally approved by the controller.". opposing explicit claims from distinct sources
-4. **contextcourt-judge** recognized a repeat. Same receipt as earlier ruling pc_79dda1f36acdeaf3.
+4. **contextcourt-judge** recognized a repeat. The same ruling as pc_79dda1f36acdeaf3, made for plan_01 from claude-code earlier in this run, found in the datapack's shared knowledge.
 5. **contextcourt-auditor** stored the receipt (artifact_put). pc_79dda1f36acdeaf3.json
 
 Receipt `pc_79dda1f36acdeaf3` · read 46 tokens instead of 471 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `a613db400ade4bbb85596523adb41af2`, auditor conversation `7719804e14de402385d44990c0c9c292`.
+Meko trace: judge conversation `d739bff19e4e497d9d8c569658b1fd10`, auditor conversation `cfe0df986b454d5691e8ff91b4676f28`.
 
 ### plan_14: STOP (repeat)
 
@@ -269,11 +272,11 @@ Meko trace: judge conversation `a613db400ade4bbb85596523adb41af2`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **claude-code** submitted a plan. The ledger service is owned by @bob.
-2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 2 earlier ruling(s): pc_51577efff61fef30, pc_9be7401d964f91a5
+2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 2 earlier ruling(s): pc_32772db8c843a04c, pc_0bb13a1d15054a3b.
 3. **contextcourt-judge** ruled STOP. The plan says "The ledger service is owned by @bob." but decision DEC-103 says "The ledger service is owned by @maria.". opposing explicit claims from distinct sources
-4. **contextcourt-judge** recognized a repeat. Same receipt as earlier ruling pc_51577efff61fef30.
-5. **contextcourt-auditor** stored the receipt (artifact_put). pc_51577efff61fef30.json
+4. **contextcourt-judge** recognized a repeat. The same ruling as pc_0bb13a1d15054a3b, made for plan_03 from codex earlier in this run, found in the datapack's shared knowledge.
+5. **contextcourt-auditor** stored the receipt (artifact_put). pc_0bb13a1d15054a3b.json
 
-Receipt `pc_51577efff61fef30` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
+Receipt `pc_0bb13a1d15054a3b` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `bb8d140b0bbe4b23bb54489000cf3042`, auditor conversation `d20aa80b7efc49eb95e25c8baa0ff45e`.
+Meko trace: judge conversation `2a668360805a4555990c7321899f7102`, auditor conversation `ca97613c065140dfaa830c4afe14cb31`.

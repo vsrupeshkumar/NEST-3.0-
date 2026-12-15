@@ -1,10 +1,26 @@
 /**
  * An in-memory stand-in for Meko, for tests and for running the demo with no
  * account. It answers the tools ContextCourt calls with the reply shapes Meko
- * documents (src/meko/docs/api.md in yugabyte/meko), so the pipeline code is the
- * same either way. Its search is plain keyword overlap, not Meko's hybrid
- * vector + keyword search, so retrieval quality here is a floor, not Meko's.
- * Every report generated over it says `in-memory`.
+ * documents, and keeps the rules Meko documents for them
+ * (docs.mekodata.ai/reference/mcp-server, and src/meko/docs/api.md in
+ * yugabyte/meko), so code that breaks one fails here first:
+ *
+ *   - an argument a tool does not take is refused, as Meko Cloud refuses it;
+ *   - every tool but conversation_create needs a conversation_id
+ *     (conversation_add_message looks a blank one up and finds nothing);
+ *   - a datapack that does not exist is `datapack_access_denied`, and a taken
+ *     datapack name is a `CONFLICT`;
+ *   - a turn's plan is an array of action strings, and a seed makes a turn
+ *     idempotent;
+ *   - memory_promote moves a memory out of memory search into the datapack's
+ *     knowledge base, where context_search finds it as a chunk;
+ *   - a saved turn's user input becomes a memory, as Meko extracts facts from
+ *     saved turns. Meko's extraction is a model's; this one keeps the input as
+ *     it is, which is enough to put untagged memories beside the record.
+ *
+ * Its search is plain keyword overlap, not Meko's hybrid vector + keyword
+ * search, so retrieval quality here is a floor, not Meko's. Every report
+ * generated over it says `in-memory`.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { MekoError, type Json, type MekoTools } from './client';
@@ -16,16 +32,20 @@ interface Memory {
   conversation_id: string;
   metadata: Json | null;
   datapack_id: string;
-  promoted: boolean;
+  /** Set once promoted: the memory is then a knowledge-base chunk, not a memory. */
+  chunk_id: string | null;
+  /** Extracted from a saved turn rather than added with memory_add. */
+  extracted: boolean;
   created_at: string;
 }
 
 interface Turn {
   message_id: string;
+  seed: string | null;
   input: string;
   output: string;
   reasoning: string;
-  plan: string;
+  plan: string[];
   metadata: Json | null;
   created_at: string;
 }
@@ -37,12 +57,55 @@ interface Conversation {
   session_id: string;
   title: string;
   turns: Turn[];
+  created_at: string;
+}
+
+interface Artifact {
+  filename: string;
+  content_type: string;
+  bytes: Buffer;
+  created_at: string;
 }
 
 export interface RecordedCall {
   tool: string;
   args: Json;
 }
+
+export interface InMemoryMekoOptions {
+  /** Lowest keyword overlap a memory needs to be returned. */
+  floor?: number;
+  /** Turn each saved turn's user input into a memory, as Meko extracts facts from saved turns. */
+  extract?: boolean;
+}
+
+/** The arguments each tool takes, as Meko documents them. Meko Cloud refuses any other. */
+const ARGS: Record<string, readonly string[]> = {
+  datapack_create: ['name', 'conversation_id', 'folder_id', 'datapack_id'],
+  datapack_list: ['conversation_id', 'query', 'limit', 'datapack_id'],
+  conversation_create: ['agent_id', 'session_id', 'datapack_id', 'title', 'run_id', 'metadata'],
+  conversation_add_message: [
+    'conversation_id',
+    'input',
+    'output',
+    'agent_id',
+    'reasoning',
+    'plan',
+    'metadata',
+    'seed',
+    'datapack_id',
+  ],
+  memory_add: ['text', 'conversation_id', 'agent_id', 'run_id', 'metadata', 'messages', 'datapack_id'],
+  memory_promote: ['conversation_id', 'memory_ids', 'agent_id', 'datapack_id'],
+  context_search: ['query', 'conversation_id', 'agent_id', 'datapack_id', 'limit', 'force_source'],
+  artifact_put: ['filename', 'content_base64', 'content_type', 'conversation_id', 'datapack_id', 'agent_id'],
+  artifact_get: ['content_hash', 'conversation_id', 'datapack_id', 'agent_id'],
+};
+
+/** Tools that take no conversation_id, or look a blank one up and find nothing. */
+const NO_CONVERSATION_NEEDED = new Set(['conversation_create', 'conversation_add_message']);
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STOP_WORDS = new Set(
   'a an and are as at be by for from has have in is it its of on or that the this to was were will with must not no do does'.split(
@@ -75,157 +138,295 @@ function readMetadata(raw: unknown): Json | null {
 }
 
 const str = (v: unknown, fallback = ''): string => (typeof v === 'string' && v ? v : fallback);
+const round3 = (n: number): number => Number(n.toFixed(3));
+const sha256 = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
+const nowIso = (): string => new Date().toISOString();
 
 export class InMemoryMeko implements MekoTools {
   readonly endpoint = 'in-memory';
   readonly calls: RecordedCall[] = [];
-  private readonly datapacks = new Map<string, string>();
+  private readonly datapacks = new Map<string, { name: string; created_at: string }>();
   private readonly memories: Memory[] = [];
   private readonly conversations = new Map<string, Conversation>();
-  private readonly artifacts = new Map<string, { filename: string; bytes: number }>();
-  /** Lowest overlap a memory needs to be returned. */
-  constructor(private readonly floor = 0.2) {}
+  /** Keyed by datapack and content hash: the same bytes are kept once per datapack. */
+  private readonly artifacts = new Map<string, Artifact>();
+  private readonly floor: number;
+  private readonly extract: boolean;
+  private defaultDatapack: string | null = null;
+
+  constructor(opts: InMemoryMekoOptions = {}) {
+    this.floor = opts.floor ?? 0.2;
+    this.extract = opts.extract ?? true;
+  }
+
+  private makeDatapack(name: string): string {
+    const id = randomUUID();
+    this.datapacks.set(id, { name, created_at: nowIso() });
+    return id;
+  }
+
+  /** A blank datapack_id is the account's default datapack; one that does not exist is refused. */
+  private datapack(args: Json): string {
+    const id = str(args.datapack_id);
+    if (!id) {
+      this.defaultDatapack ??= this.makeDatapack('default');
+      return this.defaultDatapack;
+    }
+    if (!this.datapacks.has(id)) throw new MekoError('datapack_access_denied', 'datapack_access_denied');
+    return id;
+  }
+
+  private addMemory(m: Omit<Memory, 'id' | 'chunk_id' | 'created_at'>): Memory {
+    const memory: Memory = { ...m, id: randomUUID(), chunk_id: null, created_at: nowIso() };
+    this.memories.push(memory);
+    return memory;
+  }
+
+  private conversationReply(c: Conversation) {
+    return {
+      id: c.id,
+      agent_id: c.agent_id,
+      user_id: 'local',
+      app_id: null,
+      run_id: c.id,
+      title: c.title,
+      metadata: null,
+      created_at: c.created_at,
+      updated_at: c.created_at,
+    };
+  }
+
+  private artifactReply(hash: string, a: Artifact) {
+    return {
+      artifact_id: hash.slice(0, 32),
+      content_hash: hash,
+      filename: a.filename,
+      content_type: a.content_type,
+      size_bytes: a.bytes.length,
+      stored_in: 'db',
+      created_at: a.created_at,
+    };
+  }
 
   async call(tool: string, args: Json): Promise<unknown> {
     this.calls.push({ tool, args });
+    const allowed = ARGS[tool];
+    if (!allowed) throw new MekoError(`unknown tool ${tool}`, 'rpc_-32602');
+    for (const [k, v] of Object.entries(args))
+      if (v !== undefined && !allowed.includes(k))
+        throw new MekoError(`${tool}: unknown argument ${k}`, 'rpc_-32602');
+    if (!NO_CONVERSATION_NEEDED.has(tool) && !str(args.conversation_id))
+      throw new MekoError(`${tool}: conversation_id_required`, 'conversation_id_required');
+
     switch (tool) {
       case 'datapack_create': {
         const name = str(args.name);
-        if (name.length < 3) throw new MekoError('datapack_create: VALIDATION_ERROR', 'VALIDATION_ERROR');
-        for (const [id, n] of this.datapacks) if (n === name) return { datapack_id: id, agent_id: '', name };
-        const id = randomUUID();
-        this.datapacks.set(id, name);
-        return { datapack_id: id, agent_id: str(args.agent_id, 'meko_agent'), name };
+        if (name.length < 3 || name.length > 60 || /[<>]/.test(name))
+          throw new MekoError('datapack_create: VALIDATION_ERROR', 'VALIDATION_ERROR');
+        for (const d of this.datapacks.values())
+          if (d.name === name)
+            throw new MekoError(`datapack_create: CONFLICT (a datapack named ${name} exists)`, 'CONFLICT');
+        return { datapack_id: this.makeDatapack(name), agent_id: 'meko_agent', name };
       }
-      case 'datapack_list':
-        return [...this.datapacks].map(([datapack_id, datapack_name]) => ({
-          datapack_id,
-          datapack_name,
-          grant: 'owner',
-        }));
+      case 'datapack_list': {
+        const q = str(args.query).toLowerCase();
+        const limit = args.limit == null ? Infinity : Number(args.limit);
+        return [...this.datapacks]
+          .filter(([, d]) => !q || d.name.toLowerCase().includes(q))
+          .reverse()
+          .slice(0, limit)
+          .map(([datapack_id, d]) => ({
+            datapack_id,
+            datapack_name: d.name,
+            description: '',
+            grant: 'owner',
+            user_id: 'local',
+            created_at: d.created_at,
+            updated_at: d.created_at,
+          }));
+      }
       case 'conversation_create': {
+        const datapack = this.datapack(args);
         const session = str(args.session_id, randomUUID());
         const agent = str(args.agent_id, 'meko_agent');
-        for (const c of this.conversations.values()) {
-          if (c.session_id === session && c.agent_id === agent)
-            return { id: c.id, agent_id: agent, run_id: c.id, title: c.title };
-        }
-        const id = randomUUID().replace(/-/g, '');
-        this.conversations.set(id, {
-          id,
+        for (const c of this.conversations.values())
+          if (c.session_id === session && c.agent_id === agent) return this.conversationReply(c);
+        const c: Conversation = {
+          id: randomUUID().replace(/-/g, ''),
           agent_id: agent,
-          datapack_id: str(args.datapack_id),
+          datapack_id: datapack,
           session_id: session,
           title: str(args.title),
           turns: [],
-        });
-        return { id, agent_id: agent, run_id: id, title: str(args.title) };
+          created_at: nowIso(),
+        };
+        this.conversations.set(c.id, c);
+        return this.conversationReply(c);
       }
       case 'conversation_add_message': {
         const conv = this.conversations.get(str(args.conversation_id).replace(/-/g, ''));
         if (!conv) throw new MekoError('conversation_add_message: not_found', 'not_found');
         if (conv.agent_id !== str(args.agent_id, 'meko_agent'))
           throw new MekoError('conversation_add_message: agent_id_mismatch', 'agent_id_mismatch');
+        const plan = args.plan;
+        if (plan !== undefined && !(Array.isArray(plan) && plan.every((a) => typeof a === 'string')))
+          throw new MekoError(
+            'conversation_add_message failed: plan must be an array of action strings',
+            'tool_error',
+          );
+        const seed = str(args.seed) || null;
+        const stored = seed ? conv.turns.find((t) => t.seed === seed) : undefined;
+        if (stored) return { status: 'accepted', message_id: stored.message_id, conversation_id: conv.id };
         const turn: Turn = {
           message_id: randomUUID(),
+          seed,
           input: str(args.input),
           output: str(args.output),
           reasoning: str(args.reasoning),
-          plan: str(args.plan),
+          plan: (plan as string[] | undefined) ?? [],
           metadata: readMetadata(args.metadata),
-          created_at: new Date().toISOString(),
+          created_at: nowIso(),
         };
         conv.turns.push(turn);
+        // Meko extracts facts from the saved user turn; one that repeats a stored memory is dropped.
+        if (
+          this.extract &&
+          turn.input &&
+          !this.memories.some((m) => m.datapack_id === conv.datapack_id && m.memory === turn.input)
+        )
+          this.addMemory({
+            memory: turn.input,
+            agent_id: conv.agent_id,
+            conversation_id: conv.id,
+            metadata: null,
+            datapack_id: conv.datapack_id,
+            extracted: true,
+          });
         return { status: 'accepted', message_id: turn.message_id, conversation_id: conv.id };
       }
       case 'memory_add': {
+        const datapack = this.datapack(args);
         const text = str(args.text);
         if (!text) throw new MekoError('memory_add: messages_missing', 'messages_missing');
-        const m: Memory = {
-          id: randomUUID(),
+        const m = this.addMemory({
           memory: text,
           agent_id: str(args.agent_id, 'meko_agent'),
           conversation_id: str(args.conversation_id),
           metadata: readMetadata(args.metadata),
-          datapack_id: str(args.datapack_id),
-          promoted: false,
-          created_at: new Date().toISOString(),
-        };
-        this.memories.push(m);
+          datapack_id: datapack,
+          extracted: false,
+        });
         return {
           results: [{ id: m.id, memory: m.memory, event: 'ADD', actor_id: m.agent_id, role: 'user' }],
         };
       }
       case 'memory_promote': {
-        const ids = Array.isArray(args.memory_ids) ? (args.memory_ids as string[]) : [];
-        if (ids.length === 0)
+        const datapack = this.datapack(args);
+        const requested = Array.isArray(args.memory_ids) ? (args.memory_ids as unknown[]) : [];
+        if (requested.length === 0)
           throw new MekoError('memory_promote: memory_ids_required', 'memory_ids_required');
+        if (requested.some((id) => typeof id !== 'string' || !UUID.test(id)))
+          throw new MekoError('memory_promote: invalid_memory_id', 'invalid_memory_id');
         const inserted: string[] = [];
         const notFound: string[] = [];
-        for (const id of ids) {
-          const m = this.memories.find((x) => x.id === id);
-          if (m && !m.promoted) {
-            m.promoted = true;
+        for (const id of new Set(requested as string[])) {
+          const m = this.memories.find((x) => x.id === id && x.datapack_id === datapack && !x.chunk_id);
+          if (m) {
+            m.chunk_id = randomUUID();
             inserted.push(id);
           } else notFound.push(id);
         }
         return { inserted_ids: inserted, updated_ids: [], not_found_ids: notFound };
       }
       case 'context_search': {
+        const datapack = this.datapack(args);
         const query = str(args.query);
-        const datapack = str(args.datapack_id);
         const limit = Number(args.limit ?? 8);
-        const pool = this.memories.filter((m) => !datapack || m.datapack_id === datapack);
-        const hits = pool
-          .map((m, order) => ({ m, order, score: overlapScore(query, m.memory) }))
-          .filter((h) => h.score >= this.floor)
-          // Ties go to the older memory, so the same datapack always answers in the same order.
-          .sort((a, b) => b.score - a.score || a.order - b.order)
-          .slice(0, limit)
-          .map(({ m, score }) => ({
-            id: m.id,
-            memory: m.memory,
-            score: Number(score.toFixed(3)),
-            agent_id: m.agent_id,
-            run_id: m.conversation_id,
-            metadata: m.metadata,
-            created_at: m.created_at,
-          }));
-        // Meko Cloud's estimate: 200 tokens per memory sent, against the whole pool.
-        const sent = hits.length * 200;
-        const baseline = Math.max(pool.length * 200, 10_000);
+        const source = str(args.force_source, 'auto');
+        const wants = (s: string) => source === 'auto' || source === s;
+        const inPack = this.memories.filter((m) => m.datapack_id === datapack);
+        const rank = (pool: Memory[]) =>
+          pool
+            .map((m, order) => ({ m, order, score: overlapScore(query, m.memory) }))
+            .filter((h) => h.score >= this.floor)
+            // Ties go to the older memory, so the same datapack always answers in the same order.
+            .sort((a, b) => b.score - a.score || a.order - b.order)
+            .slice(0, limit);
+        const kept = inPack.filter((m) => !m.chunk_id);
+        const chunks = inPack.filter((m) => m.chunk_id);
+        const memory = wants('memory')
+          ? rank(kept).map(({ m, score }) => ({
+              id: m.id,
+              memory: m.memory,
+              score: round3(score),
+              agent_id: m.agent_id,
+              run_id: m.conversation_id,
+              metadata: m.metadata,
+              created_at: m.created_at,
+            }))
+          : null;
+        const knowledge = wants('knowledge_base')
+          ? rank(chunks).map(({ m, score }) => ({
+              id: m.chunk_id,
+              chunk_text: m.memory,
+              document_id: m.conversation_id,
+              metadata_filters: { source: 'memory', agent_id: m.agent_id, memory_id: m.id },
+              distance: round3(1 - score),
+              match_type: 'keyword',
+              rerank_score: round3(score),
+            }))
+          : null;
+        // Meko Cloud's estimate: 200 tokens a memory and 1,000 a knowledge-base result, against the datapack.
+        const sent = (memory?.length ?? 0) * 200 + (knowledge?.length ?? 0) * 1000;
+        const raw = Math.max(kept.length * 200 + chunks.length * 1000, 10_000);
         return {
-          results: { knowledge_base: [], memory: hits, conversation: { hits: [], thread: [] } },
-          token_savings: hits.length
-            ? { tokens_sent: sent, tokens_if_raw: baseline, tokens_saved: baseline - sent }
-            : {},
+          results: {
+            knowledge_base: knowledge,
+            memory,
+            conversation: wants('conversation') ? { hits: [], thread: [] } : null,
+          },
+          token_savings: sent ? { tokens_sent: sent, tokens_if_raw: raw, tokens_saved: raw - sent } : {},
         };
       }
       case 'artifact_put': {
-        const b64 = str(args.content_base64);
-        const bytes = Buffer.from(b64, 'base64');
-        const hash = createHash('sha256').update(bytes).digest('hex');
-        this.artifacts.set(hash, { filename: str(args.filename), bytes: bytes.length });
-        return {
-          artifact_id: hash.slice(0, 32),
-          content_hash: hash,
+        const datapack = this.datapack(args);
+        const bytes = Buffer.from(str(args.content_base64), 'base64');
+        if (bytes.length > 5 * 1024 * 1024)
+          throw new MekoError('artifact_put: artifact_too_large', 'artifact_too_large');
+        const hash = sha256(bytes);
+        const key = `${datapack}:${hash}`;
+        const a = this.artifacts.get(key) ?? {
           filename: str(args.filename),
           content_type: str(args.content_type),
-          size_bytes: bytes.length,
-          stored_in: 'db',
-          created_at: new Date().toISOString(),
+          bytes,
+          created_at: nowIso(),
         };
+        this.artifacts.set(key, a);
+        return this.artifactReply(hash, a);
+      }
+      case 'artifact_get': {
+        const datapack = this.datapack(args);
+        const hash = str(args.content_hash).toLowerCase();
+        const a = this.artifacts.get(`${datapack}:${hash}`);
+        if (!a) throw new MekoError('artifact_get: ARTIFACT_NOT_FOUND', 'ARTIFACT_NOT_FOUND');
+        return { ...this.artifactReply(hash, a), content_base64: a.bytes.toString('base64') };
       }
       default:
         throw new MekoError(`unknown tool ${tool}`, 'rpc_-32602');
     }
   }
 
-  /** For tests and the report: what the datapack now holds. */
+  /** For tests and the report: what the datapacks now hold. */
   snapshot() {
     return {
-      memories: this.memories.length,
-      collective: this.memories.filter((m) => m.promoted).length,
+      /** Memories memory search still finds. */
+      memories: this.memories.filter((m) => !m.chunk_id).length,
+      /** Memories promoted into a knowledge base. */
+      collective: this.memories.filter((m) => m.chunk_id).length,
+      /** Memories written with memory_add, promoted or not. */
+      added: this.memories.filter((m) => !m.extracted).length,
+      /** Memories extracted from saved turns. */
+      extracted: this.memories.filter((m) => m.extracted).length,
       conversations: this.conversations.size,
       turns: [...this.conversations.values()].reduce((n, c) => n + c.turns.length, 0),
       artifacts: this.artifacts.size,

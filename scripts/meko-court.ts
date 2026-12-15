@@ -11,6 +11,11 @@
  * from its trace, and the audit report is written from the trace data to
  * docs/contextcon/AUDIT_REPORT.md (and the raw run to run.json).
  *
+ * Re-running against the same datapack is safe: the datapack is found by name,
+ * the record is added only when its manifest is not on file, and every turn
+ * carries a seed, so nothing is stored twice. Rulings from the earlier run are
+ * recognized as repeats.
+ *
  * Exits non-zero if a labelled contradiction is let through as CLEAR, or if a
  * decision does not replay to the same receipt.
  */
@@ -60,12 +65,25 @@ async function main() {
   );
 
   const t = totals(run);
+  console.log(
+    `Datapack ${run.datapackName} (${run.datapackCreated ? 'made by this run' : 'already there'}): ` +
+      (run.recordAdded
+        ? `${run.recordAdded} decisions put on record.`
+        : 'the record was already on file; nothing added.'),
+  );
   for (const d of run.decisions) {
     console.log(
       `${d.planId}  ${d.author.padEnd(11)} ${d.verdict.padEnd(9)} read ${String(d.tokensSent).padStart(4)} of ${d.tokensStuffed} tokens` +
-        `  ${d.retrieved.length} decision(s)${d.repeatOf ? `  repeat of ${d.repeatOf}` : ''}`,
+        `  ${d.retrieved.length} decision(s)` +
+        (d.repeatOf
+          ? `  repeat of ${d.repeatOf}${d.repeatOfPlan ? ` (${d.repeatOfPlan})` : ' (earlier run)'}`
+          : ''),
     );
   }
+  if (t.ignored)
+    console.warn(
+      `Ignored ${t.ignored} memories tagged as the record or a ruling but written by another agent. See the report.`,
+    );
   console.log(
     `\n${t.reductionPct}% fewer tokens; ${t.agreeWithBaseline}/${t.decisions} same verdict as the whole record; ` +
       `${t.contradictionsCleared} contradictions cleared; ${t.rulingsRemembered} rulings remembered (${t.promoted} collective); ` +

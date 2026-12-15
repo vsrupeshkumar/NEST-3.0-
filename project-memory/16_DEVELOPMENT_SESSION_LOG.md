@@ -531,3 +531,28 @@ caught the id-based digest). Core engine untouched; known REVIEW noise: subjects
 
 **Not done / next:** no live Meko run yet (needs a Meko Cloud key or local `meko start`);
 `conversation_add_message` argument names unconfirmed live; knowledge-base upload not used yet.
+
+## 2026-12-15 — Meko court hardened for the first live run (v0.14.0, same PR)
+
+**Goal:** make `npm run meko` work against a real Meko datapack the first time, and safely more than once.
+
+**Files:** `src/meko/{client,court,inMemory,report}.ts`, `scripts/meko-court.ts`,
+`tests/unit/meko-court.test.ts` (11 → 22 tests), `docs/CONTEXTCON_SUBMISSION.md`,
+`docs/contextcon/{AUDIT_REPORT.md,run.json}` (regenerated), README totals, CHANGELOG 0.14.0.
+
+**Fixed against Meko's MCP reference (docs.mekodata.ai):** the MCP handshake and session id; every call
+names a conversation (datapack calls use a fixed service conversation); no argument Meko Cloud would
+refuse (`datapack_create` had an `agent_id`); `plan` is an array of actions; turns are seeded;
+`session_id` is scoped by datapack; the datapack is found by name before one is made, and a taken name is
+re-listed; the record is added only when its manifest artifact is missing; promoted rulings are read
+from the knowledge base bucket, where Meko moves them; receipt order no longer depends on search order;
+only the clerk's memories count as decisions and only the auditor's as rulings; a plan is saved as the
+agent's answer, not the user turn, because Meko extracts facts from user turns.
+
+**Commands (real results):** `npx vitest run` 805 / 805 (84 files); `npm run lint`, `npm run typecheck`,
+`npm run format:check` clean; `npm run meko` (stand-in): unchanged results (85.7% fewer tokens, 14 / 14 same
+verdict, 0 contradictions cleared, 2 / 2 repeats, 14 / 14 replayed); a second run on the same stand-in
+datapack stores nothing and recognizes every STOP and REVIEW as a repeat.
+
+**Not done / next:** still no live run (needs the user's Meko key). Free tier: 1,000 turns and 1,000
+context searches for the account's life; a run uses 43 turns and 14 searches.

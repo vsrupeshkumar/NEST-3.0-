@@ -2,14 +2,21 @@
  * Meko transport: the one MCP endpoint ContextCourt talks to for shared context.
  *
  * Meko (https://mekodata.ai, built on YugabyteDB) serves its tools over the MCP
- * Streamable HTTP transport, stateless, at `/mcp`: Meko Cloud at
- * https://mcp.mekodata.ai/mcp, a local `meko start` at http://127.0.0.1:7777/mcp.
- * This client speaks plain JSON-RPC over `fetch`, so it needs no SDK and runs in
- * Node 22, in a test, or behind any proxy that `fetch` honors.
+ * Streamable HTTP transport at `/mcp`: Meko Cloud at https://mcp.mekodata.ai/mcp,
+ * a local `meko start` at http://127.0.0.1:7777/mcp. This client speaks plain
+ * JSON-RPC over `fetch`, so it needs no SDK and runs in Node 22, in a test, or
+ * behind any proxy that `fetch` honors.
+ *
+ * It follows the transport's handshake whether or not the server keeps sessions:
+ * `initialize`, then the `notifications/initialized` notification, then every
+ * later request carries the negotiated `mcp-protocol-version` and, when the
+ * server named one, its `mcp-session-id`. A server that drops a session answers
+ * 404, and the client starts a new one and asks once more.
  *
  * Replies follow Meko's documented shape: the tool's JSON is the text content
  * (and `structuredContent.result`). Errors a caller can act on come back in-band
- * as `{error, detail}`; both those and JSON-RPC errors become a `MekoError`.
+ * as `{error, detail}`, a few legacy ones as plain `Error: ...` text; those and
+ * JSON-RPC errors all become a `MekoError`.
  */
 
 export type Json = Record<string, unknown>;
@@ -40,21 +47,49 @@ export interface MekoClientOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** The newest MCP revision this client speaks. A server may answer with an older one, which is then used. */
 const PROTOCOL_VERSION = '2025-06-18';
+const CLIENT_VERSION = '0.14.0';
 
-/** Reads a JSON-RPC message from a JSON body or from the last `data:` event of an SSE body. */
-export function parseRpcBody(body: string, contentType: string | null): Json {
-  if (contentType?.includes('text/event-stream')) {
-    const events = body
+/** The JSON-RPC messages in an SSE body: one per event, its `data:` lines joined. */
+function sseMessages(body: string): Json[] {
+  const out: Json[] = [];
+  for (const event of body.split(/\r?\n\r?\n/)) {
+    const data = event
       .split(/\r?\n/)
       .filter((l) => l.startsWith('data:'))
-      .map((l) => l.slice(5).trim())
-      .filter(Boolean);
-    const last = events[events.length - 1];
-    if (!last) throw new MekoError('Meko sent an empty event stream', 'empty_reply');
-    return JSON.parse(last) as Json;
+      .map((l) => l.slice(5).replace(/^ /, ''))
+      .join('\n')
+      .trim();
+    if (!data) continue;
+    try {
+      out.push(JSON.parse(data) as Json);
+    } catch {
+      // Not JSON: a comment or a keep-alive.
+    }
   }
-  return JSON.parse(body) as Json;
+  return out;
+}
+
+/**
+ * Reads the JSON-RPC reply from a JSON body or an SSE body. A stream may carry
+ * notifications before the reply, so the reply is the message with the request's
+ * `id` when one is given, else the stream's last message.
+ */
+export function parseRpcBody(body: string, contentType: string | null, id?: number): Json {
+  if (contentType?.includes('text/event-stream')) {
+    const messages = sseMessages(body);
+    const reply =
+      (id === undefined ? undefined : messages.find((m) => m.id === id)) ?? messages[messages.length - 1];
+    if (!reply) throw new MekoError('Meko sent an empty event stream', 'empty_reply');
+    return reply;
+  }
+  if (!body.trim()) throw new MekoError('Meko sent an empty reply', 'empty_reply');
+  try {
+    return JSON.parse(body) as Json;
+  } catch {
+    throw new MekoError(`Meko sent a reply that is not JSON: ${body.slice(0, 120)}`, 'bad_reply');
+  }
 }
 
 /** Turns a `tools/call` result into the tool's reply, raising Meko's in-band errors. */
@@ -81,6 +116,10 @@ export function unwrapToolResult(tool: string, result: unknown): unknown {
       'tool_error',
     );
   }
+  // A few of Meko Cloud's legacy paths answer an error in plain text.
+  if (typeof reply === 'string' && /^error:/i.test(reply.trim())) {
+    throw new MekoError(`${tool}: ${reply.trim()}`, 'tool_error');
+  }
   if (
     reply &&
     typeof reply === 'object' &&
@@ -102,7 +141,12 @@ export class MekoClient implements MekoTools {
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
   private nextId = 1;
-  private initialized = false;
+  /** The handshake, shared by every call made while it runs. */
+  private handshake: Promise<Json> | null = null;
+  /** Named by a server that keeps sessions; Meko's own server is stateless and names none. */
+  private sessionId: string | null = null;
+  /** The revision the server answered the handshake with. */
+  private protocolVersion: string | null = null;
 
   constructor(opts: MekoClientOptions) {
     this.endpoint = opts.url;
@@ -111,21 +155,26 @@ export class MekoClient implements MekoTools {
     this.fetchImpl = opts.fetchImpl ?? fetch;
   }
 
-  private async rpc(method: string, params: Json): Promise<unknown> {
-    const id = this.nextId++;
+  private post(payload: Json): Promise<Response> {
     const headers: Record<string, string> = {
       'content-type': 'application/json',
       accept: 'application/json, text/event-stream',
-      'mcp-protocol-version': PROTOCOL_VERSION,
       'x-meko-client': 'contextcourt',
     };
+    if (this.protocolVersion) headers['mcp-protocol-version'] = this.protocolVersion;
+    if (this.sessionId) headers['mcp-session-id'] = this.sessionId;
     if (this.token) headers.authorization = `Bearer ${this.token}`;
-    const res = await this.fetchImpl(this.endpoint, {
+    return this.fetchImpl(this.endpoint, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ jsonrpc: '2.0', id, method, params }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(this.timeoutMs),
     });
+  }
+
+  private async rpc(method: string, params: Json): Promise<{ result: unknown; res: Response }> {
+    const id = this.nextId++;
+    const res = await this.post({ jsonrpc: '2.0', id, method, params });
     const body = await res.text();
     if (!res.ok) {
       throw new MekoError(
@@ -133,7 +182,7 @@ export class MekoClient implements MekoTools {
         `http_${res.status}`,
       );
     }
-    const msg = parseRpcBody(body, res.headers.get('content-type'));
+    const msg = parseRpcBody(body, res.headers.get('content-type'), id);
     if (msg.error) {
       const e = msg.error as Json;
       throw new MekoError(
@@ -141,24 +190,54 @@ export class MekoClient implements MekoTools {
         `rpc_${String(e.code ?? '')}`,
       );
     }
-    return msg.result;
+    return { result: msg.result, res };
   }
 
-  /** The handshake. Meko's server is stateless, so this is a version check, not a session. */
-  async initialize(): Promise<Json> {
-    const result = (await this.rpc('initialize', {
+  /** The MCP handshake: `initialize`, then `notifications/initialized`. Runs once; a failed one is tried again on the next call. */
+  initialize(): Promise<Json> {
+    this.handshake ??= this.shake().catch((e: unknown) => {
+      this.handshake = null;
+      throw e;
+    });
+    return this.handshake;
+  }
+
+  private async shake(): Promise<Json> {
+    this.sessionId = null;
+    this.protocolVersion = null;
+    const { result, res } = await this.rpc('initialize', {
       protocolVersion: PROTOCOL_VERSION,
       capabilities: {},
-      clientInfo: { name: 'contextcourt', version: '0.14.0' },
-    })) as Json;
-    this.initialized = true;
-    return result;
+      clientInfo: { name: 'contextcourt', version: CLIENT_VERSION },
+    });
+    const init = (result ?? {}) as Json;
+    this.sessionId = res.headers.get('mcp-session-id');
+    this.protocolVersion = typeof init.protocolVersion === 'string' ? init.protocolVersion : PROTOCOL_VERSION;
+    const note = await this.post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    const body = await note.text();
+    if (!note.ok) {
+      throw new MekoError(
+        `Meko answered HTTP ${note.status} to notifications/initialized: ${body.slice(0, 200)}`,
+        `http_${note.status}`,
+      );
+    }
+    return init;
   }
 
   async call(tool: string, args: Json): Promise<unknown> {
-    if (!this.initialized) await this.initialize();
-    const result = await this.rpc('tools/call', { name: tool, arguments: args });
-    return unwrapToolResult(tool, result);
+    await this.initialize();
+    const once = async () =>
+      unwrapToolResult(tool, (await this.rpc('tools/call', { name: tool, arguments: args })).result);
+    try {
+      return await once();
+    } catch (e) {
+      // A server that keeps sessions answers 404 to one it dropped. The call never ran, so
+      // starting a new session and asking again is safe for any tool.
+      if (!(e instanceof MekoError && e.code === 'http_404' && this.sessionId)) throw e;
+      this.handshake = null;
+      await this.initialize();
+      return once();
+    }
   }
 }
 

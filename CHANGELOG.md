@@ -25,6 +25,16 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
   replayed from its trace, and `docs/contextcon/AUDIT_REPORT.md` is written from trace data alone: 86% fewer
   tokens than stuffing the record, the same verdict in 14 / 14, 0 contradictions cleared, 2 / 2 repeats
   recognized, 14 / 14 replayed. Exits non-zero if a contradiction is cleared or a replay differs.
+- **Ready for a live datapack.** The MCP client does the full handshake (`initialize`, then
+  `notifications/initialized`), sends the negotiated protocol version and session id, and makes one fresh
+  handshake when a session expires. Tool arguments are the ones Meko's MCP reference lists, since Meko
+  Cloud refuses any other, and every call names a conversation, as Meko requires. Running again on the
+  same datapack stores nothing twice: the datapack is found by name before one is made, the record is
+  added only when its manifest artifact is missing, and every turn is seeded. Promoted rulings are read
+  back from the datapack's knowledge base, where Meko moves them. Only the clerk's memories count as
+  decisions and only the auditor's as rulings, and a plan is saved as the coding agent's answer, never as
+  a user turn, so Meko's fact extraction does not store a plan as a fact. The stand-in now refuses what
+  Meko refuses (unknown arguments, a missing conversation, a taken datapack name).
 
 ## [0.13.0] - 2026-12-11
 
