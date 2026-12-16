@@ -30,6 +30,7 @@
     "bench:resolution": "vite-node benchmarks/resolution-cli.ts",
     "bench:scale": "vite-node benchmarks/scale-cli.ts",
     "meko": "vite-node scripts/meko-court.ts",
+    "meko:check": "vite-node scripts/meko-check.ts",
     "e2e": "playwright test",
     "release:notes": "node scripts/release-notes.mjs"
   },

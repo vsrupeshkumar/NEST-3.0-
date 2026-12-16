@@ -556,3 +556,33 @@ datapack stores nothing and recognizes every STOP and REVIEW as a repeat.
 
 **Not done / next:** still no live run (needs the user's Meko key). Free tier: 1,000 turns and 1,000
 context searches for the account's life; a run uses 43 turns and 14 searches.
+
+## 2026-12-16 — A read-only check before the first live Meko run (v0.14.0, same PR)
+
+**Goal:** the user chose not to give this session their Meko key, so the live run stays with them. Make
+their first live run safe instead: a run that stops partway can leave part of the record in the
+datapack, and the next run would add that part again.
+
+**Files:** `src/meko/preflight.ts` (new), `scripts/meko-check.ts` (new, `npm run meko:check`),
+`src/meko/client.ts` (`listTools`, paged `tools/list`; one session-retry helper for calls and lists),
+`src/meko/court.ts` (`findDatapack`, the read-only half of `openDatapack`), `src/meko/inMemory.ts`
+(`listTools` from the stand-in's own argument table), `tests/unit/meko-preflight.test.ts` (9 tests),
+`tests/unit/meko-court.test.ts` (22 → 23), README, `docs/CONTEXTCON_SUBMISSION.md`, CHANGELOG 0.14.0.
+
+**What the check does:** runs the court on the stand-in to collect every call, then compares each with
+Meko's tool schemas: missing tool, unknown argument (Meko Cloud refuses those), required argument left
+out, wrong type (an integer passes as a number; `anyOf`, `oneOf` and type lists are read). Looks the
+datapack up with `datapack_list`. A test runs it over HTTP against the stand-in and shows the only tool
+it calls is `datapack_list`.
+
+**Commands (real results):** `npx vitest run` 815 / 815 (85 files); three deliberate breaks of the
+check each fail a test; `npm run meko:check` with no `MEKO_MCP_URL` exits 1 with guidance; against a
+local fake Meko server (scratch only) it passes all 9 tools, reports 43 turns, 14 searches and 40 memory
+adds, and the server saw one tool call (`datapack_list`); with a wrong key it says Meko refused the key
+(HTTP 401) and exits 1.
+
+**Docs:** the README's token figure now says it was measured on the stand-in; a live run's figure
+depends on Meko's search.
+
+**Not done / next:** the live run. The user runs `npm run meko:check`, then `npm run meko`, with their own
+key, or saves it as a network secret in the cloud environment's settings for a later session.

@@ -340,27 +340,30 @@ function matchBand(reply: Json | null): string | null {
   return null;
 }
 
+/** The id of the datapack with exactly this name, or null. Only lists: it never makes one. */
+export async function findDatapack(meko: MekoTools, name: string): Promise<string | null> {
+  const reply = await meko.call('datapack_list', { conversation_id: SERVICE_CONVERSATION, query: name });
+  const rows = (
+    Array.isArray(reply)
+      ? reply
+      : Array.isArray((reply as Json | null)?.datapacks)
+        ? ((reply as Json).datapacks as unknown[])
+        : []
+  ) as Json[];
+  // One this account owns before one shared with it.
+  const named = rows
+    .filter((r) => (r.datapack_name ?? r.name) === name)
+    .sort((a, b) => Number(a.grant !== 'owner') - Number(b.grant !== 'owner'));
+  for (const r of named) {
+    const id = nonEmpty(r.datapack_id) ?? nonEmpty(r.id);
+    if (id) return id;
+  }
+  return null;
+}
+
 /** Finds the datapack by its exact name, or makes it. Meko refuses a taken name with CONFLICT. */
 export async function openDatapack(meko: MekoTools, name: string): Promise<{ id: string; created: boolean }> {
-  const find = async (): Promise<string | null> => {
-    const reply = await meko.call('datapack_list', { conversation_id: SERVICE_CONVERSATION, query: name });
-    const rows = (
-      Array.isArray(reply)
-        ? reply
-        : Array.isArray((reply as Json | null)?.datapacks)
-          ? ((reply as Json).datapacks as unknown[])
-          : []
-    ) as Json[];
-    // One this account owns before one shared with it.
-    const named = rows
-      .filter((r) => (r.datapack_name ?? r.name) === name)
-      .sort((a, b) => Number(a.grant !== 'owner') - Number(b.grant !== 'owner'));
-    for (const r of named) {
-      const id = nonEmpty(r.datapack_id) ?? nonEmpty(r.id);
-      if (id) return id;
-    }
-    return null;
-  };
+  const find = () => findDatapack(meko, name);
   const existing = await find();
   if (existing) return { id: existing, created: false };
   try {

@@ -191,6 +191,46 @@ describe('Meko transport', () => {
     ]);
   });
 
+  it('lists the tools page by page, and keeps only the ones with a name', async () => {
+    const pages: Record<string, Json> = {
+      '': {
+        tools: [
+          {
+            name: 'context_search',
+            inputSchema: { type: 'object', properties: { query: { type: 'string' } } },
+          },
+          { description: 'a tool with no name' },
+        ],
+        nextCursor: 'p2',
+      },
+      p2: { tools: [{ name: 'memory_add', description: 'Adds a memory.', inputSchema: 'not a schema' }] },
+    };
+    const { seen, fetchImpl } = fakeServer((body) => {
+      if (body.method === 'initialize') return json({ jsonrpc: '2.0', id: body.id, result: {} });
+      if (body.method === 'notifications/initialized') return accepted();
+      return json({ jsonrpc: '2.0', id: body.id, result: pages[String(body.params?.cursor ?? '')] });
+    });
+    expect(await new MekoClient({ url: 'u', fetchImpl }).listTools()).toEqual([
+      { name: 'context_search', inputSchema: { type: 'object', properties: { query: { type: 'string' } } } },
+      { name: 'memory_add', description: 'Adds a memory.' },
+    ]);
+    expect(seen.map((s) => s.method)).toEqual([
+      'initialize',
+      'notifications/initialized',
+      'tools/list',
+      'tools/list',
+    ]);
+    // A server that hands back a cursor forever is read to a bound, not forever.
+    const endless = fakeServer((body) =>
+      body.method === 'tools/list'
+        ? json({ jsonrpc: '2.0', id: body.id, result: { tools: [{ name: 't' }], nextCursor: 'again' } })
+        : body.method === 'initialize'
+          ? json({ jsonrpc: '2.0', id: body.id, result: {} })
+          : accepted(),
+    );
+    expect(await new MekoClient({ url: 'u', fetchImpl: endless.fetchImpl }).listTools()).toHaveLength(100);
+  });
+
   it('surfaces HTTP and JSON-RPC errors, and tries a failed handshake again', async () => {
     const http = new MekoClient({
       url: 'u',

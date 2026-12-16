@@ -15,16 +15,16 @@ anyone can audit in two minutes.
 
 ## What is real and what is not yet
 
-| Claim                                           | Status                                                                                                                                                                                                                                                             |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| The plan check engine (`src/core/planCheck.ts`) | The production engine, unchanged; 284 labelled plan checks, 0 broken plans cleared (`npm run bench:plan`)                                                                                                                                                          |
-| The Meko court, client and report (`src/meko/`) | Written and tested: 22 tests in `tests/unit/meko-court.test.ts`, 805 / 805 in all                                                                                                                                                                                  |
-| The numbers in this file                        | From `npm run meko` on the **in-memory stand-in**, which answers with Meko's documented reply shapes and refuses what Meko refuses, but searches by keyword overlap, not Meko's hybrid search                                                                      |
-| A run against a live Meko datapack              | **Not yet done.** Needs a Meko Cloud key or a local `meko start`. Do this before recording the video (below)                                                                                                                                                       |
-| Tool arguments                                  | Checked against each tool's "Typical inputs" in [Meko's MCP reference](https://docs.mekodata.ai/reference/mcp-server/). Meko Cloud refuses an argument it does not know, and so does the stand-in. Confirm on the first live run                                   |
-| The MCP connection                              | Streamable HTTP with the full handshake (`initialize`, then `notifications/initialized`). Later requests carry the negotiated protocol version and session id, and an expired session gets one fresh handshake. Tested against a fake server, not yet against Meko |
-| Running twice on one datapack                   | Nothing is stored twice: the datapack is found by name before one is made, the record is added only when its manifest artifact is missing, conversations are reconnected by `session_id`, and every turn has a `seed`. Tested on the stand-in                      |
-| Jira and Confluence on Forge                    | Unchanged from the Codegeist build; not needed for ContextCon                                                                                                                                                                                                      |
+| Claim                                           | Status                                                                                                                                                                                                                                                                                               |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The plan check engine (`src/core/planCheck.ts`) | The production engine, unchanged; 284 labelled plan checks, 0 broken plans cleared (`npm run bench:plan`)                                                                                                                                                                                            |
+| The Meko court, client and report (`src/meko/`) | Written and tested: 32 tests in `tests/unit/meko-court.test.ts` and `tests/unit/meko-preflight.test.ts`, 815 / 815 in all                                                                                                                                                                            |
+| The numbers in this file                        | From `npm run meko` on the **in-memory stand-in**, which answers with Meko's documented reply shapes and refuses what Meko refuses, but searches by keyword overlap, not Meko's hybrid search                                                                                                        |
+| A run against a live Meko datapack              | **Not yet done.** Needs a Meko Cloud key or a local `meko start`. Check first with `npm run meko:check`, which writes nothing, then do this before recording the video (below)                                                                                                                       |
+| Tool arguments                                  | Checked against each tool's "Typical inputs" in [Meko's MCP reference](https://docs.mekodata.ai/reference/mcp-server/). Meko Cloud refuses an argument it does not know, and so does the stand-in. `npm run meko:check` compares every call with Meko's live tool schemas before anything is written |
+| The MCP connection                              | Streamable HTTP with the full handshake (`initialize`, then `notifications/initialized`). Later requests carry the negotiated protocol version and session id, and an expired session gets one fresh handshake. Tested against a fake server, not yet against Meko                                   |
+| Running twice on one datapack                   | Nothing is stored twice: the datapack is found by name before one is made, the record is added only when its manifest artifact is missing, conversations are reconnected by `session_id`, and every turn has a `seed`. Tested on the stand-in                                                        |
+| Jira and Confluence on Forge                    | Unchanged from the Codegeist build; not needed for ContextCon                                                                                                                                                                                                                                        |
 
 ## Run it
 
@@ -37,14 +37,25 @@ Live, on Meko Cloud (create a free account at https://cloud.mekodata.ai/signup, 
 Settings > API Keys):
 
 ```bash
-MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=<your Meko key> npm run meko
+export MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=<your Meko key>
+npm run meko:check                 # read-only: does Meko take every call the court makes?
+npm run meko
 ```
 
 Or on a local Meko (`curl -fsSL https://mekodata.ai/install.sh | sh`, then `meko start`):
 
 ```bash
-MEKO_MCP_URL=http://127.0.0.1:7777/mcp MEKO_TOKEN=$(meko token) npm run meko
+export MEKO_MCP_URL=http://127.0.0.1:7777/mcp MEKO_TOKEN=$(meko token)
+npm run meko:check && npm run meko
 ```
+
+Run `npm run meko:check` before the first live run. It runs the court on the stand-in to collect every
+call the court makes, then asks Meko for its tools (`tools/list`) and fails if Meko does not offer one,
+a tool does not take an argument the court sends (Meko Cloud refuses those), a required argument is
+left out, or a value has a type the tool does not take. It also looks the datapack up by name
+(`datapack_list`). It writes nothing and uses none of the Free tier's limits, and it is worth it: a
+live run that stops partway can leave part of the record in the datapack, and the next run would add
+that part again.
 
 Each run writes `docs/contextcon/AUDIT_REPORT.md` and `docs/contextcon/run.json`, and exits non-zero
 if a labelled contradiction is cleared or a decision does not replay to the same receipt. If Meko
@@ -115,13 +126,13 @@ contradiction_.
 
 ## Against the judging criteria
 
-| Criterion (weight)        | Evidence                                                                                                                                                                                                                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Use of Meko (30%)         | Memory, `context_search` across memory and the knowledge base, promotion to shared knowledge, conversations, decision traces with reasoning and plan, artifacts; six agents share one datapack. Not yet used: uploading documents to the knowledge base (see next steps) |
-| Impact & usefulness (25%) | Coding agents break team decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling                                                                                                          |
-| Technical execution (20%) | Dependency-free MCP client with the full handshake and session handling, an in-memory stand-in that refuses what Meko refuses, 805 / 805 tests, safe re-runs, receipts that replay, a report generated only from trace data                                              |
-| Innovation (15%)          | Shared memory as a _court record_: rulings are memories, so a decision is made once and recognized everywhere; a changed record breaks the replay instead of silently changing the answer                                                                                |
-| Presentation (10%)        | This file, [the audit report](contextcon/AUDIT_REPORT.md), the demo script below                                                                                                                                                                                         |
+| Criterion (weight)        | Evidence                                                                                                                                                                                                                                                                        |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use of Meko (30%)         | Memory, `context_search` across memory and the knowledge base, promotion to shared knowledge, conversations, decision traces with reasoning and plan, artifacts; six agents share one datapack. Not yet used: uploading documents to the knowledge base (see next steps)        |
+| Impact & usefulness (25%) | Coding agents break team decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling                                                                                                                 |
+| Technical execution (20%) | Dependency-free MCP client with the full handshake and session handling, an in-memory stand-in that refuses what Meko refuses, a read-only check against Meko's live tool schemas, 815 / 815 tests, safe re-runs, receipts that replay, a report generated only from trace data |
+| Innovation (15%)          | Shared memory as a _court record_: rulings are memories, so a decision is made once and recognized everywhere; a changed record breaks the replay instead of silently changing the answer                                                                                       |
+| Presentation (10%)        | This file, [the audit report](contextcon/AUDIT_REPORT.md), the demo script below                                                                                                                                                                                                |
 
 Theme 07's expected outcomes, one by one:
 
@@ -169,7 +180,7 @@ person, since the conflict may be temporal.
 
 ## Before you submit
 
-1. Create the Meko account and key, and run `npm run meko` live. Check that the report header names the
+1. Create the Meko account and key, run `npm run meko:check`, then run `npm run meko` live. Check that the report header names the
    live endpoint; that Meko's web UI shows the judge's turns with their reasoning and plan; and that the
    datapack's memories hold the 31 decisions and the rulings, and no plan as a fact. Meko's Context Gaps
    tab may list plan_12's search, the plan the record does not speak to: if so, it is worth a shot in the

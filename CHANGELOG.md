@@ -35,6 +35,11 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
   decisions and only the auditor's as rulings, and a plan is saved as the coding agent's answer, never as
   a user turn, so Meko's fact extraction does not store a plan as a fact. The stand-in now refuses what
   Meko refuses (unknown arguments, a missing conversation, a taken datapack name).
+- `npm run meko:check`: a read-only check before the first live run. It collects every call the court
+  makes from a run on the stand-in, reads Meko's own tool schemas (`tools/list`) and fails on a tool Meko
+  does not offer, an argument a tool does not take, a required argument left out or a value of the wrong
+  type. It also looks the datapack up by name. It writes nothing and uses none of the Free tier's limits,
+  so a mismatch shows up before a live run can stop halfway with part of the record stored.
 
 ## [0.13.0] - 2026-12-11
 

@@ -23,7 +23,7 @@
  * generated over it says `in-memory`.
  */
 import { createHash, randomUUID } from 'node:crypto';
-import { MekoError, type Json, type MekoTools } from './client';
+import { MekoError, type Json, type McpTool, type MekoTools } from './client';
 
 interface Memory {
   id: string;
@@ -206,6 +206,23 @@ export class InMemoryMeko implements MekoTools {
       stored_in: 'db',
       created_at: a.created_at,
     };
+  }
+
+  /** The tools this stand-in answers, described as `tools/list` describes Meko's: the same rules `call` keeps. */
+  async listTools(): Promise<McpTool[]> {
+    const types: Record<string, Json> = {
+      plan: { type: 'array', items: { type: 'string' } },
+      memory_ids: { type: 'array', items: { type: 'string' } },
+      limit: { type: 'integer' },
+    };
+    return Object.entries(ARGS).map(([name, args]) => ({
+      name,
+      inputSchema: {
+        type: 'object',
+        properties: Object.fromEntries(args.map((a) => [a, types[a] ?? {}])),
+        required: NO_CONVERSATION_NEEDED.has(name) ? [] : ['conversation_id'],
+      },
+    }));
   }
 
   async call(tool: string, args: Json): Promise<unknown> {

@@ -28,6 +28,14 @@ export interface MekoTools {
   call(tool: string, args: Json): Promise<unknown>;
 }
 
+/** A tool as the server's `tools/list` describes it. */
+export interface McpTool {
+  name: string;
+  description?: string;
+  /** JSON Schema for the tool's arguments: `properties`, and `required` when it has one. */
+  inputSchema?: Json;
+}
+
 export class MekoError extends Error {
   constructor(
     message: string,
@@ -224,20 +232,51 @@ export class MekoClient implements MekoTools {
     return init;
   }
 
-  async call(tool: string, args: Json): Promise<unknown> {
+  /** Runs one request after the handshake. A session the server dropped is replaced once. */
+  private async inSession<T>(request: () => Promise<T>): Promise<T> {
     await this.initialize();
-    const once = async () =>
-      unwrapToolResult(tool, (await this.rpc('tools/call', { name: tool, arguments: args })).result);
     try {
-      return await once();
+      return await request();
     } catch (e) {
-      // A server that keeps sessions answers 404 to one it dropped. The call never ran, so
+      // A server that keeps sessions answers 404 to one it dropped. The request never ran, so
       // starting a new session and asking again is safe for any tool.
       if (!(e instanceof MekoError && e.code === 'http_404' && this.sessionId)) throw e;
       this.handshake = null;
       await this.initialize();
-      return once();
+      return request();
     }
+  }
+
+  call(tool: string, args: Json): Promise<unknown> {
+    return this.inSession(async () =>
+      unwrapToolResult(tool, (await this.rpc('tools/call', { name: tool, arguments: args })).result),
+    );
+  }
+
+  /** Every tool the server offers, with its argument schema: `tools/list`, page by page. Writes nothing. */
+  listTools(): Promise<McpTool[]> {
+    return this.inSession(async () => {
+      const tools: McpTool[] = [];
+      let cursor: string | undefined;
+      // A bound on pages, in case a server hands back the same cursor forever.
+      for (let page = 0; page < 100; page++) {
+        const { result } = await this.rpc('tools/list', cursor ? { cursor } : {});
+        const r = (result ?? {}) as Json;
+        if (Array.isArray(r.tools))
+          for (const t of r.tools as Json[]) {
+            if (typeof t?.name === 'string')
+              tools.push({
+                name: t.name,
+                description: typeof t.description === 'string' ? t.description : undefined,
+                inputSchema:
+                  t.inputSchema && typeof t.inputSchema === 'object' ? (t.inputSchema as Json) : undefined,
+              });
+          }
+        cursor = typeof r.nextCursor === 'string' && r.nextCursor ? r.nextCursor : undefined;
+        if (!cursor) break;
+      }
+      return tools;
+    });
   }
 }
 

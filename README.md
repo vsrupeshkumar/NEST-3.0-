@@ -18,9 +18,9 @@ agent whether a plan breaks a decision on record: STOP, REVIEW, CLEAR or UNCHECK
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`805 / 805 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `86% fewer tokens on Meko, same verdict 14 / 14` · `6 / 6 demo scenarios`
+`815 / 815 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `86% fewer tokens on the Meko stand-in, same verdict 14 / 14` · `6 / 6 demo scenarios`
 
-Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 *Show Your Work*: the record, the rulings and every decision trace live in one shared [Meko](https://mekodata.ai) datapack. See [ContextCon: ContextCourt on Meko](#contextcon-contextcourt-on-meko).
+Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 _Show Your Work_: the record, the rulings and every decision trace live in one shared [Meko](https://mekodata.ai) datapack. See [ContextCon: ContextCourt on Meko](#contextcon-contextcourt-on-meko).
 
 ![ContextCourt landing page: "Your team decided. We notice when it drifts." with a glass scale of justice and a gold coin](docs/images/hero.webp)
 
@@ -33,29 +33,33 @@ Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 *Show Your Wor
 [![Meko context](https://raw.githubusercontent.com/yugabyte/meko/main/assets/badges/meko-context.svg)](https://mekodata.ai)
 
 **Theme 07, Best auditability: Show Your Work.** Coding agents (Claude Code, Cursor, Codex) ask
-ContextCourt before they build: *does this plan break something the team decided?* The team's record,
+ContextCourt before they build: _does this plan break something the team decided?_ The team's record,
 every ruling and every decision trace live in one [Meko](https://mekodata.ai) datapack, so a plan one
 agent was stopped on is recognized the moment another agent submits it, and anyone can answer
 "why did the agent do that?" from the trace in two minutes.
 
 ```bash
 npm ci && npm run meko        # in-memory stand-in, no account: writes docs/contextcon/AUDIT_REPORT.md
-MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=<your Meko key> npm run meko   # a live datapack
+export MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=<your Meko key>
+npm run meko:check            # live and read-only: does Meko take every call the court makes?
+npm run meko                  # a live datapack: 43 of the Free plan's 1,000 conversation turns
 ```
 
-| Agent                  | What it does in Meko                                                                                                              |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `contextcourt-clerk`   | Puts each decision on record: `memory_add`, verbatim, with its source and freshness                                               |
-| `claude-code` / `cursor` / `codex` | Submit a plan before writing code: `conversation_add_message`                                                         |
-| `contextcourt-judge`   | `context_search` for the relevant slice, runs the deterministic plan check over it, records its turn with reasoning, plan and evidence ids |
-| `contextcourt-auditor` | Remembers each STOP or REVIEW as a ruling (`memory_add`), promotes a STOP to collective memory (`memory_promote`), stores the receipt (`artifact_put`) |
+| Agent                              | What it does in Meko                                                                                                                                   |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `contextcourt-clerk`               | Puts each decision on record: `memory_add`, verbatim, with its source and freshness                                                                    |
+| `claude-code` / `cursor` / `codex` | Submit a plan before writing code: `conversation_add_message`                                                                                          |
+| `contextcourt-judge`               | `context_search` for the relevant slice, runs the deterministic plan check over it, records its turn with reasoning, plan and evidence ids             |
+| `contextcourt-auditor`             | Remembers each STOP or REVIEW as a ruling (`memory_add`), promotes a STOP to collective memory (`memory_promote`), stores the receipt (`artifact_put`) |
 
-Measured on the Northwind record (31 decisions, 14 plans from three coding agents, generated by
-`npm run meko`, see [the audit report](docs/contextcon/AUDIT_REPORT.md)): the judge read **86% fewer
-tokens** than stuffing the whole record, with **the same verdict in 14 / 14**; **0** labelled
-contradictions cleared; **2 / 2** repeats from a second agent recognized from the first agent's
-ruling; **14 / 14** decisions replayed from their trace to the same receipt. Meko decides what the
-judge reads; the engine decides what it means. Submission notes, judging map and demo script:
+Measured on the in-memory stand-in with the Northwind record (31 decisions, 14 plans from three
+coding agents, generated by `npm run meko` with no account, see
+[the audit report](docs/contextcon/AUDIT_REPORT.md)): the judge read **86% fewer tokens** than
+stuffing the whole record, with **the same verdict in 14 / 14**; **0** labelled contradictions
+cleared; **2 / 2** repeats from a second agent recognized from the first agent's ruling; **14 / 14**
+decisions replayed from their trace to the same receipt. A live run reads what Meko's own search
+returns, so its numbers are its own, and the report names the endpoint it ran on. Meko decides what
+the judge reads; the engine decides what it means. Submission notes, judging map and demo script:
 [docs/CONTEXTCON_SUBMISSION.md](docs/CONTEXTCON_SUBMISSION.md).
 
 ## Judge it in 3 minutes
@@ -240,7 +244,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                                                                                           |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                                                                                             |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                                                                                             |
-| Tests                                             | **805 / 805** (84 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0 high or critical                                              |
+| Tests                                             | **815 / 815** (85 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0 high or critical                                              |
 | Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, Plan check verdicts, 0 page errors                                                  |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons                                                                 |
 | Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)                                                                          |
@@ -916,7 +920,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                          |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (805 / 805 tests, coverage thresholds, 20 Playwright tests in CI)                              |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (815 / 815 tests, coverage thresholds, 20 Playwright tests in CI)                              |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors)        |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                              |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                            |
@@ -990,7 +994,7 @@ npm run bench:scale
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 805 / 805 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 815 / 815 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
