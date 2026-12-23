@@ -26,7 +26,7 @@ import {
   SANDBOX_DEMO_KEYS,
 } from '../sandbox/sandboxEngine';
 
-const REPO_URL = 'https://github.com/victrvondoom/ContextCourt--Atlassian-teams';
+const REPO_URL = 'https://github.com/vsrupeshkumar/context-con';
 
 const DETECTORS: Array<{ key: string; title: string; type: string; quote: string; body: string }> = [
   {

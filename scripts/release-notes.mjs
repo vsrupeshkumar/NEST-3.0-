@@ -79,7 +79,7 @@ if (isMain) {
     }
     console.log(`release check: ${tag} ok`);
   } else {
-    const repo = 'https://github.com/victrvondoom/ContextCourt--Atlassian-teams';
+    const repo = 'https://github.com/vsrupeshkumar/context-con';
     process.stdout.write(notesFor(changelog, tag, repo) + '\n');
   }
 }

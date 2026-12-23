@@ -102,7 +102,7 @@ node -e "require('./node_modules/@forge/manifest').validate(false,'manifest.yml'
 
 ## 6. Repository facts
 
-- Repo: `github.com/victrvondoom/ContextCourt--Atlassian-teams` (public, created 2026-10-27, default `main`).
+- Repo: `github.com/vsrupeshkumar/context-con` (public, created 2026-10-27, default `main`).
 - Working branch: `claude/magical-bohr-xlnwzf` — 3 commits ahead of `main` (`3e43735`, `301b12a`, `0c62c64`); no PR opened.
 - CI (`.github/workflows/ci.yml`) runs only on `main` push/PR; last green run `f1c5217` (2026-10-31).
 - Node 24 (`.nvmrc` 24.22.1), Forge runtime `nodejs24.x`.
