@@ -37,7 +37,7 @@ import {
   type PlanVerdict,
 } from '../core/planCheck';
 import { resetPropositionIds } from '../core/normalizer';
-import type { EvidenceRecord, SourceSystem } from '../core/types';
+import type { EvidenceRecord, SourceSystem, Vocabulary } from '../core/types';
 import { MekoError, type Json, type MekoTools } from './client';
 
 export const AGENTS = {
@@ -198,10 +198,10 @@ export interface CourtOptions {
   vocabulary?: 'team' | 'science';
 }
 
-type CheckOpts = { vocabulary?: 'team' | 'science' };
-/** Plan check options beyond the core input, typed locally so this compiles before checkPlan knows them. */
-const checkOpts = (o: CheckOpts): Record<string, never> =>
-  (o.vocabulary ? { vocabulary: o.vocabulary } : {}) as Record<string, never>;
+type CheckOpts = { vocabulary?: Vocabulary };
+/** Plan check options beyond the core input: the vocabulary, only when one was asked for. */
+const checkOpts = (o: CheckOpts): { vocabulary?: Vocabulary } =>
+  o.vocabulary ? { vocabulary: o.vocabulary } : {};
 
 /** Rough token estimate, the usual 4 characters per token. Same rule for both arms. */
 export const tokensOf = (text: string): number => Math.ceil(text.length / 4);
@@ -881,7 +881,7 @@ async function rulingHistory(a: {
   recallLimit: number;
   at: string;
   now: Date;
-  extra: Record<string, never>;
+  extra: { vocabulary?: Vocabulary };
 }): Promise<HistoryEra[] | null> {
   if (!a.candidates.some(isDated)) return null;
   const check = (record: EvidenceRecord[]) => {

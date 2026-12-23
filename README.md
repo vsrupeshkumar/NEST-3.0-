@@ -18,7 +18,7 @@ agent whether a plan breaks a decision on record: STOP, REVIEW, CLEAR or UNCHECK
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`815 / 815 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `86% fewer tokens on the Meko stand-in, same verdict 14 / 14` · `6 / 6 demo scenarios`
+`873 / 873 tests` · `benchmark precision 1.000` · `false-positive rate 0.000` · `0 leaks in 260 handoffs` · `0 false "resolved" in 11 hard cases` · `2,000-comment issue in 0.36 s (68× faster)` · `49,018 findings → 10 conflicts` · `0 broken plans cleared in 284 plan checks` · `86% fewer tokens on the Meko stand-in, same verdict 14 / 14` · `6 / 6 demo scenarios`
 
 Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 _Show Your Work_: the record, the rulings and every decision trace live in one shared [Meko](https://mekodata.ai) datapack. See [ContextCon: ContextCourt on Meko](#contextcon-contextcourt-on-meko).
 
@@ -43,7 +43,18 @@ npm ci && npm run meko        # in-memory stand-in, no account: writes docs/cont
 export MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=<your Meko key>
 npm run meko:check            # live and read-only: does Meko take every call the court makes?
 npm run meko                  # a live datapack: 43 of the Free plan's 1,000 conversation turns
+npm run meko:science          # maths and physics: dated, cited answers that changed over the years
 ```
+
+**Answers that changed over time.** `npm run meko:science` puts a dated, cited record of real maths
+and physics answers into a second datapack: the Planck constant from the CODATA 1986 set to the exact
+2019 value, the SI definitions of the kilogram and metre, Pluto, the count of known Mersenne primes,
+Fermat's Last Theorem, the four colour theorem, the Poincaré and abc conjectures, the continuum and
+Riemann hypotheses. Each agent answer is ruled against what was in force on the run date, and every
+ruling carries its history: the verdict the same answer got in each earlier era, with the citation
+that decided it. Values are compared at the precision they were stated in, so 6.626e-34 J s agrees
+with the exact value while the CODATA 2014 value does not. 14 / 14 answers ruled as expected and
+replayed to the same receipt ([science report](docs/contextcon/SCIENCE_REPORT.md)).
 
 | Agent                              | What it does in Meko                                                                                                                                   |
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -244,7 +255,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                                                                                           |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                                                                                             |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                                                                                             |
-| Tests                                             | **815 / 815** (85 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0 high or critical                                              |
+| Tests                                             | **873 / 873** (88 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0 high or critical                                              |
 | Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, Plan check verdicts, 0 page errors                                                  |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons                                                                 |
 | Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)                                                                          |
@@ -920,7 +931,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                          |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (815 / 815 tests, coverage thresholds, 20 Playwright tests in CI)                              |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (873 / 873 tests, coverage thresholds, 20 Playwright tests in CI)                              |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors)        |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                              |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                            |
@@ -994,7 +1005,7 @@ npm run bench:scale
 ```
 
 **Five-minute judge check:** `npm ci && npm test && npm run demo && npm run preview`
-gives 815 / 815 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
+gives 873 / 873 tests including the benchmark and competitive gates, 6 / 6 deterministic demo
 scenarios, and the clickable UI.
 
 ---
@@ -1070,10 +1081,11 @@ files, because the Forge Custom UI CSP blocks remote assets. Re-render them with
 
 ## Releases
 
-Current: **v0.14.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.15.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                      |
 | ------- | ---------- | ------------------------------------------------------------- |
+| 0.15.0  | 2026-12-23 | Maths and physics: dated, cited answers with ruling history   |
 | 0.14.0  | 2026-12-15 | ContextCon: the record, rulings and traces on Meko            |
 | 0.13.0  | 2026-12-11 | Plan check: a plan checked against the record before work     |
 | 0.12.0  | 2026-12-09 | Conflicts: findings grouped by disagreement                   |

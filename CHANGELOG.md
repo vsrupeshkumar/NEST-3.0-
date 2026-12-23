@@ -7,6 +7,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.15.0] - 2026-12-23
+
+### Added
+
+- **A science vocabulary (opt-in).** `checkPlan({ vocabulary: 'science' })` reads maths and physics claims:
+  values with SI units compared at the precision they were stated in (`src/core/quantity.ts`), the status
+  of a theorem or conjecture (open, proved, disproved, independent of ZFC), unit definitions and
+  classifications (`src/core/science.ts`). Team mode is unchanged; `npm run bench:plan` gives the same
+  output.
+- **As-of-date rulings.** A decision on record can carry `from`, `until` and `cite`. The judge reads only
+  what was in force on the run date, replay applies the same filter, and each ruling carries a dated
+  history of the verdict it would have got in every earlier era.
+- `npm run meko:science`: 28 dated, cited decisions and 14 agent answers; 14 / 14 as expected, 14 / 14
+  replayed. Writes `docs/contextcon/SCIENCE_REPORT.md`.
+
 ## [0.14.0] - 2026-12-15
 
 ### Added
@@ -282,6 +297,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.15.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/victrvondoom/ContextCourt--Atlassian-teams/compare/v0.11.0...v0.12.0

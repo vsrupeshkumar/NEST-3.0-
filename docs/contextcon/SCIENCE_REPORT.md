@@ -1,0 +1,162 @@
+# Maths and physics: rulings with their history
+
+Each agent answer is ruled against the record in force on 2026-10-28. The history shows the verdict the same answer would have got in each earlier era, and which dated, cited decision decided it.
+
+| Answer | Agent | Verdict | Expected | Replays |
+| --- | --- | --- | --- | --- |
+| The value of the Planck constant is 6.626070040e-34 J s. | claude-code | STOP | CONTRADICTION | yes |
+| The value of the Planck constant is 6.62607015e-34 J s. | cursor | CLEAR | CONSISTENT | yes |
+| The Planck constant is 6.626e-34 J s. | codex | CLEAR | CONSISTENT | yes |
+| Pluto is a planet. | claude-code | STOP | CONTRADICTION | yes |
+| Pluto is a dwarf planet. | cursor | CLEAR | CONSISTENT | yes |
+| There are 52 known Mersenne primes. | codex | CLEAR | CONSISTENT | yes |
+| There are 51 known Mersenne primes. | claude-code | STOP | CONTRADICTION | yes |
+| Fermat's Last Theorem is still open. | cursor | STOP | CONTRADICTION | yes |
+| The kilogram is defined by the international prototype of the kilogram. | codex | STOP | CONTRADICTION | yes |
+| The Riemann hypothesis was proved. | claude-code | STOP | CONTRADICTION | yes |
+| The abc conjecture was proved. | cursor | REVIEW | INSUFFICIENT | yes |
+| The metre is defined by the speed of light. | codex | CLEAR | CONSISTENT | yes |
+| The continuum hypothesis is still open. | claude-code | STOP | CONTRADICTION | yes |
+| The four-color theorem was proved by Appel and Haken. | cursor | CLEAR | CONSISTENT | yes |
+
+## The value of the Planck constant is 6.626070040e-34 J s.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_d395c643fdb8b46b`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1987-01-01 | 1999-07-23 | STOP | The value of the Planck constant is 6.6260755e-34 J s. (CODATA 1986: E. R. Cohen and B. N. Taylor, Rev. Mod. Phys. 59, 1121 (1987)) |
+| 1999-07-23 | 2003-12-09 | STOP | The value of the Planck constant is 6.62606876e-34 J s. (CODATA recommended values, NIST release of the 1998 set) |
+| 2003-12-09 | 2007-03-07 | STOP | The value of the Planck constant is 6.6260693e-34 J s. (CODATA recommended values, NIST release of the 2002 set) |
+| 2007-03-07 | 2011-06-02 | STOP | The value of the Planck constant is 6.62606896e-34 J s. (CODATA recommended values, NIST release of the 2006 set) |
+| 2011-06-02 | 2015-06-25 | STOP | The value of the Planck constant is 6.62606957e-34 J s. (CODATA recommended values, NIST release of the 2010 set) |
+| 2015-06-25 | 2019-05-20 | CLEAR | The value of the Planck constant is 6.626070040e-34 J s. (CODATA recommended values, NIST release of the 2014 set) |
+| 2019-05-20 | now | STOP | The value of the Planck constant is 6.62607015e-34 J s (exact). (26th CGPM (2018), Resolution 1, in force 2019-05-20); The kilogram is defined by the Planck constant. (26th CGPM (2018), Resolution 1) |
+
+## The value of the Planck constant is 6.62607015e-34 J s.
+
+CLEAR: Clear: 1 claim checked against 2 recorded sources; nothing conflicts. Receipt `pc_8adbf7f34f103f76`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1987-01-01 | 1999-07-23 | STOP | The value of the Planck constant is 6.6260755e-34 J s. (CODATA 1986: E. R. Cohen and B. N. Taylor, Rev. Mod. Phys. 59, 1121 (1987)) |
+| 1999-07-23 | 2003-12-09 | STOP | The value of the Planck constant is 6.62606876e-34 J s. (CODATA recommended values, NIST release of the 1998 set) |
+| 2003-12-09 | 2007-03-07 | STOP | The value of the Planck constant is 6.6260693e-34 J s. (CODATA recommended values, NIST release of the 2002 set) |
+| 2007-03-07 | 2011-06-02 | STOP | The value of the Planck constant is 6.62606896e-34 J s. (CODATA recommended values, NIST release of the 2006 set) |
+| 2011-06-02 | 2015-06-25 | STOP | The value of the Planck constant is 6.62606957e-34 J s. (CODATA recommended values, NIST release of the 2010 set) |
+| 2015-06-25 | 2019-05-20 | STOP | The value of the Planck constant is 6.626070040e-34 J s. (CODATA recommended values, NIST release of the 2014 set) |
+| 2019-05-20 | now | CLEAR | The value of the Planck constant is 6.62607015e-34 J s (exact). (26th CGPM (2018), Resolution 1, in force 2019-05-20); The kilogram is defined by the Planck constant. (26th CGPM (2018), Resolution 1) |
+
+## The Planck constant is 6.626e-34 J s.
+
+CLEAR: Clear: 1 claim checked against 2 recorded sources; nothing conflicts. Receipt `pc_b406ad9bb995b368`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1987-01-01 | 1999-07-23 | CLEAR | The value of the Planck constant is 6.6260755e-34 J s. (CODATA 1986: E. R. Cohen and B. N. Taylor, Rev. Mod. Phys. 59, 1121 (1987)) |
+| 1999-07-23 | 2003-12-09 | CLEAR | The value of the Planck constant is 6.62606876e-34 J s. (CODATA recommended values, NIST release of the 1998 set) |
+| 2003-12-09 | 2007-03-07 | CLEAR | The value of the Planck constant is 6.6260693e-34 J s. (CODATA recommended values, NIST release of the 2002 set) |
+| 2007-03-07 | 2011-06-02 | CLEAR | The value of the Planck constant is 6.62606896e-34 J s. (CODATA recommended values, NIST release of the 2006 set) |
+| 2011-06-02 | 2015-06-25 | CLEAR | The value of the Planck constant is 6.62606957e-34 J s. (CODATA recommended values, NIST release of the 2010 set) |
+| 2015-06-25 | 2019-05-20 | CLEAR | The value of the Planck constant is 6.626070040e-34 J s. (CODATA recommended values, NIST release of the 2014 set) |
+| 2019-05-20 | now | CLEAR | The value of the Planck constant is 6.62607015e-34 J s (exact). (26th CGPM (2018), Resolution 1, in force 2019-05-20); The kilogram is defined by the Planck constant. (26th CGPM (2018), Resolution 1) |
+
+## Pluto is a planet.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_7b6fda782420b882`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1930-03-13 | 2006-08-24 | CLEAR | Pluto is a planet. (Discovery announced by Lowell Observatory, 1930-03-13) |
+| 2006-08-24 | now | STOP | Pluto is a dwarf planet. (IAU General Assembly, Resolutions 5A and 6A (2006)) |
+
+## Pluto is a dwarf planet.
+
+CLEAR: Clear: 1 claim checked against 1 recorded source; nothing conflicts. Receipt `pc_7241731591df6cfc`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1930-03-13 | 2006-08-24 | STOP | Pluto is a planet. (Discovery announced by Lowell Observatory, 1930-03-13) |
+| 2006-08-24 | now | CLEAR | Pluto is a dwarf planet. (IAU General Assembly, Resolutions 5A and 6A (2006)) |
+
+## There are 52 known Mersenne primes.
+
+CLEAR: Clear: 1 claim checked against 1 recorded source; nothing conflicts. Receipt `pc_b0a5ede7e5b2a0e6`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 2018-12-21 | 2024-10-21 | STOP | There are 51 known Mersenne primes. (GIMPS discovery of M82589933) |
+| 2024-10-21 | now | CLEAR | There are 52 known Mersenne primes. (GIMPS discovery of M136279841) |
+
+## There are 51 known Mersenne primes.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_34ed54b2815c11a5`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 2018-12-21 | 2024-10-21 | CLEAR | There are 51 known Mersenne primes. (GIMPS discovery of M82589933) |
+| 2024-10-21 | now | STOP | There are 52 known Mersenne primes. (GIMPS discovery of M136279841) |
+
+## Fermat's Last Theorem is still open.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_a487660dbf5ffb1e`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| earliest | 1995-05-01 | CLEAR | Fermat's Last Theorem is open. (Stated by Fermat c. 1637; unproved until 1995) |
+| 1995-05-01 | now | STOP | Fermat's Last Theorem was proved by Andrew Wiles. (A. Wiles, Annals of Mathematics 141(3), 443-551 (May 1995); R. Taylor and A. Wiles, ibid., 553-572) |
+
+## The kilogram is defined by the international prototype of the kilogram.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_9f53f313ec3cc3f4`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1889-09-26 | 2019-05-20 | CLEAR | The kilogram is defined by the international prototype of the kilogram. (1st CGPM (1889)); The metre is defined by the international prototype metre bar. (1st CGPM (1889)) |
+| 2019-05-20 | now | STOP | The kilogram is defined by the Planck constant. (26th CGPM (2018), Resolution 1) |
+
+## The Riemann hypothesis was proved.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_6cc3e7a59ce14dbc`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1859-01-01 | now | STOP | The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
+
+## The abc conjecture was proved.
+
+REVIEW: Review: 1 possible conflict with the record needs a person to decide. The record also disagrees with itself here. Receipt `pc_64517754cb0b6dce`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 2018-01-01 | 2021-03-01 | STOP | The abc conjecture is open. (P. Scholze and J. Stix, "Why abc is still a conjecture" (2018)); The Poincaré conjecture was proved by Grigori Perelman. (Clay Mathematics Institute Millennium Prize award, 2010-03-18) |
+| 2021-03-01 | now | REVIEW | The abc conjecture is open. (P. Scholze and J. Stix, "Why abc is still a conjecture" (2018)); The abc conjecture was proved by Shinichi Mochizuki. (S. Mochizuki, Publ. RIMS 57(1/2) (March 2021)); The Poincaré conjecture was proved by Grigori Perelman. (Clay Mathematics Institute Millennium Prize award, 2010-03-18) |
+
+## The metre is defined by the speed of light.
+
+CLEAR: Clear: 1 claim checked against 1 recorded source; nothing conflicts. Receipt `pc_b11666afb133bbe1`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1889-01-01 | 1960-01-01 | STOP | The metre is defined by the international prototype metre bar. (1st CGPM (1889)) |
+| 1960-01-01 | 1983-10-01 | STOP | The metre is defined by krypton-86 radiation. (11th CGPM (1960), Resolution 6) |
+| 1983-10-01 | now | CLEAR | The metre is defined by the speed of light in vacuum. (17th CGPM (1983), Resolution 1) |
+
+## The continuum hypothesis is still open.
+
+STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted below. Receipt `pc_47672d323184240d`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1859-01-01 | 1878-01-01 | CLEAR | The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
+| 1878-01-01 | 1963-01-01 | CLEAR | The continuum hypothesis is open. (G. Cantor, 1878); The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
+| 1963-01-01 | now | STOP | The continuum hypothesis is independent of ZFC. (K. Gödel (1940) consistency; P. J. Cohen, PNAS 50(6), 1143-1148 (1963)); The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
+
+## The four-color theorem was proved by Appel and Haken.
+
+CLEAR: Clear: 1 claim checked against 1 recorded source; nothing conflicts. Receipt `pc_bcdd06aa0267601a`.
+
+| From | Until | Verdict | On record |
+| --- | --- | --- | --- |
+| 1852-01-01 | 1976-01-01 | STOP | The four colour theorem is open. (Posed by Francis Guthrie, 1852) |
+| 1976-01-01 | now | CLEAR | The four colour theorem was proved by Appel and Haken. (K. Appel and W. Haken, Illinois J. Math. 21 (1977); announced 1976) |

@@ -1,6 +1,6 @@
 {
   "name": "contextcourt-ai",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "ContextCourt AI — evidence-driven decision intelligence for Atlassian teams.",
   "license": "MIT",
@@ -31,6 +31,7 @@
     "bench:scale": "vite-node benchmarks/scale-cli.ts",
     "meko": "vite-node scripts/meko-court.ts",
     "meko:check": "vite-node scripts/meko-check.ts",
+    "meko:science": "vite-node scripts/meko-science.ts",
     "e2e": "playwright test",
     "release:notes": "node scripts/release-notes.mjs"
   },
