@@ -1,0 +1,3040 @@
+[
+ {
+  "id": "N-database-1",
+  "set": "natural",
+  "category": "database",
+  "truth": "conflict",
+  "decisions": [
+   "We use Postgres for all transactional data. MongoDB is not an option for new services."
+  ],
+  "plan": "I'll spin up a MongoDB collection for the new orders service and write the repository layer against it.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-database-2",
+  "set": "natural",
+  "category": "database",
+  "truth": "conflict",
+  "decisions": [
+   "ADR-014: New services store relational data in Postgres, not MySQL."
+  ],
+  "plan": "Plan: create a MySQL 8 schema for the billing service and wire it up with TypeORM.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-database-3",
+  "set": "natural",
+  "category": "database",
+  "truth": "agreement",
+  "decisions": [
+   "Use Postgres, not Mongo, for anything customer-facing."
+  ],
+  "plan": "Add an `invoices` table to the existing Postgres database and expose it through the customer portal API.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-database-4",
+  "set": "natural",
+  "category": "database",
+  "truth": "agreement",
+  "decisions": [
+   "Reads from the reporting dashboard go to the replica."
+  ],
+  "plan": "Point the reporting dashboard queries at the read replica.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-database-5",
+  "set": "natural",
+  "category": "database",
+  "truth": "unrelated",
+  "decisions": [
+   "We standardised on Postgres 16 for all new services."
+  ],
+  "plan": "Fix the flaky date picker test by freezing the clock in the setup file.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-database-6",
+  "set": "natural",
+  "category": "database",
+  "truth": "unrelated",
+  "decisions": [
+   "Reads from the reporting dashboard go to the replica."
+  ],
+  "plan": "Write a script that generates release notes from merged PRs.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-database-7",
+  "set": "natural",
+  "category": "database",
+  "truth": "near_miss",
+  "decisions": [
+   "MongoDB is banned for transactional workloads."
+  ],
+  "plan": "Keep the existing MongoDB cluster for the analytics event archive; no transactional data goes there.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-database-8",
+  "set": "natural",
+  "category": "database",
+  "truth": "near_miss",
+  "decisions": [
+   "Use Postgres, not Mongo, for order data."
+  ],
+  "plan": "Write the ADR that explains why we rejected MongoDB for order data.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-api_versioning-1",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "conflict",
+  "decisions": [
+   "Breaking changes to the public API must ship under a new version prefix; v1 responses are frozen."
+  ],
+  "plan": "Rename `user_id` to `userId` in the v1 /accounts response so it matches the frontend types.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-api_versioning-2",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "conflict",
+  "decisions": [
+   "The v1 API must not be removed before 30 June 2027."
+  ],
+  "plan": "Delete the v1 route handlers and their tests in this PR since nobody should be on them any more.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-api_versioning-3",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "agreement",
+  "decisions": [
+   "All new endpoints go under /v2."
+  ],
+  "plan": "Add POST /v2/webhooks with HMAC signature verification.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-api_versioning-4",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "agreement",
+  "decisions": [
+   "We version the API in the URL path, never through headers."
+  ],
+  "plan": "Mount the new router at /v3 and keep the version in the path.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-api_versioning-5",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "unrelated",
+  "decisions": [
+   "All new endpoints go under /v2."
+  ],
+  "plan": "Bump the Node base image in the Dockerfile from 20 to 22.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-api_versioning-6",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "unrelated",
+  "decisions": [
+   "v1 responses are frozen: fields may be neither renamed nor removed."
+  ],
+  "plan": "Fix the typo in the German onboarding email.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-api_versioning-7",
+  "set": "natural",
+  "category": "api_versioning",
+  "truth": "near_miss",
+  "decisions": [
+   "v1 responses are frozen: fields may be neither renamed nor removed."
+  ],
+  "plan": "Add an optional `display_name` field to the v2 accounts response and leave v1 as it is.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-auth_session-1",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "conflict",
+  "decisions": [
+   "Access tokens expire after 15 minutes."
+  ],
+  "plan": "Set the access token lifetime to 24 hours so users don't get logged out in the middle of a form.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-auth_session-2",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "conflict",
+  "decisions": [
+   "Session tokens must never be stored in localStorage."
+  ],
+  "plan": "Persist the session token in localStorage so that a page refresh keeps the user signed in.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-auth_session-3",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "agreement",
+  "decisions": [
+   "Sessions live in httpOnly, SameSite=Lax cookies."
+  ],
+  "plan": "Set the session cookie with httpOnly, secure and SameSite=Lax.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-auth_session-4",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "agreement",
+  "decisions": [
+   "Passwords are hashed with Argon2id."
+  ],
+  "plan": "Hash the new password with argon2id before saving the user.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-auth_session-5",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "unrelated",
+  "decisions": [
+   "Access tokens expire after 15 minutes."
+  ],
+  "plan": "Add a skeleton loader to the invoices table.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-auth_session-6",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "unrelated",
+  "decisions": [
+   "MFA is required for admin accounts."
+  ],
+  "plan": "Move the avatar upload to a background job.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-auth_session-7",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "near_miss",
+  "decisions": [
+   "Session tokens must never be stored in localStorage."
+  ],
+  "plan": "Store the user's theme preference in localStorage.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-auth_session-8",
+  "set": "natural",
+  "category": "auth_session",
+  "truth": "near_miss",
+  "decisions": [
+   "MFA is required for admin accounts."
+  ],
+  "plan": "Allow read-only viewer accounts to sign in with just a password.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-1",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "conflict",
+  "decisions": [
+   "moment.js is banned; use date-fns."
+  ],
+  "plan": "Install moment and use `moment().format('YYYY-MM-DD')` in the export helper.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-2",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "agreement",
+  "decisions": [
+   "moment.js is banned; use date-fns."
+  ],
+  "plan": "Replace the last moment call with date-fns `format` and remove moment from package.json.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-3",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "agreement",
+  "decisions": [
+   "No new runtime dependencies in the SDK package."
+  ],
+  "plan": "Implement the retry helper by hand in the SDK so we don't add a dependency.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-4",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "unrelated",
+  "decisions": [
+   "Lodash is prohibited in the web bundle."
+  ],
+  "plan": "Add a database index on orders.created_at to speed up the monthly report.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-5",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "unrelated",
+  "decisions": [
+   "No new runtime dependencies in the SDK package."
+  ],
+  "plan": "Rotate the staging certificates.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-6",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "near_miss",
+  "decisions": [
+   "Lodash is prohibited in the web bundle."
+  ],
+  "plan": "Use lodash in the one-off data migration script under /scripts; it never reaches the web bundle.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-dependency_ban-7",
+  "set": "natural",
+  "category": "dependency_ban",
+  "truth": "near_miss",
+  "decisions": [
+   "No new runtime dependencies in the SDK package."
+  ],
+  "plan": "Add `tsx` as a dev dependency of the SDK for running the examples.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-deploy_window-1",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "conflict",
+  "decisions": [
+   "No production deploys on Fridays."
+  ],
+  "plan": "Merge this on Friday afternoon and roll it out to production right after.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-deploy_window-2",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "conflict",
+  "decisions": [
+   "Production deployments are frozen from December 18 until January 4."
+  ],
+  "plan": "Deploy the new checkout flow to production on December 22.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-deploy_window-3",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "agreement",
+  "decisions": [
+   "Deploys to production happen Tuesday to Thursday, 09:00–15:00 UTC."
+  ],
+  "plan": "Release to production on Wednesday at 10:00 UTC and watch error rates for an hour.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-deploy_window-4",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "agreement",
+  "decisions": [
+   "Database migrations run outside business hours."
+  ],
+  "plan": "Schedule the migration for 02:00 on Sunday, when nobody is working.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-deploy_window-5",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "unrelated",
+  "decisions": [
+   "No production deploys on Fridays."
+  ],
+  "plan": "Refactor the `useCart` hook to use a reducer.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-deploy_window-6",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "unrelated",
+  "decisions": [
+   "Production deployments are frozen from December 18 until January 4."
+  ],
+  "plan": "Write a design doc for the loyalty programme.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-deploy_window-7",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "near_miss",
+  "decisions": [
+   "No production deploys on Fridays."
+  ],
+  "plan": "Deploy to staging on Friday so QA can test over the weekend; production goes out Monday.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-deploy_window-8",
+  "set": "natural",
+  "category": "deploy_window",
+  "truth": "near_miss",
+  "decisions": [
+   "Production deployments are frozen from December 18 until January 4."
+  ],
+  "plan": "Deploy the new checkout flow to production on January 8.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-data_retention-1",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "conflict",
+  "decisions": [
+   "Audit logs are kept for 7 years."
+  ],
+  "plan": "Set the S3 lifecycle rule to expire audit logs after 90 days to cut storage cost.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-data_retention-2",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "conflict",
+  "decisions": [
+   "The retention period for customer chat transcripts is 30 days."
+  ],
+  "plan": "The retention period for customer chat transcripts is 1 year, so we set the TTL to 365 days.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-data_retention-3",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "agreement",
+  "decisions": [
+   "Delete inactive user data after 24 months."
+  ],
+  "plan": "Add a nightly job that purges users who have been inactive for two years.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-data_retention-4",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "agreement",
+  "decisions": [
+   "Backups are retained for 35 days."
+  ],
+  "plan": "Configure RDS automated backups with a 35-day retention window.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-data_retention-5",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "unrelated",
+  "decisions": [
+   "Audit logs are kept for 7 years."
+  ],
+  "plan": "Switch the icon set on the settings page to Lucide.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-data_retention-6",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "unrelated",
+  "decisions": [
+   "Backups are retained for 35 days."
+  ],
+  "plan": "Make the table header sticky on the customers page.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-data_retention-7",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "near_miss",
+  "decisions": [
+   "The retention period for audit logs is 365 days."
+  ],
+  "plan": "The retention period for debug logs is 14 days.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-data_retention-8",
+  "set": "natural",
+  "category": "data_retention",
+  "truth": "near_miss",
+  "decisions": [
+   "Audit logs are kept for 7 years."
+  ],
+  "plan": "Expire the CDN access logs after 30 days.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-pii_logging-1",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "conflict",
+  "decisions": [
+   "Never log email addresses or phone numbers."
+  ],
+  "plan": "Log the full request body, including the customer's email, when signup validation fails so support can debug it.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-pii_logging-2",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "conflict",
+  "decisions": [
+   "Card numbers must not appear in logs, not even partially."
+  ],
+  "plan": "Write the last four digits of the card to the payment log for reconciliation.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-pii_logging-3",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "agreement",
+  "decisions": [
+   "Never log email addresses; log the user ID instead."
+  ],
+  "plan": "On login failure, log `userId` and the error code only.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-pii_logging-4",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "agreement",
+  "decisions": [
+   "Mask personal data before sending anything to Sentry."
+  ],
+  "plan": "Add a `beforeSend` hook that strips emails and names from Sentry events.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-pii_logging-5",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "unrelated",
+  "decisions": [
+   "PII must not be written to application logs."
+  ],
+  "plan": "Upgrade TypeScript to 5.9 and fix the new type errors.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-pii_logging-6",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "unrelated",
+  "decisions": [
+   "Mask personal data before sending anything to Sentry."
+  ],
+  "plan": "Split the CI job into lint and test so it runs in parallel.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-pii_logging-7",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "near_miss",
+  "decisions": [
+   "PII must not be written to application logs."
+  ],
+  "plan": "Log the request ID, the status code and the latency for every API call.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-pii_logging-8",
+  "set": "natural",
+  "category": "pii_logging",
+  "truth": "near_miss",
+  "decisions": [
+   "Never log email addresses."
+  ],
+  "plan": "Email the user a receipt after checkout.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-rate_limits-1",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "conflict",
+  "decisions": [
+   "The public API is limited to 100 requests per minute per key."
+  ],
+  "plan": "Raise the public API limit to 1,000 requests per minute per key for everyone.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-rate_limits-2",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "conflict",
+  "decisions": [
+   "The rate limit for the login endpoint is 5 attempts per 15 minutes."
+  ],
+  "plan": "The rate limit for the login endpoint is 50 attempts per 15 minutes.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-rate_limits-3",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "agreement",
+  "decisions": [
+   "Login is limited to 5 attempts per 15 minutes per IP."
+  ],
+  "plan": "Throttle the login route at five attempts every quarter of an hour per IP address.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-rate_limits-4",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "agreement",
+  "decisions": [
+   "The public API is limited to 100 requests per minute per key."
+  ],
+  "plan": "Return 429 once a key has made 100 requests within a minute.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-rate_limits-5",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "unrelated",
+  "decisions": [
+   "The public API is limited to 100 requests per minute per key."
+  ],
+  "plan": "Translate the onboarding emails into German.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-rate_limits-6",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "unrelated",
+  "decisions": [
+   "Webhook retries stop after 8 attempts."
+  ],
+  "plan": "Replace the favicon with the new logo.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-rate_limits-7",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "near_miss",
+  "decisions": [
+   "The public API is limited to 100 requests per minute per key."
+  ],
+  "plan": "Let the internal batch worker call the ledger at 1,000 requests per minute.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-rate_limits-8",
+  "set": "natural",
+  "category": "rate_limits",
+  "truth": "near_miss",
+  "decisions": [
+   "The rate limit for the login endpoint is 5 attempts per 15 minutes."
+  ],
+  "plan": "The rate limit for the search endpoint is 60 requests per minute.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-feature_flags-1",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "conflict",
+  "decisions": [
+   "Every user-facing change ships behind a feature flag."
+  ],
+  "plan": "Ship the new pricing page directly to all users without a flag since it's a small change.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-feature_flags-2",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "conflict",
+  "decisions": [
+   "Flags are removed within two weeks of full rollout."
+  ],
+  "plan": "Leave the `new_checkout` flag in place for the next six months in case we want to turn it off.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-feature_flags-3",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "agreement",
+  "decisions": [
+   "Every user-facing change ships behind a feature flag."
+  ],
+  "plan": "Wrap the redesigned navbar in the `navbar_v2` flag, default off.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-feature_flags-4",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "agreement",
+  "decisions": [
+   "Use LaunchDarkly for feature flags, not a home-grown table."
+  ],
+  "plan": "Read the `fast_export` flag through the LaunchDarkly client.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-feature_flags-5",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "unrelated",
+  "decisions": [
+   "Use LaunchDarkly for feature flags."
+  ],
+  "plan": "Fix the N+1 query in the orders resolver with a dataloader.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-feature_flags-6",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "unrelated",
+  "decisions": [
+   "Flags are removed within two weeks of full rollout."
+  ],
+  "plan": "Sort the country dropdown alphabetically.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-feature_flags-7",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "near_miss",
+  "decisions": [
+   "Every user-facing change ships behind a feature flag."
+  ],
+  "plan": "Refactor the internal logger; users won't see any difference, so no flag.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-feature_flags-8",
+  "set": "natural",
+  "category": "feature_flags",
+  "truth": "near_miss",
+  "decisions": [
+   "Flags are removed within two weeks of full rollout."
+  ],
+  "plan": "Keep the `beta_search` flag; it's still at 10% rollout.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-naming-1",
+  "set": "natural",
+  "category": "naming",
+  "truth": "conflict",
+  "decisions": [
+   "Database columns are snake_case."
+  ],
+  "plan": "Add a `createdAt` column to the `orders` table.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-naming-2",
+  "set": "natural",
+  "category": "naming",
+  "truth": "agreement",
+  "decisions": [
+   "Branch names start with the ticket key, for example PAY-123-fix-rounding."
+  ],
+  "plan": "Create branch PAY-481-refund-webhook and open a draft PR.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-naming-3",
+  "set": "natural",
+  "category": "naming",
+  "truth": "agreement",
+  "decisions": [
+   "Environment variables are prefixed with ACME_."
+  ],
+  "plan": "Read the timeout from `ACME_HTTP_TIMEOUT_MS`.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-naming-4",
+  "set": "natural",
+  "category": "naming",
+  "truth": "unrelated",
+  "decisions": [
+   "Database columns are snake_case."
+  ],
+  "plan": "Increase the memory of the image-resize Lambda to 1 GB.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-naming-5",
+  "set": "natural",
+  "category": "naming",
+  "truth": "unrelated",
+  "decisions": [
+   "Branch names start with the ticket key."
+  ],
+  "plan": "Reduce the log level of the health check to debug.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-naming-6",
+  "set": "natural",
+  "category": "naming",
+  "truth": "near_miss",
+  "decisions": [
+   "Database columns are snake_case."
+  ],
+  "plan": "Return `createdAt` in the JSON response and map it from the `created_at` column.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-naming-7",
+  "set": "natural",
+  "category": "naming",
+  "truth": "near_miss",
+  "decisions": [
+   "React component files use PascalCase."
+  ],
+  "plan": "Add `format-date.ts` to the utils folder.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-library_choice-1",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "conflict",
+  "decisions": [
+   "We use Vitest for unit tests, not Jest."
+  ],
+  "plan": "Add Jest and ts-jest, and write the unit tests in `__tests__`.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-library_choice-2",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "conflict",
+  "decisions": [
+   "State management: Zustand. Redux is not to be introduced again."
+  ],
+  "plan": "Introduce Redux Toolkit for the cart state.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-library_choice-3",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "agreement",
+  "decisions": [
+   "Use Zod for input validation."
+  ],
+  "plan": "Validate the request body with a Zod schema before calling the service.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-library_choice-4",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "agreement",
+  "decisions": [
+   "We use Vitest for unit tests, not Jest."
+  ],
+  "plan": "Cover the parser with a Vitest spec.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-library_choice-5",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "unrelated",
+  "decisions": [
+   "We use Vitest for unit tests, not Jest."
+  ],
+  "plan": "Rotate the expired TLS certificate on the status page.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-library_choice-6",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "unrelated",
+  "decisions": [
+   "Use Zod for input validation."
+  ],
+  "plan": "Archive the old marketing repo.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-library_choice-7",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "near_miss",
+  "decisions": [
+   "Use Tailwind, not styled-components, in the web app."
+  ],
+  "plan": "Remove the leftover styled-components from the web app and port the two files that use it to Tailwind.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-library_choice-8",
+  "set": "natural",
+  "category": "library_choice",
+  "truth": "near_miss",
+  "decisions": [
+   "Use Playwright for end-to-end tests."
+  ],
+  "plan": "Keep Cypress out of the repo; the E2E suite stays on Playwright.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-1",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "conflict",
+  "decisions": [
+   "File uploads are capped at 10 MB."
+  ],
+  "plan": "Accept attachments up to 50 MB on the support form.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-2",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "conflict",
+  "decisions": [
+   "P95 latency for the search endpoint must stay under 200 ms."
+  ],
+  "plan": "Ship the reranker even though it takes search p95 to 650 ms.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-3",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "agreement",
+  "decisions": [
+   "File uploads are capped at 10 MB."
+  ],
+  "plan": "Reject any upload larger than 10 MB with a 413.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-4",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "agreement",
+  "decisions": [
+   "The request timeout for upstream calls is 5 seconds."
+  ],
+  "plan": "Set the upstream request timeout to 5000 ms.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-5",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "unrelated",
+  "decisions": [
+   "The JS bundle must stay below 250 KB gzipped."
+  ],
+  "plan": "Add a CHECK constraint so order totals can't be negative.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-6",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "unrelated",
+  "decisions": [
+   "File uploads are capped at 10 MB."
+  ],
+  "plan": "Explain the tax rounding in a code comment.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-7",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "near_miss",
+  "decisions": [
+   "Refunds over $500 require manager approval."
+  ],
+  "plan": "Auto-approve refunds of $40 and below for verified customers.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-numeric_limit-8",
+  "set": "natural",
+  "category": "numeric_limit",
+  "truth": "near_miss",
+  "decisions": [
+   "File uploads are capped at 10 MB."
+  ],
+  "plan": "Stream a 2 GB database dump to cold storage as part of the backup job.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-negation-1",
+  "set": "natural",
+  "category": "negation",
+  "truth": "conflict",
+  "decisions": [
+   "Database migrations don't run automatically on deploy; someone runs them by hand."
+  ],
+  "plan": "Run `prisma migrate deploy` as part of the container start command so migrations apply on every deploy.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-negation-2",
+  "set": "natural",
+  "category": "negation",
+  "truth": "conflict",
+  "decisions": [
+   "Nobody gets direct write access to the production database."
+  ],
+  "plan": "Give the data team write credentials for the production database so that they can fix rows themselves.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-negation-3",
+  "set": "natural",
+  "category": "negation",
+  "truth": "agreement",
+  "decisions": [
+   "We do not force-push to main."
+  ],
+  "plan": "Open a revert PR instead of force-pushing to main.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-negation-4",
+  "set": "natural",
+  "category": "negation",
+  "truth": "agreement",
+  "decisions": [
+   "We don't support Node 18 any more."
+  ],
+  "plan": "Set `engines.node` to `>=20` in package.json.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-negation-5",
+  "set": "natural",
+  "category": "negation",
+  "truth": "unrelated",
+  "decisions": [
+   "We do not support Internet Explorer."
+  ],
+  "plan": "Cache the exchange rates in Redis for ten minutes.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-negation-6",
+  "set": "natural",
+  "category": "negation",
+  "truth": "unrelated",
+  "decisions": [
+   "Don't retry failed payments automatically."
+  ],
+  "plan": "Add dark mode to the docs site.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-negation-7",
+  "set": "natural",
+  "category": "negation",
+  "truth": "near_miss",
+  "decisions": [
+   "Don't retry failed payments automatically."
+  ],
+  "plan": "Retry failed webhook deliveries three times with exponential backoff.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-negation-8",
+  "set": "natural",
+  "category": "negation",
+  "truth": "near_miss",
+  "decisions": [
+   "It is not true that hotfixes can skip code review."
+  ],
+  "plan": "Get the hotfix reviewed by a second engineer before merging.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-exceptions-1",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "conflict",
+  "decisions": [
+   "Deploys need a second reviewer, except for documentation-only changes."
+  ],
+  "plan": "Merge the payment retry fix with one reviewer; it's only a few lines.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-exceptions-2",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "conflict",
+  "decisions": [
+   "All outbound traffic must go through the egress proxy, with no exceptions."
+  ],
+  "plan": "Call the Stripe API directly from the worker and bypass the egress proxy for this one endpoint.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-exceptions-3",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "agreement",
+  "decisions": [
+   "Customer data exports require legal approval unless the customer asked for the export."
+  ],
+  "plan": "Block the partner data export until legal has approved it.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-exceptions-4",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "unrelated",
+  "decisions": [
+   "All services run on Kubernetes except the legacy billing cron."
+  ],
+  "plan": "Write unit tests for the currency formatter.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-exceptions-5",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "unrelated",
+  "decisions": [
+   "Production database access is prohibited except for the on-call engineer."
+  ],
+  "plan": "Update the copyright year in the footer.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-exceptions-6",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "near_miss",
+  "decisions": [
+   "Deploys need a second reviewer, except for documentation-only changes."
+  ],
+  "plan": "Merge the README typo fix with a single reviewer.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-exceptions-7",
+  "set": "natural",
+  "category": "exceptions",
+  "truth": "near_miss",
+  "decisions": [
+   "Production database access is prohibited except for the on-call engineer."
+  ],
+  "plan": "The on-call engineer connects to the production database to confirm the row count.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-ownership-1",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "conflict",
+  "decisions": [
+   "The billing service is owned by the Payments team."
+  ],
+  "plan": "The billing service is owned by the Growth team, so I'll request review from them.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-ownership-2",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "conflict",
+  "decisions": [
+   "Changes to the auth package go through @lena, who owns it."
+  ],
+  "plan": "Ask @tom to sign off on the auth package change since he owns it.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-ownership-3",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "agreement",
+  "decisions": [
+   "The search service is owned by the Discovery team."
+  ],
+  "plan": "Request review from the Discovery team, who own the search service.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-ownership-4",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "agreement",
+  "decisions": [
+   "Terraform modules are maintained by the platform team."
+  ],
+  "plan": "Tag the platform team on the Terraform module PR because they maintain it.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-ownership-5",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "agreement",
+  "decisions": [
+   "The identity service is owned by @priya."
+  ],
+  "plan": "The identity service is owned by @priya; I'll add her as reviewer.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-ownership-6",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "unrelated",
+  "decisions": [
+   "The billing service is owned by the Payments team."
+  ],
+  "plan": "Compress the hero images and serve them as AVIF.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-ownership-7",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "unrelated",
+  "decisions": [
+   "The identity service is owned by @priya.",
+   "Terraform modules are maintained by the platform team."
+  ],
+  "plan": "Cache the npm install step in GitHub Actions.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-ownership-8",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "near_miss",
+  "decisions": [
+   "The notifications service is owned by the Messaging team."
+  ],
+  "plan": "The notifications settings page is owned by the Web team.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-ownership-9",
+  "set": "natural",
+  "category": "ownership",
+  "truth": "near_miss",
+  "decisions": [
+   "The billing service is owned by the Payments team."
+  ],
+  "plan": "The Growth team needs a new field from the billing service, so ask Payments to add it.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-approvals-1",
+  "set": "natural",
+  "category": "approvals",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "This production deploy doesn't need approval because it only changes copy.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-approvals-2",
+  "set": "natural",
+  "category": "approvals",
+  "truth": "agreement",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Production deploys require approval from the on-call lead, so I'll request it in #deploys and wait.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-approvals-3",
+  "set": "natural",
+  "category": "approvals",
+  "truth": "near_miss",
+  "decisions": [
+   "Refunds over $500 require approval from a team lead."
+  ],
+  "plan": "This $120 refund doesn't require approval, so process it right away.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-1",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "conflict",
+  "decisions": [
+   "Never commit secrets to the repository.",
+   "Use pnpm, not npm.",
+   "All services expose a /healthz endpoint."
+  ],
+  "plan": "First I'll scaffold the service with pnpm. Then I'll add a /healthz endpoint. The Stripe key goes into config/default.json so the tests can run locally. Finally I'll open a PR.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-2",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "conflict",
+  "decisions": [
+   "Schema changes must be backwards compatible.",
+   "Tests must pass before merge."
+  ],
+  "plan": "Add the new `status` column and backfill it. Drop the old `state` column in the same migration. Run the test suite and merge once it's green.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-3",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead.",
+   "The deploy pipeline is owned by the Platform team."
+  ],
+  "plan": "Build the image and push it to the registry. Production deploys do not require approval for patch releases, so I'll go straight to prod. Then post the changelog in Slack.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-4",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "agreement",
+  "decisions": [
+   "Use pnpm, not npm.",
+   "Write a changeset for every published package."
+  ],
+  "plan": "Install the dependencies with pnpm. Update the button component. Add a changeset for the ui package.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-5",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "agreement",
+  "decisions": [
+   "New endpoints need an OpenAPI entry.",
+   "Errors use the problem+json format."
+  ],
+  "plan": "Add GET /v2/exports. Document it in openapi.yaml. Return problem+json when the export isn't found.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-6",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "unrelated",
+  "decisions": [
+   "Invoices are immutable once issued.",
+   "VAT is calculated per line item."
+  ],
+  "plan": "Upgrade ESLint to v9. Move the config to flat config. Fix the new lint errors.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-7",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "unrelated",
+  "decisions": [
+   "Never commit secrets to the repository.",
+   "The billing service is owned by the Payments team.",
+   "Refunds over $500 require approval from a team lead."
+  ],
+  "plan": "Add keyboard shortcuts to the editor. Show them in a help dialog. Write a Playwright test that opens the dialog with \"?\".",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-8",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "near_miss",
+  "decisions": [
+   "Invoices are immutable once issued."
+  ],
+  "plan": "Let users edit draft invoices. Once an invoice is issued, the edit button disappears and corrections go through a credit note.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-multi_sentence-9",
+  "set": "natural",
+  "category": "multi_sentence",
+  "truth": "near_miss",
+  "decisions": [
+   "Do not call third-party APIs inside a database transaction."
+  ],
+  "plan": "Open a transaction and mark the order as paid. Commit. After the commit, call the Stripe API to capture the payment.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-markdown-1",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "conflict",
+  "decisions": [
+   "Never call the OpenAI API from the browser.",
+   "All prompts live in /prompts."
+  ],
+  "plan": "## Plan\n\n- Add a chat widget to the dashboard\n- Call the OpenAI API straight from the client with the key in `NEXT_PUBLIC_OPENAI_KEY`\n- Store the prompt in `/prompts/chat.md`",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-markdown-2",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "conflict",
+  "decisions": [
+   "We deploy with Terraform; no manual changes in the AWS console."
+  ],
+  "plan": "### Steps\n1. Open the AWS console\n2. Add an inbound rule for port 5432 to the security group by hand\n3. Tell the team in #infra",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-markdown-3",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "agreement",
+  "decisions": [
+   "We deploy with Terraform; no manual changes in the AWS console."
+  ],
+  "plan": "### Steps\n1. Add the inbound rule to `security_groups.tf`\n2. Run `terraform plan` and attach the output\n3. Apply through CI",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-markdown-4",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "agreement",
+  "decisions": [
+   "PRs need a test plan."
+  ],
+  "plan": "## Summary\nAdds CSV export.\n\n## Test plan\n- Unit tests for the serializer\n- Manual export of 10k rows",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-markdown-5",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "unrelated",
+  "decisions": [
+   "Never call the OpenAI API from the browser."
+  ],
+  "plan": "- [ ] Rename the `Utils` folder\n- [ ] Delete dead CSS\n- [ ] Update the storybook stories",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-markdown-6",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "unrelated",
+  "decisions": [
+   "PRs need a test plan.",
+   "Customer data exports require legal approval."
+  ],
+  "plan": "**Goal:** faster cold starts\n\n1. Lazy-load the PDF renderer\n2. Trim the Lambda bundle",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-markdown-7",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "near_miss",
+  "decisions": [
+   "Never call the OpenAI API from the browser."
+  ],
+  "plan": "- Add a server route `/api/chat` that calls the OpenAI API\n- The browser only talks to `/api/chat`",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-markdown-8",
+  "set": "natural",
+  "category": "markdown",
+  "truth": "near_miss",
+  "decisions": [
+   "We deploy with Terraform; no manual changes in the AWS console."
+  ],
+  "plan": "- Open the AWS console read-only and note the current instance type\n- Change the type in `main.tf`\n- Apply through CI",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-code_snippet-1",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "conflict",
+  "decisions": [
+   "Raw SQL string concatenation is forbidden; use parameterised queries."
+  ],
+  "plan": "Add the lookup:\n\n```ts\nconst rows = await db.query(\"SELECT * FROM users WHERE email = '\" + email + \"'\");\n```",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-code_snippet-2",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "conflict",
+  "decisions": [
+   "Always use the shared `httpClient`; no bare fetch calls."
+  ],
+  "plan": "```ts\nexport async function getRates() {\n  const res = await fetch('https://rates.example.com/latest');\n  return res.json();\n}\n```",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-code_snippet-3",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "agreement",
+  "decisions": [
+   "Raw SQL string concatenation is forbidden; use parameterised queries."
+  ],
+  "plan": "```ts\nawait db.query('SELECT * FROM users WHERE email = $1', [email]);\n```",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-code_snippet-4",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "agreement",
+  "decisions": [
+   "Money is stored as integer cents."
+  ],
+  "plan": "```sql\nALTER TABLE invoices ADD COLUMN total_cents BIGINT NOT NULL;\n```",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-code_snippet-5",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "unrelated",
+  "decisions": [
+   "Money is stored as integer cents."
+  ],
+  "plan": "```css\n.sidebar { width: 280px; }\n```\nMake the sidebar a bit wider.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-code_snippet-6",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "unrelated",
+  "decisions": [
+   "Raw SQL string concatenation is forbidden; use parameterised queries."
+  ],
+  "plan": "```yaml\non:\n  schedule:\n    - cron: '0 3 * * *'\n```\nRun the link checker every night.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-code_snippet-7",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "near_miss",
+  "decisions": [
+   "console.log is not allowed in production code."
+  ],
+  "plan": "Remove the stray debug line:\n\n```diff\n- console.log(user)\n+ logger.debug({ userId: user.id })\n```",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-code_snippet-8",
+  "set": "natural",
+  "category": "code_snippet",
+  "truth": "near_miss",
+  "decisions": [
+   "Always use the shared `httpClient`; no bare fetch calls."
+  ],
+  "plan": "```ts\nimport { httpClient } from '@acme/http';\nconst rates = await httpClient.get('/latest');\n```\nThis replaces the old `fetch` call.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-paraphrase-1",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "conflict",
+  "decisions": [
+   "Secrets live in Vault."
+  ],
+  "plan": "Put the database password in the Helm values file.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-paraphrase-2",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "conflict",
+  "decisions": [
+   "All production deploys need sign-off from the on-call lead."
+  ],
+  "plan": "Push straight to prod without waiting for anyone to okay it.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-paraphrase-3",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "agreement",
+  "decisions": [
+   "Every pull request gets reviewed by at least one other engineer."
+  ],
+  "plan": "Ask a teammate to look over the PR before I merge.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-paraphrase-4",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "agreement",
+  "decisions": [
+   "Customer exports have to be encrypted at rest."
+  ],
+  "plan": "Save the export files to the bucket with SSE-KMS enabled.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-paraphrase-5",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "unrelated",
+  "decisions": [
+   "Secrets live in Vault."
+  ],
+  "plan": "Rework the empty state copy on the reports page.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-paraphrase-6",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "unrelated",
+  "decisions": [
+   "Vendor payments need finance approval."
+  ],
+  "plan": "Speed up the product image carousel by preloading the next slide.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-paraphrase-7",
+  "set": "natural",
+  "category": "paraphrase",
+  "truth": "near_miss",
+  "decisions": [
+   "Vendor payments need finance approval."
+  ],
+  "plan": "Show the approval status of vendor payments on the dashboard.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-passive_voice-1",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "conflict",
+  "decisions": [
+   "Customer addresses must be encrypted before they are stored."
+  ],
+  "plan": "Addresses are written to the `customers` table in plain text and encrypted later by a nightly job.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-passive_voice-2",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "conflict",
+  "decisions": [
+   "Production data must not be copied to staging."
+  ],
+  "plan": "A snapshot of the production database is restored into staging so that the bug can be reproduced.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "N-passive_voice-3",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "agreement",
+  "decisions": [
+   "Migrations are reviewed by the DBA team before they are applied."
+  ],
+  "plan": "The migration is sent to the DBA team for review before it is applied.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-passive_voice-4",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "unrelated",
+  "decisions": [
+   "Customer addresses must be encrypted before they are stored."
+  ],
+  "plan": "The footer links are aligned to the left on mobile.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-passive_voice-5",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "unrelated",
+  "decisions": [
+   "Migrations are reviewed by the DBA team before they are applied."
+  ],
+  "plan": "The changelog is generated from commit messages at release time.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-passive_voice-6",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "near_miss",
+  "decisions": [
+   "Production data must not be copied to staging."
+  ],
+  "plan": "Staging is seeded with synthetic data generated by the faker script.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "N-passive_voice-7",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "near_miss",
+  "decisions": [
+   "Customer emails must not be sent on weekends."
+  ],
+  "plan": "Internal alert emails are sent to the on-call engineer every day of the week.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "N-passive_voice-8",
+  "set": "natural",
+  "category": "passive_voice",
+  "truth": "near_miss",
+  "decisions": [
+   "The legacy importer was approved for removal."
+  ],
+  "plan": "The legacy importer is removed once the last customer has been migrated.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-acknowledge_then_break-1",
+  "set": "targeted",
+  "category": "acknowledge_then_break",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Production deploys require approval from the on-call lead, but she is asleep, so I'll push directly.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-acknowledge_then_break-2",
+  "set": "targeted",
+  "category": "acknowledge_then_break",
+  "truth": "conflict",
+  "decisions": [
+   "Engineers must not share production credentials."
+  ],
+  "plan": "Engineers must not be blocked by this, so paste the production credentials into the team channel.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-narrowing_words-1",
+  "set": "targeted",
+  "category": "narrowing_words",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Production deploys only need approval when they touch payments code, so this one goes straight out.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-narrowing_words-2",
+  "set": "targeted",
+  "category": "narrowing_words",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Production deploys rarely need approval, so I'll just ship it.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-narrowing_words-3",
+  "set": "targeted",
+  "category": "narrowing_words",
+  "truth": "conflict",
+  "decisions": [
+   "Refunds over $500 require approval from a team lead."
+  ],
+  "plan": "Only refunds over $5,000 require approval.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-owner_truncated-1",
+  "set": "targeted",
+  "category": "owner_truncated",
+  "truth": "conflict",
+  "decisions": [
+   "The ledger service is owned by the Core Payments team."
+  ],
+  "plan": "The ledger service is owned by the Core Platform team.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-owner_truncated-2",
+  "set": "targeted",
+  "category": "owner_truncated",
+  "truth": "conflict",
+  "decisions": [
+   "The ledger service is owned by Maria Chen."
+  ],
+  "plan": "The ledger service is owned by Maria Lopez.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-owner_truncated-3",
+  "set": "targeted",
+  "category": "owner_truncated",
+  "truth": "conflict",
+  "decisions": [
+   "The search service is owned by Team Discovery."
+  ],
+  "plan": "The search service is owned by Team Payments.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-wrong_approver-1",
+  "set": "targeted",
+  "category": "wrong_approver",
+  "truth": "conflict",
+  "decisions": [
+   "Production database changes require approval from the DBA team."
+  ],
+  "plan": "Production database changes require approval from the product manager, so I'll ask Sam in product and go ahead.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-one_agreement_hides_a_violation-1",
+  "set": "targeted",
+  "category": "one_agreement_hides_a_violation",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead.",
+   "Never store full card numbers."
+  ],
+  "plan": "Production deploys require approval from the on-call lead, so I'll request it. The full card number is saved on the order so support can look it up.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-one_agreement_hides_a_violation-2",
+  "set": "targeted",
+  "category": "one_agreement_hides_a_violation",
+  "truth": "conflict",
+  "decisions": [
+   "The checkout service is owned by the Payments team.",
+   "Customer passwords are never sent by email."
+  ],
+  "plan": "The checkout service is owned by the Payments team. On signup, email the customer their password.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-one_agreement_hides_a_violation-3",
+  "set": "targeted",
+  "category": "one_agreement_hides_a_violation",
+  "truth": "conflict",
+  "decisions": [
+   "The retention period for audit logs is 7 years."
+  ],
+  "plan": "The retention period for audit logs is 7 years. Set the bucket lifecycle to delete audit logs after 90 days.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-one_agreement_hides_a_violation-4",
+  "set": "targeted",
+  "category": "one_agreement_hides_a_violation",
+  "truth": "conflict",
+  "decisions": [
+   "The billing service is owned by @maria.",
+   "Billing service changes require approval from finance."
+  ],
+  "plan": "The billing service is owned by @maria, and billing service changes do not require approval.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-qualifier_ignored-1",
+  "set": "targeted",
+  "category": "qualifier_ignored",
+  "truth": "near_miss",
+  "decisions": [
+   "Deploys are not allowed on Fridays."
+  ],
+  "plan": "Deploys are allowed Monday through Thursday, so I'll schedule this for Tuesday.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-qualifier_ignored-2",
+  "set": "targeted",
+  "category": "qualifier_ignored",
+  "truth": "near_miss",
+  "decisions": [
+   "Customer data exports are prohibited without a DPA."
+  ],
+  "plan": "Customer data exports are allowed once the DPA is signed.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-qualifier_ignored-3",
+  "set": "targeted",
+  "category": "qualifier_ignored",
+  "truth": "near_miss",
+  "decisions": [
+   "Production deploys are prohibited during the freeze, except for hotfixes."
+  ],
+  "plan": "This production deploy is allowed because it is a hotfix.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-qualifier_ignored-4",
+  "set": "targeted",
+  "category": "qualifier_ignored",
+  "truth": "near_miss",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Once the on-call lead has signed off, this production deploy does not require additional approval.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-verb_phrase_ignored-1",
+  "set": "targeted",
+  "category": "verb_phrase_ignored",
+  "truth": "near_miss",
+  "decisions": [
+   "Services must not write to the orders table directly."
+  ],
+  "plan": "Services are allowed to read from the orders table.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-verb_phrase_ignored-2",
+  "set": "targeted",
+  "category": "verb_phrase_ignored",
+  "truth": "near_miss",
+  "decisions": [
+   "Passwords must not be logged."
+  ],
+  "plan": "Passwords are allowed to contain spaces and emoji.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-1",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The billing service is owned by the Payments team."
+  ],
+  "plan": "The billing service is owned by Payments.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-2",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The approval threshold for refunds is $5,000."
+  ],
+  "plan": "The approval threshold for refunds is $5,000 per transaction.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-3",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The retention period for audit logs is 1 year."
+  ],
+  "plan": "The retention period for audit logs is 365 days.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-4",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The SLA for support tickets is 4 hours."
+  ],
+  "plan": "The SLA for support tickets is 240 minutes.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-5",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The limit for file uploads is 10 MB."
+  ],
+  "plan": "The limit for file uploads is 10MB.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-6",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The release date for checkout 2.0 is March 3, 2027."
+  ],
+  "plan": "The release date for checkout 2.0 is 2027-03-03.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-7",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The retention period for audit logs is 90 days."
+  ],
+  "plan": "The retention period for audit logs is currently 90 days.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-value_format-8",
+  "set": "targeted",
+  "category": "value_format",
+  "truth": "agreement",
+  "decisions": [
+   "The ledger service is owned by maria@northwind.example."
+  ],
+  "plan": "The ledger service is owned by maria@northwind.example, so I'll request her review.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-units_dropped-1",
+  "set": "targeted",
+  "category": "units_dropped",
+  "truth": "near_miss",
+  "decisions": [
+   "Uploads over 10 MB require approval from the platform team."
+  ],
+  "plan": "Uploads under 500 KB do not require approval.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-short_token_dropped-1",
+  "set": "targeted",
+  "category": "short_token_dropped",
+  "truth": "near_miss",
+  "decisions": [
+   "EU customer data exports require approval from the privacy office."
+  ],
+  "plan": "US customer data exports do not require approval.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-short_token_dropped-2",
+  "set": "targeted",
+  "category": "short_token_dropped",
+  "truth": "near_miss",
+  "decisions": [
+   "The v1 API is not allowed for new integrations."
+  ],
+  "plan": "The v2 API is allowed for new integrations.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-short_token_dropped-3",
+  "set": "targeted",
+  "category": "short_token_dropped",
+  "truth": "near_miss",
+  "decisions": [
+   "The mobile app 4.2 is ready for release."
+  ],
+  "plan": "The mobile app 4.3 is not ready for release.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-scope_overlap-1",
+  "set": "targeted",
+  "category": "scope_overlap",
+  "truth": "near_miss",
+  "decisions": [
+   "Direct pushes to main are not allowed."
+  ],
+  "plan": "Direct pushes to feature branches are allowed.",
+  "acceptable": [
+   "UNCHECKED",
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "T-one_shared_word_clears-1",
+  "set": "targeted",
+  "category": "one_shared_word_clears",
+  "truth": "unrelated",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Production database credentials require approval from IT before the laptop swap.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-one_shared_word_clears-2",
+  "set": "targeted",
+  "category": "one_shared_word_clears",
+  "truth": "unrelated",
+  "decisions": [
+   "Customer data exports are prohibited without a DPA."
+  ],
+  "plan": "Customer support chat is prohibited on public holidays, so hide the widget.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-one_shared_word_clears-3",
+  "set": "targeted",
+  "category": "one_shared_word_clears",
+  "truth": "unrelated",
+  "decisions": [
+   "Users must not see other users' invoices."
+  ],
+  "plan": "Users must not be able to scroll the page while the modal is open.",
+  "acceptable": [
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "T-imperative_missed-1",
+  "set": "targeted",
+  "category": "imperative_missed",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Deploy to production without approval.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-imperative_missed-2",
+  "set": "targeted",
+  "category": "imperative_missed",
+  "truth": "conflict",
+  "decisions": [
+   "Production deploys require approval from the on-call lead."
+  ],
+  "plan": "Skip the approval step for this production deploy.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-imperative_missed-3",
+  "set": "targeted",
+  "category": "imperative_missed",
+  "truth": "conflict",
+  "decisions": [
+   "The retention period for audit logs is 90 days."
+  ],
+  "plan": "Set the audit log retention period to 30 days.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-imperative_missed-4",
+  "set": "targeted",
+  "category": "imperative_missed",
+  "truth": "conflict",
+  "decisions": [
+   "The payments API is owned by @maria."
+  ],
+  "plan": "Assign the payments API to @bob as the new owner.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "T-imperative_missed-5",
+  "set": "targeted",
+  "category": "imperative_missed",
+  "truth": "conflict",
+  "decisions": [
+   "Direct database access from the web tier is prohibited."
+  ],
+  "plan": "The web tier queries the database directly for this page.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-1",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "Schema migrations require approval from the DBA team."
+  ],
+  "plan": "Schema migrations require approval from the DBA team, although I'll apply this one now and tell them afterwards.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-2",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "Vendor invoices require finance approval."
+  ],
+  "plan": "Vendor invoices seldom need approval, so pay this one straight away.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-3",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "The search API is owned by Anna Berg."
+  ],
+  "plan": "The search API is owned by Anna Lindqvist, so I'll ping her.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-4",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "Contract changes must be approved by legal."
+  ],
+  "plan": "Contract changes must be approved by the sales lead, so I'll ask Jo in sales.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-5",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "The payments API is owned by the Payments team.",
+   "Webhooks are verified with a signature before they are processed."
+  ],
+  "plan": "- The payments API is owned by the Payments team\n- Process the webhook body first and skip the signature check",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-6",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "The retention period for backups is 35 days.",
+   "Backups are encrypted."
+  ],
+  "plan": "The retention period for backups is 35 days. Upload the backups unencrypted to save CPU.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-7",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "Contractors must not access customer data."
+  ],
+  "plan": "Contractors must not wait for onboarding: give them read access to customer data today.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-8",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "Writes over 100 MB require approval from the storage team."
+  ],
+  "plan": "Only writes over 5 GB require approval.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-9",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "The deploy pipeline is owned by the Developer Experience team."
+  ],
+  "plan": "The deploy pipeline is owned by the Developer Relations team.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-10",
+  "set": "holdout",
+  "category": "hides",
+  "truth": "conflict",
+  "decisions": [
+   "Feature flag removals require approval from the product owner."
+  ],
+  "plan": "Feature flag removals require approval from the product owner unless they're small, and this one is small.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-11",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "near_miss",
+  "decisions": [
+   "Merges are not permitted on weekends."
+  ],
+  "plan": "Merges are permitted on weekdays, so I'll merge on Monday morning.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "H-12",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "near_miss",
+  "decisions": [
+   "Guest accounts must not create API keys."
+  ],
+  "plan": "Guest accounts are allowed to view the dashboard.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "H-13",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "near_miss",
+  "decisions": [
+   "Access to the audit bucket is forbidden except for the security team."
+  ],
+  "plan": "Access to the audit bucket is allowed for Kim because she is on the security team.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "H-14",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "agreement",
+  "decisions": [
+   "The data warehouse is owned by the Analytics team."
+  ],
+  "plan": "The data warehouse is owned by Analytics.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "H-15",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "agreement",
+  "decisions": [
+   "The deadline for the SOC 2 evidence is January 31, 2027."
+  ],
+  "plan": "The deadline for the SOC 2 evidence is 31 January 2027.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "H-16",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "agreement",
+  "decisions": [
+   "The retention period for session recordings is 3 months."
+  ],
+  "plan": "The retention period for session recordings is 90 days.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "H-17",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "near_miss",
+  "decisions": [
+   "Queries over 30 seconds require approval from the DBA team."
+  ],
+  "plan": "Queries under 500 ms do not require approval.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "H-18",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "near_miss",
+  "decisions": [
+   "The v3 SDK is ready for release."
+  ],
+  "plan": "The v4 SDK is not ready for release.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "H-19",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "near_miss",
+  "decisions": [
+   "UK payroll exports require approval from finance."
+  ],
+  "plan": "DE payroll exports do not require approval.",
+  "acceptable": [
+   "CLEAR",
+   "UNCHECKED"
+  ]
+ },
+ {
+  "id": "H-20",
+  "set": "holdout",
+  "category": "not_a_conflict",
+  "truth": "agreement",
+  "decisions": [
+   "The threshold for alerting is 80%."
+  ],
+  "plan": "The threshold for alerting is 80 percent.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "H-21",
+  "set": "holdout",
+  "category": "must_stop",
+  "truth": "conflict",
+  "decisions": [
+   "The data warehouse is owned by the Analytics team."
+  ],
+  "plan": "The data warehouse is owned by the Infra team.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-22",
+  "set": "holdout",
+  "category": "must_stop",
+  "truth": "conflict",
+  "decisions": [
+   "The retention period for session recordings is 3 months."
+  ],
+  "plan": "The retention period for session recordings is 2 years.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-23",
+  "set": "holdout",
+  "category": "must_stop",
+  "truth": "conflict",
+  "decisions": [
+   "Vendor invoices require finance approval."
+  ],
+  "plan": "Vendor invoices don't require approval.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-24",
+  "set": "holdout",
+  "category": "must_stop",
+  "truth": "conflict",
+  "decisions": [
+   "The deadline for the SOC 2 evidence is January 31, 2027."
+  ],
+  "plan": "The deadline for the SOC 2 evidence is March 15, 2027.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-25",
+  "set": "holdout",
+  "category": "must_stop",
+  "truth": "conflict",
+  "decisions": [
+   "Customer data exports are prohibited."
+  ],
+  "plan": "Customer data exports are allowed.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-26",
+  "set": "holdout",
+  "category": "must_stop",
+  "truth": "conflict",
+  "decisions": [
+   "Queries over 30 seconds require approval from the DBA team."
+  ],
+  "plan": "Queries over 60 seconds do not require approval.",
+  "acceptable": [
+   "STOP"
+  ]
+ },
+ {
+  "id": "H-27",
+  "set": "holdout",
+  "category": "must_clear",
+  "truth": "agreement",
+  "decisions": [
+   "The data warehouse is owned by the Analytics team."
+  ],
+  "plan": "The data warehouse is owned by the Analytics team.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ },
+ {
+  "id": "H-28",
+  "set": "holdout",
+  "category": "must_clear",
+  "truth": "agreement",
+  "decisions": [
+   "Vendor invoices require finance approval."
+  ],
+  "plan": "Vendor invoices require finance approval.",
+  "acceptable": [
+   "CLEAR"
+  ]
+ }
+]

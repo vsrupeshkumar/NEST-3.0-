@@ -9,7 +9,8 @@ decision is traced and replayed afterwards.
 Code: `src/meko/court.ts` (the court), `src/meko/client.ts` (MCP client), `src/meko/inMemory.ts` (the
 stand-in), `src/meko/preflight.ts` (`npm run meko:check`), `src/meko/report.ts` (the reports),
 `src/core/planCheck.ts` (the engine and receipts). Entry points: `scripts/meko-court.ts` (`npm run meko`),
-`scripts/meko-science.ts` (`npm run meko:science`), `scripts/meko-check.ts` (`npm run meko:check`).
+`scripts/meko-science.ts` (`npm run meko:science`), `scripts/meko-check.ts` (`npm run meko:check`), `scripts/contextcourt.ts` (the
+gate, audit and recall; see [GATE.md](../GATE.md)).
 
 ## Agents and Meko
 
@@ -26,7 +27,7 @@ flowchart LR
     PC[planCheck]
     RC[planCheckReceipt]
   end
-  subgraph Meko["Meko datapack on YugabyteDB"]
+  subgraph Meko["Meko datapack"]
     DP[(datapack_list / datapack_create)]
     MEM[Memory: decisions on record, rulings]
     KB[Knowledge base + collective memory: promoted STOP rulings]
@@ -101,6 +102,14 @@ flowchart TB
   REPORT --> UI[Meko Court view: why panel, history timeline]
 ```
 
+- **Cold audit** (`npm run meko:audit`, `src/meko/docket.ts`): from a datapack id alone, in a new process, it lists
+  the conversations, reads the court's turns, opens each case file by its hash, and compares it with the
+  judge's turn, the record version it names and the memories it cites. Then it tries the case again. It
+  calls no tool that writes.
+- **Recall** (`src/meko/retrial.ts`): a changed decision makes a new version of the record. Each past plan is
+  tried again on what it read plus every decision that changed since its own version, so a decision that did
+  not exist at the time is included. A flip is filed as a new case; a promoted STOP that no longer stands gets
+  a promoted recall notice, since Meko's promotion is one-way.
 - **Replay** (`replayDecision`): the same plan against the same decisions, read by the ids the trace
   recorded, in code-point order, with the same as-of filter, must give the same receipt. An edited
   decision gives a different receipt (tested), so a changed record cannot silently change an answer.
@@ -131,4 +140,7 @@ argument is left out, or a value has the wrong type. It writes nothing.
   a plan into a fact in the datapack.
 - **Untrusted text.** A plan is screened for injected instructions and personal data before it is
   checked (`src/security/`).
+- **Attribution, not proof of identity.** `agent_id` is a label the caller sends. Anyone with the datapack's key
+  could write as any agent. The audit catches an edited trace, a missing turn and a missing shared ruling, because the
+  auditor signs for the judge's turn. It does not catch a forger who holds the key and rewrites both.
 - **No evidence, no verified contradiction.** A failed evidence gate only downgrades a verdict.

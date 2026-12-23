@@ -38,20 +38,21 @@ const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film }))
 
 const APP_NAV: NavItem[] = [
   { id: 'meko', label: 'Meko Court' },
-  { id: 'overview', label: 'Courtroom' },
   { id: 'plan', label: 'Plan check' },
-  { id: 'web', label: 'Web' },
-  { id: 'handoff', label: 'Handoff' },
-  { id: 'operate', label: 'Operate' },
-  { id: 'cases', label: 'Cases' },
-  { id: 'review', label: 'Review' },
-  { id: 'resolve', label: 'Resolve' },
-  { id: 'experiments', label: 'Experiments' },
-  { id: 'continuity', label: 'Continuity' },
-  { id: 'room', label: 'Room' },
-  { id: 'proofs', label: 'Proofs' },
-  { id: 'audit', label: 'Audit' },
+  { id: 'overview', label: 'Courtroom' },
   { id: 'integrations', label: 'Integrations' },
+  // The engine's other tools: one click away, out of a first visitor's way.
+  { id: 'web', label: 'Web', lab: true },
+  { id: 'handoff', label: 'Handoff', lab: true },
+  { id: 'operate', label: 'Operate', lab: true },
+  { id: 'cases', label: 'Cases', lab: true },
+  { id: 'review', label: 'Review', lab: true },
+  { id: 'resolve', label: 'Resolve', lab: true },
+  { id: 'experiments', label: 'Experiments', lab: true },
+  { id: 'continuity', label: 'Continuity', lab: true },
+  { id: 'room', label: 'Room', lab: true },
+  { id: 'proofs', label: 'Proofs', lab: true },
+  { id: 'audit', label: 'Audit', lab: true },
 ];
 /** Views a URL may name. Case detail is reached from Cases, never by link. */
 const ROUTABLE = APP_NAV.map((n) => n.id);
@@ -135,9 +136,7 @@ function Standalone() {
           onOpenReview={() =>
             go(seatStore.get() ? { stage: 'app', view: 'review' } : { stage: 'sign-in', next: 'review' })
           }
-          onOpenMeko={() =>
-            go(seatStore.get() ? { stage: 'app', view: 'meko' } : { stage: 'sign-in', next: 'meko' })
-          }
+          onOpenMeko={() => go({ stage: 'app', view: 'meko' })}
           onWatchFilm={() => setFilmOpen(true)}
           onVerify={() => go({ stage: 'verify' })}
         />
@@ -180,6 +179,7 @@ function Standalone() {
         onRoute={(view) => go({ stage: 'app', view })}
         onWatchFilm={() => setFilmOpen(true)}
         onVerify={() => go({ stage: 'verify' })}
+        onSignIn={() => go({ stage: 'sign-in', next: null })}
         gate={
           seat
             ? {
@@ -221,11 +221,12 @@ interface ShellProps {
   onRoute?: (view: string) => void;
   onWatchFilm?: () => void;
   onVerify?: () => void;
-  /** The signed-in seat. */
+  onSignIn?: () => void;
+  /** The signed-in seat; none for a visitor reading a public view. */
   gate?: { name: string; onSwitch: () => void; onSignOut: () => void; onHome: () => void };
 }
 
-function Shell({ routeView, onRoute, onWatchFilm, onVerify, gate }: ShellProps) {
+function Shell({ routeView, onRoute, onWatchFilm, onVerify, onSignIn, gate }: ShellProps) {
   const [active, setActive] = useState(routeView ?? DEFAULT_VIEW);
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [pendingProposals, setPendingProposals] = useState(0);
@@ -344,7 +345,7 @@ function Shell({ routeView, onRoute, onWatchFilm, onVerify, gate }: ShellProps) 
   return (
     <div className="app-shell local-engine">
       <div className="top-banner" role="status">
-        Local engine · real engine, in your browser · Meko runs recorded · v{version}
+        Local engine · real engine, in your browser · Meko runs recorded on a local Meko server · v{version}
         {' · '}saved locally{' · '}
         <button
           className="link-button banner-reset"
@@ -366,6 +367,7 @@ function Shell({ routeView, onRoute, onWatchFilm, onVerify, gate }: ShellProps) 
         mode={mode}
         version={`v${version}`}
         seat={gate}
+        onSignIn={onSignIn}
       />
       <main className="app-main" role="main" data-view={active} ref={mainRef}>
         {/* A field behind each view header; each view gets its own landscape. */}

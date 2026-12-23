@@ -127,7 +127,7 @@ function explain(d: CourtDecision, replay: Replay | undefined): string {
   return lines.join('\n');
 }
 
-export function renderAuditReport(run: CourtRun, replays: Replay[] = []): string {
+export function renderAuditReport(run: CourtRun, replays: Replay[] = [], madeAt = new Date()): string {
   const t = totals(run);
   const byPlan = new Map(replays.map((r) => [r.planId, r]));
   const offline = run.endpoint === 'in-memory';
@@ -139,11 +139,11 @@ export function renderAuditReport(run: CourtRun, replays: Replay[] = []): string
   out.push(
     offline
       ? '> **Run against the in-memory stand-in, not Meko.** Retrieval here is keyword overlap, a floor for Meko’s hybrid search. Set `MEKO_MCP_URL` and `MEKO_TOKEN` and re-run for a live datapack.'
-      : `> Run live against Meko at \`${run.endpoint}\`, datapack \`${run.datapackName}\` (\`${run.datapackId}\`). Open the datapack in Meko to see each conversation's decision trace.`,
+      : `> Run live against Meko at \`${run.endpoint}\`${/\/\/(127\.0\.0\.1|localhost)/.test(run.endpoint) ? ' (a local Meko server, which stores in SQLite, not YugabyteDB)' : ''}, datapack \`${run.datapackName}\` (\`${run.datapackId}\`). Run \`npm run meko:audit\` to rebuild every ruling from the datapack in a separate process, or open it in Meko to see each conversation's decision trace.`,
   );
   out.push('');
   out.push(
-    `Ran ${run.ranAt}. ${run.decisionsOnRecord} decisions on record. ${t.decisions} plans checked by ${t.agents.length} agents: ${t.agents.map((a) => `\`${a}\``).join(', ')}.`,
+    `Made ${madeAt.toISOString().slice(0, 10)}, ruling on the record as of ${run.ranAt.slice(0, 10)}. ${run.decisionsOnRecord} decisions on record. ${t.decisions} plans checked by ${t.agents.length} agents: ${t.agents.map((a) => `\`${a}\``).join(', ')}.`,
   );
   out.push('');
   out.push(
@@ -151,7 +151,7 @@ export function renderAuditReport(run: CourtRun, replays: Replay[] = []): string
       ? `This run made the datapack \`${run.datapackName}\`. `
       : `The datapack \`${run.datapackName}\` already existed. `) +
       (run.recordAdded
-        ? `The clerk put ${run.recordAdded} decisions on record and filed manifest \`${run.recordManifest.slice(0, 12)}\`.`
+        ? `The clerk put ${run.recordAdded} decisions on record as version ${run.recordVersion}, manifest \`${run.recordManifest.slice(0, 12)}\`.`
         : `The record was already on file (manifest \`${run.recordManifest.slice(0, 12)}\`), so the clerk added nothing.`),
   );
   out.push('');
@@ -191,7 +191,6 @@ export function renderAuditReport(run: CourtRun, replays: Replay[] = []): string
     out.push(
       `| Decisions replayed from their trace to the same receipt | ${replays.filter((r) => r.matches).length} / ${replays.length} |`,
     );
-  out.push(`| Median time per decision | ${t.medianLatencyMs} ms |`);
   out.push('');
   out.push(
     'Tokens are estimated at 4 characters each, the same rule for both arms. The verdict is never taken from a retrieval score: Meko chooses what the judge reads, and the deterministic engine decides what it means.',

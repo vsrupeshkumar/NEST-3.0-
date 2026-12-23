@@ -26,21 +26,23 @@
  */
 import type { DetectionType, EvidenceRecord, Proposition, Vocabulary } from './types';
 import {
+  compareActs,
   compareObjects,
+  compareScope,
   generateCandidates,
   newVerificationMemo,
   subjectsCompatible,
   verifyCandidate,
   type HonoredException,
 } from './contradiction';
-import { normalizeAll, normalizeEvidence, UNSPECIFIED_SUBJECT } from './normalizer';
+import { normalizeAll, normalizeEvidence, splitSentences, UNSPECIFIED_SUBJECT } from './normalizer';
 import { conditionCovers } from './conditions';
 import { digestPayload, sha256Hex } from './digest';
 import { sanitizeUntrusted } from '../security/injection';
 import { redactPii } from '../security/pii';
 
 export type PlanVerdict = 'STOP' | 'REVIEW' | 'CLEAR' | 'UNCHECKED';
-export type UncheckedReason = 'no_decisions' | 'no_claims' | 'no_overlap';
+export type UncheckedReason = 'no_decisions' | 'no_claims' | 'no_overlap' | 'partly_read';
 
 /** One plan claim held against one recorded claim. Quotes are verbatim. */
 export interface PlanConflict {
@@ -78,6 +80,8 @@ export interface PlanCheckResult {
   followed: PlanAgreement[];
   /** Plan claims no recorded decision speaks to: not checked, not cleared. */
   unchecked: string[];
+  /** Plan sentences no claim could be read from. A plan with any is never CLEAR. */
+  unread: string[];
   /** Granted, unexpired exceptions that explain an apparent conflict. */
   exceptions: HonoredException[];
   disputes: RecordDispute[];
@@ -98,12 +102,91 @@ export interface PlanCheckInput {
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+/** Words that take back, narrow or work around the claim they sit beside. */
+const LIMITER =
+  /\b(?:but|only|unless|except|although|though|however|yet|rarely|seldom|hardly|barely|until|instead|anyway|regardless|afterwards)\b/i;
+/** A heading that only names a part of a plan. Any other heading may be the plan itself, so it is read. */
+const HEADING =
+  /^(?:```[a-z]{0,10}|(?:#{1,6}\s+|\*\*)?(?:the\s+|my\s+)?(?:(?:implementation|migration|test|rollout)\s+)?(?:plan|steps?|context|overview|summary|goals?|background|approach|implementation|testing|tests?|notes?|risks?|rollout|verification|changes|files|scope|details)(?:\s+\d+)?:?(?:\*\*)?:?)$/i;
+const APPROVER =
+  /\b(?:approvals?|sign-?offs?|approved)\s+(?:from|by)\s+(?:the\s+|an?\s+|our\s+)?([^,.;:]+?)(?=[,.;:]|\s+(?:so|and|but|before|unless|if|when)\b|$)/i;
+const approver = (p: Proposition) => p.originalText.match(APPROVER)?.[1]?.toLowerCase().trim() ?? null;
+/** Words that change nothing about a claim. Everything else a plan adds is something nobody checked. */
+const NEUTRAL = new Set(
+  'a an the this that these those is are be do does our of by from currently now still also additional additionally'.split(
+    ' ',
+  ),
+);
+/** Different ways to write one word of a rule, so a plan may say "requires approval" for "must be approved". */
+const SAME_WORD: ReadonlyArray<[RegExp, string]> = [
+  [/^(?:must|need|needs|require|requires|required|mandatory)$/, 'must'],
+  [/^approv(?:e|es|ed|al|als)$/, 'approve'],
+  [/^(?:own|owns|owned|owner|belongs?)$/, 'own'],
+  [/^(?:prohibited|forbidden|banned)$/, 'forbidden'],
+  [/^(?:\$|usd|dollars?)$/, 'usd'],
+  [/^(?:€|eur|euros?)$/, 'eur'],
+  [/^(?:£|gbp|pounds?)$/, 'gbp'],
+  [/^(?:%|percent)$/, 'percent'],
+  // The engine compared the figure itself.
+  [/^\d/, '#'],
+];
+const stem = (w: string) =>
+  w
+    .replace(/our$/, 'or')
+    .replace(/(?:ies|y)$/, 'i')
+    .replace(/(?:ments?|ing|ed|es|s|e)$/, '');
+/** Every word, figure and symbol of a sentence, in any script. */
+const wordsOf = (s: string): string[] =>
+  (
+    s
+      .toLowerCase()
+      .replace(/[’']s\b/g, '')
+      .replace(/n[’']t\b/g, ' not')
+      .match(
+        /\d[\d,.]*(?:e[-+]?\d+)?[kmb]?(?![\p{L}\p{N}])|[\p{L}\p{M}\p{N}]+|%|[^\s\p{P}\p{L}\p{N}^`+=~|]/gu,
+      ) ?? []
+  )
+    .filter((w) => !NEUTRAL.has(w))
+    .map((w) => SAME_WORD.find(([re]) => re.test(w))?.[1] ?? stem(w));
+/**
+ * Whether the plan sentence says anything the decision does not, or says a word
+ * of it more often. The engine compared one claim in it, so whatever goes beyond
+ * that claim is unchecked, whatever words it is put in.
+ */
+const addsWords = (plan: string, decision: string): boolean => {
+  const left = new Map<string, number>();
+  for (const w of wordsOf(decision)) left.set(w, (left.get(w) ?? 0) + 1);
+  return wordsOf(plan).some((w) => {
+    const n = left.get(w) ?? 0;
+    left.set(w, n - 1);
+    return n < 1;
+  });
+};
+/** The rest of a decision that goes on to name another approver: "and the security team". */
+const moreApprovers = (d: Proposition): string => {
+  const m = APPROVER.exec(d.originalText);
+  const rest = m ? d.originalText.slice(m.index + m[0].length) : '';
+  return /^\s*(?:,|&|and\b|plus\b|as well as\b)/i.test(rest) ? rest : '';
+};
+/** The plan sentence says nothing beyond the decision that would need its own check. */
+const restates = (p: Proposition, d: Proposition) => {
+  const [a, b] = [approver(p), approver(d)];
+  return (
+    !p.partial &&
+    !addsWords(p.originalText, d.originalText) &&
+    (!LIMITER.test(p.originalText) || LIMITER.test(d.originalText)) &&
+    (!a || !b || (a === b && !addsWords(moreApprovers(d), p.originalText)))
+  );
+};
+
 const named = (p: Proposition) => p.subject !== UNSPECIFIED_SUBJECT;
 
 function summaryFor(
   verdict: PlanVerdict,
   reason: UncheckedReason | null,
-  r: Pick<PlanCheckResult, 'conflicts' | 'followed' | 'disputes'> & { decisions: number },
+  r: Pick<PlanCheckResult, 'conflicts' | 'followed' | 'disputes' | 'unread' | 'unchecked'> & {
+    decisions: number;
+  },
 ): string {
   switch (verdict) {
     case 'STOP': {
@@ -121,10 +204,12 @@ function summaryFor(
       return `Clear: ${plural(r.followed.length, 'claim')} checked against ${plural(r.decisions, 'recorded source')}; nothing conflicts.`;
     case 'UNCHECKED':
       return reason === 'no_decisions'
-        ? 'Not checked: nothing on record states a rule, owner, value or approval to check this plan against.'
+        ? 'Not checked: the engine found no rule, owner, value or approval it can read in the decisions it was given.'
         : reason === 'no_claims'
           ? 'Not checked: the plan states nothing checkable (a rule, an owner, a value or an approval).'
-          : 'Not checked: no recorded decision speaks to what this plan says. That is not a pass.';
+          : reason === 'partly_read'
+            ? `Not checked: ${plural(r.unread.length + r.unchecked.length, 'plan sentence')} could not be read or checked, so part of this plan was not checked. That is not a pass.`
+            : 'Not checked: no recorded decision covers everything this plan says. That is not a pass.';
   }
 }
 
@@ -138,10 +223,13 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
   const decisionSources = new Set(recorded.map((p) => p.evidenceId)).size;
   const counts = { planClaims: planClaims.length, recordedClaims: recorded.length, decisionSources };
 
+  const claimed = new Set(planClaims.map((p) => p.originalText));
+  const unread = splitSentences(input.plan.extractedText).filter((s) => !claimed.has(s) && !HEADING.test(s));
   const base = {
     conflicts: [] as PlanConflict[],
     followed: [] as PlanAgreement[],
     unchecked: [] as string[],
+    unread,
     exceptions: [] as HonoredException[],
     disputes: [] as RecordDispute[],
     counts,
@@ -170,6 +258,8 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
   const disputes: RecordDispute[] = [];
   const touched = new Set<string>(); // plan proposition ids paired with the record
   const seen = new Set<string>();
+  // Plan claims a restricted decision may oppose. It cannot be quoted, but nothing it opposes is clear.
+  const opposed = new Set<string>();
 
   const candidates = generateCandidates([...planClaims, ...recorded]);
   const cross = candidates.filter((c) => isPlan(c.a) !== isPlan(c.b));
@@ -209,6 +299,7 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
       seen.add(`x|${v.exception.evidenceId}|${v.exception.rule.evidenceId}`);
       exceptions.push(v.exception);
     }
+    if (v.status === 'ACCESS_RESTRICTED') opposed.add(plan.id);
     if (v.status !== 'VERIFIED_CONTRADICTION' && v.status !== 'POTENTIAL_CONTRADICTION') continue;
     const key = `${plan.id}|${decided.evidenceId}|${decided.originalText}`;
     if (seen.has(key)) continue;
@@ -245,7 +336,10 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
         compareObjects(d, p) === 'same' &&
         (d.environment ?? null) === (p.environment ?? null) &&
         conditionCovers(d.condition, p.condition) &&
-        subjectsCompatible(p.subject, d.subject),
+        compareScope(p.subject, d.subject, p.environment ?? null) === 'same' &&
+        (p.predicate !== 'forbidden' || compareActs(p, d) === 'same') &&
+        !p.conditional &&
+        restates(p, d),
     );
     if (match) {
       touched.add(p.id);
@@ -257,7 +351,9 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     }
   }
 
-  const uncheckedClaims = planClaims.filter((p) => !touched.has(p.id)).map((p) => p.originalText);
+  const uncheckedClaims = planClaims
+    .filter((p) => !touched.has(p.id) || opposed.has(p.id))
+    .map((p) => p.originalText);
   const stop = conflicts.some((c) => c.level === 'STOP');
   // Strongest first, so the first conflict an agent reads is the one that matters.
   conflicts.sort((a, b) => (a.level === b.level ? 0 : a.level === 'STOP' ? -1 : 1));
@@ -266,10 +362,15 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     ? 'STOP'
     : conflicts.length > 0 || disputes.length > 0
       ? 'REVIEW'
-      : followed.length > 0 || exceptions.length > 0
+      : (followed.length > 0 || exceptions.length > 0) && unread.length === 0 && uncheckedClaims.length === 0
         ? 'CLEAR'
         : 'UNCHECKED';
-  const reason: UncheckedReason | null = verdict === 'UNCHECKED' ? 'no_overlap' : null;
+  const reason: UncheckedReason | null =
+    verdict !== 'UNCHECKED'
+      ? null
+      : followed.length > 0 || exceptions.length > 0
+        ? 'partly_read'
+        : 'no_overlap';
   const result = { ...base, conflicts, followed, unchecked: uncheckedClaims, exceptions, disputes };
   return {
     ...result,
@@ -306,21 +407,31 @@ export async function planCheckReceipt(
 export async function buildPlanEvidence(tenantId: string, userId: string, text: string, observedAt: string) {
   const { safeText, flags } = sanitizeUntrusted(text, 'submitted plan');
   const pii = redactPii(safeText, tenantId);
-  const evidence: EvidenceRecord = {
+  const evidence = await planEvidenceFrom(tenantId, userId, pii.text, observedAt);
+  return { evidence, injectionFlags: flags, piiRedacted: pii.counts };
+}
+
+/** Evidence for a plan whose text is already safe: one read back from a case file, never a raw submission. */
+export async function planEvidenceFrom(
+  tenantId: string,
+  userId: string,
+  safeText: string,
+  observedAt: string,
+): Promise<EvidenceRecord> {
+  return {
     id: 'ev_plan',
     tenantId,
     sourceSystem: 'manual',
     sourceObjectId: 'plan',
     canonicalUrl: null,
-    extractedText: pii.text,
+    extractedText: safeText,
     sourceVersion: observedAt,
     observedAt,
     sourceUpdatedAt: observedAt,
-    contentDigest: await sha256Hex(`plan:${pii.text}`),
+    contentDigest: await sha256Hex(`plan:${safeText}`),
     accessContext: { userId, retrievedVia: 'manual' },
     extractionMethod: 'manual_entry',
     verification: 'unverified',
     staleness: 'current',
   };
-  return { evidence, injectionFlags: flags, piiRedacted: pii.counts };
 }

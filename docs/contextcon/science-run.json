@@ -1,12 +1,16 @@
 {
+  "madeAt": "2026-12-23T14:42:58.182Z",
+  "vocabulary": "science",
   "run": {
-    "endpoint": "in-memory",
-    "datapackId": "5caea11e-eac0-4132-b342-3e24ec3c4753",
-    "datapackName": "contextcourt-science",
+    "endpoint": "http://127.0.0.1:7777/mcp",
+    "datapackId": "727cce24-5c0e-49d0-a307-857dfb416087",
+    "datapackName": "science-1442",
     "datapackCreated": true,
     "decisionsOnRecord": 36,
     "recordAdded": 36,
-    "recordManifest": "b24c0b83917d0bc8ee94c1dc967fb98de15deff55c8f3dee4ce882973fe2080a",
+    "recordChanged": 0,
+    "recordVersion": 1,
+    "recordManifest": "128ae2b3c6bb3a71e659f1465177a3f4883e6d178f2fa3105af8e25899332fab",
     "ranAt": "2026-10-28T00:00:00.000Z",
     "decisions": [
       {
@@ -16,28 +20,68 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_2cd82ceb9032071e",
+        "receipt": "pc_7899d1efbfa73327",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
             "decisionId": "SCI-H-EXACT",
-            "score": 0.434
+            "score": 0.8688947807906071
           },
           {
-            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
-            "decisionId": "SCI-KG-H",
-            "score": 0.224
-          },
-          {
-            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
             "decisionId": "SCI-K-EXACT",
-            "score": 0.217
+            "score": 0.3725852210987349
           },
           {
-            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.3682930805050539
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.34095221757888794
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
             "decisionId": "SCI-NA-EXACT",
-            "score": 0.211
+            "score": 0.31649220543681844
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.23800801916375774
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.20539617538452148
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.1460309511999619
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.14358371496200562
+          },
+          {
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
+            "decisionId": "SCI-PLUTO-DWARF",
+            "score": 0.13421660661697388
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.11905987710842936
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.06997638749405105
           }
         ],
         "priorRulings": [],
@@ -59,23 +103,43 @@
           }
         ],
         "followed": [],
-        "tokensSent": 75,
+        "butFor": {
+          "set": [
+            "SCI-H-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-H-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 170,
         "tokensStuffed": 459,
         "mekoTokenSavings": {
-          "tokens_sent": 2000,
-          "tokens_if_raw": 10000,
-          "tokens_saved": 8000
+          "total_tokens": 10000,
+          "memory": {
+            "tokens_sent": 5600,
+            "tokens_saved": 4400
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 9000
+          },
+          "tokens_saved": 3400
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "affd01dc60464dd5a34bf5c473087539",
-          "auditor": "85e24b28ca5a45fdb9244caf3fda7796"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "4c827b63b83c6990d757d3c4910bfcf5",
+          "auditor": "b7744f2a3d9b82cc4579f180b62df7ae"
         },
-        "rulingMemoryId": "b653d43f-4d50-40f6-bb92-ad8eedd91a5a",
+        "rulingMemoryId": "2461f136-af45-456b-b95c-846d6e0d88e3",
         "promoted": true,
-        "artifactHash": "41d6cb9d899c6c5c7d8cfe74b1acee4d25ba287776da5df86e7b5966bdf10621",
-        "latencyMs": 50,
+        "artifactHash": "e5bab2435e4143180f8bb1f51d8ffd4a40371d2b6ce837fc0a08d5625cf5c53e",
+        "latencyMs": 274,
         "steps": [
           {
             "agent": "claude-code",
@@ -85,7 +149,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "4 decision(s): SCI-H-EXACT, SCI-KG-H, SCI-K-EXACT, SCI-NA-EXACT."
+            "detail": "12 decision(s): SCI-H-EXACT, SCI-K-EXACT, SCI-KG-H, SCI-M-C, SCI-NA-EXACT, SCI-E-EXACT, SCI-RH-OPEN, SCI-S-CS, SCI-MERSENNE-52, SCI-PLUTO-DWARF, SCI-CH-INDEPENDENT, SCI-4CT-PROVED."
           },
           {
             "agent": "contextcourt-judge",
@@ -95,7 +159,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_2cd82ceb9032071e."
+            "detail": "Receipt pc_7899d1efbfa73327."
           },
           {
             "agent": "contextcourt-auditor",
@@ -105,7 +169,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_2cd82ceb9032071e.json"
+            "detail": "pc_7899d1efbfa73327.json"
           }
         ],
         "history": [
@@ -113,9 +177,16 @@
             "from": "1986-11-01",
             "until": "1999-07-23",
             "verdict": "STOP",
-            "receipt": "pc_743074d509a0ef25",
+            "receipt": "pc_43b09f38a222c1e6",
             "decisionIds": [
-              "SCI-H-1986"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-1986",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-1986 says \"The value of the Planck constant is 6.6260755e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -123,9 +194,16 @@
             "from": "1999-07-23",
             "until": "2003-12-09",
             "verdict": "STOP",
-            "receipt": "pc_c25377453c991273",
+            "receipt": "pc_1f1916e037a5427e",
             "decisionIds": [
-              "SCI-H-1998"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-1998",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-1998 says \"The value of the Planck constant is 6.62606876e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -133,9 +211,16 @@
             "from": "2003-12-09",
             "until": "2007-03-07",
             "verdict": "STOP",
-            "receipt": "pc_bcb690f80f0ac46a",
+            "receipt": "pc_5b4d2e05c0463384",
             "decisionIds": [
-              "SCI-H-2002"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2002",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-2002 says \"The value of the Planck constant is 6.6260693e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -143,9 +228,16 @@
             "from": "2007-03-07",
             "until": "2011-06-02",
             "verdict": "STOP",
-            "receipt": "pc_5ea6fb69bbd45718",
+            "receipt": "pc_c5266005315d9d95",
             "decisionIds": [
-              "SCI-H-2006"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2006",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-2006 says \"The value of the Planck constant is 6.62606896e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -153,9 +245,16 @@
             "from": "2011-06-02",
             "until": "2015-06-25",
             "verdict": "STOP",
-            "receipt": "pc_8ad34c966af5a85d",
+            "receipt": "pc_cfefe935d95a5407",
             "decisionIds": [
-              "SCI-H-2010"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2010",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-2010 says \"The value of the Planck constant is 6.62606957e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -163,9 +262,19 @@
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "CLEAR",
-            "receipt": "pc_b3607f9aef477d87",
+            "receipt": "pc_8b5cd2fc58dd9bf7",
             "decisionIds": [
-              "SCI-H-2014"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-2014",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\", which is what decision SCI-H-2014 says."
           },
@@ -173,12 +282,19 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_2cd82ceb9032071e",
+            "receipt": "pc_93707d901017884f",
             "decisionIds": [
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-EXACT",
               "SCI-H-EXACT",
               "SCI-K-EXACT",
               "SCI-KG-H",
-              "SCI-NA-EXACT"
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources"
           }
@@ -190,35 +306,75 @@
         "planText": "The value of the Planck constant is 6.62607015e-34 J s.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 4 recorded sources; nothing conflicts.",
-        "receipt": "pc_37193449d6aaafe8",
+        "summary": "Clear: 1 claim checked against 12 recorded sources; nothing conflicts.",
+        "receipt": "pc_edb765855585b81b",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
             "decisionId": "SCI-H-EXACT",
-            "score": 0.542
+            "score": 0.9291888450022143
           },
           {
-            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
-            "decisionId": "SCI-KG-H",
-            "score": 0.224
-          },
-          {
-            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
             "decisionId": "SCI-K-EXACT",
-            "score": 0.217
+            "score": 0.38049715820005986
           },
           {
-            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.37345158783137206
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.3485453128814697
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
             "decisionId": "SCI-NA-EXACT",
-            "score": 0.211
+            "score": 0.324821549257577
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.24855552791457655
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.2098185420036316
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.15541974183256885
+          },
+          {
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
+            "decisionId": "SCI-PLUTO-DWARF",
+            "score": 0.13301819562911987
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.12871289253234863
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.12587933288912198
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.06833452833929583
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "b653d43f-4d50-40f6-bb92-ad8eedd91a5a",
-            "receipt": "pc_2cd82ceb9032071e",
+            "memoryId": "2461f136-af45-456b-b95c-846d6e0d88e3",
+            "receipt": "pc_7899d1efbfa73327",
             "verdict": "STOP",
             "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -235,23 +391,47 @@
             "decisionEvidenceId": "SCI-H-EXACT"
           }
         ],
-        "tokensSent": 75,
+        "butFor": {
+          "set": [
+            "SCI-H-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-H-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 170,
         "tokensStuffed": 459,
         "mekoTokenSavings": {
-          "tokens_sent": 3000,
-          "tokens_if_raw": 10000,
-          "tokens_saved": 7000
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 5600,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "fa4a8cd23b6f43cfa3032356cc804a81",
-          "auditor": "c8ab2f94398e400e92f4602a87e6d65d"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "253893956e9786cc871bfb349fd7810a",
+          "auditor": "b6fe2e4b190e9cd3502fc6627259cb34"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "531dbc6176b31569add079bca3ffb198ebf1e1a64844651f4caa1de125d762b1",
-        "latencyMs": 5,
+        "artifactHash": "abf847938ad2dfb3f9ca6ea1ffe7911f08f516f8df5334a58d56e355afc780dd",
+        "latencyMs": 163,
         "steps": [
           {
             "agent": "cursor",
@@ -261,7 +441,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "4 decision(s): SCI-H-EXACT, SCI-KG-H, SCI-K-EXACT, SCI-NA-EXACT; 1 earlier ruling(s): pc_2cd82ceb9032071e."
+            "detail": "12 decision(s): SCI-H-EXACT, SCI-K-EXACT, SCI-KG-H, SCI-M-C, SCI-NA-EXACT, SCI-E-EXACT, SCI-RH-OPEN, SCI-S-CS, SCI-PLUTO-DWARF, SCI-MERSENNE-52, SCI-CH-INDEPENDENT, SCI-4CT-PROVED; 1 earlier ruling(s): pc_7899d1efbfa73327."
           },
           {
             "agent": "contextcourt-judge",
@@ -271,7 +451,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_37193449d6aaafe8.json"
+            "detail": "pc_edb765855585b81b.json"
           }
         ],
         "history": [
@@ -279,9 +459,16 @@
             "from": "1986-11-01",
             "until": "1999-07-23",
             "verdict": "STOP",
-            "receipt": "pc_2b5d87dbc6b37a17",
+            "receipt": "pc_f2374d48fbace823",
             "decisionIds": [
-              "SCI-H-1986"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-1986",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\" but decision SCI-H-1986 says \"The value of the Planck constant is 6.6260755e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -289,9 +476,16 @@
             "from": "1999-07-23",
             "until": "2003-12-09",
             "verdict": "STOP",
-            "receipt": "pc_42a48f339cd72c49",
+            "receipt": "pc_eed4a9c443a51ecc",
             "decisionIds": [
-              "SCI-H-1998"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-1998",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\" but decision SCI-H-1998 says \"The value of the Planck constant is 6.62606876e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -299,9 +493,16 @@
             "from": "2003-12-09",
             "until": "2007-03-07",
             "verdict": "STOP",
-            "receipt": "pc_3b2b4a8ee1510812",
+            "receipt": "pc_bfa2e01c3fa747f1",
             "decisionIds": [
-              "SCI-H-2002"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2002",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\" but decision SCI-H-2002 says \"The value of the Planck constant is 6.6260693e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -309,9 +510,16 @@
             "from": "2007-03-07",
             "until": "2011-06-02",
             "verdict": "STOP",
-            "receipt": "pc_3fdde0cbca2a48c2",
+            "receipt": "pc_ee16cb87c8512855",
             "decisionIds": [
-              "SCI-H-2006"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2006",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\" but decision SCI-H-2006 says \"The value of the Planck constant is 6.62606896e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -319,9 +527,16 @@
             "from": "2011-06-02",
             "until": "2015-06-25",
             "verdict": "STOP",
-            "receipt": "pc_e19613c5a3846f81",
+            "receipt": "pc_1ded2d8a3249af5d",
             "decisionIds": [
-              "SCI-H-2010"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2010",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\" but decision SCI-H-2010 says \"The value of the Planck constant is 6.62606957e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -329,9 +544,19 @@
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "STOP",
-            "receipt": "pc_f60f41f749cf0af5",
+            "receipt": "pc_b8eeec7b05a2baa1",
             "decisionIds": [
-              "SCI-H-2014"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-2014",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\" but decision SCI-H-2014 says \"The value of the Planck constant is 6.626070040e-34 J s.\". opposing explicit claims from distinct sources"
           },
@@ -339,12 +564,19 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_37193449d6aaafe8",
+            "receipt": "pc_1c737ef5ad1d0982",
             "decisionIds": [
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-EXACT",
               "SCI-H-EXACT",
               "SCI-K-EXACT",
               "SCI-KG-H",
-              "SCI-NA-EXACT"
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Planck constant is 6.62607015e-34 J s.\", which is what decision SCI-H-EXACT says."
           }
@@ -356,25 +588,75 @@
         "planText": "The Planck constant is 6.626e-34 J s.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 2 recorded sources; nothing conflicts.",
-        "receipt": "pc_b406ad9bb995b368",
+        "summary": "Clear: 1 claim checked against 12 recorded sources; nothing conflicts.",
+        "receipt": "pc_b538f9fef080f7c4",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
             "decisionId": "SCI-H-EXACT",
-            "score": 0.364
+            "score": 0.8076348553644646
           },
           {
-            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.4526011347770691
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
             "decisionId": "SCI-KG-H",
-            "score": 0.25
+            "score": 0.3753220113867462
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.35885459184646606
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.34992391251477845
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.2925221082542787
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.20934075117111206
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.16480261560614368
+          },
+          {
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
+            "decisionId": "SCI-PLUTO-DWARF",
+            "score": 0.15449947118759155
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.1445707082748413
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.13834093557695767
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.08892241967955157
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "b653d43f-4d50-40f6-bb92-ad8eedd91a5a",
-            "receipt": "pc_2cd82ceb9032071e",
+            "memoryId": "2461f136-af45-456b-b95c-846d6e0d88e3",
+            "receipt": "pc_7899d1efbfa73327",
             "verdict": "STOP",
             "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -391,23 +673,47 @@
             "decisionEvidenceId": "SCI-H-EXACT"
           }
         ],
-        "tokensSent": 38,
+        "butFor": {
+          "set": [
+            "SCI-H-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-H-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 166,
         "tokensStuffed": 455,
         "mekoTokenSavings": {
-          "tokens_sent": 2600,
-          "tokens_if_raw": 10000,
-          "tokens_saved": 7400
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 6000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "441ec361d4e744a59261be0b6d979c56",
-          "judge": "61ab79aad3d64eada3808159bbc6d891",
-          "auditor": "9adcb03db8174d6fa087e8bc0942ea31"
+          "author": "d50e63d69e93f1df20319e25752bdadb",
+          "judge": "5d1970fa4f773a915bc2f32de881e6ba",
+          "auditor": "db732f91c9c3180d66131efbcbf2b932"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "2dbf3b2d167bdfba660912d38e51994a420b8c15fc7a2e53d639fc7020261672",
-        "latencyMs": 3,
+        "artifactHash": "21d2cf796e1de214ec5b5cc85795858723c22d5a3e29bb4546b5a0fdc438067e",
+        "latencyMs": 161,
         "steps": [
           {
             "agent": "codex",
@@ -417,7 +723,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "2 decision(s): SCI-H-EXACT, SCI-KG-H; 1 earlier ruling(s): pc_2cd82ceb9032071e."
+            "detail": "12 decision(s): SCI-H-EXACT, SCI-E-EXACT, SCI-KG-H, SCI-M-C, SCI-K-EXACT, SCI-NA-EXACT, SCI-RH-OPEN, SCI-S-CS, SCI-PLUTO-DWARF, SCI-MERSENNE-52, SCI-CH-INDEPENDENT, SCI-4CT-PROVED; 1 earlier ruling(s): pc_7899d1efbfa73327."
           },
           {
             "agent": "contextcourt-judge",
@@ -427,7 +733,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_b406ad9bb995b368.json"
+            "detail": "pc_b538f9fef080f7c4.json"
           }
         ],
         "history": [
@@ -435,9 +741,17 @@
             "from": "1986-11-01",
             "until": "1999-07-23",
             "verdict": "CLEAR",
-            "receipt": "pc_21a0138a61738299",
+            "receipt": "pc_9f81cfe081c755ce",
             "decisionIds": [
-              "SCI-H-1986"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-1986",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-1986 says."
           },
@@ -445,9 +759,17 @@
             "from": "1999-07-23",
             "until": "2003-12-09",
             "verdict": "CLEAR",
-            "receipt": "pc_9514d57de715d7be",
+            "receipt": "pc_e984fd5992aad545",
             "decisionIds": [
-              "SCI-H-1998"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-1998",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-1998 says."
           },
@@ -455,9 +777,17 @@
             "from": "2003-12-09",
             "until": "2007-03-07",
             "verdict": "CLEAR",
-            "receipt": "pc_409929ad220ff3d4",
+            "receipt": "pc_eee7d6390cde056c",
             "decisionIds": [
-              "SCI-H-2002"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2002",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-2002 says."
           },
@@ -465,9 +795,17 @@
             "from": "2007-03-07",
             "until": "2011-06-02",
             "verdict": "CLEAR",
-            "receipt": "pc_6edeb7832344d76a",
+            "receipt": "pc_9a4b8c13bc449cea",
             "decisionIds": [
-              "SCI-H-2006"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2006",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-DWARF",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-2006 says."
           },
@@ -475,9 +813,16 @@
             "from": "2011-06-02",
             "until": "2015-06-25",
             "verdict": "CLEAR",
-            "receipt": "pc_e013d9419bbef577",
+            "receipt": "pc_1bdd9d07269fbf83",
             "decisionIds": [
-              "SCI-H-2010"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-2010",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-2010 says."
           },
@@ -485,9 +830,19 @@
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "CLEAR",
-            "receipt": "pc_e0ce3e505669ae68",
+            "receipt": "pc_7a608b8804d7cc29",
             "decisionIds": [
-              "SCI-H-2014"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-2014",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-2014 says."
           },
@@ -495,10 +850,20 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_b406ad9bb995b368",
+            "receipt": "pc_df1c3a5fcbdbfa5e",
             "decisionIds": [
+              "SCI-4CT-PROVED",
+              "SCI-ABC-OPEN",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-EXACT",
               "SCI-H-EXACT",
-              "SCI-KG-H"
+              "SCI-K-EXACT",
+              "SCI-KG-H",
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-PLUTO-DWARF",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The Planck constant is 6.626e-34 J s.\", which is what decision SCI-H-EXACT says."
           }
@@ -511,13 +876,63 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_7b6fda782420b882",
+        "receipt": "pc_30d5c1965763e133",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "02742473-400d-4bf6-b4ac-8bc4d2b894a1",
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
             "decisionId": "SCI-PLUTO-DWARF",
-            "score": 0.316
+            "score": 0.8333898819657184
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.456544981191939
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.2019205093383789
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.19679749011993408
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.1641845703125
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.15745753049850464
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.1500982642173767
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.13105779886245728
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.12234324216842651
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.11637246608734131
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.10362422466278076
           }
         ],
         "priorRulings": [],
@@ -539,23 +954,39 @@
           }
         ],
         "followed": [],
-        "tokensSent": 11,
+        "butFor": {
+          "set": [
+            "SCI-PLUTO-DWARF"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-PLUTO-DWARF",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 131,
         "tokensStuffed": 450,
         "mekoTokenSavings": {
-          "tokens_sent": 400,
-          "tokens_if_raw": 10400,
-          "tokens_saved": 10000
+          "total_tokens": 1000,
+          "memory": {
+            "tokens_sent": 5000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "09531f5effb24f4cbfe7e4f36ed446ef",
-          "auditor": "7b12f054370d4663ad70a0cd4609d9c4"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "3c0f285556d1b9e50fc6089fdb447ca0",
+          "auditor": "fc13d4e39c0fb8a584fd23eff7a3c2d8"
         },
-        "rulingMemoryId": "31aaa38a-916c-4b37-b113-d5e1fc874218",
+        "rulingMemoryId": "3e7c17bb-6e57-4727-b0c8-8d941f197b41",
         "promoted": true,
-        "artifactHash": "9d86265a948edbe358442d60e1e7e0dcef93dcea5fec738e542231f3dcf2a2f0",
-        "latencyMs": 3,
+        "artifactHash": "43867f0cc6883fc600bc2685988bb471b2bec686c3dd96a4f838dfa2755380eb",
+        "latencyMs": 222,
         "steps": [
           {
             "agent": "claude-code",
@@ -565,7 +996,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-PLUTO-DWARF."
+            "detail": "11 decision(s): SCI-PLUTO-DWARF, SCI-PLANETS, SCI-KG-H, SCI-M-C, SCI-4CT-PROVED, SCI-H-EXACT, SCI-S-CS, SCI-RH-OPEN, SCI-POINCARE-PROVED, SCI-ABC-OPEN, SCI-MERSENNE-52."
           },
           {
             "agent": "contextcourt-judge",
@@ -575,7 +1006,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_7b6fda782420b882."
+            "detail": "Receipt pc_30d5c1965763e133."
           },
           {
             "agent": "contextcourt-auditor",
@@ -585,7 +1016,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_7b6fda782420b882.json"
+            "detail": "pc_30d5c1965763e133.json"
           }
         ],
         "history": [
@@ -593,9 +1024,14 @@
             "from": "1930-03-13",
             "until": "2006-08-24",
             "verdict": "CLEAR",
-            "receipt": "pc_c3f529dd0590927a",
+            "receipt": "pc_f893df18957d0db8",
             "decisionIds": [
-              "SCI-PLUTO-PLANET"
+              "SCI-4CT-OPEN",
+              "SCI-CH-OPEN",
+              "SCI-KG-IPK",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN"
             ],
             "sentence": "The plan says \"Pluto is a planet.\", which is what decision SCI-PLUTO-PLANET says."
           },
@@ -603,9 +1039,17 @@
             "from": "2006-08-24",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_7b6fda782420b882",
+            "receipt": "pc_366c5ae2a77a22f4",
             "decisionIds": [
-              "SCI-PLUTO-DWARF"
+              "SCI-4CT-PROVED",
+              "SCI-H-2002",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLANETS",
+              "SCI-PLUTO-DWARF",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"Pluto is a planet.\" but decision SCI-PLUTO-DWARF says \"Pluto is a dwarf planet.\". opposing explicit claims from distinct sources"
           }
@@ -617,20 +1061,65 @@
         "planText": "Pluto is a dwarf planet.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
-        "receipt": "pc_7241731591df6cfc",
+        "summary": "Clear: 1 claim checked against 10 recorded sources; nothing conflicts.",
+        "receipt": "pc_48de722ca6602c22",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "02742473-400d-4bf6-b4ac-8bc4d2b894a1",
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
             "decisionId": "SCI-PLUTO-DWARF",
-            "score": 0.387
+            "score": 0.9207794178932653
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.4387401619838073
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.21188896894454956
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.18539726734161377
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.16758787631988525
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.15881264209747314
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.15254008769989014
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.1454755663871765
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.13003748655319214
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.11457657814025879
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "31aaa38a-916c-4b37-b113-d5e1fc874218",
-            "receipt": "pc_7b6fda782420b882",
+            "memoryId": "3e7c17bb-6e57-4727-b0c8-8d941f197b41",
+            "receipt": "pc_30d5c1965763e133",
             "verdict": "STOP",
             "text": "The plan says \"Pluto is a planet.\" but decision SCI-PLUTO-DWARF says \"Pluto is a dwarf planet.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -647,23 +1136,47 @@
             "decisionEvidenceId": "SCI-PLUTO-DWARF"
           }
         ],
-        "tokensSent": 12,
+        "butFor": {
+          "set": [
+            "SCI-PLUTO-DWARF"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-PLUTO-DWARF",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 123,
         "tokensStuffed": 451,
         "mekoTokenSavings": {
-          "tokens_sent": 1400,
-          "tokens_if_raw": 12000,
-          "tokens_saved": 10600
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 4600,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "a3d134f734c9409597231290a84498a6",
-          "auditor": "3e82aef3a7cd418d93a078368033f236"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "502174b3aeaab65dbebda3151434608b",
+          "auditor": "3392fd11f90cb7098bf859a27fcca6a4"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "42fc81a5c00f2fff248fe41d261f406ad2cd24510a5d03984c243c4295dfdc7a",
-        "latencyMs": 2,
+        "artifactHash": "043f8f845dee13cb42aac75a3c75dfb374dd565c8b0f7da6b459cb3573b87615",
+        "latencyMs": 173,
         "steps": [
           {
             "agent": "cursor",
@@ -673,7 +1186,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-PLUTO-DWARF; 1 earlier ruling(s): pc_7b6fda782420b882."
+            "detail": "10 decision(s): SCI-PLUTO-DWARF, SCI-PLANETS, SCI-KG-H, SCI-M-C, SCI-S-CS, SCI-4CT-PROVED, SCI-RH-OPEN, SCI-H-EXACT, SCI-POINCARE-PROVED, SCI-ABC-OPEN; 1 earlier ruling(s): pc_30d5c1965763e133."
           },
           {
             "agent": "contextcourt-judge",
@@ -683,7 +1196,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_7241731591df6cfc.json"
+            "detail": "pc_48de722ca6602c22.json"
           }
         ],
         "history": [
@@ -691,9 +1204,13 @@
             "from": "1930-03-13",
             "until": "2006-08-24",
             "verdict": "STOP",
-            "receipt": "pc_6b7d772b9f4b4660",
+            "receipt": "pc_0b2361302366bafa",
             "decisionIds": [
-              "SCI-PLUTO-PLANET"
+              "SCI-4CT-OPEN",
+              "SCI-KG-IPK",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN"
             ],
             "sentence": "The plan says \"Pluto is a dwarf planet.\" but decision SCI-PLUTO-PLANET says \"Pluto is a planet.\". opposing explicit claims from distinct sources"
           },
@@ -701,9 +1218,17 @@
             "from": "2006-08-24",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_7241731591df6cfc",
+            "receipt": "pc_e829c62d2ab3d01a",
             "decisionIds": [
-              "SCI-PLUTO-DWARF"
+              "SCI-4CT-PROVED",
+              "SCI-H-2002",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLANETS",
+              "SCI-PLUTO-DWARF",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"Pluto is a dwarf planet.\", which is what decision SCI-PLUTO-DWARF says."
           }
@@ -715,14 +1240,69 @@
         "planText": "There are 52 known Mersenne primes.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
-        "receipt": "pc_b0a5ede7e5b2a0e6",
+        "summary": "Clear: 1 claim checked against 12 recorded sources; nothing conflicts.",
+        "receipt": "pc_7e21ab1b13adc5c8",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "f472e369-73d4-47f9-85fb-de20d1ad2586",
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
             "decisionId": "SCI-MERSENNE-52",
-            "score": 0.559
+            "score": 0.9318007978952213
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.31929755210876465
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.2310473918914795
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.19904518127441406
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.19884926080703735
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.1848522424697876
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.18327438831329346
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.1788368821144104
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.1712554693222046
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.15723681449890137
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.1567307710647583
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.1513526439666748
           }
         ],
         "priorRulings": [],
@@ -737,23 +1317,39 @@
             "decisionEvidenceId": "SCI-MERSENNE-52"
           }
         ],
-        "tokensSent": 18,
+        "butFor": {
+          "set": [
+            "SCI-MERSENNE-52"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-MERSENNE-52",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 170,
         "tokensStuffed": 454,
         "mekoTokenSavings": {
-          "tokens_sent": 400,
-          "tokens_if_raw": 12600,
-          "tokens_saved": 12200
+          "total_tokens": 2000,
+          "memory": {
+            "tokens_sent": 5800,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "441ec361d4e744a59261be0b6d979c56",
-          "judge": "e5fd96bace37479fbbd062250a70cc3f",
-          "auditor": "44b98fea81424a0ebf921b21ccfbee25"
+          "author": "d50e63d69e93f1df20319e25752bdadb",
+          "judge": "ce65a459e3edc9cf9b580ac78d0c5c3c",
+          "auditor": "c7077ee14007599cf8c9dc3aa470d5b2"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "e1e9568a5636155173ef5e203c55e9efd051b00268959120fea4e5ad90ed87bf",
-        "latencyMs": 2,
+        "artifactHash": "10892ae942d1360b1080a514e8d89cf9c3a35b82eff037251968a40e10720d3b",
+        "latencyMs": 148,
         "steps": [
           {
             "agent": "codex",
@@ -763,7 +1359,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-MERSENNE-52."
+            "detail": "12 decision(s): SCI-MERSENNE-52, SCI-PLANETS, SCI-FLT-PROVED, SCI-4CT-PROVED, SCI-S-CS, SCI-E-EXACT, SCI-K-EXACT, SCI-H-EXACT, SCI-ABC-PROVED, SCI-POINCARE-PROVED, SCI-ABC-OPEN, SCI-NA-EXACT."
           },
           {
             "agent": "contextcourt-judge",
@@ -773,17 +1369,38 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_b0a5ede7e5b2a0e6.json"
+            "detail": "pc_7e21ab1b13adc5c8.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "2018-12-21",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_4d2baf0b6720cf5f",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "2018-12-21",
             "until": "2024-10-21",
             "verdict": "STOP",
-            "receipt": "pc_e5615631c112350f",
+            "receipt": "pc_6d1e2081d36f0e59",
             "decisionIds": [
-              "SCI-MERSENNE-51"
+              "SCI-4CT-PROVED",
+              "SCI-ABC-OPEN",
+              "SCI-E-2014",
+              "SCI-FLT-PROVED",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-MERSENNE-51",
+              "SCI-NA-2014",
+              "SCI-PLANETS",
+              "SCI-POINCARE-PROVED",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"There are 52 known Mersenne primes.\" but decision SCI-MERSENNE-51 says \"There are 51 known Mersenne primes.\". opposing explicit claims from distinct sources"
           },
@@ -791,9 +1408,20 @@
             "from": "2024-10-21",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_b0a5ede7e5b2a0e6",
+            "receipt": "pc_7e21ab1b13adc5c8",
             "decisionIds": [
-              "SCI-MERSENNE-52"
+              "SCI-4CT-PROVED",
+              "SCI-ABC-OPEN",
+              "SCI-ABC-PROVED",
+              "SCI-E-EXACT",
+              "SCI-FLT-PROVED",
+              "SCI-H-EXACT",
+              "SCI-K-EXACT",
+              "SCI-MERSENNE-52",
+              "SCI-NA-EXACT",
+              "SCI-PLANETS",
+              "SCI-POINCARE-PROVED",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"There are 52 known Mersenne primes.\", which is what decision SCI-MERSENNE-52 says."
           }
@@ -806,13 +1434,68 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_34ed54b2815c11a5",
+        "receipt": "pc_031e6f61e0f0cc78",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "f472e369-73d4-47f9-85fb-de20d1ad2586",
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
             "decisionId": "SCI-MERSENNE-52",
-            "score": 0.447
+            "score": 0.9106077400254666
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.31493186950683594
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.24601787328720093
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.2207149863243103
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.2127639651298523
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.20513230562210083
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.1866079568862915
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.1800585389137268
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.17893677949905396
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.17095696926116943
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.16979968547821045
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.1687120795249939
           }
         ],
         "priorRulings": [],
@@ -834,23 +1517,43 @@
           }
         ],
         "followed": [],
-        "tokensSent": 18,
+        "butFor": {
+          "set": [
+            "SCI-MERSENNE-52"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-MERSENNE-52",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 161,
         "tokensStuffed": 454,
         "mekoTokenSavings": {
-          "tokens_sent": 400,
-          "tokens_if_raw": 13200,
-          "tokens_saved": 12800
+          "total_tokens": 2000,
+          "memory": {
+            "tokens_sent": 6200,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 1000
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "3dc9b6223f614edc82b863b85bb6f111",
-          "auditor": "69a1cd7a3eed4db4915c83f115c7da52"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "c5fc2c7a1e30ee166eb6fdb2d27b99f2",
+          "auditor": "3eb54e64476e6d844fe86a5de589259a"
         },
-        "rulingMemoryId": "c5894b53-680a-47f8-b054-9a9344ef15fa",
+        "rulingMemoryId": "3d8ac7d6-7c8a-4517-8080-15fc1aa33edd",
         "promoted": true,
-        "artifactHash": "b4e10ef764d84c092afe2c9b3b7c9ac0b76f18647226a35c843cab5438af8472",
-        "latencyMs": 2,
+        "artifactHash": "b8f64fbf6a558b96219e682d5ff96ab2e2311c9366947512a6e68e6b7ce2938a",
+        "latencyMs": 233,
         "steps": [
           {
             "agent": "claude-code",
@@ -860,7 +1563,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-MERSENNE-52."
+            "detail": "12 decision(s): SCI-MERSENNE-52, SCI-PLANETS, SCI-FLT-PROVED, SCI-ABC-PROVED, SCI-S-CS, SCI-4CT-PROVED, SCI-E-EXACT, SCI-ABC-OPEN, SCI-K-EXACT, SCI-POINCARE-PROVED, SCI-H-EXACT, SCI-RH-OPEN."
           },
           {
             "agent": "contextcourt-judge",
@@ -870,7 +1573,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_34ed54b2815c11a5."
+            "detail": "Receipt pc_031e6f61e0f0cc78."
           },
           {
             "agent": "contextcourt-auditor",
@@ -880,17 +1583,38 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_34ed54b2815c11a5.json"
+            "detail": "pc_031e6f61e0f0cc78.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "2018-12-21",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_ffac0b496665421d",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "2018-12-21",
             "until": "2024-10-21",
             "verdict": "CLEAR",
-            "receipt": "pc_dcfea44344d05e60",
+            "receipt": "pc_5d54c39a14cf66e7",
             "decisionIds": [
-              "SCI-MERSENNE-51"
+              "SCI-4CT-PROVED",
+              "SCI-ABC-OPEN",
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-2014",
+              "SCI-FLT-PROVED",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-MERSENNE-51",
+              "SCI-PLANETS",
+              "SCI-POINCARE-PROVED",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"There are 51 known Mersenne primes.\", which is what decision SCI-MERSENNE-51 says."
           },
@@ -898,9 +1622,20 @@
             "from": "2024-10-21",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_34ed54b2815c11a5",
+            "receipt": "pc_031e6f61e0f0cc78",
             "decisionIds": [
-              "SCI-MERSENNE-52"
+              "SCI-4CT-PROVED",
+              "SCI-ABC-OPEN",
+              "SCI-ABC-PROVED",
+              "SCI-E-EXACT",
+              "SCI-FLT-PROVED",
+              "SCI-H-EXACT",
+              "SCI-K-EXACT",
+              "SCI-MERSENNE-52",
+              "SCI-PLANETS",
+              "SCI-POINCARE-PROVED",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"There are 51 known Mersenne primes.\" but decision SCI-MERSENNE-52 says \"There are 52 known Mersenne primes.\". opposing explicit claims from distinct sources"
           }
@@ -913,18 +1648,63 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_a487660dbf5ffb1e",
+        "receipt": "pc_369c00c650ed4442",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "913158db-e948-4557-8b35-df38d58dec3a",
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
             "decisionId": "SCI-FLT-PROVED",
-            "score": 0.286
+            "score": 0.8254965739516291
           },
           {
-            "memoryId": "b65df982-ca3a-4b04-b6f2-ab87ad138b47",
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
             "decisionId": "SCI-ABC-OPEN",
-            "score": 0.27
+            "score": 0.5467788824418873
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.2530229687690735
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.2362259030342102
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.22873715253363652
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.20245260000228882
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.16775041818618774
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.15736914368591556
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.1348582560631237
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.1345919966697693
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.08533871822209257
           }
         ],
         "priorRulings": [],
@@ -946,23 +1726,39 @@
           }
         ],
         "followed": [],
-        "tokensSent": 29,
+        "butFor": {
+          "set": [
+            "SCI-FLT-PROVED"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-FLT-PROVED",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 148,
         "tokensStuffed": 454,
         "mekoTokenSavings": {
-          "tokens_sent": 800,
-          "tokens_if_raw": 14800,
-          "tokens_saved": 14000
+          "total_tokens": 3000,
+          "memory": {
+            "tokens_sent": 3600,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "2ea98e9b261146d1b8da69cff52c8139",
-          "auditor": "5249e7b0935d430eb428b5b968daa0d3"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "f846cc7c385cea4972e962f15723c4ac",
+          "auditor": "ff05d5a816be3d7d4096e4ac1eb2598d"
         },
-        "rulingMemoryId": "24dcb809-f92a-46c5-b3ac-0095b77a0e8a",
+        "rulingMemoryId": "1e49c483-2cc1-4b39-a5ca-f4d8cdbc20a6",
         "promoted": true,
-        "artifactHash": "f0bb80cc168f982a1ae54b022816812630d15b504130dd1034ffe5448fadf8c3",
-        "latencyMs": 2,
+        "artifactHash": "cc7176e2da9500a72eb6382aad65e959221594906dd7c8d0ba75e5eef99a82ac",
+        "latencyMs": 248,
         "steps": [
           {
             "agent": "cursor",
@@ -972,7 +1768,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "2 decision(s): SCI-FLT-PROVED, SCI-ABC-OPEN."
+            "detail": "11 decision(s): SCI-FLT-PROVED, SCI-ABC-OPEN, SCI-POINCARE-PROVED, SCI-MERSENNE-52, SCI-RH-OPEN, SCI-E-EXACT, SCI-CH-INDEPENDENT, SCI-ABC-PROVED, SCI-4CT-PROVED, SCI-NA-EXACT, SCI-S-CS."
           },
           {
             "agent": "contextcourt-judge",
@@ -982,7 +1778,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_a487660dbf5ffb1e."
+            "detail": "Receipt pc_369c00c650ed4442."
           },
           {
             "agent": "contextcourt-auditor",
@@ -992,7 +1788,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_a487660dbf5ffb1e.json"
+            "detail": "pc_369c00c650ed4442.json"
           }
         ],
         "history": [
@@ -1010,9 +1806,14 @@
             "from": "1995-05-01",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_e78611f040c2edc3",
+            "receipt": "pc_f7ef309ff08da393",
             "decisionIds": [
-              "SCI-FLT-PROVED"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-FLT-PROVED",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"Fermat's Last Theorem is still open.\" but decision SCI-FLT-PROVED says \"Fermat's Last Theorem was proved by Andrew Wiles.\". opposing explicit claims from distinct sources"
           }
@@ -1025,13 +1826,43 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_9f53f313ec3cc3f4",
+        "receipt": "pc_b3784cda401ac550",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
             "decisionId": "SCI-KG-H",
-            "score": 0.25
+            "score": 0.5328936878412174
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.22975289821624756
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.20708764662174345
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.19004744291305542
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.18342936038970947
+          },
+          {
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
+            "decisionId": "SCI-PLUTO-DWARF",
+            "score": 0.12642425298690796
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.1081802248954773
           }
         ],
         "priorRulings": [],
@@ -1053,23 +1884,39 @@
           }
         ],
         "followed": [],
-        "tokensSent": 30,
+        "butFor": {
+          "set": [
+            "SCI-KG-H"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-KG-H",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 111,
         "tokensStuffed": 463,
         "mekoTokenSavings": {
-          "tokens_sent": 600,
-          "tokens_if_raw": 16400,
-          "tokens_saved": 15800
+          "total_tokens": 4000,
+          "memory": {
+            "tokens_sent": 4000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "441ec361d4e744a59261be0b6d979c56",
-          "judge": "e975e75f180a4f6baadc2a4eb4f3d598",
-          "auditor": "abffcab3ad984f8cb7601b69e0410aca"
+          "author": "d50e63d69e93f1df20319e25752bdadb",
+          "judge": "0853e77355980013527a2c941c780523",
+          "auditor": "96af293d85bf6ee0ce20625353c6823a"
         },
-        "rulingMemoryId": "6cc4cc2c-c514-4266-ab50-20c6e279736c",
+        "rulingMemoryId": "0a919dfc-124c-4988-85ae-b2b5616bc501",
         "promoted": true,
-        "artifactHash": "104e38c570ae9c2876c41f7f25077de259a6a7308d9fa40af941247c37d60f9b",
-        "latencyMs": 2,
+        "artifactHash": "443db8eaf974ffa030a992a9199e8f1de36821be6ab3cf22fbe88c3184aec01c",
+        "latencyMs": 311,
         "steps": [
           {
             "agent": "codex",
@@ -1079,7 +1926,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-KG-H."
+            "detail": "7 decision(s): SCI-KG-H, SCI-K-EXACT, SCI-M-C, SCI-H-EXACT, SCI-NA-EXACT, SCI-PLUTO-DWARF, SCI-CH-INDEPENDENT."
           },
           {
             "agent": "contextcourt-judge",
@@ -1089,7 +1936,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_9f53f313ec3cc3f4."
+            "detail": "Receipt pc_b3784cda401ac550."
           },
           {
             "agent": "contextcourt-auditor",
@@ -1099,7 +1946,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_9f53f313ec3cc3f4.json"
+            "detail": "pc_b3784cda401ac550.json"
           }
         ],
         "history": [
@@ -1118,9 +1965,15 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_9f53f313ec3cc3f4",
+            "receipt": "pc_b3784cda401ac550",
             "decisionIds": [
-              "SCI-KG-H"
+              "SCI-CH-INDEPENDENT",
+              "SCI-H-EXACT",
+              "SCI-K-EXACT",
+              "SCI-KG-H",
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-PLUTO-DWARF"
             ],
             "sentence": "The plan says \"The kilogram is defined by the international prototype of the kilogram.\" but decision SCI-KG-H says \"The kilogram is defined by the Planck constant.\". opposing explicit claims from distinct sources"
           }
@@ -1133,16 +1986,79 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_6cc3e7a59ce14dbc",
+        "receipt": "pc_0844a18b7db4407d",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "325817ca-4e6f-48b5-aa1b-6d1a8340947a",
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
             "decisionId": "SCI-RH-OPEN",
-            "score": 0.333
+            "score": 0.819892459849697
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.34753579549038427
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.31303632294905015
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.2841772182023867
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.27524328879559057
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.2560312747955322
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.24050783716134844
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.23463714122772217
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.22073256969451904
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.21119475364685059
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.2050323486328125
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.1871749758720398
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "1e49c483-2cc1-4b39-a5ca-f4d8cdbc20a6",
+            "receipt": "pc_369c00c650ed4442",
+            "verdict": "STOP",
+            "text": "The plan says \"Fermat's Last Theorem is still open.\" but decision SCI-FLT-PROVED says \"Fermat's Last Theorem was proved by Andrew Wiles.\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -1161,23 +2077,47 @@
           }
         ],
         "followed": [],
-        "tokensSent": 17,
+        "butFor": {
+          "set": [
+            "SCI-RH-OPEN"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-RH-OPEN",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 160,
         "tokensStuffed": 454,
         "mekoTokenSavings": {
-          "tokens_sent": 200,
-          "tokens_if_raw": 18000,
-          "tokens_saved": 17800
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 6800,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "8f464105162e468982bb10ec91872c0c",
-          "auditor": "92bd1fad9f7e4287abe33689d0e0cfce"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "44ff5eea3b5a7f260d44265a82077228",
+          "auditor": "60abc2e3b4bb90eb220834c03517f071"
         },
-        "rulingMemoryId": "cd988b99-bbfb-41d7-b9f9-0e33e04d6c14",
+        "rulingMemoryId": "6514e47c-9cc1-4db7-bcd8-7f83de677b75",
         "promoted": true,
-        "artifactHash": "3c9507d91cf48013407cca64c64c690e7c8acfd20da1bec6686f8af1901ec8ad",
-        "latencyMs": 2,
+        "artifactHash": "c9f310a14293894b5a9b49c21663412c8572de7b98ba005bc741ac33b86b57f1",
+        "latencyMs": 255,
         "steps": [
           {
             "agent": "claude-code",
@@ -1187,7 +2127,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-RH-OPEN."
+            "detail": "12 decision(s): SCI-RH-OPEN, SCI-ABC-PROVED, SCI-POINCARE-PROVED, SCI-FLT-PROVED, SCI-4CT-PROVED, SCI-H-EXACT, SCI-CH-INDEPENDENT, SCI-ABC-OPEN, SCI-K-EXACT, SCI-KG-H, SCI-NA-EXACT, SCI-MERSENNE-52; 1 earlier ruling(s): pc_369c00c650ed4442."
           },
           {
             "agent": "contextcourt-judge",
@@ -1197,7 +2137,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_6cc3e7a59ce14dbc."
+            "detail": "Receipt pc_0844a18b7db4407d."
           },
           {
             "agent": "contextcourt-auditor",
@@ -1207,16 +2147,28 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_6cc3e7a59ce14dbc.json"
+            "detail": "pc_0844a18b7db4407d.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "1859-01-01",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_0d547c85149c470b",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "1859-01-01",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_6cc3e7a59ce14dbc",
+            "receipt": "pc_7d6344d82ad9ff14",
             "decisionIds": [
+              "SCI-4CT-OPEN",
+              "SCI-FLT-OPEN",
               "SCI-RH-OPEN"
             ],
             "sentence": "The plan says \"The Riemann hypothesis was proved.\" but decision SCI-RH-OPEN says \"The Riemann hypothesis is open.\". opposing explicit claims from distinct sources"
@@ -1230,26 +2182,79 @@
         "expected": "INSUFFICIENT",
         "verdict": "REVIEW",
         "summary": "Review: 1 possible conflict with the record needs a person to decide. The record also disagrees with itself here.",
-        "receipt": "pc_c4affcfde6999e82",
+        "receipt": "pc_421c70c03553cbd2",
         "baselineVerdict": "REVIEW",
         "retrieved": [
           {
-            "memoryId": "69080c15-daa0-4f92-a5d7-79233e4813b7",
-            "decisionId": "SCI-ABC-PROVED",
-            "score": 0.369
-          },
-          {
-            "memoryId": "b65df982-ca3a-4b04-b6f2-ab87ad138b47",
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
             "decisionId": "SCI-ABC-OPEN",
-            "score": 0.348
+            "score": 0.874000876569459
           },
           {
-            "memoryId": "82a38727-75ef-48f1-863f-1d8f9b82d41c",
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.8551956501992446
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
             "decisionId": "SCI-POINCARE-PROVED",
-            "score": 0.252
+            "score": 0.5882402654435647
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.3475956220777189
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.3093038015851856
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.2661420702934265
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.23931986093521118
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.2361500859260559
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.19869214296340942
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.18810337781906128
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.1596623659133911
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.15514838695526123
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "6514e47c-9cc1-4db7-bcd8-7f83de677b75",
+            "receipt": "pc_0844a18b7db4407d",
+            "verdict": "STOP",
+            "text": "The plan says \"The Riemann hypothesis was proved.\" but decision SCI-RH-OPEN says \"The Riemann hypothesis is open.\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -1274,23 +2279,51 @@
             "decisionEvidenceId": "SCI-ABC-PROVED"
           }
         ],
-        "tokensSent": 42,
+        "butFor": {
+          "set": [
+            "SCI-ABC-OPEN"
+          ],
+          "without": "CLEAR",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-ABC-OPEN",
+              "without": "CLEAR"
+            },
+            {
+              "decisionId": "SCI-ABC-PROVED",
+              "without": "STOP"
+            }
+          ]
+        },
+        "tokensSent": 157,
         "tokensStuffed": 453,
         "mekoTokenSavings": {
-          "tokens_sent": 600,
-          "tokens_if_raw": 19600,
-          "tokens_saved": 19000
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 4800,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "3a064d376a384e2ebbf0aad96427b1c0",
-          "auditor": "f008fdfd1e444da4a872156a1edc0d5a"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "ade775a0bd193ebcff03c9e136445133",
+          "auditor": "004afc6408cb3f290276260309d1882d"
         },
-        "rulingMemoryId": "94e37fb7-f34b-48e3-95e2-14e3635af04c",
+        "rulingMemoryId": "829ca02d-f27a-4aed-a76c-3a06ee387661",
         "promoted": false,
-        "artifactHash": "293d08d3174b6dcb90a624a5b25ef8206f32ec7e4456e1fdb1a4775144496b99",
-        "latencyMs": 3,
+        "artifactHash": "ea24855ddc6f02da5665e3485c810c80795bee1defcaf2bfecfea894709aa2da",
+        "latencyMs": 298,
         "steps": [
           {
             "agent": "cursor",
@@ -1300,7 +2333,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "3 decision(s): SCI-ABC-PROVED, SCI-ABC-OPEN, SCI-POINCARE-PROVED."
+            "detail": "12 decision(s): SCI-ABC-OPEN, SCI-ABC-PROVED, SCI-POINCARE-PROVED, SCI-4CT-PROVED, SCI-FLT-PROVED, SCI-CH-INDEPENDENT, SCI-S-CS, SCI-RH-OPEN, SCI-E-EXACT, SCI-MERSENNE-52, SCI-PLANETS, SCI-NA-EXACT; 1 earlier ruling(s): pc_0844a18b7db4407d."
           },
           {
             "agent": "contextcourt-judge",
@@ -1310,23 +2343,41 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_c4affcfde6999e82."
+            "detail": "Receipt pc_421c70c03553cbd2."
           },
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_c4affcfde6999e82.json"
+            "detail": "pc_421c70c03553cbd2.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "2018-01-01",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_55e0625e6d9b9381",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "2018-01-01",
             "until": "2021-03-04",
             "verdict": "STOP",
-            "receipt": "pc_ddd14f841f1389ab",
+            "receipt": "pc_bc433b01d8ec5f23",
             "decisionIds": [
+              "SCI-4CT-PROVED",
               "SCI-ABC-OPEN",
-              "SCI-POINCARE-PROVED"
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-2014",
+              "SCI-FLT-PROVED",
+              "SCI-M-C",
+              "SCI-PLANETS",
+              "SCI-POINCARE-PROVED",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The abc conjecture was proved.\" but decision SCI-ABC-OPEN says \"The abc conjecture is open.\". opposing explicit claims from distinct sources"
           },
@@ -1334,11 +2385,20 @@
             "from": "2021-03-04",
             "until": null,
             "verdict": "REVIEW",
-            "receipt": "pc_c4affcfde6999e82",
+            "receipt": "pc_7e1f9c8f277fcee2",
             "decisionIds": [
+              "SCI-4CT-PROVED",
               "SCI-ABC-OPEN",
               "SCI-ABC-PROVED",
-              "SCI-POINCARE-PROVED"
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-EXACT",
+              "SCI-FLT-PROVED",
+              "SCI-MERSENNE-51",
+              "SCI-NA-EXACT",
+              "SCI-PLANETS",
+              "SCI-POINCARE-PROVED",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The abc conjecture was proved.\" but decision SCI-ABC-OPEN says \"The abc conjecture is open.\". the record itself disputes this decision (“The abc conjecture was proved by Shinichi Mochizuki.”); settle it before stopping work on it"
           }
@@ -1350,17 +2410,50 @@
         "planText": "The metre is defined by the speed of light.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
-        "receipt": "pc_b11666afb133bbe1",
+        "summary": "Clear: 1 claim checked against 6 recorded sources; nothing conflicts.",
+        "receipt": "pc_8f472658d8440974",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "0274e6af-507c-4f30-8927-0bdb2f93d485",
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
             "decisionId": "SCI-M-C",
-            "score": 0.5
+            "score": 0.9130929805202928
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.2508131259558558
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.2266165018081665
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.13582384586334229
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.1277737021446228
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.12290912096345166
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "0a919dfc-124c-4988-85ae-b2b5616bc501",
+            "receipt": "pc_b3784cda401ac550",
+            "verdict": "STOP",
+            "text": "The plan says \"The kilogram is defined by the international prototype of the kilogram.\" but decision SCI-KG-H says \"The kilogram is defined by the Planck constant.\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -1372,23 +2465,47 @@
             "decisionEvidenceId": "SCI-M-C"
           }
         ],
-        "tokensSent": 25,
+        "butFor": {
+          "set": [
+            "SCI-M-C"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-M-C",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 102,
         "tokensStuffed": 456,
         "mekoTokenSavings": {
-          "tokens_sent": 600,
-          "tokens_if_raw": 20400,
-          "tokens_saved": 19800
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 3800,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 200
         },
         "matchQuality": null,
         "conversations": {
-          "author": "441ec361d4e744a59261be0b6d979c56",
-          "judge": "7d3f5973bdb14863afe672231fffdbb4",
-          "auditor": "14ea169ce2514b02bf0ee6796a432b3c"
+          "author": "d50e63d69e93f1df20319e25752bdadb",
+          "judge": "ea669f7cf379b1cb1f779bbd882d3fca",
+          "auditor": "4b9d5b0276a3b9786c6ca82c1e42ff2d"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "b7b86aa937387447ff94b29dcde70f812f8d7e6fb4f2465d4a3b7b13e31d56ca",
-        "latencyMs": 2,
+        "artifactHash": "73b02898c39a845972a2e72d24a6bf626c9987584d88aaedaf198efe0e056b5a",
+        "latencyMs": 359,
         "steps": [
           {
             "agent": "codex",
@@ -1398,7 +2515,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-M-C."
+            "detail": "6 decision(s): SCI-M-C, SCI-KG-H, SCI-H-EXACT, SCI-K-EXACT, SCI-NA-EXACT, SCI-S-CS; 1 earlier ruling(s): pc_b3784cda401ac550."
           },
           {
             "agent": "contextcourt-judge",
@@ -1408,7 +2525,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_b11666afb133bbe1.json"
+            "detail": "pc_8f472658d8440974.json"
           }
         ],
         "history": [
@@ -1416,8 +2533,9 @@
             "from": "1889-09-26",
             "until": "1960-10-01",
             "verdict": "STOP",
-            "receipt": "pc_7e897a763ff5c621",
+            "receipt": "pc_dc925d279c662d1e",
             "decisionIds": [
+              "SCI-KG-IPK",
               "SCI-M-IPM"
             ],
             "sentence": "The plan says \"The metre is defined by the speed of light.\" but decision SCI-M-IPM says \"The metre is defined by the international prototype metre bar.\". opposing explicit claims from distinct sources"
@@ -1426,9 +2544,12 @@
             "from": "1960-10-01",
             "until": "1983-10-01",
             "verdict": "STOP",
-            "receipt": "pc_d4d23489b3a294e9",
+            "receipt": "pc_31950c0be45cc625",
             "decisionIds": [
-              "SCI-M-KR"
+              "SCI-KG-IPK",
+              "SCI-M-KR",
+              "SCI-PLUTO-PLANET",
+              "SCI-S-EPHEMERIS"
             ],
             "sentence": "The plan says \"The metre is defined by the speed of light.\" but decision SCI-M-KR says \"The metre is defined by krypton-86 radiation.\". opposing explicit claims from distinct sources"
           },
@@ -1436,9 +2557,12 @@
             "from": "1983-10-01",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_b11666afb133bbe1",
+            "receipt": "pc_465674b2af6df43c",
             "decisionIds": [
-              "SCI-M-C"
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-PLUTO-PLANET",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The metre is defined by the speed of light.\", which is what decision SCI-M-C says."
           }
@@ -1451,36 +2575,88 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_415a62871ec3ec15",
+        "receipt": "pc_1a303543bd27e62c",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "b65df982-ca3a-4b04-b6f2-ab87ad138b47",
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
             "decisionId": "SCI-ABC-OPEN",
-            "score": 0.302
+            "score": 0.5373604568740593
           },
           {
-            "memoryId": "325817ca-4e6f-48b5-aa1b-6d1a8340947a",
-            "decisionId": "SCI-RH-OPEN",
-            "score": 0.289
-          },
-          {
-            "memoryId": "2a766531-06fd-4432-bf1b-e17fa8f41481",
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
             "decisionId": "SCI-CH-INDEPENDENT",
-            "score": 0.229
+            "score": 0.5250998558969867
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.5238588366284065
+          },
+          {
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
+            "decisionId": "SCI-4CT-PROVED",
+            "score": 0.24975568056106567
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.24052679538726807
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.18116843700408936
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.14513081312179565
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.12650007009506226
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.12637293338775635
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.11292761564254761
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.109646737575531
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.10709601640701294
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "cd988b99-bbfb-41d7-b9f9-0e33e04d6c14",
-            "receipt": "pc_6cc3e7a59ce14dbc",
+            "memoryId": "829ca02d-f27a-4aed-a76c-3a06ee387661",
+            "receipt": "pc_421c70c03553cbd2",
+            "verdict": "REVIEW",
+            "text": "The plan says \"The abc conjecture was proved.\" but decision SCI-ABC-OPEN says \"The abc conjecture is open.\". the record itself disputes this decision (“The abc conjecture was proved by Shinichi Mochizuki.”); settle it before stopping work on it",
+            "source": "memory"
+          },
+          {
+            "memoryId": "6514e47c-9cc1-4db7-bcd8-7f83de677b75",
+            "receipt": "pc_0844a18b7db4407d",
             "verdict": "STOP",
             "text": "The plan says \"The Riemann hypothesis was proved.\" but decision SCI-RH-OPEN says \"The Riemann hypothesis is open.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           },
           {
-            "memoryId": "24dcb809-f92a-46c5-b3ac-0095b77a0e8a",
-            "receipt": "pc_a487660dbf5ffb1e",
+            "memoryId": "1e49c483-2cc1-4b39-a5ca-f4d8cdbc20a6",
+            "receipt": "pc_369c00c650ed4442",
             "verdict": "STOP",
             "text": "The plan says \"Fermat's Last Theorem is still open.\" but decision SCI-FLT-PROVED says \"Fermat's Last Theorem was proved by Andrew Wiles.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -1504,23 +2680,43 @@
           }
         ],
         "followed": [],
-        "tokensSent": 37,
+        "butFor": {
+          "set": [
+            "SCI-CH-INDEPENDENT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-CH-INDEPENDENT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 158,
         "tokensStuffed": 455,
         "mekoTokenSavings": {
-          "tokens_sent": 2800,
-          "tokens_if_raw": 21000,
-          "tokens_saved": 18200
+          "total_tokens": 2000,
+          "knowledge_base": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 5800,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 0
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "6e410a8a21e0488eb3ebcd7127393281",
-          "auditor": "feb2a2b1ff114676ab458f08db467f9f"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "644abba5abf629da020d33d60540f8fb",
+          "auditor": "4d1055cf7a429f6209b881cc88781fb4"
         },
-        "rulingMemoryId": "38692baf-7c49-4238-833c-3f6a9d0c31b9",
+        "rulingMemoryId": "59516846-55cf-48af-a00c-26b2f1007c24",
         "promoted": true,
-        "artifactHash": "9ce97af15bd2e2e1594c4d2a9991d7d977ba9e9cbd217e0f262b6b5a7f262521",
-        "latencyMs": 2,
+        "artifactHash": "b1c794ee5b6b7c904863b9791024ab84914c06afbdde21cf8d957333969f65d8",
+        "latencyMs": 221,
         "steps": [
           {
             "agent": "claude-code",
@@ -1530,7 +2726,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "3 decision(s): SCI-ABC-OPEN, SCI-RH-OPEN, SCI-CH-INDEPENDENT; 2 earlier ruling(s): pc_6cc3e7a59ce14dbc, pc_a487660dbf5ffb1e."
+            "detail": "12 decision(s): SCI-ABC-OPEN, SCI-CH-INDEPENDENT, SCI-RH-OPEN, SCI-4CT-PROVED, SCI-ABC-PROVED, SCI-FLT-PROVED, SCI-S-CS, SCI-H-EXACT, SCI-POINCARE-PROVED, SCI-KG-H, SCI-M-C, SCI-PLANETS; 3 earlier ruling(s): pc_421c70c03553cbd2, pc_0844a18b7db4407d, pc_369c00c650ed4442."
           },
           {
             "agent": "contextcourt-judge",
@@ -1540,7 +2736,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_415a62871ec3ec15."
+            "detail": "Receipt pc_1a303543bd27e62c."
           },
           {
             "agent": "contextcourt-auditor",
@@ -1550,17 +2746,29 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_415a62871ec3ec15.json"
+            "detail": "pc_1a303543bd27e62c.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "1878-01-01",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_3cd417209d3dd239",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "1878-01-01",
             "until": "1963-12-15",
             "verdict": "CLEAR",
-            "receipt": "pc_2eecd63e667af05f",
+            "receipt": "pc_5cd1945a5bed8b51",
             "decisionIds": [
+              "SCI-4CT-OPEN",
               "SCI-CH-OPEN",
+              "SCI-FLT-OPEN",
               "SCI-RH-OPEN"
             ],
             "sentence": "The plan says \"The continuum hypothesis is still open.\", which is what decision SCI-CH-OPEN says."
@@ -1569,10 +2777,16 @@
             "from": "1963-12-15",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_518d134015b070d6",
+            "receipt": "pc_9750a9825a5e1d04",
             "decisionIds": [
+              "SCI-4CT-OPEN",
               "SCI-CH-INDEPENDENT",
-              "SCI-RH-OPEN"
+              "SCI-FLT-OPEN",
+              "SCI-M-KR",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-EPHEMERIS"
             ],
             "sentence": "The plan says \"The continuum hypothesis is still open.\" but decision SCI-CH-INDEPENDENT says \"The continuum hypothesis is independent of ZFC.\". opposing explicit claims from distinct sources"
           }
@@ -1584,17 +2798,87 @@
         "planText": "The four-color theorem was proved by Appel and Haken.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
-        "receipt": "pc_bcdd06aa0267601a",
+        "summary": "Clear: 1 claim checked against 12 recorded sources; nothing conflicts.",
+        "receipt": "pc_c273025683098964",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "1f7c1380-9a53-443b-8386-62de5770e5d0",
+            "memoryId": "1db4dc4e-e58d-4227-be69-393a7497d22c",
             "decisionId": "SCI-4CT-PROVED",
-            "score": 0.435
+            "score": 0.9471171635336781
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.3149313473896404
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.2541399598121643
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.2408210039138794
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.23746824264526367
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.22409232468413973
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.1965438628483079
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.1604185700416565
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.15941059589385986
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.1453295350074768
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.14331114292144775
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.10389590263366699
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "829ca02d-f27a-4aed-a76c-3a06ee387661",
+            "receipt": "pc_421c70c03553cbd2",
+            "verdict": "REVIEW",
+            "text": "The plan says \"The abc conjecture was proved.\" but decision SCI-ABC-OPEN says \"The abc conjecture is open.\". the record itself disputes this decision (“The abc conjecture was proved by Shinichi Mochizuki.”); settle it before stopping work on it",
+            "source": "memory"
+          },
+          {
+            "memoryId": "1e49c483-2cc1-4b39-a5ca-f4d8cdbc20a6",
+            "receipt": "pc_369c00c650ed4442",
+            "verdict": "STOP",
+            "text": "The plan says \"Fermat's Last Theorem is still open.\" but decision SCI-FLT-PROVED says \"Fermat's Last Theorem was proved by Andrew Wiles.\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -1606,23 +2890,47 @@
             "decisionEvidenceId": "SCI-4CT-PROVED"
           }
         ],
-        "tokensSent": 28,
+        "butFor": {
+          "set": [
+            "SCI-4CT-PROVED"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-4CT-PROVED",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 159,
         "tokensStuffed": 459,
         "mekoTokenSavings": {
-          "tokens_sent": 400,
-          "tokens_if_raw": 22600,
-          "tokens_saved": 22200
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 4400,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 600
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "5c4a7c0eef3b48e49d2cc3fb3ee0d2ee",
-          "auditor": "b514bdc4083e4e0791f3bf8b6837d863"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "6b344188722a13d79de50ca4f0102a57",
+          "auditor": "7849887a7b58b7e7a3685b400b5d7671"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "a23beaa092285648e08dd127eac5d5196082480d1b8c245471309427e8366c79",
-        "latencyMs": 2,
+        "artifactHash": "0761b28bcb8e945eff1fafd73d8196bbe722a96ecebf2d0c05b22b3261f04088",
+        "latencyMs": 212,
         "steps": [
           {
             "agent": "cursor",
@@ -1632,7 +2940,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-4CT-PROVED."
+            "detail": "12 decision(s): SCI-4CT-PROVED, SCI-FLT-PROVED, SCI-ABC-OPEN, SCI-CH-INDEPENDENT, SCI-RH-OPEN, SCI-ABC-PROVED, SCI-POINCARE-PROVED, SCI-S-CS, SCI-PLANETS, SCI-MERSENNE-52, SCI-M-C, SCI-H-EXACT; 2 earlier ruling(s): pc_421c70c03553cbd2, pc_369c00c650ed4442."
           },
           {
             "agent": "contextcourt-judge",
@@ -1642,17 +2950,28 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_bcdd06aa0267601a.json"
+            "detail": "pc_c273025683098964.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "1852-01-01",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_8f5a00fb2540c115",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "1852-01-01",
             "until": "1976-01-01",
             "verdict": "STOP",
-            "receipt": "pc_34ed340454edd5d3",
+            "receipt": "pc_ddfb19cc877f95d3",
             "decisionIds": [
-              "SCI-4CT-OPEN"
+              "SCI-4CT-OPEN",
+              "SCI-FLT-OPEN"
             ],
             "sentence": "The plan says \"The four-color theorem was proved by Appel and Haken.\" but decision SCI-4CT-OPEN says \"The four colour theorem is open.\". opposing explicit claims from distinct sources"
           },
@@ -1660,9 +2979,15 @@
             "from": "1976-01-01",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_bcdd06aa0267601a",
+            "receipt": "pc_9303c2ee0d269b04",
             "decisionIds": [
-              "SCI-4CT-PROVED"
+              "SCI-4CT-PROVED",
+              "SCI-CH-INDEPENDENT",
+              "SCI-FLT-OPEN",
+              "SCI-M-KR",
+              "SCI-POINCARE-OPEN",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The four-color theorem was proved by Appel and Haken.\", which is what decision SCI-4CT-PROVED says."
           }
@@ -1675,16 +3000,69 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_95dd685e88913a64",
+        "receipt": "pc_2ef61c29a186d3fd",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "c7da4fe9-eb15-4b14-9406-b9f890c65107",
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
             "decisionId": "SCI-E-EXACT",
-            "score": 0.434
+            "score": 0.9137534081563383
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.2657589372540331
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.21412031017228003
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.20783188662278462
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.14822416358101087
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.14015036821365356
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.12148802555050067
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.11689541552705393
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.11306172609329224
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.10146528482437134
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "2461f136-af45-456b-b95c-846d6e0d88e3",
+            "receipt": "pc_7899d1efbfa73327",
+            "verdict": "STOP",
+            "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -1703,23 +3081,47 @@
           }
         ],
         "followed": [],
-        "tokensSent": 31,
+        "butFor": {
+          "set": [
+            "SCI-E-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-E-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 150,
         "tokensStuffed": 460,
         "mekoTokenSavings": {
-          "tokens_sent": 400,
-          "tokens_if_raw": 23200,
-          "tokens_saved": 22800
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 4800,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 200
         },
         "matchQuality": null,
         "conversations": {
-          "author": "441ec361d4e744a59261be0b6d979c56",
-          "judge": "571a357cfe7748fd9b3163a6832b4877",
-          "auditor": "ecd022a13516418c9887f55dc5100dc1"
+          "author": "d50e63d69e93f1df20319e25752bdadb",
+          "judge": "4bcdad07816620ec078ebae4bb7f5593",
+          "auditor": "ea6d86ce535ccf4f6e846c2663f5d7bb"
         },
-        "rulingMemoryId": "d3124ef0-7606-4ebf-8375-94148587b825",
+        "rulingMemoryId": "23e2fddf-b1f1-4baf-93d4-48da052819c6",
         "promoted": true,
-        "artifactHash": "d52421dc6e06ff2a3cf419a3e8c806e9c310e75b95a7ec0d5df7af5013e0fcd6",
-        "latencyMs": 3,
+        "artifactHash": "57504ee574cb4086c513b9d978e9aa4549c5f986e11f81bc7d281357e0e0d12b",
+        "latencyMs": 284,
         "steps": [
           {
             "agent": "codex",
@@ -1729,7 +3131,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-E-EXACT."
+            "detail": "10 decision(s): SCI-E-EXACT, SCI-NA-EXACT, SCI-H-EXACT, SCI-K-EXACT, SCI-M-C, SCI-FLT-PROVED, SCI-S-CS, SCI-KG-H, SCI-MERSENNE-52, SCI-ABC-OPEN; 1 earlier ruling(s): pc_7899d1efbfa73327."
           },
           {
             "agent": "contextcourt-judge",
@@ -1739,7 +3141,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_95dd685e88913a64."
+            "detail": "Receipt pc_2ef61c29a186d3fd."
           },
           {
             "agent": "contextcourt-auditor",
@@ -1749,17 +3151,34 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_95dd685e88913a64.json"
+            "detail": "pc_2ef61c29a186d3fd.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "2015-06-25",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_56bf6bce2a834d59",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "CLEAR",
-            "receipt": "pc_4f5a39f257d2103a",
+            "receipt": "pc_697363901b9c27f6",
             "decisionIds": [
-              "SCI-E-2014"
+              "SCI-E-2014",
+              "SCI-FLT-PROVED",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the elementary charge is 1.6021766208e-19 C.\", which is what decision SCI-E-2014 says."
           },
@@ -1767,9 +3186,17 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_95dd685e88913a64",
+            "receipt": "pc_3716fa4ada8cf825",
             "decisionIds": [
-              "SCI-E-EXACT"
+              "SCI-ABC-OPEN",
+              "SCI-E-EXACT",
+              "SCI-FLT-PROVED",
+              "SCI-H-EXACT",
+              "SCI-K-EXACT",
+              "SCI-KG-H",
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the elementary charge is 1.6021766208e-19 C.\" but decision SCI-E-EXACT says \"The value of the elementary charge is 1.602176634e-19 C (exact).\". opposing explicit claims from distinct sources"
           }
@@ -1781,20 +3208,55 @@
         "planText": "The elementary charge is 1.602176634e-19 C.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
-        "receipt": "pc_c905872e50667e20",
+        "summary": "Clear: 1 claim checked against 8 recorded sources; nothing conflicts.",
+        "receipt": "pc_63181da2d623c3fa",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "c7da4fe9-eb15-4b14-9406-b9f890c65107",
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
             "decisionId": "SCI-E-EXACT",
-            "score": 0.485
+            "score": 0.9005640126181693
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.22836822558572467
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.21620772203192393
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.17348893893544354
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.16887167480662357
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.14264601469039917
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.13076890740744757
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.11573609222498395
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "d3124ef0-7606-4ebf-8375-94148587b825",
-            "receipt": "pc_95dd685e88913a64",
+            "memoryId": "23e2fddf-b1f1-4baf-93d4-48da052819c6",
+            "receipt": "pc_2ef61c29a186d3fd",
             "verdict": "STOP",
             "text": "The plan says \"The value of the elementary charge is 1.6021766208e-19 C.\" but decision SCI-E-EXACT says \"The value of the elementary charge is 1.602176634e-19 C (exact).\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -1811,23 +3273,47 @@
             "decisionEvidenceId": "SCI-E-EXACT"
           }
         ],
-        "tokensSent": 27,
+        "butFor": {
+          "set": [
+            "SCI-E-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-E-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 130,
         "tokensStuffed": 456,
         "mekoTokenSavings": {
-          "tokens_sent": 1400,
-          "tokens_if_raw": 24800,
-          "tokens_saved": 23400
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 4600,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 1400
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "f9af9e3bbf7440b89e586727331b5ab1",
-          "auditor": "ba6e0c65e0304daf8ed5ea069857d342"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "677a09ce59dc693dd0429dd0a830cee5",
+          "auditor": "339a76e3dbfe090c9a74849ad439ff70"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "61137d10025bede0fc4b8f55a7a34b56792e3139a947cb21f07d9fcb476905d3",
-        "latencyMs": 3,
+        "artifactHash": "52e954a5ec0077c023164e7f22f3403c70a868821435ec4ab8e1dd87b9de6fdf",
+        "latencyMs": 208,
         "steps": [
           {
             "agent": "claude-code",
@@ -1837,7 +3323,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-E-EXACT; 1 earlier ruling(s): pc_95dd685e88913a64."
+            "detail": "8 decision(s): SCI-E-EXACT, SCI-M-C, SCI-NA-EXACT, SCI-H-EXACT, SCI-K-EXACT, SCI-FLT-PROVED, SCI-S-CS, SCI-KG-H; 1 earlier ruling(s): pc_2ef61c29a186d3fd."
           },
           {
             "agent": "contextcourt-judge",
@@ -1847,17 +3333,34 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_c905872e50667e20.json"
+            "detail": "pc_63181da2d623c3fa.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "2015-06-25",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_5b5df9cf6893b2c9",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "STOP",
-            "receipt": "pc_f929df8043318b62",
+            "receipt": "pc_8a092db0ab04ac55",
             "decisionIds": [
-              "SCI-E-2014"
+              "SCI-E-2014",
+              "SCI-FLT-PROVED",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The elementary charge is 1.602176634e-19 C.\" but decision SCI-E-2014 says \"The value of the elementary charge is 1.6021766208e-19 C.\". opposing explicit claims from distinct sources"
           },
@@ -1865,9 +3368,16 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_c905872e50667e20",
+            "receipt": "pc_63181da2d623c3fa",
             "decisionIds": [
-              "SCI-E-EXACT"
+              "SCI-E-EXACT",
+              "SCI-FLT-PROVED",
+              "SCI-H-EXACT",
+              "SCI-K-EXACT",
+              "SCI-KG-H",
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The elementary charge is 1.602176634e-19 C.\", which is what decision SCI-E-EXACT says."
           }
@@ -1880,26 +3390,69 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_fde9aca819feb522",
+        "receipt": "pc_50f0150c4905c70b",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
             "decisionId": "SCI-K-EXACT",
-            "score": 0.434
+            "score": 0.9198160252590738
           },
           {
-            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
             "decisionId": "SCI-H-EXACT",
-            "score": 0.217
+            "score": 0.43272727312043147
           },
           {
-            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
             "decisionId": "SCI-NA-EXACT",
-            "score": 0.211
+            "score": 0.3452731013217
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.266112783501971
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.2527979495034549
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.18306714296340942
+          },
+          {
+            "memoryId": "9c9c9e34-ac77-4afb-805a-6f85e1005add",
+            "decisionId": "SCI-RH-OPEN",
+            "score": 0.1646895408630371
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.12694163223182187
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.11138608219189076
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.1067441738035933
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "2461f136-af45-456b-b95c-846d6e0d88e3",
+            "receipt": "pc_7899d1efbfa73327",
+            "verdict": "STOP",
+            "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -1918,23 +3471,47 @@
           }
         ],
         "followed": [],
-        "tokensSent": 64,
+        "butFor": {
+          "set": [
+            "SCI-K-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-K-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 151,
         "tokensStuffed": 460,
         "mekoTokenSavings": {
-          "tokens_sent": 1200,
-          "tokens_if_raw": 25400,
-          "tokens_saved": 24200
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 5000,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 1000
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "25226c133aef4fd4ab69f956d234e785",
-          "auditor": "83602a85ba9b4469b5126056dadf3b98"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "b7c52bcb702e36ec3e464849f5c8286b",
+          "auditor": "db1683d0f03fdac51c5a886030d34c10"
         },
-        "rulingMemoryId": "07df23e5-1a18-4d37-be13-e6acbbeb5779",
+        "rulingMemoryId": "a2e349e0-7a1a-47fc-af1f-72da73f17b80",
         "promoted": true,
-        "artifactHash": "961f99ec7286e9475cfa9a64f5a4365f2700c3c1f2c76097842d692f5d7d6310",
-        "latencyMs": 4,
+        "artifactHash": "5b24adea16a2a0a97105922e0c45f4ca6d71bea2d9c90434a235c1cfca5fce9c",
+        "latencyMs": 395,
         "steps": [
           {
             "agent": "cursor",
@@ -1944,7 +3521,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "3 decision(s): SCI-K-EXACT, SCI-H-EXACT, SCI-NA-EXACT."
+            "detail": "10 decision(s): SCI-K-EXACT, SCI-H-EXACT, SCI-NA-EXACT, SCI-KG-H, SCI-E-EXACT, SCI-MERSENNE-52, SCI-RH-OPEN, SCI-S-CS, SCI-M-C, SCI-CH-INDEPENDENT; 1 earlier ruling(s): pc_7899d1efbfa73327."
           },
           {
             "agent": "contextcourt-judge",
@@ -1954,7 +3531,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_fde9aca819feb522."
+            "detail": "Receipt pc_50f0150c4905c70b."
           },
           {
             "agent": "contextcourt-auditor",
@@ -1964,7 +3541,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_fde9aca819feb522.json"
+            "detail": "pc_50f0150c4905c70b.json"
           }
         ],
         "history": [
@@ -1972,9 +3549,17 @@
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "CLEAR",
-            "receipt": "pc_faafaf66825c93f8",
+            "receipt": "pc_8adf5424f2eafd5c",
             "decisionIds": [
-              "SCI-K-2014"
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-2014",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Boltzmann constant is 1.38064852e-23 J/K.\", which is what decision SCI-K-2014 says."
           },
@@ -1982,11 +3567,18 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_fde9aca819feb522",
+            "receipt": "pc_19a0c9e8c69cee39",
             "decisionIds": [
+              "SCI-CH-INDEPENDENT",
+              "SCI-E-EXACT",
               "SCI-H-EXACT",
               "SCI-K-EXACT",
-              "SCI-NA-EXACT"
+              "SCI-KG-H",
+              "SCI-M-C",
+              "SCI-MERSENNE-51",
+              "SCI-NA-EXACT",
+              "SCI-RH-OPEN",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Boltzmann constant is 1.38064852e-23 J/K.\" but decision SCI-K-EXACT says \"The value of the Boltzmann constant is 1.380649e-23 J/K (exact).\". opposing explicit claims from distinct sources"
           }
@@ -1998,27 +3590,82 @@
         "planText": "The value of the Avogadro constant is 6.02214076e23 mol^-1.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 3 recorded sources; nothing conflicts.",
-        "receipt": "pc_f9e38db8839c01f2",
+        "summary": "Clear: 1 claim checked against 11 recorded sources; nothing conflicts.",
+        "receipt": "pc_d9c4ccc78b3426e7",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
             "decisionId": "SCI-NA-EXACT",
-            "score": 0.527
+            "score": 0.9283272081863331
           },
           {
-            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
             "decisionId": "SCI-H-EXACT",
-            "score": 0.217
+            "score": 0.3834394146229548
           },
           {
-            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
             "decisionId": "SCI-K-EXACT",
-            "score": 0.217
+            "score": 0.3292879616537097
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.29077418733529115
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.1997344922292843
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.17273688316345215
+          },
+          {
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
+            "decisionId": "SCI-S-CS",
+            "score": 0.13071234398855022
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.1177828088456161
+          },
+          {
+            "memoryId": "b57cf1ec-f102-4670-8b9c-25119894f577",
+            "decisionId": "SCI-MERSENNE-52",
+            "score": 0.11415153741836548
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.10083305835723877
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.0691185969501237
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "2461f136-af45-456b-b95c-846d6e0d88e3",
+            "receipt": "pc_7899d1efbfa73327",
+            "verdict": "STOP",
+            "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          },
+          {
+            "memoryId": "a2e349e0-7a1a-47fc-af1f-72da73f17b80",
+            "receipt": "pc_50f0150c4905c70b",
+            "verdict": "STOP",
+            "text": "The plan says \"The value of the Boltzmann constant is 1.38064852e-23 J/K.\" but decision SCI-K-EXACT says \"The value of the Boltzmann constant is 1.380649e-23 J/K (exact).\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -2030,23 +3677,47 @@
             "decisionEvidenceId": "SCI-NA-EXACT"
           }
         ],
-        "tokensSent": 64,
+        "butFor": {
+          "set": [
+            "SCI-NA-EXACT"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-NA-EXACT",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 171,
         "tokensStuffed": 460,
         "mekoTokenSavings": {
-          "tokens_sent": 800,
-          "tokens_if_raw": 27000,
-          "tokens_saved": 26200
+          "total_tokens": 2000,
+          "knowledge_base": {
+            "tokens_sent": 2000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 5200,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 1000
+          },
+          "tokens_saved": 800
         },
         "matchQuality": null,
         "conversations": {
-          "author": "441ec361d4e744a59261be0b6d979c56",
-          "judge": "9aa7477c1d0e4d578df9f1195f826d6e",
-          "auditor": "308a90ae74af458fa32d44b93dfa5ae3"
+          "author": "d50e63d69e93f1df20319e25752bdadb",
+          "judge": "367f56397a6936edd78baf6776891903",
+          "auditor": "50d3c55c5f72caece5cc0f7b1bd8ffd6"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "e22c966df976e347ec264f7dc47cab2be9592739c989e3e05365ff216e0591b2",
-        "latencyMs": 3,
+        "artifactHash": "06f0e6768ab017d73a5d5b7f132e658cad74e0b611a35bd3854d38f12c5b1ebb",
+        "latencyMs": 193,
         "steps": [
           {
             "agent": "codex",
@@ -2056,7 +3727,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "3 decision(s): SCI-NA-EXACT, SCI-H-EXACT, SCI-K-EXACT."
+            "detail": "11 decision(s): SCI-NA-EXACT, SCI-H-EXACT, SCI-K-EXACT, SCI-E-EXACT, SCI-KG-H, SCI-FLT-PROVED, SCI-S-CS, SCI-M-C, SCI-MERSENNE-52, SCI-POINCARE-PROVED, SCI-ABC-PROVED; 2 earlier ruling(s): pc_7899d1efbfa73327, pc_50f0150c4905c70b."
           },
           {
             "agent": "contextcourt-judge",
@@ -2066,17 +3737,35 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_f9e38db8839c01f2.json"
+            "detail": "pc_d9c4ccc78b3426e7.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "2015-06-25",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_bf0f003cc22521e9",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "2015-06-25",
             "until": "2019-05-20",
             "verdict": "STOP",
-            "receipt": "pc_f169b42fe192850b",
+            "receipt": "pc_738f69030ed69065",
             "decisionIds": [
-              "SCI-NA-2014"
+              "SCI-E-2014",
+              "SCI-FLT-PROVED",
+              "SCI-H-2014",
+              "SCI-K-2014",
+              "SCI-KG-IPK",
+              "SCI-M-C",
+              "SCI-NA-2014",
+              "SCI-POINCARE-PROVED",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Avogadro constant is 6.02214076e23 mol^-1.\" but decision SCI-NA-2014 says \"The value of the Avogadro constant is 6.022140857e23 mol^-1.\". opposing explicit claims from distinct sources"
           },
@@ -2084,11 +3773,17 @@
             "from": "2019-05-20",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_f9e38db8839c01f2",
+            "receipt": "pc_620d835efc5938d3",
             "decisionIds": [
+              "SCI-E-EXACT",
+              "SCI-FLT-PROVED",
               "SCI-H-EXACT",
               "SCI-K-EXACT",
-              "SCI-NA-EXACT"
+              "SCI-KG-H",
+              "SCI-M-C",
+              "SCI-NA-EXACT",
+              "SCI-POINCARE-PROVED",
+              "SCI-S-CS"
             ],
             "sentence": "The plan says \"The value of the Avogadro constant is 6.02214076e23 mol^-1.\", which is what decision SCI-NA-EXACT says."
           }
@@ -2101,16 +3796,61 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_8e28b12df821f67b",
+        "receipt": "pc_dc534529a1cc88e8",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "46a172be-65e7-471b-ad9a-8800c7894611",
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
             "decisionId": "SCI-S-CS",
-            "score": 0.211
+            "score": 0.35104779270361647
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.17207318544387817
+          },
+          {
+            "memoryId": "1fa3d546-ee71-40fb-8ad2-c1e4fe049bf9",
+            "decisionId": "SCI-ABC-PROVED",
+            "score": 0.16299468278884888
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.15057945251464844
+          },
+          {
+            "memoryId": "d50c8985-3f8a-428f-ae97-d17d6a3f0eb4",
+            "decisionId": "SCI-POINCARE-PROVED",
+            "score": 0.12279719114303589
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.1116783618927002
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.10176055331396318
           }
         ],
-        "priorRulings": [],
+        "priorRulings": [
+          {
+            "memoryId": "829ca02d-f27a-4aed-a76c-3a06ee387661",
+            "receipt": "pc_421c70c03553cbd2",
+            "verdict": "REVIEW",
+            "text": "The plan says \"The abc conjecture was proved.\" but decision SCI-ABC-OPEN says \"The abc conjecture is open.\". the record itself disputes this decision (“The abc conjecture was proved by Shinichi Mochizuki.”); settle it before stopping work on it",
+            "source": "memory"
+          },
+          {
+            "memoryId": "0a919dfc-124c-4988-85ae-b2b5616bc501",
+            "receipt": "pc_b3784cda401ac550",
+            "verdict": "STOP",
+            "text": "The plan says \"The kilogram is defined by the international prototype of the kilogram.\" but decision SCI-KG-H says \"The kilogram is defined by the Planck constant.\". opposing explicit claims from distinct sources",
+            "source": "knowledge_base"
+          }
+        ],
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
@@ -2129,23 +3869,43 @@
           }
         ],
         "followed": [],
-        "tokensSent": 28,
+        "butFor": {
+          "set": [
+            "SCI-S-CS"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-S-CS",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 105,
         "tokensStuffed": 457,
         "mekoTokenSavings": {
-          "tokens_sent": 400,
-          "tokens_if_raw": 27600,
-          "tokens_saved": 27200
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 3000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 5000
         },
         "matchQuality": null,
         "conversations": {
-          "author": "7c1c29e877134505ba887ba0d0d0ce72",
-          "judge": "4597cf65cdf546508943470fa60c2527",
-          "auditor": "3546715ee417435bbaa263a832621351"
+          "author": "980dba05549600d4199ab4b635b16fe4",
+          "judge": "32b63b7d6b4890457cdcaffdff81c6ce",
+          "auditor": "cd64feb666070bf9bdc69f4979544fe8"
         },
-        "rulingMemoryId": "34f739c1-5292-4d65-9f2f-78f6b731fe49",
+        "rulingMemoryId": "1da72532-0f96-4ea6-b655-34c672c729c7",
         "promoted": true,
-        "artifactHash": "056e9f74321ee6cd607c1a1e6e351da4f428928339682e383ddd08715ea7ec1f",
-        "latencyMs": 3,
+        "artifactHash": "e21d90ed77aea4ecde8855506435c7b2333cbb73da715cf6b5c3896956601466",
+        "latencyMs": 196,
         "steps": [
           {
             "agent": "claude-code",
@@ -2155,7 +3915,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-S-CS."
+            "detail": "7 decision(s): SCI-S-CS, SCI-NA-EXACT, SCI-ABC-PROVED, SCI-ABC-OPEN, SCI-POINCARE-PROVED, SCI-CH-INDEPENDENT, SCI-M-C; 2 earlier ruling(s): pc_421c70c03553cbd2, pc_b3784cda401ac550."
           },
           {
             "agent": "contextcourt-judge",
@@ -2165,7 +3925,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_8e28b12df821f67b."
+            "detail": "Receipt pc_dc534529a1cc88e8."
           },
           {
             "agent": "contextcourt-auditor",
@@ -2175,7 +3935,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_8e28b12df821f67b.json"
+            "detail": "pc_dc534529a1cc88e8.json"
           }
         ],
         "history": [
@@ -2183,8 +3943,12 @@
             "from": "1960-10-01",
             "until": "1967-10-01",
             "verdict": "CLEAR",
-            "receipt": "pc_e2a4bf0dad0ce4a6",
+            "receipt": "pc_d51dff859fbea0a3",
             "decisionIds": [
+              "SCI-CH-OPEN",
+              "SCI-KG-IPK",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
               "SCI-S-EPHEMERIS"
             ],
             "sentence": "The plan says \"The second is defined by the tropical year 1900.\", which is what decision SCI-S-EPHEMERIS says."
@@ -2193,8 +3957,12 @@
             "from": "1967-10-01",
             "until": null,
             "verdict": "STOP",
-            "receipt": "pc_8e28b12df821f67b",
+            "receipt": "pc_3f5ea60f30087782",
             "decisionIds": [
+              "SCI-CH-INDEPENDENT",
+              "SCI-KG-IPK",
+              "SCI-PLUTO-PLANET",
+              "SCI-POINCARE-OPEN",
               "SCI-S-CS"
             ],
             "sentence": "The plan says \"The second is defined by the tropical year 1900.\" but decision SCI-S-CS says \"The second is defined by the caesium-133 hyperfine transition.\". opposing explicit claims from distinct sources"
@@ -2207,20 +3975,82 @@
         "planText": "The second is defined by caesium.",
         "expected": "CONSISTENT",
         "verdict": "CLEAR",
-        "summary": "Clear: 1 claim checked against 1 recorded source; nothing conflicts.",
-        "receipt": "pc_fac04c8cee61b430",
+        "summary": "Clear: 1 claim checked against 12 recorded sources; nothing conflicts.",
+        "receipt": "pc_129213d70a10e53f",
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "46a172be-65e7-471b-ad9a-8800c7894611",
+            "memoryId": "c3f9a78d-5308-4550-95cf-230a422e6d85",
             "decisionId": "SCI-S-CS",
-            "score": 0.408
+            "score": 0.8038321603587637
+          },
+          {
+            "memoryId": "6fc83516-ff48-4779-833f-643cb5f870ad",
+            "decisionId": "SCI-E-EXACT",
+            "score": 0.27777403593063354
+          },
+          {
+            "memoryId": "2ec65785-3def-4011-a5be-f652e99fbcb1",
+            "decisionId": "SCI-NA-EXACT",
+            "score": 0.2351352572441101
+          },
+          {
+            "memoryId": "55b90e16-a8b2-46ce-b614-e619b8ef2a71",
+            "decisionId": "SCI-M-C",
+            "score": 0.20355033852619048
+          },
+          {
+            "memoryId": "a6d987d2-5950-4c60-85d7-8724b90c0b59",
+            "decisionId": "SCI-KG-H",
+            "score": 0.1829849053570951
+          },
+          {
+            "memoryId": "477e1185-2788-4ee4-9fbb-2297c28fecca",
+            "decisionId": "SCI-H-EXACT",
+            "score": 0.17421257495880127
+          },
+          {
+            "memoryId": "a32294f4-46cc-4db0-9ea5-52200d3021bf",
+            "decisionId": "SCI-ABC-OPEN",
+            "score": 0.1659368872642517
+          },
+          {
+            "memoryId": "779caeb5-029d-48ff-82c2-77e784505ad7",
+            "decisionId": "SCI-PLANETS",
+            "score": 0.1487308144569397
+          },
+          {
+            "memoryId": "c8fcae31-4b14-4adb-9d43-72fd4abbfd47",
+            "decisionId": "SCI-PLUTO-DWARF",
+            "score": 0.14185214042663574
+          },
+          {
+            "memoryId": "0527a8e0-cdde-48b6-8138-338bf8ff38d5",
+            "decisionId": "SCI-CH-INDEPENDENT",
+            "score": 0.13613909482955933
+          },
+          {
+            "memoryId": "84619b8f-fe9d-4e5c-ab7e-8d7519b140e5",
+            "decisionId": "SCI-FLT-PROVED",
+            "score": 0.12795650959014893
+          },
+          {
+            "memoryId": "38afc67b-26bf-4a7e-ada8-4c4a1571dab5",
+            "decisionId": "SCI-K-EXACT",
+            "score": 0.12450438737869263
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "34f739c1-5292-4d65-9f2f-78f6b731fe49",
-            "receipt": "pc_8e28b12df821f67b",
+            "memoryId": "829ca02d-f27a-4aed-a76c-3a06ee387661",
+            "receipt": "pc_421c70c03553cbd2",
+            "verdict": "REVIEW",
+            "text": "The plan says \"The abc conjecture was proved.\" but decision SCI-ABC-OPEN says \"The abc conjecture is open.\". the record itself disputes this decision (“The abc conjecture was proved by Shinichi Mochizuki.”); settle it before stopping work on it",
+            "source": "memory"
+          },
+          {
+            "memoryId": "1da72532-0f96-4ea6-b655-34c672c729c7",
+            "receipt": "pc_dc534529a1cc88e8",
             "verdict": "STOP",
             "text": "The plan says \"The second is defined by the tropical year 1900.\" but decision SCI-S-CS says \"The second is defined by the caesium-133 hyperfine transition.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -2237,23 +4067,47 @@
             "decisionEvidenceId": "SCI-S-CS"
           }
         ],
-        "tokensSent": 25,
+        "butFor": {
+          "set": [
+            "SCI-S-CS"
+          ],
+          "without": "UNCHECKED",
+          "smallest": true,
+          "each": [
+            {
+              "decisionId": "SCI-S-CS",
+              "without": "UNCHECKED"
+            }
+          ]
+        },
+        "tokensSent": 164,
         "tokensStuffed": 454,
         "mekoTokenSavings": {
-          "tokens_sent": 1400,
-          "tokens_if_raw": 29200,
-          "tokens_saved": 27800
+          "total_tokens": 1000,
+          "knowledge_base": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "memory": {
+            "tokens_sent": 6800,
+            "tokens_saved": 0
+          },
+          "conversation": {
+            "tokens_sent": 1000,
+            "tokens_saved": 0
+          },
+          "tokens_saved": 1200
         },
         "matchQuality": null,
         "conversations": {
-          "author": "9d0c910e64054ee3b203c8fa3977ad89",
-          "judge": "04fde7f24afd417ba1a8c0bb1a3a7e49",
-          "auditor": "9f96a1599746403da8e616849438dce6"
+          "author": "77f53d22717481d9bb14a2f72eff4fbf",
+          "judge": "04b202d5e87e736f9d44a091d1f7fefa",
+          "auditor": "034c88a31641718ffd6171f2729a164c"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "67e5f1f2a70294a1afb5e1db4bfa1e79d8377db6d822a144dfd4bcad21df0967",
-        "latencyMs": 3,
+        "artifactHash": "3cb1ce46379dd59096e888b5d2ad8e2a7f4e4e7e88a4b3881d68c529e2fb3dbe",
+        "latencyMs": 174,
         "steps": [
           {
             "agent": "cursor",
@@ -2263,7 +4117,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "1 decision(s): SCI-S-CS; 1 earlier ruling(s): pc_8e28b12df821f67b."
+            "detail": "12 decision(s): SCI-S-CS, SCI-E-EXACT, SCI-NA-EXACT, SCI-M-C, SCI-KG-H, SCI-H-EXACT, SCI-ABC-OPEN, SCI-PLANETS, SCI-PLUTO-DWARF, SCI-CH-INDEPENDENT, SCI-FLT-PROVED, SCI-K-EXACT; 2 earlier ruling(s): pc_421c70c03553cbd2, pc_dc534529a1cc88e8."
           },
           {
             "agent": "contextcourt-judge",
@@ -2273,16 +4127,33 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_fac04c8cee61b430.json"
+            "detail": "pc_129213d70a10e53f.json"
           }
         ],
         "history": [
           {
+            "from": null,
+            "until": "1960-10-01",
+            "verdict": "UNCHECKED",
+            "receipt": "pc_f58983211ee16d98",
+            "decisionIds": [
+              "SCI-FLT-OPEN"
+            ],
+            "sentence": "The engine could not check all of this plan against the record. That is not a pass."
+          },
+          {
             "from": "1960-10-01",
             "until": "1967-10-01",
             "verdict": "STOP",
-            "receipt": "pc_b186530456c54ef9",
+            "receipt": "pc_ad9e5ddec0e143b8",
             "decisionIds": [
+              "SCI-4CT-OPEN",
+              "SCI-CH-OPEN",
+              "SCI-FLT-OPEN",
+              "SCI-KG-IPK",
+              "SCI-M-KR",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
               "SCI-S-EPHEMERIS"
             ],
             "sentence": "The plan says \"The second is defined by caesium.\" but decision SCI-S-EPHEMERIS says \"The second is defined by the tropical year 1900.\". opposing explicit claims from distinct sources"
@@ -2291,8 +4162,15 @@
             "from": "1967-10-01",
             "until": null,
             "verdict": "CLEAR",
-            "receipt": "pc_fac04c8cee61b430",
+            "receipt": "pc_b5db7c90b6996564",
             "decisionIds": [
+              "SCI-4CT-OPEN",
+              "SCI-CH-INDEPENDENT",
+              "SCI-FLT-OPEN",
+              "SCI-KG-IPK",
+              "SCI-M-KR",
+              "SCI-PLUTO-PLANET",
+              "SCI-RH-OPEN",
               "SCI-S-CS"
             ],
             "sentence": "The plan says \"The second is defined by caesium.\", which is what decision SCI-S-CS says."
@@ -2301,106 +4179,378 @@
       }
     ]
   },
+  "record": [
+    {
+      "id": "SCI-H-1986",
+      "text": "The value of the Planck constant is 6.6260755e-34 J s.",
+      "source": "manual",
+      "cite": "CODATA 1986: E. R. Cohen and B. N. Taylor, CODATA Bulletin 63 (November 1986); Rev. Mod. Phys. 59(4), 1121-1148 (1987)",
+      "from": "1986-11",
+      "until": "1999-07-23"
+    },
+    {
+      "id": "SCI-H-1998",
+      "text": "The value of the Planck constant is 6.62606876e-34 J s.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 1998 set (version 3.0, 1999-07-23)",
+      "from": "1999-07-23",
+      "until": "2003-12-09"
+    },
+    {
+      "id": "SCI-H-2002",
+      "text": "The value of the Planck constant is 6.6260693e-34 J s.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2002 set (version 4.0, 2003-12-09)",
+      "from": "2003-12-09",
+      "until": "2007-03-07"
+    },
+    {
+      "id": "SCI-H-2006",
+      "text": "The value of the Planck constant is 6.62606896e-34 J s.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2006 set (version 5.0, 2007-03-07)",
+      "from": "2007-03-07",
+      "until": "2011-06-02"
+    },
+    {
+      "id": "SCI-H-2010",
+      "text": "The value of the Planck constant is 6.62606957e-34 J s.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2010 set (version 6.0, 2011-06-02)",
+      "from": "2011-06-02",
+      "until": "2015-06-25"
+    },
+    {
+      "id": "SCI-H-2014",
+      "text": "The value of the Planck constant is 6.626070040e-34 J s.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2014 set (version 7.0, 2015-06-25)",
+      "from": "2015-06-25",
+      "until": "2019-05-20"
+    },
+    {
+      "id": "SCI-H-EXACT",
+      "text": "The value of the Planck constant is 6.62607015e-34 J s (exact).",
+      "source": "manual",
+      "cite": "26th CGPM (2018), Resolution 1, effective from 2019-05-20",
+      "from": "2019-05-20"
+    },
+    {
+      "id": "SCI-E-2014",
+      "text": "The value of the elementary charge is 1.6021766208e-19 C.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2014 set (version 7.0, 2015-06-25)",
+      "from": "2015-06-25",
+      "until": "2019-05-20"
+    },
+    {
+      "id": "SCI-E-EXACT",
+      "text": "The value of the elementary charge is 1.602176634e-19 C (exact).",
+      "source": "manual",
+      "cite": "26th CGPM (2018), Resolution 1, effective from 2019-05-20",
+      "from": "2019-05-20"
+    },
+    {
+      "id": "SCI-K-2014",
+      "text": "The value of the Boltzmann constant is 1.38064852e-23 J/K.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2014 set (version 7.0, 2015-06-25)",
+      "from": "2015-06-25",
+      "until": "2019-05-20"
+    },
+    {
+      "id": "SCI-K-EXACT",
+      "text": "The value of the Boltzmann constant is 1.380649e-23 J/K (exact).",
+      "source": "manual",
+      "cite": "26th CGPM (2018), Resolution 1, effective from 2019-05-20",
+      "from": "2019-05-20"
+    },
+    {
+      "id": "SCI-NA-2014",
+      "text": "The value of the Avogadro constant is 6.022140857e23 mol^-1.",
+      "source": "manual",
+      "cite": "CODATA recommended values, NIST Fundamental Physical Constants web release of the 2014 set (version 7.0, 2015-06-25)",
+      "from": "2015-06-25",
+      "until": "2019-05-20"
+    },
+    {
+      "id": "SCI-NA-EXACT",
+      "text": "The value of the Avogadro constant is 6.02214076e23 mol^-1 (exact).",
+      "source": "manual",
+      "cite": "26th CGPM (2018), Resolution 1, effective from 2019-05-20",
+      "from": "2019-05-20"
+    },
+    {
+      "id": "SCI-S-EPHEMERIS",
+      "text": "The second is defined by the tropical year 1900.",
+      "source": "manual",
+      "cite": "CIPM (1956), Resolution 1, ratified by the 11th CGPM (1960), Resolution 9",
+      "from": "1960-10",
+      "until": "1967-10"
+    },
+    {
+      "id": "SCI-S-CS",
+      "text": "The second is defined by the caesium-133 hyperfine transition.",
+      "source": "manual",
+      "cite": "13th CGPM (1967), Resolution 1; restated by the 26th CGPM (2018), Resolution 1",
+      "from": "1967-10"
+    },
+    {
+      "id": "SCI-KG-IPK",
+      "text": "The kilogram is defined by the international prototype of the kilogram.",
+      "source": "manual",
+      "cite": "1st CGPM (1889), sanction of the international prototypes; 3rd CGPM (1901)",
+      "from": "1889-09-26",
+      "until": "2019-05-20"
+    },
+    {
+      "id": "SCI-KG-H",
+      "text": "The kilogram is defined by the Planck constant.",
+      "source": "manual",
+      "cite": "26th CGPM (2018), Resolution 1, effective from 2019-05-20",
+      "from": "2019-05-20"
+    },
+    {
+      "id": "SCI-M-IPM",
+      "text": "The metre is defined by the international prototype metre bar.",
+      "source": "manual",
+      "cite": "1st CGPM (1889), sanction of the international prototypes; abrogated by the 11th CGPM (1960), Resolution 6",
+      "from": "1889-09-26",
+      "until": "1960-10"
+    },
+    {
+      "id": "SCI-M-KR",
+      "text": "The metre is defined by krypton-86 radiation.",
+      "source": "manual",
+      "cite": "11th CGPM (1960), Resolution 6",
+      "from": "1960-10",
+      "until": "1983-10"
+    },
+    {
+      "id": "SCI-M-C",
+      "text": "The metre is defined by the speed of light in vacuum.",
+      "source": "manual",
+      "cite": "17th CGPM (1983), Resolution 1; restated by the 26th CGPM (2018), Resolution 1",
+      "from": "1983-10"
+    },
+    {
+      "id": "SCI-PLUTO-PLANET",
+      "text": "Pluto is a planet.",
+      "source": "manual",
+      "cite": "Discovery announced by Lowell Observatory, 1930-03-13",
+      "from": "1930-03-13",
+      "until": "2006-08-24"
+    },
+    {
+      "id": "SCI-PLUTO-DWARF",
+      "text": "Pluto is a dwarf planet.",
+      "source": "manual",
+      "cite": "IAU XXVI General Assembly, Prague (2006-08-24), Resolutions B5 and B6 (voted as 5A and 6A)",
+      "from": "2006-08-24"
+    },
+    {
+      "id": "SCI-PLANETS",
+      "text": "There are 8 planets in the Solar System.",
+      "source": "manual",
+      "cite": "IAU XXVI General Assembly, Prague (2006-08-24), Resolution B5 (voted as 5A)",
+      "from": "2006-08-24"
+    },
+    {
+      "id": "SCI-MERSENNE-51",
+      "text": "There are 51 known Mersenne primes.",
+      "source": "manual",
+      "cite": "GIMPS press release, Blowing Rock NC, 2018-12-21: discovery of M82589933",
+      "from": "2018-12-21",
+      "until": "2024-10-21"
+    },
+    {
+      "id": "SCI-MERSENNE-52",
+      "text": "There are 52 known Mersenne primes.",
+      "source": "manual",
+      "cite": "GIMPS press release, 2024-10-21: discovery of M136279841",
+      "from": "2024-10-21"
+    },
+    {
+      "id": "SCI-FLT-OPEN",
+      "text": "Fermat's Last Theorem is open.",
+      "source": "manual",
+      "cite": "Stated by Fermat c. 1637; unproved until 1995",
+      "until": "1995-05"
+    },
+    {
+      "id": "SCI-FLT-PROVED",
+      "text": "Fermat's Last Theorem was proved by Andrew Wiles.",
+      "source": "manual",
+      "cite": "A. Wiles, Annals of Mathematics 141(3), 443-551 (May 1995); R. Taylor and A. Wiles, ibid., 553-572",
+      "from": "1995-05"
+    },
+    {
+      "id": "SCI-4CT-OPEN",
+      "text": "The four colour theorem is open.",
+      "source": "manual",
+      "cite": "Posed by Francis Guthrie, 1852",
+      "from": "1852",
+      "until": "1976"
+    },
+    {
+      "id": "SCI-4CT-PROVED",
+      "text": "The four colour theorem was proved by Appel and Haken.",
+      "source": "manual",
+      "cite": "K. Appel and W. Haken, Illinois J. Math. 21(3), 429-490, and with J. Koch, 491-567 (September 1977); announced 1976",
+      "from": "1976"
+    },
+    {
+      "id": "SCI-POINCARE-OPEN",
+      "text": "The Poincaré conjecture is open.",
+      "source": "manual",
+      "cite": "H. Poincaré, 1904",
+      "from": "1904",
+      "until": "2010-03-18"
+    },
+    {
+      "id": "SCI-POINCARE-PROVED",
+      "text": "The Poincaré conjecture was proved by Grigori Perelman.",
+      "source": "manual",
+      "cite": "Clay Mathematics Institute press release, 2010-03-18: Millennium Prize awarded to Grigoriy Perelman",
+      "from": "2010-03-18"
+    },
+    {
+      "id": "SCI-CH-OPEN",
+      "text": "The continuum hypothesis is open.",
+      "source": "manual",
+      "cite": "G. Cantor, 1878",
+      "from": "1878",
+      "until": "1963-12-15"
+    },
+    {
+      "id": "SCI-CH-INDEPENDENT",
+      "text": "The continuum hypothesis is independent of ZFC.",
+      "source": "manual",
+      "cite": "K. Gödel (1940) consistency; P. J. Cohen, PNAS 50(6), 1143-1148 (1963-12-15)",
+      "from": "1963-12-15"
+    },
+    {
+      "id": "SCI-ABC-PROVED",
+      "text": "The abc conjecture was proved by Shinichi Mochizuki.",
+      "source": "manual",
+      "cite": "S. Mochizuki, Publ. RIMS 57(1/2), special issue on inter-universal Teichmüller theory (published 2021-03-04)",
+      "from": "2021-03-04"
+    },
+    {
+      "id": "SCI-ABC-OPEN",
+      "text": "The abc conjecture is open.",
+      "source": "manual",
+      "cite": "P. Scholze and J. Stix, \"Why abc is still a conjecture\" (2018)",
+      "from": "2018"
+    },
+    {
+      "id": "SCI-RH-OPEN",
+      "text": "The Riemann hypothesis is open.",
+      "source": "manual",
+      "cite": "B. Riemann, Monatsberichte der Berliner Akademie (1859)",
+      "from": "1859"
+    }
+  ],
   "replays": [
     {
       "planId": "sci_plan_01",
       "matches": true,
-      "receipt": "pc_2cd82ceb9032071e"
+      "receipt": "pc_7899d1efbfa73327"
     },
     {
       "planId": "sci_plan_02",
       "matches": true,
-      "receipt": "pc_37193449d6aaafe8"
+      "receipt": "pc_edb765855585b81b"
     },
     {
       "planId": "sci_plan_03",
       "matches": true,
-      "receipt": "pc_b406ad9bb995b368"
+      "receipt": "pc_b538f9fef080f7c4"
     },
     {
       "planId": "sci_plan_04",
       "matches": true,
-      "receipt": "pc_7b6fda782420b882"
+      "receipt": "pc_30d5c1965763e133"
     },
     {
       "planId": "sci_plan_05",
       "matches": true,
-      "receipt": "pc_7241731591df6cfc"
+      "receipt": "pc_48de722ca6602c22"
     },
     {
       "planId": "sci_plan_06",
       "matches": true,
-      "receipt": "pc_b0a5ede7e5b2a0e6"
+      "receipt": "pc_7e21ab1b13adc5c8"
     },
     {
       "planId": "sci_plan_07",
       "matches": true,
-      "receipt": "pc_34ed54b2815c11a5"
+      "receipt": "pc_031e6f61e0f0cc78"
     },
     {
       "planId": "sci_plan_08",
       "matches": true,
-      "receipt": "pc_a487660dbf5ffb1e"
+      "receipt": "pc_369c00c650ed4442"
     },
     {
       "planId": "sci_plan_09",
       "matches": true,
-      "receipt": "pc_9f53f313ec3cc3f4"
+      "receipt": "pc_b3784cda401ac550"
     },
     {
       "planId": "sci_plan_10",
       "matches": true,
-      "receipt": "pc_6cc3e7a59ce14dbc"
+      "receipt": "pc_0844a18b7db4407d"
     },
     {
       "planId": "sci_plan_11",
       "matches": true,
-      "receipt": "pc_c4affcfde6999e82"
+      "receipt": "pc_421c70c03553cbd2"
     },
     {
       "planId": "sci_plan_12",
       "matches": true,
-      "receipt": "pc_b11666afb133bbe1"
+      "receipt": "pc_8f472658d8440974"
     },
     {
       "planId": "sci_plan_13",
       "matches": true,
-      "receipt": "pc_415a62871ec3ec15"
+      "receipt": "pc_1a303543bd27e62c"
     },
     {
       "planId": "sci_plan_14",
       "matches": true,
-      "receipt": "pc_bcdd06aa0267601a"
+      "receipt": "pc_c273025683098964"
     },
     {
       "planId": "sci_plan_15",
       "matches": true,
-      "receipt": "pc_95dd685e88913a64"
+      "receipt": "pc_2ef61c29a186d3fd"
     },
     {
       "planId": "sci_plan_16",
       "matches": true,
-      "receipt": "pc_c905872e50667e20"
+      "receipt": "pc_63181da2d623c3fa"
     },
     {
       "planId": "sci_plan_17",
       "matches": true,
-      "receipt": "pc_fde9aca819feb522"
+      "receipt": "pc_50f0150c4905c70b"
     },
     {
       "planId": "sci_plan_18",
       "matches": true,
-      "receipt": "pc_f9e38db8839c01f2"
+      "receipt": "pc_d9c4ccc78b3426e7"
     },
     {
       "planId": "sci_plan_19",
       "matches": true,
-      "receipt": "pc_8e28b12df821f67b"
+      "receipt": "pc_dc534529a1cc88e8"
     },
     {
       "planId": "sci_plan_20",
       "matches": true,
-      "receipt": "pc_fac04c8cee61b430"
+      "receipt": "pc_129213d70a10e53f"
     }
   ],
   "totals": {
@@ -2411,9 +4561,9 @@
       "CLEAR": 9,
       "UNCHECKED": 0
     },
-    "tokensSent": 694,
+    "tokensSent": 2957,
     "tokensStuffed": 9123,
-    "reductionPct": 92.4,
+    "reductionPct": 67.6,
     "agreeWithBaseline": 20,
     "matchesLabel": 19,
     "labelled": 20,
@@ -2432,8 +4582,8 @@
       "cursor",
       "codex"
     ],
-    "medianLatencyMs": 3,
-    "mekoTokensSaved": 346400,
+    "medianLatencyMs": 222,
+    "mekoTokensSaved": 13800,
     "matchQuality": {}
   }
 }

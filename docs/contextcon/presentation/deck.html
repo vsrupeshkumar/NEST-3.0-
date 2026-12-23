@@ -305,8 +305,8 @@
   <div class="verdicts">
     <div class="verdict stop"><span class="chip stop big">STOP</span><p>The plan contradicts a recorded decision. Both sides are quoted word for word.</p></div>
     <div class="verdict review"><span class="chip review big">REVIEW</span><p>A possible conflict a person should decide, such as overlapping scopes or a superseded rule.</p></div>
-    <div class="verdict clear"><span class="chip clear big">CLEAR</span><p>Every claim was checked against the record and nothing conflicts.</p></div>
-    <div class="verdict unchecked"><span class="chip unchecked big">UNCHECKED</span><p>Nothing on record speaks to the plan. That is not a pass.</p></div>
+    <div class="verdict clear"><span class="chip clear big">CLEAR</span><p>Every sentence of the plan was read, agrees with the record, and nothing conflicts.</p></div>
+    <div class="verdict unchecked"><span class="chip unchecked big">UNCHECKED</span><p>The engine could not check all of the plan. That is not a pass.</p></div>
   </div>
   <div class="invariant"><b>NO EVIDENCE → NO VERIFIED CONTRADICTION</b><span>The verdict never comes from a retrieval score or a model.</span></div>
   <div class="foot"><span>ContextCourt on Meko</span><span>03</span></div>
@@ -387,46 +387,45 @@
 <!-- 6. Live demo flow -->
 <section class="slide" data-n="6">
   <div class="kicker">Live demo flow</div>
-  <h2>One command, one plan followed end to end.</h2>
+  <h2>Try it, explain it, audit it, change it.</h2>
   <div class="flow">
-    <div class="step"><div class="t">01 · terminal</div><h3>npm run meko</h3><p>31 decisions on record, 14 plans from 3 agents judged.</p></div>
-    <div class="step"><div class="t">02 · Meko Court</div><h3>The plan table</h3><p>Every plan with its STOP, REVIEW or CLEAR chip.</p></div>
-    <div class="step"><div class="t">03 · why panel</div><h3>Explain plan_13</h3><p>Asked, read, ruled, remembered, in plain words.</p></div>
-    <div class="step"><div class="t">04 · replay</div><h3>Same receipt</h3><p>Re-run from the trace; the receipt must match.</p></div>
-    <div class="step"><div class="t">05 · science</div><h3>npm run meko:science</h3><p>The Planck constant, ruled era by era.</p></div>
+    <div class="step"><div class="t">01 · Meko Court</div><h3>Your own plan</h3><p>Type a plan; get a ruling with both sides quoted.</p></div>
+    <div class="step"><div class="t">02 · why panel</div><h3>Explain plan_13</h3><p>Asked, read, ruled, remembered, in plain words.</p></div>
+    <div class="step"><div class="t">03 · terminal</div><h3>npm run meko:audit</h3><p>A new process rebuilds every ruling from Meko.</p></div>
+    <div class="step"><div class="t">04 · recall</div><h3>Add a decision</h3><p>See which past plans no longer hold.</p></div>
+    <div class="step"><div class="t">05 · science</div><h3>Planck constant</h3><p>One answer, ruled era by era.</p></div>
   </div>
   <div class="term">
-    <div><span class="p">$</span> npm run meko</div>
-    <div class="d">Datapack contextcourt-decisions (made by this run): 31 decisions put on record.</div>
-    <div>plan_01  claude-code <span class="s">STOP</span>      read   46 of 471 tokens  2 decision(s)</div>
-    <div>plan_02  cursor      <span class="s">STOP</span>      read   95 of 468 tokens  6 decision(s)</div>
-    <div class="d">…</div>
-    <div>plan_13  codex       <span class="s">STOP</span>      read   46 of 471 tokens  2 decision(s)  <span class="y">repeat of pc_79dda1f36acdeaf3 (plan_01)</span></div>
-    <div class="p">85.7% fewer tokens; 14/14 same verdict as the whole record; 0 contradictions cleared; 9 rulings remembered (7 collective); 2 repeats recognized; 14/14 replayed.</div>
+    <div><span class="p">$</span> npm run -s contextcourt preview add DEC-140 "loyalty points migration must be additionally approved by the controller."</div>
+    <div>14 past rulings tried again; 1 would flip. 0 of them had read a changed decision; 1 had not, because it was not there.</div>
+    <div>- plan_12 (codex): UNCHECKED -> <span class="s">STOP</span>, because of DEC-140.</div>
+    <div class="d">&nbsp;</div>
+    <div><span class="p">$</span> npm run meko:audit</div>
+    <div class="p">14 of 14 rulings reproduced from Meko alone; 0 do not add up.</div>
   </div>
-  <div class="foot"><span>No account needed: runs on an in-memory stand-in that answers with Meko's reply shapes</span><span>06</span></div>
+  <div class="foot"><span>Output from a local Meko server, 23 December 2026</span><span>06</span></div>
 </section>
 
 <!-- 7. Numbers -->
 <section class="slide" data-n="7">
   <div class="kicker">The numbers</div>
-  <h2>Less context, same verdict, nothing broken let through.</h2>
+  <h2>Less context, same verdict, and where it is weak.</h2>
   <div class="stats">
-    <div class="stat hl"><div class="v">85.7<small>%</small></div><div class="l">fewer tokens read by the judge: 940 instead of 6,581</div></div>
+    <div class="stat hl"><div class="v">73.3<small>%</small></div><div class="l">fewer tokens read by the judge: 1,760 instead of 6,581</div></div>
     <div class="stat"><div class="v">14<small> / 14</small></div><div class="l">same verdict as reading the whole record</div></div>
     <div class="stat"><div class="v">0</div><div class="l">labelled contradictions let through as CLEAR</div></div>
-    <div class="stat"><div class="v">14<small> / 14</small></div><div class="l">decisions replayed from their trace to the same receipt</div></div>
-    <div class="stat"><div class="v">2<small> / 2</small></div><div class="l">repeats from a second agent recognized from the first agent's ruling</div></div>
-    <div class="stat"><div class="v">9</div><div class="l">rulings saved as shared memory, 7 promoted to collective memory</div></div>
-    <div class="stat"><div class="v">91.7<small>%</small></div><div class="l">fewer tokens on the science record: 389 instead of 4,668</div></div>
-    <div class="stat"><div class="v">2<small> ms</small></div><div class="l">median time per decision</div></div>
+    <div class="stat"><div class="v">34<small> / 34</small></div><div class="l">rulings rebuilt from Meko alone, in a second process, over both runs</div></div>
+    <div class="stat"><div class="v">2<small> / 2</small></div><div class="l">repeats from a second agent recognized from the first ruling</div></div>
+    <div class="stat"><div class="v">8</div><div class="l">rulings saved as shared memory, 7 promoted</div></div>
+    <div class="stat"><div class="v">67.6<small>%</small></div><div class="l">fewer tokens on the science record: 2,957 instead of 9,123</div></div>
+    <div class="stat"><div class="v">5<small> / 40</small></div><div class="l">loosely worded conflicts stopped. The other 35: UNCHECKED, none cleared</div></div>
   </div>
   <div class="bar">
     <div>Whole record stuffed in</div><div class="track"><div class="fill" style="width:100%; background:#9aa0ab"><span>6,581</span></div></div>
-    <div>Meko slice</div><div class="track"><div class="fill" style="width:14.3%; background:var(--accent)"><span>940</span></div></div>
+    <div>Meko slice</div><div class="track"><div class="fill" style="width:26.7%; background:var(--accent)"><span>1,760</span></div></div>
   </div>
-  <p class="note">Measured with <code>npm run meko</code> and <code>npm run meko:science</code> on the in-memory Meko stand-in (keyword retrieval, a floor for Meko's hybrid search). Tokens estimated at 4 characters each, same rule for both arms. A live datapack run reports its own numbers.</p>
-  <div class="foot"><span>Sources: <b>AUDIT_REPORT.md</b> · <b>science-run.json</b></span><span>07</span></div>
+  <p class="note">Run on a local Meko server (Meko's own search, SQLite storage), not yet on Meko Cloud. Plans, decisions and labels were written by us. Tokens estimated at 4 characters each, same rule for both arms.</p>
+  <div class="foot"><span>Sources: <b>AUDIT_REPORT.md</b> · <b>SCIENCE_REPORT.md</b> · <b>npm run bench:natural</b></span><span>07</span></div>
 </section>
 
 <!-- 8. Why did the agent do that? -->
@@ -437,19 +436,19 @@
     <div class="panel">
       <div class="hd"><b>plan_13 · codex</b><span class="chip stop">STOP · REPEAT</span></div>
       <div class="row"><div class="n">1</div><div><div class="a">codex · submitted a plan</div><div class="d">This merchant payout does not require additional approval.</div></div></div>
-      <div class="row"><div class="n">2</div><div><div class="a">judge · context_search</div><div class="d">2 decisions: DEC-101, DEC-122; 3 earlier rulings.</div></div></div>
+      <div class="row"><div class="n">2</div><div><div class="a">judge · context_search</div><div class="d">8 decisions, among them DEC-101; 3 earlier rulings.</div></div></div>
       <div class="row"><div class="n">3</div><div><div class="a">judge · ruled STOP</div><div class="d">DEC-101 says “merchant payout must be additionally approved by the controller.” Opposing explicit claims from distinct sources.</div></div></div>
-      <div class="row"><div class="n">4</div><div><div class="a">judge · recognized a repeat</div><div class="d">Same ruling as pc_79dda1f36acdeaf3, made for plan_01 from claude-code, found in the datapack's shared knowledge.</div></div></div>
-      <div class="row"><div class="n">5</div><div><div class="a">auditor · artifact_put</div><div class="d">Stored receipt pc_79dda1f36acdeaf3.json</div></div></div>
+      <div class="row"><div class="n">4</div><div><div class="a">judge · recognized a repeat</div><div class="d">Same ruling as pc_f4e1bbced95709e5, made for plan_01 from claude-code, found in the datapack's shared knowledge.</div></div></div>
+      <div class="row"><div class="n">5</div><div><div class="a">auditor · artifact_put</div><div class="d">Stored receipt pc_f4e1bbced95709e5.json</div></div></div>
     </div>
     <div>
       <div class="plain"><small>In plain words</small><p>Stopped: the plan says no extra approval is needed, but the team decided a merchant payout must be approved by the controller. Another agent was already stopped on exactly this.</p></div>
       <dl class="kv">
-        <dt>Read</dt><dd>46 tokens instead of 471</dd>
+        <dt>Read</dt><dd>128 tokens instead of 471</dd>
         <dt>Whole record</dt><dd>STOP (same)</dd>
-        <dt>Receipt</dt><dd>pc_79dda1f36acdeaf3 · replay: same</dd>
-        <dt>Judge conv.</dt><dd>d739bff19e4e497d9d8c569658b1fd10</dd>
-        <dt>Auditor conv.</dt><dd>cfe0df986b454d5691e8ff91b4676f28</dd>
+        <dt>Receipt</dt><dd>pc_f4e1bbced95709e5 · replay: same</dd>
+        <dt>Judge conv.</dt><dd>1430060922353aee5911954ac1e00ae2</dd>
+        <dt>Auditor conv.</dt><dd>5ab50da7a98d849fee2d19e1694673d5</dd>
       </dl>
     </div>
   </div>
@@ -482,7 +481,7 @@
     <div class="era on"><div class="y">2015 → 2019</div><div class="val">6.626070040e-34</div>CODATA 2014 set · <b style="color:var(--clear)">CLEAR</b></div>
     <div class="era now"><div class="y">2019 → now</div><div class="val">6.62607015e-34</div>exact, 26th CGPM (2018), Res. 1</div>
   </div>
-  <p class="note">28 dated, cited decisions; 14 agent answers ruled against the record in force on the run date, each with the verdict it would have got in every earlier era. Values compare at the precision stated: 6.626e-34 J s agrees with the exact value. 14 / 14 replayed to the same receipt.</p>
+  <p class="note">36 dated, cited decisions; 20 agent answers ruled against the record in force on the run date, each with the verdict it would have got in every earlier era. Values compare at the precision stated: 6.626e-34 J s agrees with the exact value. 20 / 20 replayed to the same receipt.</p>
   <div class="foot"><span>Source: <b>SCIENCE_REPORT.md</b> · npm run meko:science</span><span>09</span></div>
 </section>
 
@@ -495,9 +494,9 @@
     <div class="arrow">→</div>
     <div class="box"><h3>2 · Re-run the engine</h3><p>Same plan against those decisions, with the same as-of filter. No search, no model.</p><p class="mono">replayDecision()</p></div>
     <div class="arrow">→</div>
-    <div class="box"><h3>3 · Compare receipts</h3><p>Receipts hash the decisions by content, so an edited decision no longer matches.</p><p class="mono">pc_79dda1f36acdeaf3 = pc_79dda1f36acdeaf3</p></div>
+    <div class="box"><h3>3 · Compare receipts</h3><p>Receipts hash the decisions by content, so an edited decision no longer matches.</p><p class="mono">pc_f4e1bbced95709e5 = pc_f4e1bbced95709e5</p></div>
   </div>
-  <div class="match"><span class="big">14 / 14</span><span>Northwind decisions replay to the same receipt, and so do 14 / 14 science answers. A mismatch fails the run.</span></div>
+  <div class="match"><span class="big">14 / 14</span><span>Northwind decisions replay to the same receipt, and so do 20 / 20 science answers. A mismatch fails the run.</span></div>
   <div class="grid g3" style="margin-top:20px">
     <div class="card"><h3>Every step is named</h3><p>Asked, read, ruled, remembered: each with its Meko call and agent.</p></div>
     <div class="card"><h3>Only the record counts</h3><p>Memories tagged as record or ruling by any other agent are ignored and counted: 0 this run.</p></div>
@@ -516,8 +515,8 @@
       <tbody>
         <tr><td>Use of Meko</td><td><span class="w" style="width:90px"></span>30%</td><td>Record, rulings, collective memory, traces and receipts all in one datapack; 6 Meko capabilities, each doing real work (slide 5).</td></tr>
         <tr><td>Impact</td><td><span class="w" style="width:75px"></span>25%</td><td>Broken plans stopped before code is written; a second agent's repeat caught from the first agent's ruling (2 / 2).</td></tr>
-        <tr><td>Technical</td><td><span class="w" style="width:60px"></span>20%</td><td>Deterministic engine; 85.7% fewer tokens with the same verdict 14 / 14; 0 contradictions cleared; 14 / 14 replayed.</td></tr>
-        <tr><td>Innovation</td><td><span class="w" style="width:45px"></span>15%</td><td>Rulings with dated history: the same answer judged in every era, with the citation that decided it (slide 9).</td></tr>
+        <tr><td>Technical</td><td><span class="w" style="width:60px"></span>20%</td><td>Deterministic engine; 34 / 34 rulings rebuilt from Meko alone; 73.3% fewer tokens with the same verdict 14 / 14.</td></tr>
+        <tr><td>Innovation</td><td><span class="w" style="width:45px"></span>15%</td><td>Recall: a new decision finds the past plans it breaks, even though their rulings never read it (slide 6). Dated history (slide 9).</td></tr>
         <tr><td>Presentation</td><td><span class="w" style="width:30px"></span>10%</td><td>One plan explained from its trace in about 90 seconds, in plain words; video under 5 minutes.</td></tr>
       </tbody>
     </table>
@@ -541,7 +540,7 @@
       <div class="cmd">
         <div>npm ci</div>
         <div>npm run meko <span class="c"># no account</span></div>
-        <div>npm run meko:science</div>
+        <div>npm run -s contextcourt mcp <span class="c"># for your agent</span></div>
         <div>npm run meko:check <span class="c"># live, read-only</span></div>
       </div>
     </div>

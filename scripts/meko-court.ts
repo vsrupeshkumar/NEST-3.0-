@@ -61,7 +61,18 @@ async function main() {
   writeFileSync(resolve(outDir, 'AUDIT_REPORT.md'), renderAuditReport(run, replays));
   writeFileSync(
     resolve(outDir, 'run.json'),
-    JSON.stringify({ run, replays, totals: totals(run) }, null, 2) + '\n',
+    JSON.stringify(
+      {
+        madeAt: new Date().toISOString(),
+        vocabulary: 'team',
+        run,
+        record: decisions,
+        replays,
+        totals: totals(run),
+      },
+      null,
+      2,
+    ) + '\n',
   );
 
   const t = totals(run);

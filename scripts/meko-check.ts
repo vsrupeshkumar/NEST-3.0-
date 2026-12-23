@@ -4,7 +4,7 @@
  *   MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=... npm run meko:check
  *   MEKO_MCP_URL=http://127.0.0.1:7777/mcp MEKO_TOKEN=$(meko token) npm run meko:check
  *
- * It runs the court on the in-memory stand-in to see every call the court makes,
+ * It runs the court, a retrial and an audit on the in-memory stand-in to see every call,
  * then asks Meko for its tools (`tools/list`) and compares: a tool Meko does not
  * offer, an argument a tool does not take (Meko Cloud refuses those), a required
  * argument the court leaves out, or a value of a type the tool does not take. It
@@ -18,6 +18,8 @@
 import { MekoError, mekoFromEnv } from '../src/meko/client';
 import { InMemoryMeko } from '../src/meko/inMemory';
 import { runMekoCourt } from '../src/meko/court';
+import { auditDocket } from '../src/meko/docket';
+import { changeRecord } from '../src/meko/retrial';
 import { checkLiveMeko, describeCheck, usageOf } from '../src/meko/preflight';
 import { NORTHWIND_PLANS, NORTHWIND_RECORD } from '../benchmarks/meko-set';
 
@@ -33,17 +35,21 @@ async function main() {
   const datapackName = process.env.MEKO_DATAPACK?.trim() || 'contextcourt-decisions';
   console.log(`Checking Meko at ${meko.endpoint}. Nothing is written.`);
 
-  // Every call the court makes: a first run on an empty stand-in uses every tool it ever calls.
+  // Every call the court makes: a first run, a changed decision with its retrials, and an audit.
   const standIn = new InMemoryMeko();
-  await runMekoCourt({
+  const { datapackId } = await runMekoCourt({
     meko: standIn,
     datapackName,
     decisions: NORTHWIND_RECORD,
     plans: NORTHWIND_PLANS,
     now: NOW,
   });
+  const firstRun = usageOf(standIn.calls);
+  await changeRecord(standIn, datapackId, { kind: 'withdraw', id: 'DEC-101' }, { now: NOW, record: true });
+  // An ended decision's memory is reworded in place, so this covers memory_update too.
+  await auditDocket(standIn, datapackId);
   const usage = usageOf(standIn.calls);
-  const count = (tool: string) => usage.get(tool)?.calls ?? 0;
+  const count = (tool: string) => firstRun.get(tool)?.calls ?? 0;
 
   const live = await checkLiveMeko(meko, usage, datapackName);
   console.log(

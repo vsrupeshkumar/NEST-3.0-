@@ -6,7 +6,7 @@
 import { Icon, type IconName } from '../components/Icon';
 import { StatusPill } from '../components/Pills';
 import { localHealth } from '../localHealth';
-import { compact, RUNS } from '../meko/runs';
+import { RUNS } from '../meko/runs';
 
 export function Integrations() {
   const health = localHealth();
@@ -21,7 +21,6 @@ export function Integrations() {
   const promoted = sum((r) => r.totals.promoted);
   const replays = sum((r) => r.replays.filter((x) => x.matches).length);
   const replaysAll = sum((r) => r.replays.length);
-  const saved = sum((r) => r.totals.mekoTokensSaved);
 
   const rows: Array<{ name: string; icon: IconName; state: string; note: string }> = [
     {
@@ -40,7 +39,7 @@ export function Integrations() {
       name: 'context_search',
       icon: 'evidence',
       state: health.integrations.contextSearch,
-      note: `${searched} of ${plans} plans retrieved their decisions by search; ${compact(saved)} tokens saved.`,
+      note: `${searched} of ${plans} plans retrieved their decisions by search.`,
     },
     {
       name: 'Memory',
@@ -58,7 +57,7 @@ export function Integrations() {
       name: 'MCP tool',
       icon: 'code',
       state: health.integrations.mcp,
-      note: 'contextcourt-check-plan: a coding agent checks its plan before it writes code.',
+      note: 'contextcourt-check-plan, from npm run contextcourt mcp: a coding agent checks its plan before it writes code.',
     },
   ];
   return (

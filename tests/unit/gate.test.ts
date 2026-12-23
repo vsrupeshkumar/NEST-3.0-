@@ -54,7 +54,11 @@ describe('guard', () => {
     }
   });
 
-  it('no hash reaches the app stage without a seat', () => {
+  it('opens the Meko Court to anyone: a judge needs no seat to read a ruling', () => {
+    expect(guard({ stage: 'app', view: 'meko' }, false)).toEqual({ stage: 'app', view: 'meko' });
+  });
+
+  it('no other view opens without a seat', () => {
     const hashes = [
       '',
       '#/',
@@ -65,7 +69,10 @@ describe('guard', () => {
       '#//app',
       '#/APP/web',
     ];
-    for (const h of hashes) expect(guard(parseHash(h, VIEWS), false).stage).not.toBe('app');
+    for (const h of hashes) {
+      const r = guard(parseHash(h, VIEWS), false);
+      if (r.stage === 'app') expect(r.view).toBe('meko');
+    }
   });
 });
 

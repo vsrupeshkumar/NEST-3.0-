@@ -5,7 +5,7 @@
  * the Meko datapack (context_search) for the decisions on record, rules STOP,
  * REVIEW, CLEAR or UNCHECKED, remembers the ruling (memory_add, promote),
  * stores a receipt (artifact_put) and replays every ruling from its trace.
- * This view reads the two recorded runs and explains each ruling in plain
+ * This view reads the two recorded runs, re-runs them on request, and explains each ruling in plain
  * words: the plan, what it was checked against, both sides of any conflict,
  * the receipt and the replay. For the maths and physics run it also shows
  * how the same plan was judged in each dated era of the record.
@@ -13,11 +13,13 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Icon } from '../components/Icon';
 import { VerdictChip } from '../components/VerdictChip';
+import { replayNow } from '../meko/live';
+import { Workbench } from './meko/Workbench';
 import {
   agentName,
-  compact,
   COURT_AGENT,
   longDate,
+  madeOn,
   replayOf,
   RUNS,
   sourceName,
@@ -78,13 +80,14 @@ export function MekoCourt() {
           Why did the agent <em>do that?</em>
         </h1>
         <p className="muted">
-          Every plan an agent submitted, the decisions it was checked against, both sides of any conflict, and
-          a receipt that replays. Answer it in two minutes.
+          Coding agents submit plans; the court holds each one against what the team already decided. Try a
+          plan of your own, change a decision, or open any ruling below to see why.
         </p>
       </header>
 
       <RunSwitch runId={runId} onChange={setRunId} />
       <RunMeta info={info} />
+      <Workbench key={runId} run={run} />
       <Stats run={run} />
 
       <div className="meko-grid">
@@ -214,7 +217,10 @@ function RunMeta({ info }: { info: RunInfo }) {
       <span title={r.recordManifest}>
         manifest <b className="mono">{r.recordManifest.slice(0, 10)}…</b>
       </span>
-      <span>ran {longDate(r.ranAt)}</span>
+      <span>
+        {madeOn(r.endpoint)}, {longDate(info.data.madeAt)}
+      </span>
+      <span>record as of {longDate(r.ranAt)}</span>
     </p>
   );
 }
@@ -226,11 +232,11 @@ function Stats({ run }: { run: CourtRun }) {
     <section className="meko-stats" aria-label="Run summary">
       <div className="meko-stat accent">
         <Icon name="sparkle" size={18} className="meko-stat-icon" />
-        <div className="meko-stat-value">{compact(t.mekoTokensSaved)}</div>
-        <div className="meko-stat-label">tokens saved by Meko</div>
+        <div className="meko-stat-value">{t.reductionPct}%</div>
+        <div className="meko-stat-label">less context read</div>
         <p>
-          The judge read {t.tokensSent.toLocaleString('en-US')} tokens of context instead of{' '}
-          {t.tokensStuffed.toLocaleString('en-US')}: {t.reductionPct}% less.
+          Meko’s search gave the judge about {t.tokensSent.toLocaleString('en-US')} tokens; the whole record
+          is {t.tokensStuffed.toLocaleString('en-US')} over the same plans.
         </p>
       </div>
       <div className="meko-stat">
@@ -240,13 +246,13 @@ function Stats({ run }: { run: CourtRun }) {
           <span>/{t.decisions}</span>
         </div>
         <div className="meko-stat-label">same verdict as baseline</div>
-        <p>Retrieval changed what was read, never what was ruled.</p>
+        <p>The baseline reads the whole record.</p>
       </div>
       <div className="meko-stat">
         <Icon name="contradiction" size={18} className="meko-stat-icon" />
         <div className="meko-stat-value">{t.contradictionsCleared}</div>
         <div className="meko-stat-label">contradictions cleared</div>
-        <p>Verdicts only downgrade. No conflict was waved through to clear.</p>
+        <p>Of the plans we labelled as contradictions. We wrote these plans ourselves.</p>
       </div>
       <div className="meko-stat">
         <Icon name="replay" size={18} className="meko-stat-icon" />
@@ -321,6 +327,13 @@ function plainWhy(d: Decision): string {
   return `${who} proposed “${d.planText}” ${found} ${because}${repeat}`;
 }
 
+const NEXT_STEP: Record<Verdict, string> = {
+  STOP: 'the agent changes its plan, or whoever owns the decision changes the decision.',
+  REVIEW: 'a person reads both sides and decides.',
+  CLEAR: 'the usual approval. The court never approves a plan itself.',
+  UNCHECKED: 'a person reads the plan as they would without the court.',
+};
+
 function WhyPanel({
   run,
   d,
@@ -333,6 +346,8 @@ function WhyPanel({
   const replay = replayOf(run, d.planId);
   const conflictIds = new Set(d.conflicts.map((c) => c.decisionEvidenceId));
   const followedIds = new Set(d.followed.map((f) => f.decisionEvidenceId));
+  const textOf = useMemo(() => new Map(run.record.map((x) => [x.id, x.text])), [run]);
+  const [live, setLive] = useState<{ matches: boolean; receipt: string } | null>(null);
   const [allConflicts, setAllConflicts] = useState(false);
   const conflicts = allConflicts ? d.conflicts : d.conflicts.slice(0, 2);
   return (
@@ -347,6 +362,9 @@ function WhyPanel({
       </h2>
       <p className="why-meaning">{VERDICT_MEANING[d.verdict]}</p>
       <p className="why-plain">{plainWhy(d)}</p>
+      <p className="why-next">
+        <b>What happens next:</b> {NEXT_STEP[d.verdict]}
+      </p>
 
       <section className="why-section" aria-label="The plan">
         <h3>
@@ -376,6 +394,7 @@ function WhyPanel({
                 <span className="score-num mono">{r.score.toFixed(2)}</span>
                 {conflictIds.has(r.decisionId) && <span className="rel-tag conflict">conflicts</span>}
                 {followedIds.has(r.decisionId) && <span className="rel-tag agrees">agrees</span>}
+                <span className="retrieved-text">{textOf.get(r.decisionId)}</span>
               </li>
             ))}
           </ul>
@@ -433,6 +452,25 @@ function WhyPanel({
         </section>
       )}
 
+      <section className="why-section" aria-label="Trace">
+        <h3>
+          <Icon name="audit" size={15} /> Trace <span className="muted">· {d.steps.length} steps</span>
+        </h3>
+        <ol className="why-trace">
+          {d.steps.map((s, i) => (
+            <li key={i} className={COURT_AGENT.test(s.agent) ? 'court' : 'author'}>
+              <span className="why-trace-who">
+                {COURT_AGENT.test(s.agent) ? agentName(s.agent) : s.agent}
+              </span>
+              <span className="why-trace-what">
+                <b>{s.action}</b>
+                <span>{s.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
+
       {d.history && d.history.length > 0 && <History eras={d.history} ranAt={run.run.ranAt} />}
 
       <section className="why-section receipt" aria-label="Receipt">
@@ -464,38 +502,25 @@ function WhyPanel({
           <dt>Context</dt>
           <dd>
             {d.tokensSent} tokens read, {d.tokensStuffed} if the record were stuffed in
-            {d.mekoTokenSavings ? ` · Meko saved ${compact(d.mekoTokenSavings.tokens_saved)}` : ''}
           </dd>
           <dt>Baseline</dt>
           <dd>
             {d.baselineVerdict === d.verdict ? 'same verdict' : 'differs'} ({VERDICT_WORD[d.baselineVerdict]})
           </dd>
         </dl>
-        <p className={`replay-line ${replay?.matches ? 'ok' : 'bad'}`} role="status">
+        <p className={`replay-line ${(live ?? replay)?.matches ? 'ok' : 'bad'}`} role="status">
           <Icon name="replay" size={15} />
-          {replay?.matches
-            ? `Replayed from its trace: same verdict, same receipt ${replay.receipt}.`
-            : 'Replay did not reproduce this ruling.'}
+          {live
+            ? live.matches
+              ? `Replayed just now in your browser: same verdict, same receipt ${live.receipt}.`
+              : 'Your browser did not reproduce this ruling.'
+            : replay?.matches
+              ? `Replayed from its trace: same verdict, same receipt ${replay.receipt}.`
+              : 'Replay did not reproduce this ruling.'}
         </p>
-      </section>
-
-      <section className="why-section" aria-label="Trace">
-        <h3>
-          <Icon name="audit" size={15} /> Trace <span className="muted">· {d.steps.length} steps</span>
-        </h3>
-        <ol className="why-trace">
-          {d.steps.map((s, i) => (
-            <li key={i} className={COURT_AGENT.test(s.agent) ? 'court' : 'author'}>
-              <span className="why-trace-who">
-                {COURT_AGENT.test(s.agent) ? agentName(s.agent) : s.agent}
-              </span>
-              <span className="why-trace-what">
-                <b>{s.action}</b>
-                <span>{s.detail}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <button className="button subtle" onClick={() => void replayNow(run, d).then(setLive)}>
+          <Icon name="replay" size={14} /> Replay it now
+        </button>
       </section>
     </aside>
   );

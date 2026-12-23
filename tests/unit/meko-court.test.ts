@@ -25,7 +25,6 @@ import {
   decisionMemoryText,
   inForce,
   openDatapack,
-  recordManifest,
   replayDecision,
   runMekoCourt,
   sortHits,
@@ -388,6 +387,94 @@ describe('in-memory Meko', () => {
       }),
     ).rejects.toMatchObject({ code: 'ARTIFACT_NOT_FOUND' });
   });
+
+  it('reads conversations, turns and memories back the way Meko does', async () => {
+    const meko = new InMemoryMeko({ extract: false });
+    const pack = (await meko.call('datapack_create', { name: 'read-back', conversation_id: CONV })) as Json;
+    const dp = pack.datapack_id as string;
+    const open = async (agent: string, session: string) =>
+      (
+        (await meko.call('conversation_create', {
+          agent_id: agent,
+          datapack_id: dp,
+          session_id: session,
+          title: session,
+        })) as Json
+      ).id as string;
+    const a = await open('alpha', 's-a');
+    const b = await open('beta', 's-b');
+    for (const n of [1, 2, 3])
+      await meko.call('conversation_add_message', {
+        conversation_id: a,
+        agent_id: 'alpha',
+        datapack_id: dp,
+        input: `in ${n}`,
+        output: `out ${n}`,
+        reasoning: `why ${n}`,
+        plan: ['step'],
+        metadata: JSON.stringify({ n }),
+        seed: `t${n}`,
+      });
+
+    // agent_id only attributes the call: every agent's conversations are listed, the latest first.
+    const list = (await meko.call('conversation_list', { datapack_id: dp, agent_id: 'beta' })) as Json;
+    expect((list.conversations as Json[]).map((c) => [c.id, c.agent_id, c.message_count])).toEqual([
+      [a, 'alpha', 3],
+      [b, 'beta', 0],
+    ]);
+    expect(list.has_more).toBe(false);
+    const page = (await meko.call('conversation_list', { datapack_id: dp, limit: 1, offset: 0 })) as Json;
+    expect(page).toMatchObject({ limit: 1, offset: 0, has_more: true });
+
+    // The owner reads the turns, in order, a page at a time; another agent is refused.
+    const got = (await meko.call('conversation_get', {
+      conversation_id: a,
+      agent_id: 'alpha',
+      datapack_id: dp,
+      include_messages: true,
+      limit: 2,
+      offset: 1,
+    })) as Json;
+    expect(got.message_count).toBe(3);
+    expect(got.messages).toMatchObject([
+      { input: 'in 2', output: 'out 2', reasoning: 'why 2', plan: ['step'], metadata: { n: 2 } },
+      { input: 'in 3', output: 'out 3', reasoning: 'why 3', plan: ['step'], metadata: { n: 3 } },
+    ]);
+    const bare = (await meko.call('conversation_get', { conversation_id: a, agent_id: 'alpha' })) as Json;
+    expect(bare.messages).toBeUndefined();
+    await expect(
+      meko.call('conversation_get', { conversation_id: a, agent_id: 'beta', datapack_id: dp }),
+    ).rejects.toMatchObject({ code: 'agent_id_mismatch' });
+
+    // A memory is read by its id until it is promoted; then it is only in the promoted list.
+    const added = (await meko.call('memory_add', {
+      text: 'kept word for word',
+      agent_id: 'alpha',
+      conversation_id: a,
+      datapack_id: dp,
+      metadata: JSON.stringify({ kind: 'note' }),
+    })) as Json;
+    const id = ((added.results as Json[])[0] as Json).id as string;
+    const read = () => meko.call('memory_get_by_id', { memory_id: id, conversation_id: a, datapack_id: dp });
+    expect(await read()).toMatchObject({
+      id,
+      memory: 'kept word for word',
+      agent_id: 'alpha',
+      metadata: { kind: 'note' },
+    });
+    await meko.call('memory_promote', { memory_ids: [id], conversation_id: a, datapack_id: dp });
+    await expect(read()).rejects.toMatchObject({ code: 'not_found' });
+    const promoted = (await meko.call('memory_get_all', {
+      conversation_id: a,
+      datapack_id: dp,
+      promoted: true,
+    })) as Json;
+    expect(promoted).toMatchObject({
+      promoted_memories: [{ id, agent_id: 'alpha', data: 'kept word for word' }],
+      total: 1,
+      total_pages: 1,
+    });
+  });
 });
 
 describe('ContextCourt on Meko', () => {
@@ -460,18 +547,6 @@ describe('ContextCourt on Meko', () => {
     expect(sorted.ignoredFrom).toEqual(['mallory']);
   });
 
-  it('files the same manifest for the same record, whatever its order', () => {
-    const a = recordManifest('dp', NORTHWIND_RECORD);
-    expect(recordManifest('dp', [...NORTHWIND_RECORD].reverse())).toBe(a);
-    expect(recordManifest('other', NORTHWIND_RECORD)).not.toBe(a);
-    expect(
-      recordManifest(
-        'dp',
-        NORTHWIND_RECORD.map((d, i) => (i === 0 ? { ...d, stale: true } : d)),
-      ),
-    ).not.toBe(a);
-  });
-
   it('finds the datapack by name, and takes a CONFLICT as someone else making it first', async () => {
     const meko = new InMemoryMeko();
     const made = await openDatapack(meko, 'northwind');
@@ -532,7 +607,7 @@ describe('ContextCourt on Meko', () => {
       'memory_promote',
       'context_search',
       'artifact_put',
-      'artifact_get',
+      'conversation_get',
     ])
       expect(used).toContain(tool);
     // Every call names a conversation, as Meko requires; the datapack calls name the fixed service one.
@@ -734,12 +809,6 @@ describe('ContextCourt on Meko: as-of dates and history', () => {
     expect(decisionMemoryText(B)).toBe(
       '[decision DEC-B] The ledger service is owned by @bob. (in force from 2019-05-20; Ops handbook s.4)',
     );
-    expect(recordManifest('dp', [undated])).not.toMatch(/from|until|cite/);
-    expect(JSON.parse(recordManifest('dp', [B])).decisions[0]).toMatchObject({
-      from: '2019-05-20',
-      until: null,
-      cite: 'Ops handbook s.4',
-    });
     // A manual record, such as a standard, is allowed.
     expect(decisionEvidence({ ...undated, source: 'manual' }, 't').sourceSystem).toBe('manual');
   });
