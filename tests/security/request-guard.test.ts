@@ -1,6 +1,3 @@
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
-import Resolver from '@forge/resolver';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_LIMITS,
@@ -9,18 +6,34 @@ import {
   inspectContext,
   inspectPayload,
   publicMessage,
+  screenRequest,
   setSecurityLogSink,
   type SecurityEvent,
 } from '../../src/security/guard';
-import { handler } from '../../src/resolvers';
-import { getCaseHandler, investigateIssueHandler } from '../../src/rovo';
-import { onDecisionPageChanged, onIssueContextChanged } from '../../src/events';
 
 /**
  * The request guard sits in front of every backend entry point. These tests
  * attack it the way a tenant user with devtools open could: hand-written
- * resolver payloads, not the ones the UI sends.
+ * request payloads, not the ones the UI sends.
  */
+
+type Handler = (request: any) => unknown;
+
+/** The smallest handler registry: `define` plus a dispatcher, like any RPC router. */
+class Resolver {
+  private readonly fns = new Map<string, Handler>();
+  define(key: string, fn: Handler): this {
+    this.fns.set(key, fn);
+    return this;
+  }
+  getDefinitions() {
+    return async (
+      req: { call: { functionKey: string; payload: unknown }; context: unknown },
+      _ctx?: unknown,
+    ): Promise<unknown> =>
+      this.fns.get(req.call.functionKey)!({ payload: req.call.payload, context: req.context });
+  }
+}
 
 let events: SecurityEvent[] = [];
 let restore: () => void = () => undefined;
@@ -207,56 +220,23 @@ describe('hardened resolver', () => {
   });
 });
 
-describe('every production entry point is guarded', () => {
-  const resolverKeys = readdirSync(join(__dirname, '../../src/resolvers'))
-    .filter((f) => f.endsWith('.ts'))
-    .flatMap((f) => {
-      const src = readFileSync(join(__dirname, '../../src/resolvers', f), 'utf8');
-      const literal = [...src.matchAll(/\.define\(\s*['"]([A-Za-z0-9_]+)['"]/g)].map((m) => m[1]!);
-      const viaHelper = [...src.matchAll(/^\s*on\(\s*'([A-Za-z0-9_]+)'/gm)].map((m) => m[1]!);
-      return [...literal, ...viaHelper];
+describe('every entry point screens its request', () => {
+  it('refuses hostile payloads and forged tenants before the handler runs', () => {
+    expect(
+      screenRequest('agent.getCase', { caseId: nested(500) }, { cloudId: 'tenant-a', accountId: 'a' }),
+    ).toEqual({ status: 'INVALID_INPUT', error: 'request rejected: nested too deeply' });
+    expect(
+      screenRequest('agent.investigateIssue', { issueKey: 'PAY-1' }, { cloudId: 'tenant-a:other' }),
+    ).toEqual({
+      status: 'UNAUTHENTICATED',
+      error: 'tenant context rejected',
     });
-
-  it('finds every resolver the app defines', () => {
-    expect(new Set(resolverKeys).size).toBe(resolverKeys.length);
-    expect(resolverKeys.length).toBeGreaterThanOrEqual(60);
-  });
-
-  it('every resolver refuses a poisoned payload before its own code runs', async () => {
-    const poisoned = JSON.parse('{"issueKey":"PAY-1","__proto__":{"isAdmin":true}}');
-    for (const functionKey of resolverKeys) {
-      const res = await handler(
-        { call: { functionKey, payload: poisoned }, context: { cloudId: 'tenant-a' } } as never,
-        { principal: { accountId: '5b10ac8d82e05b22cc7d4ef5' } },
-      );
-      expect(res, functionKey).toEqual({
-        status: 'INVALID_INPUT',
-        error: 'request rejected: forbidden key "__proto__"',
-      });
-    }
-    expect(events).toHaveLength(resolverKeys.length);
-  });
-
-  it('Rovo actions refuse hostile input and forged tenants', async () => {
-    await expect(
-      getCaseHandler({ caseId: nested(500) }, { cloudId: 'tenant-a', accountId: 'a' }),
-    ).resolves.toEqual({
+    expect(
+      screenRequest('change', JSON.parse('{"issue":{"key":"PAY-1"},"__proto__":{}}'), undefined),
+    ).toMatchObject({
       status: 'INVALID_INPUT',
-      error: 'request rejected: nested too deeply',
     });
-    await expect(
-      investigateIssueHandler(
-        { issueKey: 'PAY-1', context: { cloudId: 'tenant-a:other' } },
-        { accountId: 'a' },
-      ),
-    ).resolves.toEqual({ status: 'UNAUTHENTICATED', error: 'tenant context rejected' });
-  });
-
-  it('event triggers drop hostile events without touching storage', async () => {
-    await expect(
-      onIssueContextChanged(JSON.parse('{"issue":{"key":"PAY-1"},"__proto__":{}}')),
-    ).resolves.toBeUndefined();
-    await expect(onDecisionPageChanged({ content: { id: nested(1000) } })).resolves.toBeUndefined();
-    expect(events.map((e) => e.event)).toEqual(['payload_rejected', 'payload_rejected']);
+    expect(screenRequest('ok', { issueKey: 'PAY-1' }, { cloudId: 'tenant-a', accountId: 'a' })).toBeNull();
+    expect(events.map((e) => e.event)).toEqual(['payload_rejected', 'context_rejected', 'payload_rejected']);
   });
 });

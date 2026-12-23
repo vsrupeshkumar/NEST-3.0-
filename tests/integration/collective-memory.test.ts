@@ -1,8 +1,8 @@
 /**
- * Collective memory end to end (resolver cores over a fake KVS and fake Jira):
+ * Collective memory end to end (case service over a fake KVS and fake Jira):
  * analyze → trace + context pack + gaps → draft → second person decides →
  * learn → a DIFFERENT user analyzing a DIFFERENT issue recalls the fix →
- * search memory → replay the trace → a Jira comment event marks drift.
+ * search memory → replay the trace → a new comment marks drift.
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -11,11 +11,11 @@ import {
   investigateIssueCore,
   replayTraceCore,
   searchMemoryCore,
-} from '../../src/resolvers';
+} from '../../src/service/cases';
 import { draftProposal } from '../../src/core/remediation';
 import { KvsProposalRepository } from '../../src/storage/proposalStore';
 import { MemoryService } from '../../src/memory/service';
-import { handleContextChange, parseJiraEvent } from '../../src/events';
+import { recordContextChange } from '../../src/service/changes';
 import type { Finding, RemediationProposal } from '../../src/core/types';
 import { FakeJiraFetcher, FakeKvs } from '../helpers/fakeKvs';
 
@@ -178,20 +178,15 @@ describe('collective memory', () => {
     })) as Record<string, any>;
     expect(replay).toMatchObject({ status: 'OK', snapshotIntact: true, reproduced: true });
 
-    // 6. A new Jira comment marks drift on the issue and in its trace.
-    const event = {
-      eventType: 'avi:jira:commented:issue',
-      issue: { key: 'PAY-142' },
-      comment: { author: { accountId: 'dana' } },
-    };
-    const ctx = { installContext: `ari:cloud:jira::site/${CLOUD}` };
-    expect(parseJiraEvent(event, ctx)).toEqual({
-      tenantId: CLOUD,
-      issueKey: 'PAY-142',
-      event: 'commented',
-      by: 'dana',
-    });
-    await handleContextChange(event, ctx, kvs as never);
+    // 6. A new comment marks drift on the issue and in its trace.
+    expect(
+      await recordContextChange(kvs as never, {
+        tenantId: CLOUD,
+        issueKey: 'PAY-142',
+        event: 'commented',
+        by: 'dana',
+      }),
+    ).toBe(true);
     const t3 = (await decisionTraceCore(kvs as never, CLOUD, { issueKey: 'PAY-142' })) as Record<string, any>;
     expect(t3.drift).toMatchObject({ issueKey: 'PAY-142', event: 'commented', by: 'dana' });
     expect(t3.trace.steps.at(-1).summary).toMatch(/Context changed \(commented\)/);
@@ -211,6 +206,13 @@ describe('collective memory', () => {
       ((await decisionTraceCore(kvs as never, CLOUD, { issueKey: 'not a key' })) as { status: string })
         .status,
     ).toBe('INVALID_INPUT');
-    expect(parseJiraEvent({ issue: { key: 'PAY-1' } }, {})).toBeNull();
+    expect(
+      await recordContextChange(kvs as never, {
+        tenantId: CLOUD,
+        issueKey: 'nope',
+        event: 'updated',
+        by: null,
+      }),
+    ).toBe(false);
   });
 });

@@ -1,5 +1,5 @@
 /**
- * In-memory store with the same surface and semantics as `@forge/kvs`:
+ * In-memory key-value store with paged-query semantics:
  * values are cloned on write and read (no shared references), prefix queries
  * are paged with real cursors, and the query builder is not awaitable.
  * Used for the isolated evaluation store and the browser sandbox.
@@ -9,7 +9,7 @@ export class InMemoryOsKvs {
   constructor(private readonly onChange?: (key: string) => void) {}
 
   async set(key: string, value: unknown, options?: { keyPolicy?: string }): Promise<unknown> {
-    // Same contract as @forge/kvs: create-if-absent fails when the key exists.
+    // Create-if-absent fails when the key exists.
     if (options?.keyPolicy === 'FAIL_IF_EXISTS' && this.data.has(key)) throw new Error('KEY_ALREADY_EXISTS');
     this.data.set(key, JSON.stringify(value));
     this.onChange?.(key);

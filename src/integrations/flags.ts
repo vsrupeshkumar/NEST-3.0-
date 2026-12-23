@@ -295,3 +295,21 @@ export async function assertPlanAuthorized(
   });
   if (recomputed !== plan.planDigest) throw new FlagPlanError('plan was modified after it was sealed');
 }
+
+/**
+ * Flagsmith, only when the operator configured it with environment variables
+ * (`FLAGSMITH_API_KEY`, `FLAGSMITH_PROJECT_ID`). The key never reaches the UI.
+ */
+export function flagsmithFromEnv(
+  env: Record<string, string | undefined> = process.env,
+  http: typeof fetch = fetch,
+): FlagsmithAdapter | null {
+  const key = env.FLAGSMITH_API_KEY;
+  const project = Number(env.FLAGSMITH_PROJECT_ID);
+  if (!key || !Number.isInteger(project) || project <= 0) return null;
+  const fetcher: HttpFetcher = async (url, init) => {
+    const res = await http(url, { method: init.method, headers: init.headers, body: init.body });
+    return { ok: res.ok, status: res.status, json: () => res.json() };
+  };
+  return new FlagsmithAdapter(fetcher, project, key);
+}

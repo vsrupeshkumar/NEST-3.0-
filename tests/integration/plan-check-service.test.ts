@@ -1,24 +1,17 @@
 /**
- * The plan check through its Forge path: the in-memory Jira + Confluence site
- * stands in for the products, the fake KVS for Forge storage. The check reads
+ * The plan check through its service: the in-memory Jira + Confluence site
+ * stands in for the evidence sources, the fake KVS for storage. The check reads
  * the same record a full investigation reads (issue, linked pages), records
  * the run in the audit ledger without storing the plan text, and writes
  * nothing to Jira or Confluence.
  */
-import { describe, expect, it, vi } from 'vitest';
-
-// The registered resolver uses Forge storage; point it at a fake.
-const shared = vi.hoisted(() => ({ kvs: null as unknown }));
-vi.mock('@forge/kvs', () => ({
-  kvs: new Proxy({}, { get: (_t, k) => (shared.kvs as Record<string | symbol, any>)[k].bind(shared.kvs) }),
-}));
+import { describe, expect, it } from 'vitest';
 
 import { MemorySite } from '../../src/resolution/memorySite';
 import { FakeKvs } from '../helpers/fakeKvs';
-import { checkPlanCore, registerPlanCheckResolvers, MAX_PLAN_CHARS } from '../../src/resolvers/planCheck';
+import { checkPlanCore, MAX_PLAN_CHARS } from '../../src/service/planCheck';
 import { KvsAuditRepository } from '../../src/storage/auditStore';
 import { verifyAuditChain } from '../../src/audit/auditLog';
-import { rovoActionHandlers } from '../../src/rovo/actions';
 
 const CLOUD = 'cloud-plan';
 const RULE = 'Refunds over $500 require finance approval.';
@@ -134,41 +127,6 @@ describe('plan check service', () => {
     }
     expect(statuses).toContain('RATE_LIMITED');
     expect(statuses[0]).toBe('OK');
-  });
-
-  it('the resolver requires tenant context and the Rovo action is registered', async () => {
-    const handlers = new Map<string, (ctx: unknown) => Promise<any>>();
-    const s = site();
-    registerPlanCheckResolvers({ define: (n: string, fn: any) => handlers.set(n, fn) } as never, {
-      jiraFetcher: s.jira,
-      confluenceFetcher: s.confluence,
-    });
-    expect((await handlers.get('checkPlan')!({ payload: {}, context: {} })).status).toBe('UNAUTHENTICATED');
-    expect(typeof rovoActionHandlers['contextcourt-check-plan']).toBe('function');
-    expect((await rovoActionHandlers['contextcourt-check-plan']({ payload: {}, context: {} })).status).toBe(
-      'UNAUTHENTICATED',
-    );
-  });
-
-  it('the registered resolver runs the check as the signed-in user, recorded under their account', async () => {
-    const s = site();
-    const kvs = new FakeKvs();
-    shared.kvs = kvs;
-    const handlers = new Map<string, (req: any) => Promise<any>>();
-    registerPlanCheckResolvers({ define: (name: string, fn: any) => handlers.set(name, fn) } as never, {
-      jiraFetcher: s.jira,
-      confluenceFetcher: s.confluence,
-    });
-    const r = await handlers.get('checkPlan')!({
-      payload: { issueKey: 'PAY-1', plan: 'Refunds over $500 do not require finance approval.' },
-      context: { cloudId: CLOUD, accountId: 'user-7' },
-    });
-    expect(r.status).toBe('OK');
-    expect(r.verdict).toBe('STOP');
-    const run = (await new KvsAuditRepository(kvs as never).readAll(CLOUD)).find(
-      (e) => e.action === 'plan_check',
-    );
-    expect(run?.actor).toBe('user-7');
   });
 
   it('reads decisions on linked issues and names them as sources', async () => {

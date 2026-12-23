@@ -5,12 +5,12 @@
  * Plus: stale approvals write nothing, and nobody approves their own ruling.
  */
 import { describe, expect, it } from 'vitest';
-import { investigateIssueCore } from '../../src/resolvers';
+import { investigateIssueCore } from '../../src/service/cases';
 import { decideProposal } from '../../src/core/execution';
 import { KvsProposalRepository } from '../../src/storage/proposalStore';
 import { MemorySite } from '../../src/resolution/memorySite';
 import { ResolutionService } from '../../src/resolution/service';
-import { handleContextChange } from '../../src/events';
+import { recordContextChange } from '../../src/service/changes';
 import { FakeKvs } from '../helpers/fakeKvs';
 
 const CLOUD = '11111111-2222-3333-4444-555555555555';
@@ -125,17 +125,14 @@ describe('closed-loop resolution', () => {
       notice: 'authentic',
     });
 
-    // A teammate re-asserts the overruled claim; the trigger marks it due.
+    // A teammate re-asserts the overruled claim; the change marks it due.
     site.addComment('PAY-1', DEVIATION, 'Bob');
-    await handleContextChange(
-      {
-        eventType: 'avi:jira:commented:issue',
-        issue: { key: 'PAY-1' },
-        comment: { author: { accountId: 'bob' } },
-      },
-      { cloudId: CLOUD },
-      kvs as never,
-    );
+    await recordContextChange(kvs as never, {
+      tenantId: CLOUD,
+      issueKey: 'PAY-1',
+      event: 'commented',
+      by: 'bob',
+    });
     expect((await svc.get(CLOUD, r.proposal.id))!.record!.due).toBe(true);
     expect(await svc.markDue(CLOUD, 'PAY-1')).toBe(0); // already due: not double-counted
     const [entry] = await svc.forIssue(CLOUD, 'owner-1', 'PAY-1', true);

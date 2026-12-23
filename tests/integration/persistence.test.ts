@@ -6,7 +6,7 @@
  * stored state instead of always returning NOT_FOUND.
  */
 import { describe, expect, it } from 'vitest';
-import { persistAnalysisResult } from '../../src/resolvers';
+import { persistAnalysisResult } from '../../src/service/cases';
 import { analyze, resetFindingIds } from '../../src/core/contradiction';
 import { normalizeAll, resetPropositionIds } from '../../src/core/normalizer';
 import { KvsCaseRepository, type KvsLike } from '../../src/storage/caseStore';

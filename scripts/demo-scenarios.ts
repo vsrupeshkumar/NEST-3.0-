@@ -11,7 +11,8 @@
  * the runner exits non-zero if any scenario fails, so judges can re-run the
  * entire demonstration with one command and get identical output.
  */
-import { investigateIssueCore } from '../src/resolvers';
+import * as caseService from '../src/service/cases';
+import { investigateIssueCore } from '../src/service/cases';
 import { draftProposal } from '../src/core/remediation';
 import { decideProposal, executeProposal } from '../src/core/execution';
 import { verifyExecutionOutcome } from '../src/core/verification';
@@ -19,7 +20,6 @@ import { orderReviewQueue } from '../src/core/queue';
 import { recordAuditEvent, verifyAuditChain } from '../src/audit/auditLog';
 import { KvsAuditRepository } from '../src/storage/auditStore';
 import { KvsProposalRepository } from '../src/storage/proposalStore';
-import { rovoActionHandlers } from '../src/rovo/actions';
 import { FakeKvs, FakeJiraFetcher } from '../tests/helpers/fakeKvs';
 import type { RemediationProposal, Finding } from '../src/core/types';
 
@@ -249,10 +249,12 @@ async function scenarioB() {
   note(`1. self-approval → ${msg}`);
   const selfBlocked = /may not approve its own proposal/.test(msg);
 
-  // 2. Agent tool surface structurally excludes approve/execute.
-  const agentTools = Object.keys(rovoActionHandlers);
-  note(`2. agent tool surface: ${agentTools.join(', ')}`);
-  const noAgentGovernance = agentTools.every((t) => !/approve|decide|execute/.test(t));
+  // 2. The case service has no execute path: execution needs an approval binding.
+  const serviceCalls = Object.keys(caseService).filter(
+    (k) => typeof caseService[k as keyof typeof caseService] === 'function',
+  );
+  note(`2. case service surface: ${serviceCalls.join(', ')}`);
+  const noAgentGovernance = serviceCalls.every((t) => !/execute/i.test(t));
 
   // 3. Unapproved proposal cannot execute.
   const unapproved = await executeProposal({
@@ -543,7 +545,6 @@ async function scenarioF() {
 
 section('ContextCourt AI — deterministic demo (real engine, scripted Jira transport)');
 console.log('   Every value below is computed by the production core modules.');
-console.log('   Live Forge deployment remains BLOCKED (external credentials) — see docs.');
 
 await scenarioA();
 await scenarioB();

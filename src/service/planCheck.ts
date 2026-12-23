@@ -1,5 +1,5 @@
 /**
- * Plan check service: the Forge side of `core/planCheck`.
+ * Plan check service: the I/O side of `core/planCheck`.
  *
  * Reads the issue's record as the invoking user (the same reads as a full
  * investigation), turns the submitted plan into one sanitized, PII-redacted
@@ -7,8 +7,6 @@
  * tenant's audit ledger. The plan text itself is not stored: the ledger keeps
  * its digest and the verdict.
  */
-import { kvs } from '@forge/kvs';
-import type Resolver from '@forge/resolver';
 import { z } from 'zod';
 import { buildPlanEvidence, checkPlan, planCheckReceipt } from '../core/planCheck';
 import { digestPayload } from '../core/digest';
@@ -35,7 +33,7 @@ export interface PlanCheckDeps {
   jiraFetcher: JiraFetcher;
   /** Confluence transport; `null` on a site without Confluence. */
   confluenceFetcher: ConfluenceFetcher | null;
-  kvs?: KvsLike & AuditSinkLike;
+  kvs: KvsLike & AuditSinkLike;
   auditSink?: AuditSink;
   actorKind?: 'human' | 'agent';
   now?: () => Date;
@@ -47,7 +45,7 @@ export async function checkPlanCore(cloudId: string, userId: string, input: unkn
     return { status: 'INVALID_INPUT' as const, error: parsed.error.issues[0]?.message ?? 'invalid input' };
   }
   const { issueKey, plan } = parsed.data;
-  const kvsClient = (deps.kvs ?? kvs) as KvsLike & AuditSinkLike;
+  const kvsClient = deps.kvs;
   const now = deps.now?.() ?? new Date();
 
   // Each check reads the issue's whole record: rate-limited like an analysis.
@@ -128,18 +126,4 @@ export async function checkPlanCore(cloudId: string, userId: string, input: unkn
     // A record that cannot be read is never a pass.
     return { status: 'ANALYSIS_FAILED' as const, verdict: 'UNCHECKED' as const, error };
   }
-}
-
-type Ctx = { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
-
-export function registerPlanCheckResolvers(
-  resolver: Resolver,
-  transports: Pick<PlanCheckDeps, 'jiraFetcher' | 'confluenceFetcher'>,
-): void {
-  resolver.define('checkPlan', async ({ payload, context }: Ctx) => {
-    const cloudId = context?.cloudId;
-    const accountId = context?.accountId;
-    if (!cloudId || !accountId) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-    return checkPlanCore(cloudId, accountId, payload, transports);
-  });
 }

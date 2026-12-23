@@ -6,7 +6,7 @@
  * detected, and an empty ledger is honestly reported as empty-and-valid.
  */
 import { describe, expect, it } from 'vitest';
-import { verifyAuditChainCore } from '../../src/resolvers';
+import { verifyAuditChainCore } from '../../src/service/cases';
 import { recordAuditEvent } from '../../src/audit/auditLog';
 import { FakeKvs } from '../helpers/fakeKvs';
 import type { AuditEvent } from '../../src/core/types';

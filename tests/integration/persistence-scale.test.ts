@@ -16,7 +16,7 @@ import {
   persistAnalysisResult,
   rankFindings,
   setMany,
-} from '../../src/resolvers';
+} from '../../src/service/cases';
 import { KvsCaseRepository, type CaseRecord } from '../../src/storage/caseStore';
 import {
   analyzeWorkload,

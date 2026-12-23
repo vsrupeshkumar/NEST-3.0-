@@ -1,36 +1,32 @@
 /**
- * Forge wiring for the Context Passport.
+ * Wiring for the Context Passport.
  *
- *  - `draftPassport` returns a draft for a person to review. Before anything
+ *  - drafting returns a draft for a person to review. Before anything
  *    is drafted, every source in the stored snapshot is re-checked AS THE
  *    REQUESTER: whoever ran the analysis may have seen more than whoever now
  *    asks for the handoff. Unreadable sources are withheld (fail closed).
- *  - `sealPassport` re-drafts on the server from stored state, applies the
+ *  - sealing re-drafts on the server from stored state, applies the
  *    review (audience, exclusions, note) and seals it. The client never
  *    hands in a body to be sealed. The ledger records the seal, not the text.
  *
  *  - Every sealed passport is signed with the installation's ECDSA P-256
- *    key, kept in Forge secret storage (encrypted at rest, never returned).
- *    `passportSigningKey` shows the sender the key's fingerprint, so a reader
- *    can confirm it once and trust the signature from then on.
+ *    key, kept in the secret store the caller passes (never returned). The
+ *    key's fingerprint is what a reader confirms once to trust the signature
+ *    from then on.
  *
  * Nothing is sent anywhere: the sealed passport goes back to the person who
  * asked, who downloads or copies it.
  */
-import { kvs } from '@forge/kvs';
-import type Resolver from '@forge/resolver';
 import { isValidFinding } from '../core/findingValidation';
 import type { Finding } from '../core/types';
-import { draftPassportFor, sealPassportFor, type PassportDeps } from '../memory/passport';
+import type { PassportDeps } from '../memory/passport';
 import { siteRefOf } from '../core/passport';
 import { APP_VERSION } from '../core/version';
 import {
   exportSigningKey,
-  formatFingerprint,
   generateSigningKey,
   importSigningKey,
   isStoredSigningKey,
-  keyFingerprint,
   type SigningKey,
 } from '../core/passportSignature';
 import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
@@ -40,7 +36,7 @@ import type { OsKvs } from '../os/store';
 import { readableSourceIds } from './os';
 const version = APP_VERSION;
 
-/** The slice of Forge secret storage the signing key needs. */
+/** The slice of a secret store the signing key needs. */
 export interface SecretStore {
   getSecret(key: string): Promise<unknown>;
   setSecret(key: string, value: unknown, options: { keyPolicy: 'FAIL_IF_EXISTS' }): Promise<unknown>;
@@ -79,14 +75,25 @@ export async function installationLabel(tenantId: string): Promise<string> {
   return `ContextCourt installation ${await siteRefOf(tenantId)}`;
 }
 
-const forgeSecrets = kvs as unknown as SecretStore;
+/**
+ * A secret store kept in the app's own key-value store, under `secret:` keys.
+ * Create-if-absent is the store's own `FAIL_IF_EXISTS`, so two first uses
+ * still end with one key.
+ */
+export function storeSecrets(store: KvsLike): SecretStore {
+  const kv = store as KvsLike & {
+    set(key: string, value: unknown, options?: { keyPolicy?: string }): Promise<unknown>;
+  };
+  return {
+    getSecret: (key) => kv.get(`secret:${key}`),
+    setSecret: (key, value, options) => kv.set(`secret:${key}`, value, options),
+  };
+}
 
-type Ctx = { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
-
-export function forgePassportDeps(
+export function passportDeps(
   store: KvsLike,
-  readable?: (id: string) => Promise<boolean>,
-  secrets: SecretStore = forgeSecrets,
+  readable: (id: string) => Promise<boolean>,
+  secrets: SecretStore = storeSecrets(store),
 ): PassportDeps {
   return {
     kvs: store,
@@ -128,35 +135,4 @@ export function forgePassportDeps(
       label: await installationLabel(tenantId),
     }),
   };
-}
-
-export function registerPassportResolvers(resolver: Resolver): void {
-  const deps = () => forgePassportDeps(kvs as unknown as KvsLike);
-  resolver.define('draftPassport', async (ctx: unknown) => {
-    const c = ctx as Ctx;
-    if (!c.context?.cloudId || !c.context.accountId)
-      return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-    return draftPassportFor(deps(), c.context.cloudId, c.context.accountId, c.payload);
-  });
-  resolver.define('sealPassport', async (ctx: unknown) => {
-    const c = ctx as Ctx;
-    if (!c.context?.cloudId || !c.context.accountId)
-      return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-    return sealPassportFor(deps(), c.context.cloudId, c.context.accountId, c.payload);
-  });
-  // The public half only: what a sender reads out to a recipient once.
-  resolver.define('passportSigningKey', async (ctx: unknown) => {
-    const c = ctx as Ctx;
-    if (!c.context?.cloudId || !c.context.accountId)
-      return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-    const key = await installationSigningKey(forgeSecrets, c.context.cloudId);
-    const fingerprint = await keyFingerprint(key.publicKey);
-    return {
-      status: 'OK',
-      label: await installationLabel(c.context.cloudId),
-      publicKey: key.publicKey,
-      fingerprint,
-      display: formatFingerprint(fingerprint),
-    };
-  });
 }

@@ -9,7 +9,7 @@
  * proposal loop must be reachable and driven by real stored state.
  */
 import { describe, expect, it } from 'vitest';
-import { investigateIssueCore } from '../../src/resolvers';
+import { investigateIssueCore } from '../../src/service/cases';
 import { KvsProposalRepository } from '../../src/storage/proposalStore';
 import { KvsCaseRepository, type KvsLike } from '../../src/storage/caseStore';
 import { KvsAuditRepository, type AuditSinkLike } from '../../src/storage/auditStore';

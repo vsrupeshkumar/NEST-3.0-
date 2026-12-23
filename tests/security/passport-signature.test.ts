@@ -29,7 +29,7 @@ import {
 } from '../../src/core/passportSignature';
 import { buildAnalysisTrace } from '../../src/core/trace';
 import type { EvidenceRecord } from '../../src/core/types';
-import { installationSigningKey, type SecretStore } from '../../src/resolvers/passport';
+import { installationSigningKey, type SecretStore } from '../../src/service/passport';
 import { isPinned, pinKey, pinnedLabel, unpinKey } from '../../src/frontend/pinnedKeys';
 
 const T = 'tenant-1';

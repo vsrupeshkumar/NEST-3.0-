@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { consumeRateLimitToken, RATE_LIMIT_POLICIES } from '../../src/core/rateLimit';
-import { investigateIssueCore } from '../../src/resolvers';
+import { investigateIssueCore } from '../../src/service/cases';
 import { FakeKvs, FakeJiraFetcher } from '../helpers/fakeKvs';
 
 function store() {

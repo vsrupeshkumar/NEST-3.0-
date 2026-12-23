@@ -1,113 +1,40 @@
 /**
- * Forge backend resolvers for the Custom UI.
+ * The case service: analysis, review queue, case timeline, audit-chain
+ * verification and collective-memory lookups.
  *
- * Thin layer: validate input (zod), enforce tenant context, delegate to core
- * modules and the Jira adapter. In the Forge runtime the Jira fetcher uses
- * api.asUser().requestJira, so calls run with the invoking user's permissions.
- * (The top-level `requestJira` export of @forge/api is provider 'none' —
- * anonymous — and must never be used here; a contract test enforces this.)
+ * Every dependency is injected: the evidence transport (a Jira-shaped
+ * fetcher, a Confluence-shaped fetcher or null) and the key-value store.
+ * Nothing here reads a platform singleton, so the same code runs in tests,
+ * benchmarks, the demo script and the standalone app.
  */
 import { certifyFindings } from '../core/certificate';
-import { getMany, setMany } from '../storage/batch';
+import { setMany } from '../storage/batch';
 import { groupFindings, maxSeverity, selectFindings, type ConflictGroup } from '../core/grouping';
 export { rankFindings } from '../core/grouping';
 export { getMany, setMany, KVS_BATCH_SIZE } from '../storage/batch';
-import Resolver from '@forge/resolver';
-import api, { assumeTrustedRoute } from '@forge/api';
 import { z } from 'zod';
 import { JiraAdapter } from '../integrations/jira';
 import type { ConfluenceFetcher } from '../integrations/confluence';
 import { normalizeAll } from '../core/normalizer';
 import { analyze, type AnalysisResult } from '../core/contradiction';
-import { digestPayload, sha256Hex } from '../core/digest';
-import { cancelProposal, decideProposal, executeProposal, DecisionError } from '../core/execution';
-import { verifyExecutionOutcome } from '../core/verification';
+import { digestPayload } from '../core/digest';
 import { orderReviewQueue } from '../core/queue';
 import { isValidFinding } from '../core/findingValidation';
 import { consumeRateLimitToken } from '../core/rateLimit';
-import { claimExecution, type LockKvs } from '../storage/execLock';
-import { createCircuitBreaker, resilientJiraFetcher } from '../core/reliability';
 import { draftProposal } from '../core/remediation';
-import { hardenResolver, publicMessage } from '../security/guard';
+import { publicMessage } from '../security/guard';
 import { APP_VERSION } from '../core/version';
 
 import { KvsCaseRepository, type KvsLike, type CaseRecord } from '../storage/caseStore';
 import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
 import { KvsProposalRepository } from '../storage/proposalStore';
 import { recordAuditEvent, verifyAuditChain, type AuditSink } from '../audit/auditLog';
-import { kvs } from '@forge/kvs';
 import { MemoryService } from '../memory/service';
 import { LabsService } from '../labs/service';
-import { registerLabsResolvers } from './labs';
-import { registerOsResolvers } from './os';
-import { registerPassportResolvers } from './passport';
-import { registerPlanCheckResolvers } from './planCheck';
 import { readIssueRecord } from './record';
-import { registerResolutionResolvers, resolutionService } from './resolution';
+import { decideProposal, DecisionError } from '../core/execution';
 import type { EvidenceRecord, Finding, Proposition, RemediationProposal } from '../core/types';
 import type { JiraFetcher } from '../integrations/jira';
-
-// ---------------------------------------------------------------------------
-// Production fetcher — user-scoped Jira REST access.
-// ---------------------------------------------------------------------------
-
-export const productionJiraFetcher: JiraFetcher = async (path, init) => {
-  // Paths are constructed internally from regex-validated issue keys only, so
-  // they qualify as trusted routes. Never pass raw user input here.
-  const res = await api.asUser().requestJira(assumeTrustedRoute(path), {
-    method: init?.method ?? 'GET',
-    headers: { 'content-type': 'application/json', accept: 'application/json' },
-    ...(init?.body ? { body: JSON.stringify(init.body) } : {}),
-  });
-  // A body that is not JSON (204, an HTML error page) reads as null.
-  let json: unknown;
-  try {
-    json = await res.json();
-  } catch {
-    json = null;
-  }
-  return { ok: res.ok, status: res.status, json };
-};
-
-/**
- * Production Confluence transport — user-scoped (asUser), so linked decision
- * pages are read with exactly the invoking user's Confluence permissions.
- */
-export const productionConfluenceFetcher: ConfluenceFetcher = async (path) => {
-  const res = await api.asUser().requestConfluence(assumeTrustedRoute(path), {
-    headers: { accept: 'application/json' },
-  });
-  // A body that is not JSON (204, an HTML error page) reads as null.
-  let json: unknown;
-  try {
-    json = await res.json();
-  } catch {
-    json = null;
-  }
-  return { ok: res.ok, status: res.status, json };
-};
-
-/**
- * Production Jira transport wrapped with bounded timeout and a circuit
- * breaker (reliability topics 10–11): every external call gets a 10s budget;
- * five consecutive 5xx/429/network failures open the circuit for 30s and
- * calls fail fast with CircuitOpenError instead of piling on a struggling
- * provider. Never silently succeeds while the provider is down.
- */
-const jiraBreaker = createCircuitBreaker({
-  failureThreshold: 5,
-  cooldownMs: 30_000,
-  now: () => Date.now(),
-});
-export const resilientProductionJiraFetcher: JiraFetcher = (path, init) =>
-  resilientJiraFetcher(productionJiraFetcher, jiraBreaker)(path, init) as never;
-
-/** Writes go straight to Jira; reads for read-back go through the breaker. */
-const RESOLUTION_WIRING = {
-  jira: productionJiraFetcher,
-  confluence: productionConfluenceFetcher,
-  readBack: resilientProductionJiraFetcher,
-};
 
 // ---------------------------------------------------------------------------
 // Validation schemas
@@ -115,36 +42,20 @@ const RESOLUTION_WIRING = {
 
 const issueKeySchema = z.string().regex(/^[A-Z][A-Z0-9]*-\d+$/, 'valid Jira issue key required');
 
-// ---------------------------------------------------------------------------
-// Resolver handlers
-// ---------------------------------------------------------------------------
-
-// Every resolver below, and every one the register* helpers add, runs behind
-// the request guard (payload shape, platform ids, error hygiene).
-const resolver = hardenResolver(new Resolver());
-
-/**
- * Health must be measured, not asserted (defect CC-004): the Jira state is
- * the result of an actual authorized probe call, not a hardcoded value.
- */
-resolver.define('health', async () => {
-  return healthCore(resilientProductionJiraFetcher, productionConfluenceFetcher);
-});
-
 type ProbeState = 'available' | 'degraded' | 'unavailable' | 'not-installed';
 
 /**
- * Probe each product as the invoking user. Rovo agent and MCP server are
- * manifest modules the platform hosts — a resolver cannot probe them, so they
- * are reported as `declared`, never as `available`.
+ * Probe each evidence source with the caller's own transport. No host
+ * product's agent or MCP module is wired into the standalone app, so those
+ * are reported as `not-wired`, never as `available`.
  */
 export async function healthCore(jiraFetcher: JiraFetcher, confluenceFetcher: ConfluenceFetcher) {
   const integrations = {
     jira: 'unavailable' as ProbeState | 'not-wired',
     confluence: 'unavailable' as ProbeState,
     teamworkGraph: 'not-wired' as const,
-    rovoAgent: 'declared' as const,
-    mcp: 'declared' as const,
+    rovoAgent: 'not-wired' as const,
+    mcp: 'not-wired' as const,
   };
   try {
     const res = await jiraFetcher('/rest/api/3/myself');
@@ -177,67 +88,10 @@ export async function healthCore(jiraFetcher: JiraFetcher, confluenceFetcher: Co
   };
 }
 
-resolver.define('listCases', async (ctx: unknown) => {
-  const c = ctx as { context?: { cloudId?: string } };
-  if (!c.context?.cloudId) return { cases: [] };
-  const repo = new KvsCaseRepository(kvs as unknown as KvsLike);
-  return { cases: await repo.list(c.context.cloudId) };
-});
-
-resolver.define('listAuditEvents', async (ctx: unknown) => {
-  const c = ctx as { context?: { cloudId?: string } };
-  if (!c.context?.cloudId) return { events: [] };
-  const audit = new KvsAuditRepository(kvs as unknown as AuditSinkLike);
-  return { events: await audit.readAll(c.context.cloudId) };
-});
-
-const caseIdResolverSchema = z.string().regex(/^[A-Za-z0-9_-]+$/, 'valid case id required');
-
-/** Full case record with its stored findings (tenant-isolated). */
-resolver.define('getCase', async (ctx: unknown) => {
-  const c = ctx as { payload?: unknown; context?: { cloudId?: string } };
-  if (!c.context?.cloudId) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  const parsed = caseIdResolverSchema.safeParse((c.payload as { caseId?: unknown })?.caseId);
-  if (!parsed.success) return { status: 'INVALID_INPUT', error: 'valid caseId required' };
-  const repo = new KvsCaseRepository(kvs as unknown as KvsLike);
-  const record = await repo.get(c.context.cloudId, parsed.data);
-  if (!record) return { status: 'NOT_FOUND', case: null, findings: [] };
-  const kvsClient = kvs as unknown as KvsLike;
-  const findings: Finding[] = [];
-  let invalidFindings = 0;
-  const stored = await getMany(
-    kvsClient,
-    record.findingIds.map((id) => `finding:${c.context!.cloudId}:${id}`),
-  );
-  for (const id of record.findingIds) {
-    const f = stored.get(`finding:${c.context.cloudId}:${id}`);
-    // Storage-corruption defense (CC-025, now applied on this path too): a
-    // malformed record is skipped and counted — never rendered or drafted
-    // against as if it were a real finding.
-    if (isValidFinding(f) && f.tenantId === c.context.cloudId) findings.push(f);
-    else if (f) invalidFindings += 1;
-  }
-  return { status: 'OK', case: record, findings, ...(invalidFindings ? { invalidFindings } : {}) };
-});
-
-resolver.define('analyzeIssue', async (ctx: unknown) => {
-  const c = ctx as { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
-  const payload = issueKeySchema.safeParse((c.payload as { issueKey?: unknown })?.issueKey);
-  if (!payload.success) {
-    return { status: 'ANALYSIS_FAILED', error: 'invalid input', detail: payload.error.issues };
-  }
-  const cloudId = c.context?.cloudId;
-  const userId = c.context?.accountId;
-  if (!cloudId || !userId) {
-    return { status: 'ANALYSIS_FAILED', error: 'unauthenticated context' };
-  }
-  return investigateIssueCore(cloudId, userId, payload.data);
-});
-
 /**
- * Shared investigation pipeline used by the Custom UI resolver and the Rovo
- * action. Builds evidence from authorized Jira content (description +
- * comments, user-scoped via asUser), normalizes it, and classifies
+ * Shared investigation pipeline used by every caller (UI, agent tools, the
+ * operating loop). Builds evidence from authorized Jira content (description +
+ * comments, read with the caller's own transport), normalizes it, and classifies
  * contradictions. Missing evidence yields CONSISTENT/INSUFFICIENT_EVIDENCE —
  * never a verified contradiction.
  *
@@ -248,18 +102,18 @@ resolver.define('analyzeIssue', async (ctx: unknown) => {
  * Audit ledger view reflects real activity, not a static placeholder.
  */
 export interface InvestigateDeps {
-  /** Injected Jira transport (tests pass a fake; production uses asUser). */
-  jiraFetcher?: JiraFetcher;
-  /** Injected KVS client (tests pass a fake). */
-  kvs?: KvsLike & AuditSinkLike;
+  /** The evidence transport (tests pass a fake; the standalone app passes its own source). */
+  jiraFetcher: JiraFetcher;
+  /** The key-value store cases, findings, audit and memory live in. */
+  kvs: KvsLike & AuditSinkLike;
   /** Injected audit sink (tests pass a fake). */
   auditSink?: AuditSink;
   /**
    * Injected Confluence transport. `null` disables Confluence context (e.g.
-   * a site without Confluence); undefined uses the production asUser fetcher.
+   * a site without Confluence); undefined means the same.
    */
   confluenceFetcher?: ConfluenceFetcher | null;
-  /** Who started the analysis, for the decision trace (the Rovo action passes 'agent'). */
+  /** Who started the analysis, for the decision trace (an agent caller passes 'agent'). */
   actorKind?: 'human' | 'agent';
   /** Receives exactly what the analysis read (the operating loop's knowledge graph ingests it). */
   onEvidence?: (
@@ -273,11 +127,11 @@ export async function investigateIssueCore(
   cloudId: string,
   userId: string,
   issueKey: string,
-  deps: InvestigateDeps = {},
+  deps: InvestigateDeps,
 ) {
   // Rate limit (topic 1): analysis is the expensive, abusable operation —
   // one bucket per tenant+user, persisted in KVS so budgets survive invocations.
-  const rlStore = (deps.kvs ?? kvs) as unknown as import('../core/rateLimit').RateLimitStore;
+  const rlStore = deps.kvs as unknown as import('../core/rateLimit').RateLimitStore;
   const rl = await consumeRateLimitToken({
     store: rlStore,
     tenantId: cloudId,
@@ -293,8 +147,8 @@ export async function investigateIssueCore(
       retryAfterSeconds: rl.retryAfterSeconds,
     };
   }
-  const fetcher = deps.jiraFetcher ?? resilientProductionJiraFetcher;
-  const kvsClient = (deps.kvs ?? kvs) as KvsLike & AuditSinkLike;
+  const fetcher = deps.jiraFetcher;
+  const kvsClient = deps.kvs;
   const auditSink: AuditSink = deps.auditSink ?? new KvsAuditRepository(kvsClient);
   const adapter = new JiraAdapter(fetcher);
   let evidence: EvidenceRecord[] = [];
@@ -305,7 +159,7 @@ export async function investigateIssueCore(
       userId,
       issueKey,
       adapter,
-      deps.confluenceFetcher === undefined ? productionConfluenceFetcher : deps.confluenceFetcher,
+      deps.confluenceFetcher ?? null,
       labs,
     );
     const { issue, context } = record;
@@ -340,8 +194,8 @@ export async function investigateIssueCore(
     // certificate that an independent checker can re-derive. Never affects
     // the verdict. Findings a case does not keep get no certificate.
     // What the case keeps is what callers, certificates and memory work on:
-    // a large issue's full finding list would not fit a resolver response,
-    // an agent's context or Forge storage. Conflicts summarize all of them.
+    // a large issue's full finding list would not fit a response, an
+    // agent's context or one stored value. Conflicts summarize all of them.
     const keptIds = stored ? new Set(stored.storedFindingIds) : null;
     const keptFindings = keptIds ? result.findings.filter((f) => keptIds.has(f.findingId)) : result.findings;
     const conflicts = stored?.conflictSummaries ?? [];
@@ -428,7 +282,7 @@ export async function investigateIssueCore(
   }
 }
 
-/** What the UI and the Rovo agent receive from the memory layer. */
+/** What the UI and agents receive from the memory layer. */
 export function memoryView(m: Awaited<ReturnType<MemoryService['afterAnalysis']>> | { error: string }) {
   if ('error' in m) return { available: false as const, error: m.error };
   return {
@@ -481,9 +335,9 @@ async function recordAnalysisAuditEvent(
 
 /**
  * A case keeps at most this many findings. A 2,000-comment issue can yield
- * ~49,000 findings; one case record listing them all is ~1 MB, above Forge
- * KVS's value size limit, and writing them one by one takes far longer than
- * a resolver may run. The most important findings are kept (verified before
+ * ~49,000 findings; one case record listing them all is ~1 MB, above a
+ * typical key-value store's value size limit, and writing them one by one
+ * takes far longer than one request should run. The most important findings are kept (verified before
  * potential, then severity, then confidence) and the rest are counted.
  */
 export const CASE_FINDING_CAP = 500;
@@ -515,7 +369,7 @@ export async function persistAnalysisResult(
   userId: string,
   issueKey: string,
   result: AnalysisResult,
-  kvsClient: KvsLike = kvs as unknown as KvsLike,
+  kvsClient: KvsLike,
   propositions: Proposition[] = [],
 ): Promise<{
   caseId: string;
@@ -587,9 +441,6 @@ export async function persistAnalysisResult(
 // Review queue — proposals: list, decide, execute
 // ---------------------------------------------------------------------------
 
-const proposalIdResolverSchema = z.string().regex(/^prop_[A-Za-z0-9_-]+$/, 'valid proposal id required');
-const decisionSchema = z.enum(['approve', 'reject']);
-const rationaleSchema = z.string().max(500).optional();
 const prepareSchema = z.object({
   caseId: z.string().regex(/^[A-Za-z0-9_-]+$/, 'valid case id required'),
   findingId: z.string().min(1),
@@ -605,29 +456,12 @@ const prepareSchema = z.object({
     .default('add_decision_reference'),
 });
 
-/**
- * Prepare a remediation proposal from a stored finding (Custom UI path).
- * Mirrors the Rovo prepare-remediation action: draft only, PENDING_APPROVAL,
- * never executes. Rejected findings (consistent / insufficient evidence)
- * cannot generate proposals — enforced in draftProposal.
- */
-resolver.define('prepareProposal', async (ctx: unknown) => {
-  const c = ctx as {
-    payload?: unknown;
-    context?: { cloudId?: string; accountId?: string };
-  };
-  const cloudId = c.context?.cloudId;
-  const userId = c.context?.accountId;
-  if (!cloudId || !userId) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  return prepareProposalCore(cloudId, userId, c.payload);
-});
-
 /** Draft a remediation proposal (pending a second person's approval). Shared by the UI and the operating loop. */
 export async function prepareProposalCore(
   cloudId: string,
   userId: string,
   payload: unknown,
-  kvsClient: KvsLike = kvs as unknown as KvsLike,
+  kvsClient: KvsLike,
 ) {
   const parsed = prepareSchema.safeParse(payload);
   if (!parsed.success)
@@ -709,28 +543,12 @@ export async function prepareProposalCore(
 }
 
 /**
- * Tenant's remediation proposals ranked by the documented review-utility
- * function (docs/QUEUE_DESIGN.md): severity-dominant, risk-boosted,
- * age-accruing, deterministic. Each item carries the explanation for its
- * rank and its independent post-execution verification state.
- */
-resolver.define('listProposals', async (ctx: unknown) => {
-  const c = ctx as { context?: { cloudId?: string; accountId?: string } };
-  if (!c.context?.cloudId) return { proposals: [] };
-  return listProposalsCore(c.context.cloudId, c.context.accountId ?? '');
-});
-
-/**
  * Ranked queue as seen by one viewer. `viewerId` MUST be the invoking user's
  * accountId: it drives viewerIsActor / viewerIsApprover, which the UI uses to
  * enable Approve (non-authors) and Execute (approver on record). Passing ''
  * made Execute permanently disabled in the live product (B-04).
  */
-export async function listProposalsCore(
-  cloudId: string,
-  viewerId: string,
-  kvsClient: KvsLike = kvs as unknown as KvsLike,
-) {
+export async function listProposalsCore(cloudId: string, viewerId: string, kvsClient: KvsLike) {
   const repo = new KvsProposalRepository(kvsClient);
   const ranked = orderReviewQueue(await repo.list(cloudId));
   return {
@@ -743,38 +561,7 @@ export async function listProposalsCore(
 }
 
 /**
- * Human decision on a pending proposal. The approver is the authenticated
- * invoking user; approving your own proposal is rejected (SelfApprovalError).
- */
-resolver.define('decideProposal', async (ctx: unknown) => {
-  const c = ctx as {
-    payload?: unknown;
-    context?: { cloudId?: string; accountId?: string };
-  };
-  const cloudId = c.context?.cloudId;
-  const accountId = c.context?.accountId;
-  if (!cloudId || !accountId) {
-    return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  }
-  const body = (c.payload ?? {}) as { proposalId?: unknown; decision?: unknown; rationale?: unknown };
-  const proposalId = proposalIdResolverSchema.safeParse(body.proposalId);
-  const decision = decisionSchema.safeParse(body.decision);
-  const rationale = rationaleSchema.safeParse(body.rationale);
-  if (!proposalId.success || !decision.success) {
-    return { status: 'INVALID_INPUT', error: 'valid proposalId and decision required' };
-  }
-
-  return decideProposalCore(
-    cloudId,
-    accountId,
-    proposalId.data,
-    decision.data,
-    rationale.success ? rationale.data : null,
-  );
-});
-
-/**
- * Shared decision path (resolver + tests). The proposal is re-read from the
+ * Shared decision path (app + tests). The proposal is re-read from the
  * store immediately before the state transition, so a second, conflicting
  * decision made after the first one committed finds a non-PENDING state and
  * fails safely (ET-243). Residual limitation: KVS has no compare-and-swap, so
@@ -788,7 +575,7 @@ export async function decideProposalCore(
   proposalId: string,
   decision: 'approve' | 'reject',
   rationale: string | null | undefined,
-  kvsClient: KvsLike = kvs as unknown as KvsLike,
+  kvsClient: KvsLike,
 ) {
   // Rate limit: decisions get a generous but bounded budget.
   const rl = await consumeRateLimitToken({
@@ -867,180 +654,6 @@ export async function decideProposalCore(
   }
 }
 
-/**
- * Execute an approved proposal. Only the approver on record may execute; the
- * authorization invariants (digest, expiry, replay, tenant) are re-checked.
- * The executed payload digest is registered so a replayed execution is
- * rejected permanently.
- */
-resolver.define('executeProposal', async (ctx: unknown) => {
-  const c = ctx as {
-    payload?: unknown;
-    context?: { cloudId?: string; accountId?: string };
-  };
-  const cloudId = c.context?.cloudId;
-  const accountId = c.context?.accountId;
-  if (!cloudId || !accountId) {
-    return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  }
-  const proposalId = proposalIdResolverSchema.safeParse((c.payload as { proposalId?: unknown })?.proposalId);
-  if (!proposalId.success) {
-    return { status: 'INVALID_INPUT', error: 'valid proposalId required' };
-  }
-
-  const rl = await consumeRateLimitToken({
-    store: kvs as unknown as import('../core/rateLimit').RateLimitStore,
-    tenantId: cloudId,
-    userId: accountId,
-    action: 'execute',
-    clock: { now: () => Date.now() },
-  });
-  if (!rl.allowed) {
-    return {
-      status: 'RATE_LIMITED',
-      error: `too many executions — retry in ${rl.retryAfterSeconds}s`,
-      retryAfterSeconds: rl.retryAfterSeconds,
-    };
-  }
-
-  // B-06: claim the proposal before reading state, so two concurrent clicks
-  // cannot both pass the executed-digest check and write twice.
-  const claim = await claimExecution(kvs as unknown as LockKvs, cloudId, proposalId.data, accountId);
-  if (!claim.ok) {
-    return {
-      status: 'CONFLICT',
-      error: `this proposal is already being executed — retry in ${claim.retryAfterSeconds}s`,
-      retryAfterSeconds: claim.retryAfterSeconds,
-    };
-  }
-  try {
-    return await executeClaimed(cloudId, accountId, proposalId.data);
-  } finally {
-    await claim.release().catch(() => undefined);
-  }
-});
-
-async function executeClaimed(cloudId: string, accountId: string, proposalIdValue: string) {
-  const repo = new KvsProposalRepository(kvs as unknown as KvsLike);
-  const proposal = await repo.get(cloudId, proposalIdValue);
-  if (!proposal) return { status: 'NOT_FOUND', error: 'proposal not found for this tenant' };
-
-  // A ruling is applied by the resolution service: the evidence is re-read
-  // first (a stale approval writes nothing) and the case is re-heard after.
-  if (proposal.ruling) {
-    const r = await resolutionService(RESOLUTION_WIRING).execute(cloudId, accountId, proposal.id);
-    if (r.status !== 'OK') return r;
-    return {
-      status: 'OK',
-      outcome: r.outcome,
-      proposal: publicProposal(r.proposal, accountId),
-      certificate: r.certificate,
-    };
-  }
-
-  const executed = await repo.executedDigests(cloudId, proposal.id);
-  const outcome = await executeProposal({
-    proposal,
-    executorUserId: accountId,
-    executedDigests: executed,
-    now: new Date(),
-    fetcher: productionJiraFetcher,
-  });
-
-  const updated: RemediationProposal = { ...proposal, state: outcome.state };
-  await repo.put(updated);
-  if (outcome.state === 'EXECUTED') {
-    await repo.recordExecutedDigest(cloudId, proposal.id, proposal.payloadDigest);
-
-    // Independent post-execution verification: an accepted write is re-read
-    // from Jira and compared with the proposal. Execution success and
-    // verification success are recorded as two separate facts.
-    const verification = await verifyExecutionOutcome({
-      proposal,
-      resultRef: outcome.resultRef,
-      fetcher: resilientProductionJiraFetcher as never,
-      now: new Date(),
-    });
-    updated.verification = verification;
-    await repo.put(updated);
-    const verificationAudit = new KvsAuditRepository(kvs as unknown as AuditSinkLike);
-    await recordAuditEvent(
-      verificationAudit,
-      {
-        tenantId: cloudId,
-        actor: accountId,
-        action: 'proposal_verified',
-        target: proposal.id,
-        result: verification.outcome === 'VERIFIED' ? 'success' : 'failure',
-        linkedEvidenceIds: proposal.supportingFindingIds,
-        requestFingerprint: await sha256Hex(
-          JSON.stringify({
-            action: 'proposal_verified',
-            actor: accountId,
-            payloadDigest: proposal.payloadDigest,
-            outcome: verification.outcome,
-          }),
-        ),
-      },
-      new Date(),
-    );
-  }
-  const audit = new KvsAuditRepository(kvs as unknown as AuditSinkLike);
-  await recordAuditEvent(
-    audit,
-    {
-      tenantId: cloudId,
-      actor: accountId,
-      action: 'proposal_executed',
-      target: proposal.id,
-      result: outcome.state === 'EXECUTED' ? 'success' : 'failure',
-      linkedEvidenceIds: proposal.supportingFindingIds,
-      requestFingerprint: await sha256Hex(
-        JSON.stringify({
-          action: 'proposal_executed',
-          actor: accountId,
-          payloadDigest: proposal.payloadDigest,
-          outcome: outcome.state,
-        }),
-      ),
-    },
-    new Date(),
-  );
-  const memory = new MemoryService(kvs as unknown as KvsLike);
-  await memory
-    .traceStep(proposal.tenantId, proposal.target, {
-      actor: accountId,
-      actorKind: 'human',
-      kind: 'execute',
-      summary: `Executed ${proposal.id} exactly as approved → ${outcome.state}.`,
-      refs: [proposal.id, outcome.resultRef ?? ''].filter(Boolean),
-      passed: outcome.state === 'EXECUTED',
-    })
-    .catch(() => undefined);
-  if (outcome.state === 'EXECUTED') {
-    await memory
-      .traceStep(proposal.tenantId, proposal.target, {
-        actor: 'contextcourt-engine',
-        actorKind: 'engine',
-        kind: 'readback',
-        summary:
-          `Read back from Jira: ${updated.verification?.outcome ?? 'UNVERIFIED'}. ${updated.verification?.detail ?? ''}`.trim(),
-        refs: [proposal.id],
-        passed: updated.verification?.outcome === 'VERIFIED',
-      })
-      .catch(() => undefined);
-    await memory
-      .learnFromExecution(
-        cloudId,
-        updated,
-        await loadStoredFinding(kvs as unknown as KvsLike, cloudId, proposal),
-        accountId,
-      )
-      .catch(() => undefined);
-  }
-  return { status: 'OK', outcome, proposal: publicProposal(updated, accountId) };
-}
-
 /** The first stored, valid finding a proposal rests on (tenant-checked). */
 async function loadStoredFinding(kvsClient: KvsLike, tenantId: string, proposal: RemediationProposal) {
   const id = proposal.supportingFindingIds[0];
@@ -1048,63 +661,6 @@ async function loadStoredFinding(kvsClient: KvsLike, tenantId: string, proposal:
   const value = await kvsClient.get(`finding:${tenantId}:${id}`);
   return isValidFinding(value) && value.tenantId === tenantId ? (value as Finding) : null;
 }
-
-/**
- * Cancel (withdraw/revoke) a proposal before execution.
- * Authority: the actor withdraws PENDING proposals; the approver on record
- * revokes APPROVED ones. Terminal states are irreversible by design.
- */
-resolver.define('cancelProposal', async (ctx: unknown) => {
-  const c = ctx as {
-    payload?: unknown;
-    context?: { cloudId?: string; accountId?: string };
-  };
-  const cloudId = c.context?.cloudId;
-  const accountId = c.context?.accountId;
-  if (!cloudId || !accountId) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  const body = (c.payload ?? {}) as { proposalId?: unknown; rationale?: unknown };
-  const proposalId = proposalIdResolverSchema.safeParse(body.proposalId);
-  const rationale = rationaleSchema.safeParse(body.rationale);
-  if (!proposalId.success) return { status: 'INVALID_INPUT', error: 'valid proposalId required' };
-
-  const repo = new KvsProposalRepository(kvs as unknown as KvsLike);
-  const proposal = await repo.get(cloudId, proposalId.data);
-  if (!proposal) return { status: 'NOT_FOUND', error: 'proposal not found for this tenant' };
-
-  try {
-    const updated = cancelProposal({
-      proposal,
-      requesterUserId: accountId,
-      now: new Date(),
-      rationale: rationale.success ? rationale.data : null,
-    });
-    await repo.put(updated);
-    const audit = new KvsAuditRepository(kvs as unknown as AuditSinkLike);
-    await recordAuditEvent(
-      audit,
-      {
-        tenantId: cloudId,
-        actor: accountId,
-        action: 'proposal_cancelled',
-        target: proposal.id,
-        result: 'success',
-        linkedEvidenceIds: proposal.supportingFindingIds,
-        requestFingerprint: await digestPayload({
-          action: 'proposal_cancelled',
-          actor: accountId,
-          payloadDigest: proposal.payloadDigest,
-        }),
-      },
-      new Date(),
-    );
-    return { status: 'OK', proposal: publicProposal(updated, accountId) };
-  } catch (err) {
-    if (err instanceof DecisionError) {
-      return { status: 'DECISION_REJECTED', error: err.message, code: err.code };
-    }
-    return { status: 'CANCEL_FAILED', error: publicMessage(err, 'cancel failed', 'cancelProposal') };
-  }
-});
 
 /**
  * Case lifecycle timeline: every audited event that belongs to this case —
@@ -1115,7 +671,7 @@ resolver.define('cancelProposal', async (ctx: unknown) => {
 export async function getCaseTimelineCore(
   cloudId: string,
   caseId: string,
-  kvsClient: KvsLike = kvs as unknown as KvsLike,
+  kvsClient: KvsLike,
 ): Promise<{
   status: string;
   events: Array<{ actor: string; action: string; target: string; timestamp: string; result: string }>;
@@ -1157,7 +713,7 @@ export async function getCaseTimelineCore(
  */
 export async function verifyAuditChainCore(
   cloudId: string,
-  kvsClient: KvsLike = kvs as unknown as KvsLike,
+  kvsClient: KvsLike,
 ): Promise<{ status: string; valid: boolean; eventCount: number; firstEventAt: string | null }> {
   const audit = new KvsAuditRepository(kvsClient as unknown as AuditSinkLike);
   const events = await audit.readAll(cloudId);
@@ -1172,21 +728,6 @@ export async function verifyAuditChainCore(
     firstEventAt: events[0]!.timestamp,
   };
 }
-
-resolver.define('verifyAuditChain', async (ctx: unknown) => {
-  const c = ctx as { context?: { cloudId?: string } };
-  if (!c.context?.cloudId)
-    return { status: 'UNAUTHENTICATED', valid: false, eventCount: 0, firstEventAt: null };
-  return verifyAuditChainCore(c.context.cloudId);
-});
-
-resolver.define('getCaseTimeline', async (ctx: unknown) => {
-  const c = ctx as { payload?: unknown; context?: { cloudId?: string } };
-  if (!c.context?.cloudId) return { status: 'UNAUTHENTICATED', events: [], proposals: [] };
-  const parsed = caseIdResolverSchema.safeParse((c.payload as { caseId?: unknown })?.caseId);
-  if (!parsed.success) return { status: 'INVALID_INPUT', events: [], proposals: [] };
-  return getCaseTimelineCore(c.context.cloudId, parsed.data);
-});
 
 /**
  * Proposal view for the UI: the approver identity is exposed only to make
@@ -1248,13 +789,6 @@ const traceRefSchema = z
   })
   .refine((r) => r.issueKey || r.traceId, 'issueKey or traceId required');
 
-function identity(ctx: unknown): { cloudId: string; accountId: string; payload: unknown } | null {
-  const c = ctx as { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
-  const cloudId = c.context?.cloudId;
-  const accountId = c.context?.accountId;
-  return cloudId && accountId ? { cloudId, accountId, payload: c.payload } : null;
-}
-
 export async function searchMemoryCore(
   kvsClient: KvsLike,
   cloudId: string,
@@ -1283,51 +817,3 @@ export async function replayTraceCore(kvsClient: KvsLike, cloudId: string, accou
     ? { ...out, status: 'OK' as const, replayStatus: out.status }
     : { status: 'NOT_FOUND', error: 'no decision trace to replay' };
 }
-
-resolver.define('searchMemory', async (ctx: unknown) => {
-  const id = identity(ctx);
-  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  return searchMemoryCore(
-    kvs as unknown as KvsLike,
-    id.cloudId,
-    id.accountId,
-    (id.payload as { query?: unknown })?.query,
-  );
-});
-
-resolver.define('memoryOverview', async (ctx: unknown) => {
-  const id = identity(ctx);
-  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  return {
-    status: 'OK',
-    ...(await new MemoryService(kvs as unknown as KvsLike).overview(id.cloudId, id.accountId)),
-  };
-});
-
-resolver.define('getDecisionTrace', async (ctx: unknown) => {
-  const id = identity(ctx);
-  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  return decisionTraceCore(kvs as unknown as KvsLike, id.cloudId, id.payload);
-});
-
-resolver.define('replayDecisionTrace', async (ctx: unknown) => {
-  const id = identity(ctx);
-  if (!id) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-  return replayTraceCore(kvs as unknown as KvsLike, id.cloudId, id.accountId, id.payload);
-});
-
-// Decision Experiments, Knowledge Continuity and Case Rooms (src/resolvers/labs.ts).
-registerLabsResolvers(resolver, resilientProductionJiraFetcher);
-registerPassportResolvers(resolver);
-registerPlanCheckResolvers(resolver, {
-  jiraFetcher: resilientProductionJiraFetcher,
-  confluenceFetcher: productionConfluenceFetcher,
-});
-registerResolutionResolvers(resolver, RESOLUTION_WIRING);
-registerOsResolvers(resolver, {
-  investigate: (t, u, key, onEvidence) => investigateIssueCore(t, u, key, { onEvidence }),
-  prepare: (t, u, p) => prepareProposalCore(t, u, p),
-  verifyAudit: (t) => verifyAuditChainCore(t),
-});
-
-export const handler = resolver.getDefinitions();

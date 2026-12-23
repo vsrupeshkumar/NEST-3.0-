@@ -2,7 +2,7 @@
  * npm run bench:scale — analysis latency on large evidence sets (long issue
  * threads and the pooled labelled corpus). Writes nothing.
  */
-import { CASE_FINDING_CAP, persistAnalysisResult } from '../src/resolvers/index';
+import { CASE_FINDING_CAP, persistAnalysisResult } from '../src/service/cases';
 import { analyzeWorkload, batchingKvs, mixedWorkload, threadWorkload, timeWorkload } from './scale-bench';
 
 const SIZES: Array<['thread' | 'mixed', number]> = [

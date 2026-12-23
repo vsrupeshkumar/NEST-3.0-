@@ -1,13 +1,13 @@
 /**
- * Context Passport through the Forge resolver path (fake Jira, fake KVS):
+ * Context Passport through the service path (fake Jira, fake KVS):
  * analyze as one person → another person drafts and seals a passport →
  * sources are re-checked AS THE REQUESTER → the ledger records the seal and
  * never the text → the lifecycle (approve, execute, verify) shows in the
  * passport's state and next action.
  */
 import { describe, expect, it } from 'vitest';
-import { decideProposalCore, investigateIssueCore } from '../../src/resolvers';
-import { forgePassportDeps, installationLabel, type SecretStore } from '../../src/resolvers/passport';
+import { decideProposalCore, investigateIssueCore } from '../../src/service/cases';
+import { passportDeps, installationLabel, type SecretStore } from '../../src/service/passport';
 import { draftPassportFor, sealPassportFor } from '../../src/memory/passport';
 import { verifyPassport, passportToJson } from '../../src/core/passport';
 import { draftProposal } from '../../src/core/remediation';
@@ -75,7 +75,7 @@ const readAll = async () => true;
 describe('context passport (live resolver path)', () => {
   it('drafts and seals from stored state, and the ledger records the seal, not the text', async () => {
     const { kvs } = await analyzed();
-    const deps = forgePassportDeps(kvs as never, readAll);
+    const deps = passportDeps(kvs as never, readAll);
     const d = await draftPassportFor(deps, CLOUD, 'newcomer', { issueKey: 'PAY-142' });
     expect(d.status).toBe('OK');
     const s = await sealPassportFor(deps, CLOUD, 'newcomer', {
@@ -102,7 +102,7 @@ describe('context passport (live resolver path)', () => {
   it('re-checks every source as the requester and withholds what they cannot read', async () => {
     const { kvs } = await analyzed();
     // The requester can read nothing on PAY-142 (e.g. a restricted project).
-    const deps = forgePassportDeps(kvs as never, async () => false);
+    const deps = passportDeps(kvs as never, async () => false);
     const s = await sealPassportFor(deps, CLOUD, 'outsider', {
       issueKey: 'PAY-142',
       audience: 'external',
@@ -117,7 +117,7 @@ describe('context passport (live resolver path)', () => {
 
   it('refuses without review, rejects bad input and is tenant-isolated', async () => {
     const { kvs } = await analyzed();
-    const deps = forgePassportDeps(kvs as never, readAll);
+    const deps = passportDeps(kvs as never, readAll);
     const nr = await sealPassportFor(deps, CLOUD, 'u', { issueKey: 'PAY-142', audience: 'teammate' });
     expect(nr.status).toBe('NOT_REVIEWED');
     expect(
@@ -130,7 +130,7 @@ describe('context passport (live resolver path)', () => {
 
   it('follows the lifecycle: awaiting approval, then fixed and verified', async () => {
     const { kvs, analysis } = await analyzed();
-    const deps = forgePassportDeps(kvs as never, readAll);
+    const deps = passportDeps(kvs as never, readAll);
     const finding = (await kvs.get(`finding:${CLOUD}:${analysis.findings[0].findingId}`)) as Finding;
     const draft = await draftProposal({
       tenantId: CLOUD,
@@ -183,7 +183,7 @@ describe('context passport (live resolver path)', () => {
         secrets.set(k, v);
       },
     };
-    const deps = forgePassportDeps(kvs as never, readAll, store);
+    const deps = passportDeps(kvs as never, readAll, store);
     const seal = async (who: string) => {
       const s = await sealPassportFor(deps, CLOUD, who, {
         issueKey: 'PAY-142',
@@ -215,7 +215,7 @@ describe('context passport (live resolver path)', () => {
       },
       setSecret: async () => undefined,
     };
-    const s = await sealPassportFor(forgePassportDeps(kvs as never, readAll, broken), CLOUD, 'newcomer', {
+    const s = await sealPassportFor(passportDeps(kvs as never, readAll, broken), CLOUD, 'newcomer', {
       issueKey: 'PAY-142',
       audience: 'teammate',
       confirmed: true,
