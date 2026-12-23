@@ -15,6 +15,31 @@ export type ConditionOp = '>' | '>=' | '<' | '<=' | '=';
 export interface NumericCondition {
   op: ConditionOp;
   value: number;
+  /** Canonical unit when one is written: `s`, `byte`, `%`. Amounts of money or bare counts have none. */
+  unit?: string;
+}
+
+const UNIT_AFTER =
+  /^\s*(ms|milliseconds?|s|secs?|seconds?|mins?|minutes?|hrs?|hours?|days?|weeks?|months?|years?|[kmgt]i?b|bytes?|%|percent)(?![a-z])/i;
+/** A written unit as its base unit and factor. */
+export function baseUnit(raw: string): { unit: string; factor: number } | null {
+  const u = raw.toLowerCase();
+  const size = u.match(/^([kmgt])i?b$/);
+  if (size) return { unit: 'byte', factor: 1000 ** ('kmgt'.indexOf(size[1]!) + 1) };
+  if (/^bytes?$/.test(u)) return { unit: 'byte', factor: 1 };
+  if (u === '%' || u === 'percent') return { unit: '%', factor: 1 };
+  const time: [RegExp, number][] = [
+    [/^(?:ms|milliseconds?)$/, 0.001],
+    [/^(?:s|secs?|seconds?)$/, 1],
+    [/^(?:mins?|minutes?)$/, 60],
+    [/^(?:h|hrs?|hours?)$/, 3600],
+    [/^days?$/, 86_400],
+    [/^(?:weeks?|wks?)$/, 604_800],
+    [/^months?$/, 2_629_800],
+    [/^years?$/, 31_557_600],
+  ];
+  const t = time.find(([re]) => re.test(u));
+  return t ? { unit: 's', factor: t[1] } : null;
 }
 
 const AMOUNT = String.raw`(?:[$€£]\s?)?\d[\d,]*(?:\.\d+)?\s*(?:k|m|thousand|million)?\b(?:\s*(?:usd|eur|gbp|dollars|euros|pounds))?`;
@@ -50,6 +75,8 @@ const CONDITION_PATTERNS: Array<{ op: ConditionOp; re: RegExp }> = [
   },
   // A point amount: "a transfer of $20,000", "payment worth 5k".
   { op: '=', re: new RegExp(String.raw`\b(?:of|worth|totall?ing|for)\s+(${AMOUNT})`, 'i') },
+  // "this $120 refund"
+  { op: '=', re: /\b(?:this|that|the|an?)\s+([$€£]\s?\d[\d,]*(?:\.\d+)?(?:k|m)?)(?=\s+[a-z])/i },
 ];
 
 export interface ExtractedCondition {
@@ -68,20 +95,23 @@ export function extractCondition(text: string): ExtractedCondition | null {
     if (op === '=' && !/[$€£]|\d\s*(?:k|m|thousand|million)\b|usd|eur|gbp/i.test(m[1]!)) continue;
     const value = parseAmount(m[1]!);
     if (value === null) continue;
+    const u = text.slice((m.index ?? 0) + m[0].length).match(UNIT_AFTER);
+    const base = u ? baseUnit(u[1]!) : null;
+    if (base) return { condition: { op, value: value * base.factor, unit: base.unit }, phrase: m[0] + u![0] };
     return { condition: { op, value }, phrase: m[0] };
   }
   return null;
 }
 
 export function formatCondition(c: NumericCondition): string {
-  return `amount ${c.op} ${c.value}`;
+  return `amount ${c.op} ${c.value}${c.unit ? ` ${c.unit}` : ''}`;
 }
 
 export function parseCondition(s: string | null): NumericCondition | null {
   if (!s) return null;
-  const m = s.match(/^amount\s*(>=|<=|>|<|=)\s*(-?\d+(?:\.\d+)?)$/);
+  const m = s.match(/^amount\s*(>=|<=|>|<|=)\s*(-?\d+(?:\.\d+)?)(?:\s([a-z%]+))?$/);
   if (!m) return null;
-  return { op: m[1] as ConditionOp, value: Number(m[2]) };
+  return { op: m[1] as ConditionOp, value: Number(m[2]), ...(m[3] ? { unit: m[3] } : {}) };
 }
 
 interface Interval {
@@ -115,7 +145,7 @@ export function conditionsOverlap(a: string | null, b: string | null): boolean |
   if (a === null || b === null) return true;
   const ca = parseCondition(a);
   const cb = parseCondition(b);
-  if (!ca || !cb) return 'unknown';
+  if (!ca || !cb || ca.unit !== cb.unit) return 'unknown';
   const x = toInterval(ca);
   const y = toInterval(cb);
   const lo = Math.max(x.lo, y.lo);
@@ -142,7 +172,7 @@ export function conditionCovers(outer: string | null, inner: string | null): boo
   if (inner === null) return false;
   const co = parseCondition(outer);
   const ci = parseCondition(inner);
-  if (!co || !ci) return false;
+  if (!co || !ci || co.unit !== ci.unit) return false;
   const o = toInterval(co);
   const i = toInterval(ci);
   const loOk = i.lo > o.lo || (i.lo === o.lo && (!o.loOpen || i.loOpen));

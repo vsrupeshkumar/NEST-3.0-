@@ -238,6 +238,25 @@ const CONTRACTIONS: Array<[RegExp, string]> = [
   [/\b(\w+)n['’]t\b/gi, '$1 not'],
 ];
 
+/** The whole owner, not its first word: "Core Payments team", "Team Discovery", "Maria Chen". */
+const OWNER_WORD = String.raw`(?!(?:and|or|from|on|in|of|with|who|the|for|to|by|so)\b)[\w&.-]+`;
+const FULL_OWNER = new RegExp(
+  String.raw`^(?:the\s+)?(?:(?:${OWNER_WORD}\s+){1,3}(?:[Tt]eam|[Ss]quad|[Gg]uild|[Gg]roup)\b|(?:[Tt]eam|[Ss]quad)\s+[\w-]+|[A-Z][\w-]+(?:\s+[A-Z][\w-]+){1,3})`,
+);
+function fullOwner(sentence: string, start: number, val: string): string {
+  if (/^[@[]/.test(val)) return val;
+  return (
+    sentence
+      .slice(start)
+      .match(FULL_OWNER)?.[0]
+      .replace(/^the\s+/i, '') ?? val
+  );
+}
+
+/** Where a value ends and commentary begins: "1 year, so we set…" → "1 year". */
+const VALUE_END = /\s+(?:so|and|but|because|which|as|since)\b.*$|,\s+(?!\d{4}\b).*$/i;
+const CONDITIONAL_LEAD = /^(?:once|when|if|unless|until|as\s+soon\s+as|provided)\b/i;
+
 function normalizeForMatching(sentence: string): string {
   let s = sentence;
   for (const [re, rep] of CONTRACTIONS) s = s.replace(re, rep);
@@ -494,7 +513,7 @@ export function extractException(
 // Normalization
 // ---------------------------------------------------------------------------
 
-function splitSentences(text: string): string[] {
+export function splitSentences(text: string): string[] {
   return text
     .split(/(?<=[.!?])\s+|\n+/)
     .map((s) => s.trim())
@@ -532,6 +551,12 @@ function normalizeScience(evidence: EvidenceRecord): Proposition[] {
   return propositions;
 }
 
+/** Another kind of claim sits in the same sentence ("X is owned by Y and does not require approval"). */
+function statesMore(sentence: string, used: Pattern): boolean {
+  const kind = (x: Pattern) => x.predicate.split(':')[0];
+  return PATTERNS.some((q) => kind(q) !== kind(used) && q.re.test(sentence));
+}
+
 /** Normalize a single evidence record's extracted text into propositions. */
 export function normalizeEvidence(evidence: EvidenceRecord, vocabulary: Vocabulary = 'team'): Proposition[] {
   if (vocabulary === 'science') return normalizeScience(evidence);
@@ -560,7 +585,21 @@ export function normalizeEvidence(evidence: EvidenceRecord, vocabulary: Vocabula
             ? 'value:variant'
             : `value:${groups.attr.toLowerCase().replace(/\s+/g, '-')}`
           : p.predicate;
-      const object = groups.val !== undefined ? normalizeValue(groups.val) : (p.polarity ?? 'true');
+      const valStart = groups.val === undefined ? 0 : index + m[0].lastIndexOf(groups.val);
+      const object =
+        groups.val === undefined
+          ? (p.polarity ?? 'true')
+          : predicate === 'owner'
+            ? normalizeValue(fullOwner(sentence, valStart, groups.val))
+            : normalizeValue(groups.val.replace(VALUE_END, ''));
+      const tail =
+        predicate === 'forbidden'
+          ? sentence
+              .slice(index + m[0].length)
+              .replace(/[,;:]\s.*$|\s+(?:so|because)\b.*$/i, '')
+              .trim()
+          : '';
+      const must = predicate === 'forbidden' && /^(?:must|shall)/i.test(m[0]);
 
       // Qualifiers (0.10.0) are only attached when present, so propositions
       // from unqualified sentences are byte-for-byte what they were before.
@@ -582,6 +621,9 @@ export function normalizeEvidence(evidence: EvidenceRecord, vocabulary: Vocabula
         sourceObjectId: evidence.sourceObjectId,
         inferred: false,
         ...(hedged ? { hedged: true } : {}),
+        ...(statesMore(sentence, p) ? { partial: true } : {}),
+        ...(tail ? { tail: must ? `to ${tail}` : tail } : {}),
+        ...(index > 0 && CONDITIONAL_LEAD.test(sentence) ? { conditional: true } : {}),
         ...(environment ? { environment } : {}),
         ...(exception ? { exception } : {}),
       });

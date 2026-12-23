@@ -15,7 +15,7 @@ import type {
   SeverityAssessment,
 } from './types';
 import { assessSeverity } from './severity';
-import { conditionsOverlap } from './conditions';
+import { baseUnit, conditionsOverlap, parseAmount } from './conditions';
 import { compareQuantities, type QuantityComparison } from './quantity';
 import { environmentWord, EXCEPTION_REVOKED, UNSPECIFIED_SUBJECT } from './normalizer';
 
@@ -325,6 +325,34 @@ export function verifyCandidate(
   }
   steps.push({ step: 'subject_scope', passed: true, detail: `same subject "${a.subject}"` });
 
+  if (a.conditional || b.conditional) {
+    steps.push({
+      step: 'subject_scope',
+      passed: false,
+      detail: 'one claim only holds once something else is true',
+    });
+    return { status: 'POTENTIAL_CONTRADICTION', steps };
+  }
+  if (a.predicate === 'forbidden' && compareActs(a, b) !== 'same') {
+    steps.push({
+      step: 'subject_scope',
+      passed: false,
+      detail: 'the rule and the claim may not be about the same act or time',
+    });
+    return { status: 'POTENTIAL_CONTRADICTION', steps };
+  }
+  if (
+    (a.predicate === 'owner' || a.predicate.startsWith('value:')) &&
+    compareObjects(a, b) === 'incomparable'
+  ) {
+    steps.push({
+      step: 'subject_scope',
+      passed: false,
+      detail: `the two values could not be compared ("${a.object}" vs "${b.object}")`,
+    });
+    return { status: 'POTENTIAL_CONTRADICTION', steps };
+  }
+
   // Conditions: disjoint numeric ranges never reach verification (candidate
   // generation drops them); an unparseable condition cannot be verified.
   if (conditionsOverlap(a.condition, b.condition) === 'unknown') {
@@ -565,6 +593,32 @@ export function subjectsCompatible(a: string, b: string): boolean {
   return onlyGenericWithin(ta, tb) || onlyGenericWithin(tb, ta);
 }
 
+const FUNCTION_WORDS = new Set([
+  ...STOPWORDS,
+  'of',
+  'to',
+  'in',
+  'on',
+  'at',
+  'by',
+  'for',
+  'and',
+  'or',
+  'as',
+  'from',
+  'with',
+]);
+/** Every word that tells two scopes apart, short ones included: "EU" / "US", "v1" / "v2", "4.2" / "4.3". */
+const scopeTokens = (subject: string): Set<string> =>
+  new Set(
+    subject
+      .toLowerCase()
+      .split(/[^a-z0-9.]+/)
+      .map((w) => w.replace(/^\.+|\.+$/g, ''))
+      .filter((w) => w && !FUNCTION_WORDS.has(w))
+      .map(singular),
+  );
+
 /**
  * Are two compatible subjects the same scope, or merely overlapping? When
  * both claims are already known to be about the same `environment`, the word
@@ -579,12 +633,126 @@ export function compareScope(
   if (a === UNSPECIFIED_SUBJECT || b === UNSPECIFIED_SUBJECT) return 'unspecified';
   const drop = (tokens: Set<string>) =>
     environment ? new Set([...tokens].filter((t) => environmentWord(t) !== environment)) : tokens;
-  const ta = drop(subjectTokens(a));
-  const tb = drop(subjectTokens(b));
+  const ta = drop(scopeTokens(a));
+  const tb = drop(scopeTokens(b));
   if (environment && (ta.size === 0 || tb.size === 0)) return 'unspecified';
   if (ta.size !== tb.size) return 'overlap';
   for (const t of ta) if (!tb.has(t)) return 'overlap';
   return 'same';
+}
+
+const ORG_WORD = /\b(?:team|squad|guild|group)\b/g;
+/** "payments" and "payments team" are one owner; "maria" and "maria chen" may be, so they never verify. */
+function compareOwners(a: string, b: string): QuantityComparison {
+  const words = (s: string) => new Set(s.replace(ORG_WORD, ' ').split(/\s+/).filter(Boolean));
+  const [x, y] = [words(a), words(b)];
+  const inside = (p: Set<string>, q: Set<string>) => [...p].every((w) => q.has(w));
+  if (inside(x, y) && inside(y, x)) return 'same';
+  return inside(x, y) || inside(y, x) ? 'incomparable' : 'different';
+}
+
+/** Science values are canonical already and compare exactly. */
+const SCIENCE_VALUE = /^value:(?:value|number|status|definition|classification)$/;
+type TypedValue = { kind: string; value: number; loose?: boolean };
+const MONTH = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/;
+/** A value as a number of one kind: a date, a duration, a size, an amount, or a count of something. */
+function typedValue(raw: string): TypedValue | null {
+  const v = raw.replace(/^(?:currently|now|still|already|exactly)\s+/, '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v) || (MONTH.test(v) && /\d/.test(v))) {
+    const t = Date.parse(/^\d{4}-/.test(v) ? v : `${v} UTC`);
+    return Number.isNaN(t) ? null : { kind: `date${/\d{4}/.test(v) ? '' : '-no-year'}`, value: t };
+  }
+  const m =
+    v.match(/^([$€£]\s?)?(\d[\d,]*(?:\.\d+)?)\s*(k|m|thousand|million)?(?![a-z\d])\s*(.*)$/) ??
+    v.match(/^()(\d[\d,]*(?:\.\d+)?)()\s*(.*)$/);
+  if (!m) return null;
+  const n = parseAmount(`${m[2]}${m[3] ?? ''}`);
+  if (n === null) return null;
+  const rest = m[4]!.trim();
+  const base = rest ? baseUnit(rest) : null;
+  if (base)
+    return {
+      kind: base.unit,
+      value: n * base.factor,
+      loose: base.unit === 'byte' || /month|year/.test(rest),
+    };
+  return { kind: `n:${rest.replace(/^(?:usd|eur|gbp|dollars|euros|pounds)\b\s*/, '')}`, value: n };
+}
+
+/** Values verify a conflict only when both are the same kind of thing. */
+function compareValues(a: string, b: string): QuantityComparison {
+  if (a === b) return 'same';
+  const [x, y] = [typedValue(a), typedValue(b)];
+  if (!x && !y) return a.split(' ').length <= 2 && b.split(' ').length <= 2 ? 'different' : 'incomparable';
+  if (!x || !y || x.kind !== y.kind) return 'incomparable';
+  // Months and years, and decimal against binary sizes, are not exact: allow 3%.
+  const slack = x.loose || y.loose ? 0.03 : 1e-9;
+  return Math.abs(x.value - y.value) <= slack * Math.max(Math.abs(x.value), Math.abs(y.value))
+    ? 'same'
+    : 'different';
+}
+
+const ACTION_FILLER = new Set([
+  'to',
+  'be',
+  'the',
+  'a',
+  'an',
+  'any',
+  'directly',
+  'from',
+  'in',
+  'into',
+  'of',
+  'at',
+  'with',
+  'their',
+]);
+const SCOPING =
+  /\b(?:on|during|before|after|between|through|until|unless|except|if|once|when|while|without|on(?:ly)?)\b/i;
+const RULE_STRENGTH = /\bwithout\s+(?:an?\s+)?(?:[\w-]+\s+){0,2}(?:exceptions?|waivers?|carve-?outs?)\b/gi;
+/**
+ * A prohibition and a permission only meet when they are about the same act:
+ * "must not write to X" says nothing about "allowed to read X", and "not
+ * allowed on Fridays" nothing certain about "allowed on Tuesday".
+ */
+export function compareActs(a: Proposition, b: Proposition): 'same' | 'overlap' | 'different' {
+  // "without a DPA" only narrows the rule for a claim that speaks of the DPA.
+  const clean = (p: Proposition, other: Proposition) =>
+    (p.tail ?? '')
+      .replace(RULE_STRENGTH, ' ')
+      .replace(/\bwithout\s+(?:an?\s+|the\s+)?([\w-]+)/gi, (m, x: string) =>
+        new RegExp(`\\b${x}\\b`, 'i').test(other.originalText) ? m : ' ',
+      )
+      .toLowerCase()
+      .trim();
+  const [x, y] = [clean(a, b), clean(b, a)];
+  const words = (s: string) =>
+    s
+      .split(/[^a-z0-9.]+/)
+      .filter((w) => w && !ACTION_FILLER.has(w))
+      .map(singular);
+  const [ax, ay] = [x.startsWith('to ') ? words(x) : null, y.startsWith('to ') ? words(y) : null];
+  if (ax && ay) {
+    if (ax[0] !== ay[0]) return 'different';
+    const [sx, sy] = [new Set(ax), new Set(ay)];
+    return sx.size === sy.size && [...sx].every((w) => sy.has(w)) ? 'same' : 'overlap';
+  }
+  if (ax || ay) return 'overlap';
+  return x !== y && (SCOPING.test(x) || SCOPING.test(y)) ? 'overlap' : 'same';
+}
+
+/**
+ * Do two claims state the same object? Quantities compare at the precision
+ * both sides support; a quantity never compares with a bare string.
+ */
+export function compareObjects(a: Proposition, b: Proposition): QuantityComparison {
+  if (a.quantity && b.quantity) return compareQuantities(a.quantity, b.quantity);
+  if (a.quantity || b.quantity) return 'incomparable';
+  if (a.predicate === 'owner') return compareOwners(a.object, b.object);
+  if (a.predicate.startsWith('value:') && !SCIENCE_VALUE.test(a.predicate))
+    return compareValues(a.object, b.object);
+  return a.object === b.object ? 'same' : 'different';
 }
 
 /**
@@ -597,16 +765,6 @@ export function compareScope(
  * Claims scoped to two different environments ("in staging" / "in
  * production") are about different things and never become candidates.
  */
-/**
- * Do two claims state the same object? Quantities compare at the precision
- * both sides support; a quantity never compares with a bare string.
- */
-export function compareObjects(a: Proposition, b: Proposition): QuantityComparison {
-  if (a.quantity && b.quantity) return compareQuantities(a.quantity, b.quantity);
-  if (a.quantity || b.quantity) return 'incomparable';
-  return a.object === b.object ? 'same' : 'different';
-}
-
 export function generateCandidates(propositions: Proposition[]): Candidate[] {
   // Only propositions on the same predicate can ever conflict, so each one is
   // compared with the later members of its own predicate bucket instead of
@@ -633,12 +791,16 @@ export function generateCandidates(propositions: Proposition[]): Candidate[] {
       const b = propositions[bucket[k]!]!;
       if (opposing) {
         if (opposing[a.object] !== b.object) continue;
-      } else if (compareObjects(a, b) !== 'different') continue;
+      } else {
+        const cmp = compareObjects(a, b);
+        if (cmp === 'same' || (cmp === 'incomparable' && (a.quantity || b.quantity))) continue;
+      }
       if (!subjectsCompatible(a.subject, b.subject)) continue;
       if (environmentsDisjoint(a, b)) continue;
 
       if (opposing) {
         if (conditionsOverlap(a.condition, b.condition) === false) continue;
+        if (a.predicate === 'forbidden' && compareActs(a, b) === 'different') continue;
         candidates.push({ type: POLARITY_TYPE[a.predicate] ?? 'direct_semantic_contradiction', a, b });
       } else if (isOwner) {
         candidates.push({ type: 'ownership_inconsistency', a, b });

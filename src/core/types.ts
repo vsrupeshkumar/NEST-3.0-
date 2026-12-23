@@ -87,6 +87,12 @@ export interface Proposition {
   sourceObjectId: string;
   /** True when the predicate was inferred rather than explicitly stated. */
   inferred: boolean;
+  /** The sentence also makes another claim this proposition does not carry. */
+  partial?: boolean;
+  /** What a prohibition or permission is about, after its operator: "to read the orders table", "on Fridays". */
+  tail?: string;
+  /** The claim only holds once something else is true ("Once X has signed off, …"). */
+  conditional?: boolean;
   /** Hedged wording ("I think…", "probably…"): never a firm claim, never verifies. */
   hedged?: boolean;
   /** Deployment environment the claim is scoped to (closed list), when stated. */
