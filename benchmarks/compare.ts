@@ -9,7 +9,7 @@
  * Every baseline is our implementation of a class of approach, not a
  * vendor's product. Synthetic data is labeled as synthetic.
  */
-/* eslint-disable no-console -- CLI output is the purpose of this script */
+ 
 import { readFileSync } from 'node:fs';
 import type { Dataset } from './harness';
 import { contradictionHeadToHead, HELDOUT_CONTINUITY } from './head-to-head';

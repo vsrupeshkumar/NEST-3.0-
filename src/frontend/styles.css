@@ -1989,6 +1989,9 @@ tr:last-child td {
     flex-direction: column;
     align-items: flex-start;
   }
+  .section-head .eyebrow {
+    white-space: normal;
+  }
   .workflow-overlay {
     left: 12px;
     right: 12px;
@@ -2208,6 +2211,10 @@ select.input {
   margin-left: auto;
 }
 @media (max-width: 720px) {
+  .status-cluster {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
   .tabs {
     flex-wrap: nowrap;
     justify-content: flex-start;

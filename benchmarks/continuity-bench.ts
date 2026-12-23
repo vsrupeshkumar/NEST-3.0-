@@ -257,7 +257,7 @@ export function generateOrg(cfg: ContinuityBenchConfig, orgIndex: number): Org {
       records.push({
         evidence: ev(
           `e-${orgIndex}-${si}-c${c}`,
-          `${issue}:comment:${c++}`,
+          `${issue}:comment:${c}`,
           `As discussed, ${claim[0]!.toLowerCase()}${claim.slice(1)}`,
           day(Math.floor(rand() * 60)),
           'jira',

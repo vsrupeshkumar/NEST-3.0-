@@ -102,7 +102,7 @@ async function main(): Promise<number> {
       return 0;
     }
     case 'hook': {
-      let event: unknown = null;
+      let event: unknown;
       try {
         event = JSON.parse(readFileSync(0, 'utf8'));
       } catch {
@@ -113,7 +113,7 @@ async function main(): Promise<number> {
       await new Promise<void>((done) =>
         process.stdout.write(r ? `${JSON.stringify(r)}\n` : '', () => done()),
       );
-      process.exit(0);
+      return process.exit(0);
     }
     case 'mcp': {
       // One at a time: two checks of one plan must not race to file it.
