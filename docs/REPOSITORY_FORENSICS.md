@@ -4,21 +4,21 @@ Date: 2026-10-30, re-audited 2026-10-31. Sources: full read of `src/`, `tests/`,
 
 ## Inventory (actual)
 
-| Area | Files | Real state |
-|---|---|---|
-| Core engine | `src/core/{types,normalizer,digest,contradiction,severity,supersession,impact,remediation,approval}.ts` (~1,200 LOC) | Implemented, deterministic, well-invarianted. Unit-tested. |
-| Jira integration | `src/integrations/jira.ts` (181) | Adapter + retries + pagination implemented; **production mapping bug CC-001 (ADF)** |
-| Teamwork Graph | `src/integrations/teamworkGraph.ts` (312) | Adapter implemented with curated queries + error mapping; never called by any production path (integration surface only) |
-| Forge backend | `src/resolvers/index.ts` (193) | 4 resolvers: health, listCases, listAuditEvents, analyzeIssue |
-| Rovo actions | `src/rovo/{actions,index}.ts` (339) | 6 actions wired in manifest; `prepareRemediation` is a **dead path (CC-002)** |
-| Storage | `src/storage/{caseStore,auditStore}.ts` (154) | KVS repos, tenant-prefixed, defense-in-depth payload check |
-| Audit | `src/audit/auditLog.ts` (62) | Digest-chained events; nondeterminism risks (CC-003) |
-| Security | `src/security/injection.ts` (56) | Injection pattern flags, zero-width/control strip, content delimiting |
-| Frontend | `src/frontend/**` (~900 LOC React + CSS) | 5 views + sandbox demo mode; cases not clickable (CC-010) |
-| Tests | 8 files, 53 tests | All green locally (2026-10-30 run) |
-| Benchmarks | `benchmarks/` | Real evaluator over 120 synthetic scenarios; measured P=0.800 R=0.571 F1=0.667 |
-| CI | `.github/workflows/ci.yml` | typecheck, lint, format, tests, build, secret grep |
-| Docs | `docs/` (4 files) | Statuses mostly honest; README status table stale (CC-009) |
+| Area             | Files                                                                                                                | Real state                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Core engine      | `src/core/{types,normalizer,digest,contradiction,severity,supersession,impact,remediation,approval}.ts` (~1,200 LOC) | Implemented, deterministic, well-invarianted. Unit-tested.                                                               |
+| Jira integration | `src/integrations/jira.ts` (181)                                                                                     | Adapter + retries + pagination implemented; **production mapping bug CC-001 (ADF)**                                      |
+| Teamwork Graph   | `src/integrations/teamworkGraph.ts` (312)                                                                            | Adapter implemented with curated queries + error mapping; never called by any production path (integration surface only) |
+| Forge backend    | `src/resolvers/index.ts` (193)                                                                                       | 4 resolvers: health, listCases, listAuditEvents, analyzeIssue                                                            |
+| Rovo actions     | `src/rovo/{actions,index}.ts` (339)                                                                                  | 6 actions wired in manifest; `prepareRemediation` is a **dead path (CC-002)**                                            |
+| Storage          | `src/storage/{caseStore,auditStore}.ts` (154)                                                                        | KVS repos, tenant-prefixed, defense-in-depth payload check                                                               |
+| Audit            | `src/audit/auditLog.ts` (62)                                                                                         | Digest-chained events; nondeterminism risks (CC-003)                                                                     |
+| Security         | `src/security/injection.ts` (56)                                                                                     | Injection pattern flags, zero-width/control strip, content delimiting                                                    |
+| Frontend         | `src/frontend/**` (~900 LOC React + CSS)                                                                             | 5 views + sandbox demo mode; cases not clickable (CC-010)                                                                |
+| Tests            | 8 files, 53 tests                                                                                                    | All green locally (2026-10-30 run)                                                                                       |
+| Benchmarks       | `benchmarks/`                                                                                                        | Real evaluator over 120 synthetic scenarios; measured P=0.800 R=0.571 F1=0.667                                           |
+| CI               | `.github/workflows/ci.yml`                                                                                           | typecheck, lint, format, tests, build, secret grep                                                                       |
+| Docs             | `docs/` (4 files)                                                                                                    | Statuses mostly honest; README status table stale (CC-009)                                                               |
 
 ## Real execution paths
 

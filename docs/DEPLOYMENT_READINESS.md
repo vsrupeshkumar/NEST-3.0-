@@ -4,6 +4,7 @@ Status: **ready for authorized deployment; deployment itself is externally
 blocked** (Atlassian credentials required — see the credential matrix).
 
 Pre-deploy preflight (all verified locally):
+
 - manifest.yml valid: modules, handlers, scopes, app id present.
 - Build artifact at `src/frontend/dist` (vite build green).
 - Node runtime pin matches `.nvmrc` (`nodejs24.x` / `>=24.22.1`).
@@ -11,6 +12,7 @@ Pre-deploy preflight (all verified locally):
   `npm audit --audit-level=high` (exit 0), register validation.
 
 Authorized deploy sequence (requires an Atlassian account):
+
 ```bash
 npm i -g @forge/cli@latest
 forge login
@@ -18,10 +20,12 @@ forge deploy --environment production   # run forge register first only if the a
 forge site provision                     # free Rovo-enabled Codegeist development site
 forge install --environment production --demo-site
 ```
+
 Then create the installation link (Distribution, Sharing) as described in
 [CODEGEIST_SUBMISSION.md](CODEGEIST_SUBMISSION.md).
 
 Post-deploy verification checklist (the live gates, in order):
+
 1. Health panel shows a real probed Jira state.
 2. Run an analysis on a real issue (live ADF shapes).
 3. Prepare → approve (second human) → execute one proposal.

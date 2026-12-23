@@ -26,7 +26,7 @@ Narrate while it runs:
 
 - **Scenario A — normal remediation.** "Watch the lifecycle in the audit
   ledger: `analysis_run → prepare_remediation → proposal_approved →
-  proposal_executed → proposal_verified`. The proposal cites its evidence
+proposal_executed → proposal_verified`. The proposal cites its evidence
   ids; the approver is a different human; the chain verifies intact."
 - **Scenario B — approval security.** "Every refusal you'd want: self-approval
   throws; the agent tool surface structurally contains no approve/execute;
@@ -50,7 +50,7 @@ output. (`npx vite-node scripts/demo-scenarios.ts` is the equivalent.)
 ## 2. The in-product demo (2 min) — sandbox mode
 
 Open the Forge app (or describe it while showing the code): toggle **Sandbox
-demo**. Stress that sandbox is *the same production engine* running
+demo**. Stress that sandbox is _the same production engine_ running
 in-browser over deterministic fixtures — the only scripted part is the Jira
 transport, and the UI says so.
 

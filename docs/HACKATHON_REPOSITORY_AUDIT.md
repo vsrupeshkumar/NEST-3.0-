@@ -21,12 +21,12 @@ The Rovo agent investigates and drafts; **no agent can approve or execute**
 
 ## Gaps found this audit (mission-driven)
 
-| Finding | Evidence | Status |
-|---|---|---|
+| Finding                                                                                                                     | Evidence                                                                               | Status                                                                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | Post-execution verification absent: a 201 response was treated as the end of the story; nothing re-read the resulting state | `src/core/execution.ts` (prior version) had no read-back; no verification type existed | **FIXED** — `src/core/verification.ts` + resolver wiring + 9 unit tests; execution success and verification success are separate, audited facts |
-| Queue ordering undocumented/arbitrary: proposals listed newest-first with no stated objective | `KvsProposalRepository.list()` sort | **FIXED** — `src/core/queue.ts` implements the documented review-utility function with per-item explanations; 9 ordering-invariant tests |
-| No judge-runnable end-to-end demo: the sandbox UI required clicking through Atlassian panel context | no demo entrypoint | **FIXED** — `npm run demo` runs Scenarios A–F deterministically through the real core with a scripted transport |
-| Registers/traceability absent | no FR/ET records | **FIXED** — 468 features + 459 tasks, generated from `scripts/register-data/`, validated by `scripts/validate-registers.mjs` |
+| Queue ordering undocumented/arbitrary: proposals listed newest-first with no stated objective                               | `KvsProposalRepository.list()` sort                                                    | **FIXED** — `src/core/queue.ts` implements the documented review-utility function with per-item explanations; 9 ordering-invariant tests        |
+| No judge-runnable end-to-end demo: the sandbox UI required clicking through Atlassian panel context                         | no demo entrypoint                                                                     | **FIXED** — `npm run demo` runs Scenarios A–F deterministically through the real core with a scripted transport                                 |
+| Registers/traceability absent                                                                                               | no FR/ET records                                                                       | **FIXED** — 468 features + 459 tasks, generated from `scripts/register-data/`, validated by `scripts/validate-registers.mjs`                    |
 
 ## Confirmed non-findings (checked, deliberately unchanged)
 

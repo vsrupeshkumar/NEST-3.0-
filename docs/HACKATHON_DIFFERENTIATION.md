@@ -9,15 +9,15 @@ resulting state — with the whole lifecycle in a tamper-evident audit chain.**
 
 ## Why this is not a generic AI dashboard
 
-| Generic AI app pattern | ContextCourt |
-|---|---|
-| LLM generates an answer, trust it | Deterministic engine; an explanation can only *downgrade* certainty, never upgrade it |
-| "AI suggests… done!" | Proposal → **human approval** (different person, binding, expiry) → execution → **independent verification** |
-| API 200 = success | Executed-but-MISMATCH and executed-but-UNVERIFIED are real, audited states |
-| Arbitrary priority scores | Queue order = documented utility (severity×100 + risk + age), explained per item, property-tested |
-| Agents can do everything | Agents investigate and draft; approve/execute **structurally do not exist** as agent tools |
-| Impressive metrics | Only measured numbers; recall is honestly lower *because the product refuses to verify without evidence* |
-| Demo theater | One command (`npm run demo`) re-runs everything deterministically; refusals are shown from actual test behavior |
+| Generic AI app pattern            | ContextCourt                                                                                                    |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| LLM generates an answer, trust it | Deterministic engine; an explanation can only _downgrade_ certainty, never upgrade it                           |
+| "AI suggests… done!"              | Proposal → **human approval** (different person, binding, expiry) → execution → **independent verification**    |
+| API 200 = success                 | Executed-but-MISMATCH and executed-but-UNVERIFIED are real, audited states                                      |
+| Arbitrary priority scores         | Queue order = documented utility (severity×100 + risk + age), explained per item, property-tested               |
+| Agents can do everything          | Agents investigate and draft; approve/execute **structurally do not exist** as agent tools                      |
+| Impressive metrics                | Only measured numbers; recall is honestly lower _because the product refuses to verify without evidence_        |
+| Demo theater                      | One command (`npm run demo`) re-runs everything deterministically; refusals are shown from actual test behavior |
 
 ## Technical differentiators (all TEST-VERIFIED)
 
@@ -58,11 +58,11 @@ deployment credentials.
 
 ## Anticipated judge questions (short answers)
 
-- *"Why is recall only 0.57?"* — by design: stale/restricted evidence is
+- _"Why is recall only 0.57?"_ — by design: stale/restricted evidence is
   refused verification; the invariant outranks the metric (documented).
-- *"Can the agent go rogue?"* — it has no approve/execute tool; structurally
+- _"Can the agent go rogue?"_ — it has no approve/execute tool; structurally
   impossible, demonstrated in Scenario B.
-- *"What if the write silently failed?"* — verification re-reads the source
+- _"What if the write silently failed?"_ — verification re-reads the source
   of truth; MISMATCH/UNVERIFIED are distinct audited outcomes.
-- *"Is the audit log trustworthy?"* — digest-chained; any edit breaks
+- _"Is the audit log trustworthy?"_ — digest-chained; any edit breaks
   verification (tamper test).

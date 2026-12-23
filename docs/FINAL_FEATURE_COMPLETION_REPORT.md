@@ -8,19 +8,19 @@ label without working code.
 
 ## Exact counts (468 features / 459 tasks)
 
-| Feature dispositions | Count | Meaning |
-|---|---|---|
-| EXISTING (implemented + verified) | **347** | Operational locally with test/command evidence |
-| DEFER | **110** | Prioritized backlog; every entry carries a reason; **none is claimed to exist** in any UI or doc |
-| REJECT_WITH_REASON | **11** | Explicitly rejected as anti-product (e.g. no Kubernetes, no fake-live indicators, no fabricated competitor benchmarks) |
+| Feature dispositions              | Count   | Meaning                                                                                                                |
+| --------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------------------- |
+| EXISTING (implemented + verified) | **347** | Operational locally with test/command evidence                                                                         |
+| DEFER                             | **110** | Prioritized backlog; every entry carries a reason; **none is claimed to exist** in any UI or doc                       |
+| REJECT_WITH_REASON                | **11**  | Explicitly rejected as anti-product (e.g. no Kubernetes, no fake-live indicators, no fabricated competitor benchmarks) |
 
-| Task statuses | Count |
-|---|---|
-| TEST_VERIFIED | **310** |
-| IMPLEMENTED (docs/tooling with recorded evidence) | **46** |
-| NOT_STARTED (backlog, acceptance criteria defined) | **47** |
-| DEFERRED (reason recorded) | **48** |
-| BLOCKED (external dependency named) | **8** |
+| Task statuses                                      | Count   |
+| -------------------------------------------------- | ------- |
+| TEST_VERIFIED                                      | **310** |
+| IMPLEMENTED (docs/tooling with recorded evidence)  | **46**  |
+| NOT_STARTED (backlog, acceptance criteria defined) | **47**  |
+| DEFERRED (reason recorded)                         | **48**  |
+| BLOCKED (external dependency named)                | **8**   |
 
 **Verified engineering tasks: 356 / 459 (77.6%). Operational features: 347 / 468
 (74.1%), plus 11 honest rejections — i.e. no capability is claimed that is not
@@ -82,6 +82,6 @@ all test/demo fixtures are classified TEST_ONLY/DEMO_ONLY.
   larger-scale infrastructure whose triggers are documented.
 
 Remote push: **user-authorized** for this pass and performed — commit
-`943f765` pushed to `https://github.com/victrvondoom/ContextCourt--Atlassian-teams.git`
+`943f765` pushed to `https://github.com/vsrupeshkumar/context-con.git`
 (branch `main`). No deployment, Marketplace publication or live Jira write
 occurred (those require Atlassian credentials and remain external actions).

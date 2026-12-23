@@ -7,12 +7,12 @@ scenario set: does the engine's verdict match the ground-truth label?
 
 ## Definitions (numerators/denominaries explicit)
 
-| Metric | Definition | Formula |
-|---|---|---|
-| Precision | Of predicted contradictions, how many are true | TP/(TP+FP) |
-| Recall | Of true contradictions, how many the engine reports | TP/(TP+FN) |
-| F1 | Harmonic mean of P and R | 2PR/(P+R) |
-| FPR | Of true consistent scenarios, how many are flagged | FP/(FP+TN) |
+| Metric    | Definition                                          | Formula    |
+| --------- | --------------------------------------------------- | ---------- |
+| Precision | Of predicted contradictions, how many are true      | TP/(TP+FP) |
+| Recall    | Of true contradictions, how many the engine reports | TP/(TP+FN) |
+| F1        | Harmonic mean of P and R                            | 2PR/(P+R)  |
+| FPR       | Of true consistent scenarios, how many are flagged  | FP/(FP+TN) |
 
 TP = engine reports CONTRADICTION on a labeled CONTRADICTION scenario, etc.
 
@@ -45,7 +45,7 @@ comparison numbers appear anywhere in this repository.
 ## Known limitations (stated, not hidden)
 
 - Synthetic templates; no live Atlassian data.
-- Recall is *by design partially* low: stale/restricted templates are labeled
+- Recall is _by design partially_ low: stale/restricted templates are labeled
   CONTRADICTION in ground truth, but the engine correctly refuses to verify
   them (STALE_EVIDENCE / ACCESS_RESTRICTED) — the safety invariant is
   prioritized over the metric; those cases count as FN under the strict

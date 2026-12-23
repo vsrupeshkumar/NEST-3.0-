@@ -11,7 +11,7 @@ approval and audit ledger are at or above the field, but its loop stops one step
 detect → propose → approve → write a comment / create an issue → read back that the write landed
 ```
 
-The read-back proves the *write* happened. It does not prove the *disagreement* is gone. A competitor
+The read-back proves the _write_ happened. It does not prove the _disagreement_ is gone. A competitor
 that "resolves" a conflict by posting a comment would report the same green tick. The reviewers' bar is:
 
 > Show the disagreement, get the responsible owner's decision, update the approved source, and prove
@@ -36,10 +36,10 @@ information). This package makes ContextCourt the one product that closes the wh
 3. **Apply the change to the approved source.** Two concrete writes:
    - `correct_requirement`: edit the Jira issue description so the requirement states the ruled decision
      (text replaced in the ADF; refused when the sentence cannot be replaced safely);
-   - `record_ruling`: post an authenticated ruling notice that supersedes overruled *historical* claims
+   - `record_ruling`: post an authenticated ruling notice that supersedes overruled _historical_ claims
      (comments). A notice never "fixes" a living document (description, decision page).
 4. **Re-hearing (resolution proof).** After the write, re-read every source, rebuild evidence, re-run the
-   real engine with authenticated rulings applied, and decide — per the original *question*, not per write —
+   real engine with authenticated rulings applied, and decide — per the original _question_, not per write —
    whether the disagreement is gone. Verdicts:
    - `RESOLVED` — mode `source_corrected`, `superseded_by_ruling` or `exception_in_force`;
    - `ORDER_PENDING` — a living source (e.g. the decision page) still states the overruled claim; the
@@ -50,12 +50,12 @@ information). This package makes ContextCourt the one product that closes the wh
      exception expired;
    - `CANNOT_CONFIRM` — a source the ruling rests on cannot be read, or the ruled decision is no longer stated
      anywhere readable. Unreadable is never counted as resolved.
-   The write read-back stays and is shown separately: *write landed* ≠ *conflict resolved*.
+     The write read-back stays and is shown separately: _write landed_ ≠ _conflict resolved_.
 5. **Reopen on change.** The existing Jira comment/update trigger marks rulings on that issue "re-hearing
    due". The next hearing (opening the case, the button, or the sandbox simulation) can move a resolved
    case to `REOPENED`.
 6. **Hard cases in detection.** Legitimate exceptions (named grantor; honoured until expiry; an exception
-   with no grantor or an expired one is a *potential* conflict, never silently excused), disjoint
+   with no grantor or an expired one is a _potential_ conflict, never silently excused), disjoint
    environment scope ("in staging" vs "in production" is not a conflict), hedged wording ("I think",
    "probably") never verifies.
 7. **Measure it.** A labelled hard-case resolution benchmark run on the real code, against the method
@@ -75,19 +75,19 @@ information). This package makes ContextCourt the one product that closes the wh
 
 ## 4. Approaches considered
 
-| Approach | What it is | Trade-off | Verdict |
-|---|---|---|---|
-| A. Re-run analysis after the write; "resolved" when no finding | Cheap, reuses the engine | A source that became unreadable looks resolved; a ruling comment that quotes both claims looks like a new conflict; cannot tell "pending correction" from "still disputed" | Rejected — this is the "naive re-run" baseline in the benchmark |
-| B. Trust the write: resolved when the write is read back | What most competitors ship | Exactly what reviewers called out | Rejected — "action-success" baseline |
-| C. **Question-level re-hearing with authenticated rulings** | Rulings are stored with the approved proposal; notices are authenticated by stored proposal **and** text digest; re-hearing re-reads, applies valid rulings, re-runs the engine and judges the original question, separating living from historical sources and unreadable from absent | More code (ruling store, authentication, verdict rules) | **Chosen** |
+| Approach                                                       | What it is                                                                                                                                                                                                                                                                             | Trade-off                                                                                                                                                                  | Verdict                                                         |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| A. Re-run analysis after the write; "resolved" when no finding | Cheap, reuses the engine                                                                                                                                                                                                                                                               | A source that became unreadable looks resolved; a ruling comment that quotes both claims looks like a new conflict; cannot tell "pending correction" from "still disputed" | Rejected — this is the "naive re-run" baseline in the benchmark |
+| B. Trust the write: resolved when the write is read back       | What most competitors ship                                                                                                                                                                                                                                                             | Exactly what reviewers called out                                                                                                                                          | Rejected — "action-success" baseline                            |
+| C. **Question-level re-hearing with authenticated rulings**    | Rulings are stored with the approved proposal; notices are authenticated by stored proposal **and** text digest; re-hearing re-reads, applies valid rulings, re-runs the engine and judges the original question, separating living from historical sources and unreadable from absent | More code (ruling store, authentication, verdict rules)                                                                                                                    | **Chosen**                                                      |
 
 ## 5. Design
 
 ### 5.1 Questions and claims (`src/core/ruling.ts`)
 
-A *question* is what is being disagreed about: `predicate + subject + condition + environment`. Two claims
+A _question_ is what is being disagreed about: `predicate + subject + condition + environment`. Two claims
 are on the same question when predicates match, subjects are compatible, conditions overlap and
-environments are not disjoint (the same rules candidate generation uses). A claim's *answer* is its object
+environments are not disjoint (the same rules candidate generation uses). A claim's _answer_ is its object
 (`true`/`false`, a value, an owner). A claim is recovered from a finding's quoted statement by normalizing
 that one sentence (deterministic; the same sentence always yields the same proposition).
 
@@ -113,12 +113,12 @@ ClaimRef { statement, answer, evidenceId, sourceObjectId, sourceSystem,
 the finding's pair). The ruling is part of the proposal payload, so the payload digest binds it.
 
 **Notices.** `record_ruling` posts a deterministic notice carrying `[contextcourt:<proposalId>]`. After the
-read-back, the digest of the notice *as evidence* (sanitized, redacted) is stored on the proposal. A record
+read-back, the digest of the notice _as evidence_ (sanitized, redacted) is stored on the proposal. A record
 is an authenticated notice only if (a) its marker names a stored, executed proposal with a ruling in this
 tenant and (b) its evidence text digest equals the stored one. Authenticated notices are excluded from
 claim extraction. A forged or edited notice is ordinary untrusted text.
 
-**Applying rulings** (`applyRulings`, used by every analysis and every re-hearing): a ruling is *valid*
+**Applying rulings** (`applyRulings`, used by every analysis and every re-hearing): a ruling is _valid_
 while its ruled source still states the ruled answer, and (for `exception`) before `expiresAt`. A valid
 ruling removes overruled claims from **historical** sources whose text digest is unchanged. Living sources
 are never excused — they must be corrected. Suspended rulings are reported with the reason. Verification
@@ -140,13 +140,13 @@ rehear({ ruling, evidence, propositions, unreadable, rulings, previous, now }) �
 
 1. Authenticate notices, normalize, apply valid rulings, run `analyze`.
 2. Findings (verified or potential) on the ruling's question → conflict remains. If every remaining
-   conflict involves only overruled claims still standing in their original, unchanged *living* sources →
+   conflict involves only overruled claims still standing in their original, unchanged _living_ sources →
    `ORDER_PENDING`; otherwise `STILL_CONFLICTING`, or `REOPENED` when the previous certificate was
    `RESOLVED`/`ORDER_PENDING`.
 3. Ruling suspended (ruled decision changed, overruled comment edited, exception expired) → `REOPENED`.
 4. Any ruled/overruled source unreadable → `CANNOT_CONFIRM`.
 5. Ruled answer not stated by any readable source → `CANNOT_CONFIRM`.
-6. Otherwise `RESOLVED` with the mode and, per source, *before/after* digest and *still states its claim?*.
+6. Otherwise `RESOLVED` with the mode and, per source, _before/after_ digest and _still states its claim?_.
 
 The certificate is sealed with a digest over its canonical content and stored in history
 (`resolution:{tenant}:{proposalId}`), linked from the case, audited (`resolution_rehearing`) and added to
@@ -172,7 +172,7 @@ the decision trace (`rehear` step).
 `benchmarks/resolution-bench.ts`: labelled cases (truth: resolved / not resolved / cannot be known) across
 superseded decisions, granted/expired/ungranted exceptions, inaccessible sources, hedged re-assertions,
 stale approvals, forged and edited notices, partial corrections, decision-page changes and environment
-scope. Methods: ContextCourt re-hearing (real code), *action-success*, *naive re-run*, *unbound approval*.
+scope. Methods: ContextCourt re-hearing (real code), _action-success_, _naive re-run_, _unbound approval_.
 Metrics: false-resolved, missed resolutions, reopen detection, stale writes. Gate:
 `tests/unit/resolution-gate.test.ts` — ContextCourt false-resolved = 0 and zero stale writes; each baseline
 shows its failure mode. `npm run bench:resolution` writes `benchmarks/RESOLUTION_RESULTS.md`.

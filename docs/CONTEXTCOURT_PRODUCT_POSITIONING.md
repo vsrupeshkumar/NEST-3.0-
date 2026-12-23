@@ -27,13 +27,13 @@ At each crossing ContextCourt checks evidence on both sides, keeps a person in t
 
 ## Ideal users
 
-| User | Job to be done |
-|---|---|
-| Engineering or product lead | "Is the decision we made still what the work is doing?" |
-| New team member | "Why is it like this, and what do I do next?" Answered without reading the thread |
-| External collaborator (vendor, auditor, contractor) | Receives the decision, the evidence and the expected action, with no Jira access |
-| Compliance and risk owner | Proof of who decided, who approved and what was written |
-| AI assistant acting for any of the above | Context with citations, fenced as data, with an honest "not in the passport" |
+| User                                                | Job to be done                                                                    |
+| --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| Engineering or product lead                         | "Is the decision we made still what the work is doing?"                           |
+| New team member                                     | "Why is it like this, and what do I do next?" Answered without reading the thread |
+| External collaborator (vendor, auditor, contractor) | Receives the decision, the evidence and the expected action, with no Jira access  |
+| Compliance and risk owner                           | Proof of who decided, who approved and what was written                           |
+| AI assistant acting for any of the above            | Context with citations, fenced as data, with an honest "not in the passport"      |
 
 ## Customer problems
 
@@ -47,17 +47,17 @@ At each crossing ContextCourt checks evidence on both sides, keeps a person in t
 
 `CAPTURE → UNDERSTAND → CONNECT → VERIFY → DECIDE → SHARE → ACT → AUDIT → LEARN`
 
-| Stage | In the product today |
-|---|---|
-| Capture | Read the issue, epic, linked issues and Confluence pages as the user (`src/integrations`) |
-| Understand | Normalize claims into propositions (`core/normalizer`) |
-| Connect | Context pack and bi-temporal knowledge graph (`core/contextPack`, `os/kg`) |
-| Verify | Downgrade-only gates and certificates (`core/contradiction`, `core/certificate`) |
-| Decide | One remediation, approved by a second person (`core/approval`) |
-| **Share** | **Context Passport: reviewed, filtered, sealed (`core/passport`, Handoff view)** |
-| Act | Execute exactly the approved payload once, then read it back (`core/execution`, `core/verification`) |
-| Audit | Digest-chained ledger; the Passport seal is logged without its text |
-| Learn | Precedents, recall and drift marks (`memory/`) |
+| Stage      | In the product today                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| Capture    | Read the issue, epic, linked issues and Confluence pages as the user (`src/integrations`)            |
+| Understand | Normalize claims into propositions (`core/normalizer`)                                               |
+| Connect    | Context pack and bi-temporal knowledge graph (`core/contextPack`, `os/kg`)                           |
+| Verify     | Downgrade-only gates and certificates (`core/contradiction`, `core/certificate`)                     |
+| Decide     | One remediation, approved by a second person (`core/approval`)                                       |
+| **Share**  | **Context Passport: reviewed, filtered, sealed (`core/passport`, Handoff view)**                     |
+| Act        | Execute exactly the approved payload once, then read it back (`core/execution`, `core/verification`) |
+| Audit      | Digest-chained ledger; the Passport seal is logged without its text                                  |
+| Learn      | Precedents, recall and drift marks (`memory/`)                                                       |
 
 ## Competitive advantage and technical moat
 

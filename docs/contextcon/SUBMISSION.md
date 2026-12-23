@@ -1,0 +1,162 @@
+# ContextCon submission: ContextCourt on Meko
+
+ContextCon 2026–27, presented by Yugabyte on HackerEarth. Submissions close **17 January 2027, 11:59 PM
+PT**. A submission needs a demo video under 5 minutes, a presentation, a demo link, a public GitHub
+repository with setup instructions, and (optional) documentation on the architecture, Meko usage and
+token metrics. Every field below is ready to paste into the form.
+
+## Form fields
+
+| Field              | Value                                                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| Project title      | ContextCourt                                                                                                               |
+| Theme              | 07, Best auditability: _Show Your Work_ (also eligible for Best use of shared memory)                                      |
+| Tagline            | Coding agents ask before they build. Every answer shows its work.                                                          |
+| Repository         | https://github.com/vsrupeshkumar/context-con                                                                               |
+| Demo link          | https://vsrupeshkumar.github.io/context-con/ (the UI with the Meko Court view; published by `.github/workflows/pages.yml`) |
+| Demo video         | _Add the link once recorded (under 5 minutes; script below)_                                                               |
+| Presentation       | _Add the link once made (outline below)_                                                                                   |
+| Setup instructions | [README: Quickstart](../../README.md#quickstart-60-seconds)                                                                |
+| Documentation      | [ARCHITECTURE.md](ARCHITECTURE.md), [AUDIT_REPORT.md](AUDIT_REPORT.md), [SCIENCE_REPORT.md](SCIENCE_REPORT.md), this file  |
+| Built with         | Meko (MCP over Streamable HTTP), YugabyteDB (under Meko), TypeScript, Node 22, React + Vite, Vitest, Playwright            |
+
+### Description
+
+Coding agents break team decisions they never saw: a refund threshold agreed in a meeting, an owner named
+in a design doc, an approval rule from last quarter. ContextCourt puts a court in front of the work.
+Before Claude Code, Cursor or Codex builds, it files its plan. A clerk agent has put the team's decisions
+on record in a Meko datapack. A judge agent asks Meko (`context_search`) for only the slice of the record
+the plan touches, and a deterministic engine rules STOP, REVIEW, CLEAR or UNCHECKED, quoting the plan and
+the decision side by side. An auditor agent saves the ruling as shared memory, promotes a STOP to the
+datapack's collective knowledge, and stores a receipt as an artifact. The next agent that tries the same
+plan is stopped by the first agent's ruling without ever having seen it.
+
+Every decision shows its work: a trace in Meko with the judge's reasoning, what it searched and read,
+and why it ruled; an "explain this decision" walkthrough a non-technical reader can follow; an audit
+report generated from trace data alone; and a receipt that replays, so a changed record cannot silently
+change an answer. A second run, on real maths and physics, rules each answer against the record in force
+on the run date and shows its history: how the same answer was ruled in every era, with the citation
+that decided it (the Planck constant from CODATA 1986 to the exact 2019 value, Pluto, the kilogram,
+Mersenne primes, Fermat, abc).
+
+Meko decides what the judge reads; the engine decides what it means. No evidence, no verified
+contradiction.
+
+### How Meko is used
+
+| Meko feature             | How ContextCourt uses it                                                                                                            |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Datapacks                | `contextcourt-decisions` and `contextcourt-science`, found by name or made once (`datapack_list`, `datapack_create`)                |
+| `memory_add`             | Each decision on record, verbatim, with source and dates (clerk); each STOP or REVIEW ruling (auditor)                              |
+| `memory_promote`         | A STOP ruling goes into the knowledge base and collective memory, so every agent's `context_search` finds it                        |
+| `context_search`         | The judge reads only the slice the plan touches, and earlier rulings, from memory and the knowledge base in one call                |
+| Conversations            | One per agent and purpose; reconnected by `session_id` on a re-run; every turn has a `seed`                                         |
+| Decision traces          | Each judge turn carries reasoning, its plan as actions, the receipt, decision and memory ids, Meko's match quality and token counts |
+| Artifacts                | The record manifest and every `pc_` receipt as JSON (`artifact_put`, `artifact_get`)                                                |
+| Replay                   | Every decision replayed from the ids its trace recorded to the same receipt; the run fails if one does not                          |
+| Many agents, one context | Six agents (clerk, judge, auditor, `claude-code`, `cursor`, `codex`) share one datapack                                             |
+| Preflight                | `npm run meko:check` compares every call with Meko's live `tools/list` schemas, read-only, before any write                         |
+
+### Metrics
+
+From `npm run meko` on the in-memory stand-in (31 decisions, 14 plans), as written to
+[AUDIT_REPORT.md](AUDIT_REPORT.md), and `npm run meko:science` (28 dated decisions, 14 answers), from
+[SCIENCE_REPORT.md](SCIENCE_REPORT.md) and `science-run.json`:
+
+| Measure                                            | Court run                                 | Science run                               |
+| -------------------------------------------------- | ----------------------------------------- | ----------------------------------------- |
+| Verdicts                                           | STOP 9 · REVIEW 2 · CLEAR 2 · UNCHECKED 1 | STOP 7 · REVIEW 1 · CLEAR 6 · UNCHECKED 0 |
+| Tokens the judge read vs stuffing the whole record | 940 vs 6,581 (85.7% fewer)                | 389 vs 4,668 (91.7% fewer)                |
+| Same verdict as reading the whole record           | 14 / 14                                   | 14 / 14                                   |
+| Matches the reviewer's answer                      | 12 / 14 (both misses are REVIEW)          | 13 / 14 (the miss is a REVIEW)            |
+| Labelled contradictions let through as CLEAR       | 0                                         | 0                                         |
+| Rulings remembered / promoted                      | 9 / 7                                     | 8 / 7                                     |
+| Repeats recognized from another agent's ruling     | 2 / 2                                     | none in this set                          |
+| Receipts stored as artifacts                       | 14                                        | 14                                        |
+| Decisions replayed to the same receipt             | 14 / 14                                   | 14 / 14                                   |
+| Median time per decision                           | 2 ms                                      | 2 ms                                      |
+
+Tokens are estimated at 4 characters each for both arms. These are stand-in numbers: the stand-in answers
+with Meko's reply shapes but searches by keyword overlap, a floor for Meko's hybrid search. A live run
+reads what Meko returns, so its numbers are its own; the report header names the endpoint. Replace this
+table with the first live run's figures before submitting.
+
+Engine benchmarks behind the judge: plan check on 284 labelled plans, STOP precision 1.000 on every split
+and 0 contradictions cleared (baselines: 55 and 33); contradiction detection on 260 scenarios, precision
+1.000, recall 0.867, false-positive rate 0.000.
+
+### Setup
+
+```bash
+git clone https://github.com/vsrupeshkumar/context-con.git && cd context-con
+npm ci && npm run meko && npm run meko:science        # no account: the in-memory stand-in
+export MEKO_MCP_URL=https://mcp.mekodata.ai/mcp MEKO_TOKEN=<your Meko key>
+npm run meko:check                                    # read-only preflight against live Meko
+npm run meko && npm run meko:science                  # live datapacks
+npm run preview                                       # the UI at http://localhost:4173
+```
+
+Node 22.12.0 or newer. A run sends 43 conversation turns and 14 context searches of the Free tier's
+one-time 1,000 each.
+
+## Against the judging criteria
+
+| Criterion (weight)        | Evidence                                                                                                                                                                                                                     |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, replay, a read-only preflight; six agents, one datapack |
+| Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, never clears a labelled contradiction, and stops a second agent with the first agent's ruling                               |
+| Technical execution (20%) | Dependency-free MCP client with the full handshake and session handling, a stand-in that refuses what Meko refuses, safe re-runs, receipts that replay, reports generated from trace data, CI gates on the benchmarks        |
+| Innovation (15%)          | Shared memory as a court record: rulings are memories, so a decision is made once and recognized everywhere; as-of-date rulings with a dated history show how the same answer was judged in every era                        |
+| Presentation (10%)        | The README, the audit and science reports, the Meko Court view with plain-words "why" panels and history timelines, this file, the demo video                                                                                |
+
+Theme 07's expected outcomes:
+
+- _A multi-agent system that makes real decisions_: 14 plan checks per run by six agents.
+- _Traces for 10 or more decisions_: 14 per run, 28 across both runs.
+- _An "explain this decision" walkthrough for a non-technical reader_: every decision in the audit report
+  reads top to bottom; the Meko Court view shows the same in plain words.
+- _An audit report generated from trace data_: `AUDIT_REPORT.md` and `SCIENCE_REPORT.md`, rewritten by
+  every run.
+- _Replaying or resuming from a trace_: every decision is replayed; a second run resumes from what Meko
+  already holds and stores nothing twice.
+
+## Demo video script (under 5 minutes)
+
+| Time      | Show                                                                  | Say                                                                                                    |
+| --------- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| 0:00–0:20 | The README pitch                                                      | "Coding agents break decisions they never saw. ContextCourt checks the plan first, on Meko."           |
+| 0:20–0:50 | Meko web UI: the `contextcourt-decisions` datapack, its memories      | "The clerk put 31 decisions on record. Every agent reads this one datapack."                           |
+| 0:50–1:40 | Terminal: `npm run meko:check`, then `npm run meko` live              | "Three coding agents, 14 plans. The judge reads only what Meko returns, with the same verdict."        |
+| 1:40–2:30 | Meko: the judge's conversation for plan_01, its decision trace        | "Why did the agent stop this plan? The trace answers it: what it searched, what it read, both quotes." |
+| 2:30–3:05 | plan_13: Codex submits the plan Claude Code was stopped on            | "Codex never saw that ruling, but it is in shared knowledge. Recognized, same receipt."                |
+| 3:05–3:50 | The Meko Court view: the science run, the Planck constant timeline    | "The same answer, ruled in every era. CLEAR in 2016, STOP since 2019, each with its citation."         |
+| 3:50–4:25 | `AUDIT_REPORT.md`, "Explain this decision"; then `npm run meko` again | "Written from the traces alone. Run it again: nothing stored twice, every decision replays."           |
+| 4:25–4:50 | The summary table                                                     | "Zero contradictions cleared. Meko decides what the judge reads; the engine decides what it means."    |
+
+## Presentation outline
+
+1. The problem: agents act on decisions they never saw.
+2. The court: clerk, judge, auditor; STOP, REVIEW, CLEAR, UNCHECKED.
+3. How Meko is used: the table above, and the diagram in [ARCHITECTURE.md](ARCHITECTURE.md).
+4. Show your work: trace, "explain this decision", audit report, replay.
+5. History: the science run and its timelines.
+6. Numbers: the metrics table, labelled stand-in or live.
+7. What is next.
+
+## Before you submit
+
+1. Create the Meko account and key, run `npm run meko:check`, then `npm run meko` and
+   `npm run meko:science` live. Check that each report header names the live endpoint, that Meko's web UI
+   shows the judge's turns with their reasoning and plan, and that the datapack's memories hold the
+   decisions and rulings and no plan as a fact.
+2. Commit the first live run's reports and JSON, and update the metrics table here and in the README.
+   A second run rewrites the report as a re-run, so copy the first one before recording a re-run.
+3. Make sure GitHub Pages is enabled on the repository, so the demo link serves the UI.
+4. Record the video from the live runs; put its link in the form, here, and at the top of the README.
+5. Submit the video, presentation, demo link, repository and this file on HackerEarth.
+
+## Next steps, if there is time
+
+- Upload the source documents behind each decision to the datapack's knowledge base
+  (`knowledgebase_upload_document`), so `context_search` can cite the page as well as the decision.
+- Run with ten times the record to measure how the token reduction scales.
