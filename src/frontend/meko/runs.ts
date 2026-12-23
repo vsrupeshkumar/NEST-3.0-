@@ -152,7 +152,7 @@ export const VERDICT_MEANING: Record<Verdict, string> = {
   STOP: 'The plan contradicts a recorded decision. The agent must not go ahead.',
   REVIEW: 'Something on record may conflict. A person decides before the agent goes ahead.',
   CLEAR: 'Every claim was checked against the record and nothing conflicts.',
-  UNCHECKED: 'Nothing on record speaks to this plan, so it was not checked. That is not a pass.',
+  UNCHECKED: 'The engine could not check this plan against the record. That is not a pass.',
 };
 
 /** The agents of the court itself, as opposed to the coding agents it judges. */

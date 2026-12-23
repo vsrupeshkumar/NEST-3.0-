@@ -105,15 +105,77 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 /** Words that take back, narrow or work around the claim they sit beside. */
 const LIMITER =
   /\b(?:but|only|unless|except|although|though|however|yet|rarely|seldom|hardly|barely|until|instead|anyway|regardless|afterwards)\b/i;
-const HEADING = /^(?:#{1,6}\s|\*\*[^*]+\*\*:?$|```\w*$)/;
+/** A heading that only names a part of a plan. Any other heading may be the plan itself, so it is read. */
+const HEADING =
+  /^(?:```[a-z]{0,10}|(?:#{1,6}\s+|\*\*)?(?:the\s+|my\s+)?(?:(?:implementation|migration|test|rollout)\s+)?(?:plan|steps?|context|overview|summary|goals?|background|approach|implementation|testing|tests?|notes?|risks?|rollout|verification|changes|files|scope|details)(?:\s+\d+)?:?(?:\*\*)?:?)$/i;
 const APPROVER =
   /\b(?:approvals?|sign-?offs?|approved)\s+(?:from|by)\s+(?:the\s+|an?\s+|our\s+)?([^,.;:]+?)(?=[,.;:]|\s+(?:so|and|but|before|unless|if|when)\b|$)/i;
 const approver = (p: Proposition) => p.originalText.match(APPROVER)?.[1]?.toLowerCase().trim() ?? null;
+/** Words that change nothing about a claim. Everything else a plan adds is something nobody checked. */
+const NEUTRAL = new Set(
+  'a an the this that these those is are be do does our of by from currently now still also additional additionally'.split(
+    ' ',
+  ),
+);
+/** Different ways to write one word of a rule, so a plan may say "requires approval" for "must be approved". */
+const SAME_WORD: ReadonlyArray<[RegExp, string]> = [
+  [/^(?:must|need|needs|require|requires|required|mandatory)$/, 'must'],
+  [/^approv(?:e|es|ed|al|als)$/, 'approve'],
+  [/^(?:own|owns|owned|owner|belongs?)$/, 'own'],
+  [/^(?:prohibited|forbidden|banned)$/, 'forbidden'],
+  [/^(?:\$|usd|dollars?)$/, 'usd'],
+  [/^(?:€|eur|euros?)$/, 'eur'],
+  [/^(?:£|gbp|pounds?)$/, 'gbp'],
+  [/^(?:%|percent)$/, 'percent'],
+  // The engine compared the figure itself.
+  [/^\d/, '#'],
+];
+const stem = (w: string) =>
+  w
+    .replace(/our$/, 'or')
+    .replace(/(?:ies|y)$/, 'i')
+    .replace(/(?:ments?|ing|ed|es|s|e)$/, '');
+/** Every word, figure and symbol of a sentence, in any script. */
+const wordsOf = (s: string): string[] =>
+  (
+    s
+      .toLowerCase()
+      .replace(/[’']s\b/g, '')
+      .replace(/n[’']t\b/g, ' not')
+      .match(
+        /\d[\d,.]*(?:e[-+]?\d+)?[kmb]?(?![\p{L}\p{N}])|[\p{L}\p{M}\p{N}]+|%|[^\s\p{P}\p{L}\p{N}^`+=~|]/gu,
+      ) ?? []
+  )
+    .filter((w) => !NEUTRAL.has(w))
+    .map((w) => SAME_WORD.find(([re]) => re.test(w))?.[1] ?? stem(w));
+/**
+ * Whether the plan sentence says anything the decision does not, or says a word
+ * of it more often. The engine compared one claim in it, so whatever goes beyond
+ * that claim is unchecked, whatever words it is put in.
+ */
+const addsWords = (plan: string, decision: string): boolean => {
+  const left = new Map<string, number>();
+  for (const w of wordsOf(decision)) left.set(w, (left.get(w) ?? 0) + 1);
+  return wordsOf(plan).some((w) => {
+    const n = left.get(w) ?? 0;
+    left.set(w, n - 1);
+    return n < 1;
+  });
+};
+/** The rest of a decision that goes on to name another approver: "and the security team". */
+const moreApprovers = (d: Proposition): string => {
+  const m = APPROVER.exec(d.originalText);
+  const rest = m ? d.originalText.slice(m.index + m[0].length) : '';
+  return /^\s*(?:,|&|and\b|plus\b|as well as\b)/i.test(rest) ? rest : '';
+};
 /** The plan sentence says nothing beyond the decision that would need its own check. */
 const restates = (p: Proposition, d: Proposition) => {
   const [a, b] = [approver(p), approver(d)];
   return (
-    !p.partial && (!LIMITER.test(p.originalText) || LIMITER.test(d.originalText)) && (!a || !b || a === b)
+    !p.partial &&
+    !addsWords(p.originalText, d.originalText) &&
+    (!LIMITER.test(p.originalText) || LIMITER.test(d.originalText)) &&
+    (!a || !b || (a === b && !addsWords(moreApprovers(d), p.originalText)))
   );
 };
 
@@ -122,7 +184,9 @@ const named = (p: Proposition) => p.subject !== UNSPECIFIED_SUBJECT;
 function summaryFor(
   verdict: PlanVerdict,
   reason: UncheckedReason | null,
-  r: Pick<PlanCheckResult, 'conflicts' | 'followed' | 'disputes' | 'unread'> & { decisions: number },
+  r: Pick<PlanCheckResult, 'conflicts' | 'followed' | 'disputes' | 'unread' | 'unchecked'> & {
+    decisions: number;
+  },
 ): string {
   switch (verdict) {
     case 'STOP': {
@@ -144,8 +208,8 @@ function summaryFor(
         : reason === 'no_claims'
           ? 'Not checked: the plan states nothing checkable (a rule, an owner, a value or an approval).'
           : reason === 'partly_read'
-            ? `Not checked: ${plural(r.unread.length, 'plan sentence')} could not be read as a claim, so part of this plan was not checked. That is not a pass.`
-            : 'Not checked: no recorded decision speaks to what this plan says. That is not a pass.';
+            ? `Not checked: ${plural(r.unread.length + r.unchecked.length, 'plan sentence')} could not be read or checked, so part of this plan was not checked. That is not a pass.`
+            : 'Not checked: no recorded decision covers everything this plan says. That is not a pass.';
   }
 }
 
@@ -194,6 +258,8 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
   const disputes: RecordDispute[] = [];
   const touched = new Set<string>(); // plan proposition ids paired with the record
   const seen = new Set<string>();
+  // Plan claims a restricted decision may oppose. It cannot be quoted, but nothing it opposes is clear.
+  const opposed = new Set<string>();
 
   const candidates = generateCandidates([...planClaims, ...recorded]);
   const cross = candidates.filter((c) => isPlan(c.a) !== isPlan(c.b));
@@ -233,6 +299,7 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
       seen.add(`x|${v.exception.evidenceId}|${v.exception.rule.evidenceId}`);
       exceptions.push(v.exception);
     }
+    if (v.status === 'ACCESS_RESTRICTED') opposed.add(plan.id);
     if (v.status !== 'VERIFIED_CONTRADICTION' && v.status !== 'POTENTIAL_CONTRADICTION') continue;
     const key = `${plan.id}|${decided.evidenceId}|${decided.originalText}`;
     if (seen.has(key)) continue;
@@ -284,7 +351,9 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     }
   }
 
-  const uncheckedClaims = planClaims.filter((p) => !touched.has(p.id)).map((p) => p.originalText);
+  const uncheckedClaims = planClaims
+    .filter((p) => !touched.has(p.id) || opposed.has(p.id))
+    .map((p) => p.originalText);
   const stop = conflicts.some((c) => c.level === 'STOP');
   // Strongest first, so the first conflict an agent reads is the one that matters.
   conflicts.sort((a, b) => (a.level === b.level ? 0 : a.level === 'STOP' ? -1 : 1));

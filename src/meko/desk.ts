@@ -137,6 +137,18 @@ export interface SavedTurn {
   metadata: Json;
 }
 
+/** The same value always gives the same text, whatever order Meko returns its keys in. */
+const canonical = (v: unknown): string =>
+  JSON.stringify(v, (_, x: unknown) =>
+    x && typeof x === 'object' && !Array.isArray(x)
+      ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : x,
+  );
+
+/** The hash of a whole turn as Meko returns it, which the auditor signs for so that a later edit shows. */
+export const turnHash = (t: Pick<SavedTurn, 'input' | 'output' | 'reasoning' | 'metadata'>): string =>
+  sha256(canonical([t.input, t.output, t.reasoning, t.metadata]));
+
 const TURNS_PER_PAGE = 100;
 
 /** Every turn of a conversation, oldest first. Meko shows a conversation only to the agent that owns it. */
@@ -221,4 +233,46 @@ export async function getArtifact(
   if (sha256(bytes) !== a.hash)
     return { text: null, problem: 'its content does not match its hash', gone: false };
   return { text: bytes.toString('utf8'), problem: null };
+}
+
+export interface Memories {
+  texts: Map<string, string>;
+  /** The agent that wrote each one. */
+  writers: Map<string, string>;
+  /** False when Meko returned only part of the list. */
+  complete: boolean;
+}
+
+/** The memory one agent already wrote that starts with these words, or null. */
+export const writtenBy = (m: Memories, agent: string, start: string): string | null =>
+  [...m.texts].find(([id, t]) => m.writers.get(id) === agent && t.startsWith(start))?.[0] ?? null;
+
+/**
+ * The memories on the datapack by id: the ones promoted into shared knowledge, or the rest.
+ * A Meko that takes no page gives only the first; then the list is not complete.
+ */
+export async function memoriesOn(meko: MekoTools, datapackId: string, promoted: boolean): Promise<Memories> {
+  const texts = new Map<string, string>();
+  const writers = new Map<string, string>();
+  const base = { datapack_id: datapackId, conversation_id: SERVICE_CONVERSATION, promoted };
+  for (let page = 1; ; page++) {
+    let reply: Json;
+    try {
+      reply = asJson(await meko.call('memory_get_all', page === 1 ? base : { ...base, page, page_size: 20 }));
+    } catch (e) {
+      // An older or local Meko takes no page: the first reply is all it gives.
+      if (page > 1 && e instanceof MekoError) return { texts, writers, complete: false };
+      throw e;
+    }
+    const listed = promoted ? reply.promoted_memories : reply.memories;
+    const rows = Array.isArray(listed) ? listed.map(asJson) : [];
+    for (const r of rows) {
+      const id = nonEmpty(r.id);
+      if (!id) continue;
+      texts.set(id, String(r.data ?? r.memory ?? ''));
+      writers.set(id, String(r.agent_id ?? ''));
+    }
+    if (rows.length === 0 || page >= Number(reply.total_pages ?? 1))
+      return { texts, writers, complete: texts.size >= Number(reply.total ?? 0) };
+  }
 }

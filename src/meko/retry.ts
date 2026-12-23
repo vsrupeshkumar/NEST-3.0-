@@ -9,7 +9,7 @@
  */
 import { planEvidenceFrom, type PlanCheckResult, type PlanVerdict } from '../core/planCheck';
 import { butForTest } from '../core/causation';
-import { tryPlan, type CaseFile } from './caseFile';
+import { STRICTNESS, missedDecisions, tryPlan, type CaseFile } from './caseFile';
 import { TENANT, evidenceOf, inForce, sameDecision, type DecisionOnRecord } from './record';
 
 /** The ids of the decisions that differ between two records: added, ended, reworded or gone. */
@@ -39,21 +39,47 @@ export interface Retried {
 }
 
 /** What a retrial needs from a past case. */
-export type PastRuling = Pick<CaseFile, 'author' | 'plan' | 'verdict' | 'vocabulary' | 'but_for'> & {
+export type PastRuling = Pick<
+  CaseFile,
+  'author' | 'plan' | 'verdict' | 'vocabulary' | 'but_for' | 'as_of'
+> & {
   record: ReadonlyArray<{ id: string }>;
 };
 
 export async function retryCase(
   file: PastRuling,
-  changed: ReadonlySet<string>,
+  edited: ReadonlySet<string>,
   record: readonly DecisionOnRecord[],
   now: Date,
 ): Promise<Retried> {
+  const at = now.toISOString();
   const read = new Set(file.record.map((d) => d.id));
-  const slice = record.filter((d) => (read.has(d.id) || changed.has(d.id)) && inForce(d, now.toISOString()));
-  const evidence = await Promise.all(slice.map(evidenceOf));
-  const plan = await planEvidenceFrom(TENANT, file.author, file.plan, now.toISOString());
-  const { result, receipt } = await tryPlan({ plan, record: evidence, now, vocabulary: file.vocabulary });
+  // A decision also changes by its own dates: it comes into force, or ends, with nobody touching it.
+  const changed = new Set([
+    ...edited,
+    ...record.filter((d) => inForce(d, file.as_of) !== inForce(d, at)).map((d) => d.id),
+  ]);
+  const standing = record.filter((d) => inForce(d, at));
+  let slice = standing.filter((d) => read.has(d.id) || changed.has(d.id));
+  let evidence = await Promise.all(slice.map(evidenceOf));
+  const plan = await planEvidenceFrom(TENANT, file.author, file.plan, at);
+  const vocabulary = file.vocabulary;
+  let { result, receipt } = await tryPlan({ plan, record: evidence, now, vocabulary });
+  if (STRICTNESS[result.verdict] < STRICTNESS[file.verdict]) {
+    // Before a ruling is softened: another decision may still forbid the plan, one the old ruling never needed.
+    const whole = await tryPlan({
+      plan,
+      record: await Promise.all(standing.map(evidenceOf)),
+      now,
+      vocabulary,
+    });
+    const missed = missedDecisions(whole.result, result.verdict, new Set(slice.map((d) => d.id)));
+    if (missed.length > 0) {
+      slice = standing.filter((d) => slice.includes(d) || missed.includes(d.id));
+      evidence = await Promise.all(slice.map(evidenceOf));
+      ({ result, receipt } = await tryPlan({ plan, record: evidence, now, vocabulary }));
+    }
+  }
   let because: string[] = [];
   if (result.verdict !== file.verdict) {
     // A decision now in force that carries the new verdict, or one that carried the old and is gone.

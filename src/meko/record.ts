@@ -89,7 +89,21 @@ export const evidenceOf = async (d: DecisionOnRecord): Promise<EvidenceRecord> =
  * shared datapack and the same person still matches on both sides.
  */
 export const safeDecision = (d: DecisionOnRecord): DecisionOnRecord =>
-  tidyDecision({ ...d, text: redactPii(sanitizeUntrusted(d.text, d.id).safeText, TENANT).text });
+  tidyDecision({
+    ...d,
+    text: safeText(d.text, d.id),
+    ...(d.cite !== undefined ? { cite: safeText(d.cite, d.id) } : {}),
+  });
+
+const safeText = (text: string, label: string): string =>
+  redactPii(sanitizeUntrusted(text, label).safeText, TENANT).text;
+
+export const WITHHELD = '(not shown: it reads like instructions to an agent, so ask a person to look at it)';
+export const readsLikeOrders = (text: string): boolean => sanitizeUntrusted(text, 'quote').flags.length > 0;
+
+/** Someone's words as one quoted line for an agent to read, so they cannot pass for the court's own. */
+export const quoted = (text: string): string =>
+  readsLikeOrders(text) ? WITHHELD : `"${text.replace(/\s+/g, ' ').trim()}"`;
 
 /** A decision with only the fields that say something, so two copies of it compare and serialize the same. */
 export const tidyDecision = (d: DecisionOnRecord): DecisionOnRecord => ({
@@ -146,7 +160,7 @@ export function amendRecord(
   }
   const old = record.find((d) => d.id === change.id);
   if (!old) throw new Error(`${change.id} is not on record.`);
-  if (!inForce(old, at.toISOString())) throw new Error(`${change.id} is no longer in force.`);
+  if (old.until && firstDay(old.until) <= day) throw new Error(`${change.id} is no longer in force.`);
   const ended = record.map((d) => (d.id === old.id ? tidyDecision({ ...d, until: day }) : d));
   if (change.kind === 'withdraw') return ended;
   if (!change.text.trim()) throw new Error(`The new words for ${change.id} are empty.`);
@@ -158,7 +172,8 @@ export function amendRecord(
       text: change.text,
       source: old.source,
       ...(old.restricted ? { restricted: true } : {}),
-      from: day,
+      // A decision that has not started yet is replaced from the day it would have.
+      from: old.from && firstDay(old.from) > day ? old.from : day,
     }),
   ];
 }

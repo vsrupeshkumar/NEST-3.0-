@@ -81,6 +81,7 @@ export async function flipsFor(run: CourtRun, change: Amendment): Promise<LiveFl
     const r = await retryCase(
       {
         author: d.author,
+        as_of: run.run.ranAt,
         plan: d.planText,
         verdict: d.verdict,
         vocabulary: run.vocabulary,

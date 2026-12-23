@@ -117,6 +117,22 @@ export async function tryPlan(a: {
   return { result, receipt: await planCheckReceipt(a.plan, record, result) };
 }
 
+export const STRICTNESS: Record<PlanVerdict, number> = { STOP: 3, REVIEW: 2, UNCHECKED: 1, CLEAR: 0 };
+
+/** The decisions behind a stricter ruling that were not read, or none when it is not stricter. */
+export function missedDecisions(
+  whole: PlanCheckResult,
+  got: PlanVerdict,
+  read: ReadonlySet<string>,
+): string[] {
+  if (STRICTNESS[whole.verdict] <= STRICTNESS[got]) return [];
+  const behind = [
+    ...whole.conflicts.map((c) => c.decisionEvidenceId),
+    ...whole.disputes.flatMap((x) => x.evidenceIds),
+  ];
+  return [...new Set(behind)].filter((id) => !read.has(id));
+}
+
 /** The decision without what the case file adds to it. */
 export const decisionOf = ({ digest: _d, memory_id: _m, ...d }: DecisionRead): DecisionOnRecord => d;
 

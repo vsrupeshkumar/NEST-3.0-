@@ -18,10 +18,12 @@ import {
   AGENTS,
   firstId,
   getArtifact,
+  memoriesOn,
   openConversation,
   putArtifact,
   readTurns,
   saveTurn,
+  writtenBy,
   type SavedTurn,
 } from './desk';
 import {
@@ -205,6 +207,9 @@ export async function recordVersions(
 const offTheRecord = (d: DecisionOnRecord, day: string): string =>
   `[off the record since ${day}: decision ${d.id}] ${d.text}`;
 
+export const isOffTheRecord = (memory: string, id: string): boolean =>
+  /^\[off the record since \d{4}-\d{2}-\d{2}: decision ([^\]]+)\] /.exec(memory)?.[1] === id;
+
 /** Put this record on file: the same record is left as it is, a changed one becomes the next version. */
 export async function putOnRecord(
   meko: MekoTools,
@@ -249,25 +254,31 @@ export async function putOnRecord(
       throw e;
     }
   };
+  // A filing that failed halfway may have added some of these already.
+  const already = added.length > 0 ? await memoriesOn(meko, datapackId, false) : null;
   const add = async (d: DecisionOnRecord): Promise<void> => {
-    const id = firstId(
-      await meko.call('memory_add', {
-        text: decisionMemoryText(d),
-        datapack_id: datapackId,
-        agent_id: AGENTS.clerk,
-        conversation_id: conversation,
-        metadata: JSON.stringify({
-          kind: 'decision',
-          decision_id: d.id,
-          source: d.source,
-          stale: !!d.stale,
-          restricted: !!d.restricted,
-          ...(d.from !== undefined || d.until !== undefined
-            ? { from: d.from ?? null, until: d.until ?? null, ...(d.cite ? { cite: d.cite } : {}) }
-            : {}),
+    const kept = already && writtenBy(already, AGENTS.clerk, decisionMemoryText(d));
+    const same = kept && already.texts.get(kept) === decisionMemoryText(d) ? kept : null;
+    const id =
+      same ??
+      firstId(
+        await meko.call('memory_add', {
+          text: decisionMemoryText(d),
+          datapack_id: datapackId,
+          agent_id: AGENTS.clerk,
+          conversation_id: conversation,
+          metadata: JSON.stringify({
+            kind: 'decision',
+            decision_id: d.id,
+            source: d.source,
+            stale: !!d.stale,
+            restricted: !!d.restricted,
+            ...(d.from !== undefined || d.until !== undefined
+              ? { from: d.from ?? null, until: d.until ?? null, ...(d.cite ? { cite: d.cite } : {}) }
+              : {}),
+          }),
         }),
-      }),
-    );
+      );
     if (id) memoryIds.set(d.id, id);
     else memoryIds.delete(d.id);
   };

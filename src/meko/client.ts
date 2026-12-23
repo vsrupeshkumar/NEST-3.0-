@@ -46,6 +46,9 @@ export class MekoError extends Error {
   }
 }
 
+/** Meko was busy or out of reach, so the same call may work later. A refusal is not. */
+export const mayPassLater = (e: MekoError): boolean => /^http_(?:408|429|5\d\d)$/.test(e.code);
+
 export interface MekoClientOptions {
   /** The MCP URL, e.g. https://mcp.mekodata.ai/mcp or http://127.0.0.1:7777/mcp. */
   url: string;

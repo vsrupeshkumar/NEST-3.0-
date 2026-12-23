@@ -12,21 +12,32 @@ import type { PlanVerdict } from '../core/planCheck';
 import { planEvidenceFrom } from '../core/planCheck';
 import { buildCaseFile, parseCaseFile, type CaseFile } from './caseFile';
 import { putOnRecord, recordVersions, type RecordOnFile } from './clerk';
-import { MekoError, type Json, type MekoTools } from './client';
+import { MekoError, mayPassLater, type Json, type MekoTools } from './client';
 import { rulingSentence } from './court';
 import {
   AGENTS,
   asJson,
   firstId,
   getArtifact,
+  memoriesOn,
   nonEmpty,
   openConversation,
   putArtifact,
   saveTurn,
   strings,
+  writtenBy,
+  type Memories,
 } from './desk';
 import { each, readCourtTurns } from './docket';
-import { TENANT, amendRecord, safeDecision, type Amendment } from './record';
+import {
+  TENANT,
+  amendRecord,
+  firstDay,
+  safeDecision,
+  sameDecision,
+  type Amendment,
+  type DecisionOnRecord,
+} from './record';
 import { changedIds, retryCase, type Retried } from './retry';
 
 export interface PastCase {
@@ -42,9 +53,11 @@ export async function readCases(meko: MekoTools, datapackId: string): Promise<Pa
 
 async function readDocketCases(meko: MekoTools, datapackId: string) {
   const turns = await readCourtTurns(meko, datapackId);
-  const latest = new Map<string, { hash: string; promoted: boolean; conversation: string; at: string }>();
+  const latest = new Map<
+    string,
+    { hash: string | null; promoted: boolean; conversation: string; at: string }
+  >();
   const filed = [...turns.audited, ...turns.judged.filter((t) => t.metadata.kind === 'retrial')];
-  let unreadable = 0;
   const promotedReceipts = new Set(
     filed.filter((t) => t.metadata.promoted === true).map((t) => String(t.metadata.receipt)),
   );
@@ -52,10 +65,6 @@ async function readDocketCases(meko: MekoTools, datapackId: string) {
     const plan = nonEmpty(t.metadata.plan_id);
     const hash = nonEmpty(t.metadata.artifact_hash);
     if (!plan) continue;
-    if (!hash) {
-      unreadable++;
-      continue;
-    }
     if ((latest.get(plan)?.at ?? '') <= t.createdAt)
       latest.set(plan, {
         hash,
@@ -65,13 +74,13 @@ async function readDocketCases(meko: MekoTools, datapackId: string) {
       });
   }
   const read = await each([...latest.values()], async (l): Promise<PastCase | null> => {
-    const got = await getArtifact(meko, { datapackId, agent: AGENTS.auditor, ...l });
+    if (l.hash === null) return null;
+    const got = await getArtifact(meko, { datapackId, agent: AGENTS.auditor, ...l, hash: l.hash });
     const file = got.text === null ? null : parseCaseFile(got.text).file;
     return file && { file, promoted: l.promoted };
   });
   const cases = read.filter((c) => c !== null);
-  unreadable += read.length - cases.length;
-  return { cases, unreadable, recordConversation: turns.recordConversation };
+  return { cases, unreadable: read.length - cases.length, recordConversation: turns.recordConversation };
 }
 
 export interface Flip {
@@ -104,10 +113,25 @@ export interface Retrial {
   unreadable: number;
 }
 
+/** Whether the record already says what this change asks for, so a change that failed halfway can be finished. */
+function alreadyMade(record: readonly DecisionOnRecord[], change: Amendment, at: string): boolean {
+  const over = (d: DecisionOnRecord) => !!d.until && firstDay(d.until) <= at.slice(0, 10);
+  if (change.kind === 'add') {
+    const want = safeDecision(change.decision);
+    return record.some((d) => sameDecision(d, want));
+  }
+  const ended = record.some((d) => d.id === change.id && over(d));
+  if (change.kind === 'withdraw') return ended;
+  const base = change.id.replace(/\.v\d+$/, '');
+  const { text } = safeDecision({ id: base, text: change.text, source: 'manual' });
+  return ended && record.some((d) => !over(d) && d.id.startsWith(`${base}.v`) && d.text === text);
+}
+
+/** Makes one change, or none (null), and tries every past plan again on the record as it then stands. */
 export async function changeRecord(
   meko: MekoTools,
   datapackId: string,
-  change: Amendment,
+  change: Amendment | null,
   opts: { now?: Date; record: boolean },
 ): Promise<Retrial> {
   const now = opts.now ?? new Date();
@@ -117,11 +141,14 @@ export async function changeRecord(
     : [];
   const head = versions[0];
   if (!head) throw new MekoError('This datapack holds no record to change.', 'no_record');
-  const next = amendRecord(
-    head.decisions,
-    change.kind === 'add' ? { ...change, decision: safeDecision(change.decision) } : change,
-    now,
-  ).map(safeDecision);
+  const next =
+    !change || alreadyMade(head.decisions, change, now.toISOString())
+      ? head.decisions
+      : amendRecord(
+          head.decisions,
+          change.kind === 'add' ? { ...change, decision: safeDecision(change.decision) } : change,
+          now,
+        ).map(safeDecision);
   const byHash = new Map(versions.map((v) => [v.hash, v]));
 
   const flips: Array<{ flip: Flip; retried: Retried; past: PastCase }> = [];
@@ -153,7 +180,13 @@ export async function changeRecord(
   if (opts.record) {
     const filed = await putOnRecord(meko, datapackId, next, now);
     after = { hash: filed.hash, number: filed.number };
-    for (const f of flips) await fileRetrial(meko, datapackId, f, filed, now);
+    if (flips.length > 0) {
+      const saved = {
+        shared: await memoriesOn(meko, datapackId, true),
+        own: await memoriesOn(meko, datapackId, false),
+      };
+      for (const f of flips) await fileRetrial(meko, datapackId, f, filed, now, saved);
+    }
   }
   return {
     before: { hash: head.hash, number: head.number },
@@ -173,6 +206,8 @@ async function fileRetrial(
   { flip, retried, past }: { flip: Flip; retried: Retried; past: PastCase },
   record: RecordOnFile,
   now: Date,
+  /** What Meko already holds, so finishing a change that failed halfway stores nothing twice. */
+  saved: { shared: Memories; own: Memories },
 ): Promise<void> {
   const { file } = past;
   const conversation = await openConversation(meko, {
@@ -205,7 +240,13 @@ async function fileRetrial(
 
   const remember = async (text: string, metadata: Json, share: boolean) => {
     const base = { datapack_id: datapackId, agent_id: AGENTS.auditor, conversation_id: conversation };
-    const id = firstId(await meko.call('memory_add', { ...base, text, metadata: JSON.stringify(metadata) }));
+    // A notice also names the day, so it is the same notice when its tag is the same.
+    const tag = text.startsWith('[ruling ') ? text : text.slice(0, text.indexOf(']') + 1);
+    const shared = writtenBy(saved.shared, AGENTS.auditor, tag);
+    if (shared) return { id: shared, promoted: true };
+    const id =
+      writtenBy(saved.own, AGENTS.auditor, tag) ??
+      firstId(await meko.call('memory_add', { ...base, text, metadata: JSON.stringify(metadata) }));
     if (!id || !share) return { id, promoted: false };
     try {
       const reply = asJson(await meko.call('memory_promote', { ...base, memory_ids: [id] }));
@@ -215,7 +256,7 @@ async function fileRetrial(
       };
     } catch (e) {
       // Only an owner or maintainer may promote; the memory is still there for this account's agents.
-      if (e instanceof MekoError) return { id, promoted: false };
+      if (e instanceof MekoError && !mayPassLater(e)) return { id, promoted: false };
       throw e;
     }
   };
@@ -229,10 +270,18 @@ async function fileRetrial(
       : { id: null, promoted: false };
   if (flip.from === 'STOP' || flip.from === 'REVIEW')
     await remember(
-      `[recall ${flip.oldReceipt}] The ${flip.from} ruling ${flip.oldReceipt} no longer stands: ` +
+      `[recall ${flip.oldReceipt} v${record.number}] The ${flip.from} ruling ${flip.oldReceipt} no longer stands: ` +
         `${flip.because.join(', ') || 'the record'} changed on ${now.toISOString().slice(0, 10)}. The plan is now ${flip.to}.`,
       { kind: 'recall', receipt: flip.oldReceipt, plan_id: flip.planId },
       past.promoted,
+    );
+  // Shared knowledge may still say that this ruling no longer stands.
+  const gone = `[recall ${flip.receipt} `;
+  if ([saved.shared, saved.own].some((m) => writtenBy(m, AGENTS.auditor, gone)))
+    await remember(
+      `[reinstated ${flip.receipt} v${record.number}] The ${flip.to} ruling ${flip.receipt} stands again since ${now.toISOString().slice(0, 10)}.`,
+      { kind: 'reinstated', receipt: flip.receipt, plan_id: flip.planId },
+      ruling.promoted,
     );
   await saveTurn(meko, where, {
     input: `The record changed. Try plan ${flip.planId} again.`,
@@ -259,6 +308,7 @@ async function fileRetrial(
       ruling_memory_id: ruling.id,
       promoted: ruling.promoted,
     },
-    seed: `retrial:${flip.planId}:${record.hash}`,
+    // The same record can flip a plan more than once, when a decision starts and later ends by its dates.
+    seed: `retrial:${flip.planId}:${record.hash}:${flip.oldReceipt}:${flip.receipt}:${now.toISOString().slice(0, 10)}`,
   });
 }

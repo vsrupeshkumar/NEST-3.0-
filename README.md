@@ -15,7 +15,7 @@ decided anything yet. Anyone can answer _"why did the agent do that?"_ from the 
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`852 / 852 tests` · `73% less context read, same verdict 14 / 14` · `34 / 34 rulings rebuilt from Meko by a separate process` · `0 labelled contradictions cleared`
+`891 / 891 tests` · `73% less context read, same verdict 14 / 14` · `34 / 34 rulings rebuilt from Meko by a separate process` · `0 labelled contradictions cleared`
 
 _Measured on a local Meko server, on plans and decisions we wrote ourselves. On loosely worded plans the engine
 mostly answers UNCHECKED: see [the weak spot](#the-weak-spot)._
@@ -73,23 +73,23 @@ process that knows only the datapack can rebuild every ruling and try it again.
 
 ## What it does
 
-| Step                  | Who                                | What happens                                                                                                               |
-| --------------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| 1. **Record**         | `contextcourt-clerk`               | Puts each team decision on record in Meko, verbatim, with its source, the date it took effect and the date it was replaced |
-| 2. **Submit**         | `claude-code` / `cursor` / `codex` | Files a plan before writing code, as a turn in its own Meko conversation                                                   |
-| 3. **Search**         | `contextcourt-judge`               | `context_search` returns the slice of the record the plan touches, and earlier rulings, from memory and shared knowledge   |
-| 4. **Rule**           | `contextcourt-judge`               | The deterministic plan check rules STOP, REVIEW, CLEAR or UNCHECKED, quoting the plan and the decision side by side        |
-| 5. **Remember**       | `contextcourt-auditor`             | Saves each STOP or REVIEW as a ruling (`memory_add`) and promotes a STOP to collective memory (`memory_promote`)           |
-| 6. **Prove**          | `contextcourt-auditor`             | Stores a `pc_…` receipt as an artifact; the trace records reasoning, plan, decision ids and tokens                         |
-| 7. **Audit**          | anyone                             | `npm run meko:audit` rebuilds every ruling from Meko in a new process, tries it again and reports what does not add up     |
-| 8. **Recall**         | clerk and auditor                  | A changed decision becomes a new version of the record; every past plan it flips gets a new ruling and a recall notice     |
+| Step            | Who                                | What happens                                                                                                               |
+| --------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 1. **Record**   | `contextcourt-clerk`               | Puts each team decision on record in Meko, verbatim, with its source, the date it took effect and the date it was replaced |
+| 2. **Submit**   | `claude-code` / `cursor` / `codex` | Files a plan before writing code, as a turn in its own Meko conversation                                                   |
+| 3. **Search**   | `contextcourt-judge`               | `context_search` returns the slice of the record the plan touches, and earlier rulings, from memory and shared knowledge   |
+| 4. **Rule**     | `contextcourt-judge`               | The deterministic plan check rules STOP, REVIEW, CLEAR or UNCHECKED, quoting the plan and the decision side by side        |
+| 5. **Remember** | `contextcourt-auditor`             | Saves each STOP or REVIEW as a ruling (`memory_add`) and promotes a STOP to collective memory (`memory_promote`)           |
+| 6. **Prove**    | `contextcourt-auditor`             | Stores a `pc_…` receipt as an artifact; the trace records reasoning, plan, decision ids and tokens                         |
+| 7. **Audit**    | anyone                             | `npm run meko:audit` rebuilds every ruling from Meko in a new process, tries it again and reports what does not add up     |
+| 8. **Recall**   | clerk and auditor                  | A changed decision becomes a new version of the record; every past plan it flips gets a new ruling and a recall notice     |
 
 | Verdict       | Meaning                                                                                                   | Next                                  |
 | ------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | **STOP**      | A recorded decision is verifiably contradicted. Both sides quoted verbatim, the decision with its source. | Change the plan, or ask the owner     |
 | **REVIEW**    | A possible conflict: hedged wording, a different scope, a superseded rule, or a record that disagrees.    | A person decides                      |
 | **CLEAR**     | Every sentence of the plan was read and states what the record states, and nothing conflicts.             | Proceed                               |
-| **UNCHECKED** | The engine could not check all of the plan.                                                                | Not a pass: no evidence, no clearance |
+| **UNCHECKED** | The engine could not check all of the plan.                                                               | Not a pass: no evidence, no clearance |
 
 Meko decides what the judge reads. The verdict comes from ContextCourt's deterministic engine
 (`src/core/planCheck.ts`), never from a retrieval score or a model.
@@ -189,7 +189,7 @@ flowchart LR
 | Layer              | Where                                 | What it is                                                                                                                      |
 | ------------------ | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | Meko court         | `src/meko/court.ts`                   | The clerk, judge and auditor; as-of-date rulings, ruling history, `replayDecision`                                              |
-| Record             | `src/meko/clerk.ts`, `record.ts`      | Numbered versions of the record; a decision is never edited, it ends and a new one starts                                       |
+| Record             | `src/meko/clerk.ts`, `record.ts`      | Numbered versions of the record; `change` ends a decision and starts a new one, it never edits one                              |
 | Cold audit         | `src/meko/docket.ts`                  | Rebuilds every ruling from a datapack id alone, and only reads                                                                  |
 | Recall             | `src/meko/retrial.ts`, `retry.ts`     | Tries past plans again on what they read plus everything that changed since                                                     |
 | Gate               | `src/meko/gate.ts`, `mcpServer.ts`    | One plan checked from the command line, a Claude Code hook or any MCP client                                                    |
@@ -206,18 +206,18 @@ The full diagram, with the trace and replay path step by step:
 
 ## How ContextCourt uses Meko
 
-| Meko feature                 | How ContextCourt uses it                                                                                                                                                |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Datapacks**                | One governed workspace for the record, rulings and traces, found by name or made once (`datapack_list`, `datapack_create`); a second one for the science record         |
-| **`memory_add`**             | Each decision on record, verbatim, with source and freshness, added once per record; each STOP or REVIEW saved as a ruling                                              |
-| **`memory_promote`**         | A STOP ruling moves into the datapack's knowledge base and collective memory, so every agent's search finds it. One-way, as a ruling should be                          |
-| **`context_search`**         | The judge reads only the slice the plan touches, and earlier rulings, from memory and the knowledge base in one call                                                    |
-| **Conversations**            | One per agent and purpose: each coding agent's plans, each plan check, each audit; reconnected by `session_id` on a re-run, every turn with a `seed`                    |
-| **Artifacts**                | The record's manifest and every `pc_` receipt as JSON (`artifact_put`, `artifact_get`), named by content and fetchable whole                                            |
-| **Decision traces**          | Each judge turn carries its reasoning (what it searched, what it read, why it ruled), its plan as actions, and receipt, decision and memory ids, tokens                 |
-| **Audit from Meko alone**    | `conversation_list`, `conversation_get`, `artifact_get`, `memory_get_by_id` and `memory_get_all` rebuild every ruling in a separate process                             |
-| **`memory_update`**          | When a decision ends, its memory says so in place, so a search no longer returns it as current                                                                          |
-| **Many agents, one context** | Six agents (three of them coding agents) read and write the same datapack                                                                                               |
+| Meko feature                 | How ContextCourt uses it                                                                                                                                        |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Datapacks**                | One governed workspace for the record, rulings and traces, found by name or made once (`datapack_list`, `datapack_create`); a second one for the science record |
+| **`memory_add`**             | Each decision on record, verbatim, with source and freshness, added once per record; each STOP or REVIEW saved as a ruling                                      |
+| **`memory_promote`**         | A STOP ruling moves into the datapack's knowledge base and collective memory, so every agent's search finds it. One-way, as a ruling should be                  |
+| **`context_search`**         | The judge reads only the slice the plan touches, and earlier rulings, from memory and the knowledge base in one call                                            |
+| **Conversations**            | One per agent and purpose: each coding agent's plans, each plan check, each audit; reconnected by `session_id` on a re-run, every turn with a `seed`            |
+| **Artifacts**                | The record's manifest and every `pc_` receipt as JSON (`artifact_put`, `artifact_get`), named by content and fetchable whole                                    |
+| **Decision traces**          | Each judge turn carries its reasoning (what it searched, what it read, why it ruled), its plan as actions, and receipt, decision and memory ids, tokens         |
+| **Audit from Meko alone**    | `conversation_list`, `conversation_get`, `artifact_get`, `memory_get_by_id` and `memory_get_all` rebuild every ruling in a separate process                     |
+| **`memory_update`**          | When a decision ends, its memory says so in place, so a search no longer returns it as current                                                                  |
+| **Many agents, one context** | Six agents (three of them coding agents) read and write the same datapack                                                                                       |
 
 Two rules keep the shared memory honest:
 
@@ -227,7 +227,9 @@ Two rules keep the shared memory honest:
   saved as the agent's answer, not as the user's words. A plan about to be stopped never becomes a fact.
 
 One limit to know: Meko's `agent_id` is a label the caller sends. Anyone holding the datapack's key could
-write as the clerk. The audit catches change and loss; it does not catch a forger with the key.
+write as any of the three court agents. A judge's turn that was edited or is gone, and a shared ruling that is
+gone, show up, because the auditor signs for the judge's turn. It does not catch a forger who holds the key and
+rewrites both.
 
 ## Recall: when a decision changes
 
@@ -240,6 +242,9 @@ $ npm run -s contextcourt preview add DEC-140 "loyalty points migration must be 
 14 past rulings tried again; 1 would flip. 0 of them had read a changed decision; 1 had not, because it was not there.
 - plan_12 (codex): UNCHECKED -> STOP, because of DEC-140. ...
 ```
+
+A flip to a weaker verdict is held against every decision in force first, so withdrawing one rule never lifts a STOP
+that another rule still needs. A decision that starts or ends by its own date counts as changed.
 
 `preview` writes nothing. `change` files the new version of the record, a new ruling for each plan that
 flipped, and a recall notice beside any promoted STOP that no longer stands (Meko's promotion is one-way, so
@@ -255,7 +260,7 @@ runs on YugabyteDB) with the fictional Northwind record: 31 decisions and 14 pla
 | Measure                                              | Northwind                                 | Science (36 dated decisions, 20 answers)            |
 | ---------------------------------------------------- | ----------------------------------------- | --------------------------------------------------- |
 | Verdicts                                             | STOP 9 · REVIEW 1 · CLEAR 3 · UNCHECKED 1 | STOP 10 · REVIEW 1 · CLEAR 9 · UNCHECKED 0          |
-| Tokens the judge read vs stuffing the whole record   | 1,762 vs 6,581 (73.2% fewer)              | 2,957 vs 9,123 (67.6% fewer)                        |
+| Tokens the judge read vs stuffing the whole record   | 1,760 vs 6,581 (73.3% fewer)              | 2,957 vs 9,123 (67.6% fewer)                        |
 | Same verdict as reading the whole record             | 14 / 14                                   | 20 / 20                                             |
 | Matches the reviewer's answer                        | 13 / 14 (the miss is a REVIEW)            | 19 / 20 (the miss, the abc conjecture, is a REVIEW) |
 | Labelled contradictions let through as CLEAR         | 0                                         | 0                                                   |
@@ -274,16 +279,17 @@ model asked to break the engine:
 
 | Set                             | Plans           | STOP | REVIEW | CLEAR | UNCHECKED |
 | ------------------------------- | --------------- | ---: | -----: | ----: | --------: |
-| natural | in conflict | 5 | 0 | 0 | 35 |
-| natural | not in conflict | 0 | 3 | 2 | 115 |
-| natural, plus one true sentence | in conflict | 5 | 0 | 0 | 35 |
-| natural, plus one true sentence | not in conflict | 0 | 3 | 2 | 115 |
-| targeted | in conflict | 3 | 0 | 0 | 15 |
-| targeted | not in conflict | 0 | 9 | 7 | 6 |
-| holdout | in conflict | 8 | 0 | 0 | 8 |
-| holdout | not in conflict | 0 | 4 | 6 | 2 |
+| natural                         | in conflict     |    5 |      0 |     0 |        35 |
+| natural                         | not in conflict |    0 |      3 |     0 |       117 |
+| natural, plus one true sentence | in conflict     |    5 |      0 |     0 |        35 |
+| natural, plus one true sentence | not in conflict |    0 |      3 |     0 |       117 |
+| targeted                        | in conflict     |    3 |      0 |     0 |        15 |
+| targeted                        | not in conflict |    0 |      9 |     3 |        10 |
+| holdout                         | in conflict     |    8 |      0 |     0 |         8 |
+| holdout                         | not in conflict |    0 |      4 |     5 |         3 |
 
-It stops few of these conflicts, and it clears none. So UNCHECKED is not a dead end: the gate hands the coding
+It stops few of these conflicts, and it clears none. It also clears few harmless plans: a sentence that says anything
+the decision does not mention is not cleared, whatever words it uses. So UNCHECKED is not a dead end: the gate hands the coding
 agent the decisions Meko thought relevant, word for word, to read before it builds. It says plainly that this
 is not a pass.
 
@@ -419,13 +425,13 @@ results as JSON. Tests: `self-check.test.ts`, `e2e/verify.spec.ts`.
 
 ## Against the judging criteria
 
-| Criterion (weight)        | Where to look                                                                                                                                                                                                                                   |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Criterion (weight)        | Where to look                                                                                                                                                                                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, an audit rebuilt from the datapack alone; six agents share one datapack ([how](#how-contextcourt-uses-meko)) |
-| Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling ([pitch](#the-pitch))                                                                |
-| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 852 / 852 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                          |
-| Innovation (15%)          | Absence-aware [recall](#recall-when-a-decision-changes): a changed decision finds the plans it breaks even when their rulings never read it; dated history shows how the same answer was ruled in every era ([science](#answers-that-changed-over-time-the-science-history))    |
-| Presentation (10%)        | This README, the [audit report](docs/contextcon/AUDIT_REPORT.md), the [science report](docs/contextcon/SCIENCE_REPORT.md), the Meko Court view, the [submission](docs/contextcon/SUBMISSION.md) with the demo script                            |
+| Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling ([pitch](#the-pitch))                                                                                                  |
+| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 891 / 891 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                            |
+| Innovation (15%)          | Absence-aware [recall](#recall-when-a-decision-changes): a changed decision finds the plans it breaks even when their rulings never read it; dated history shows how the same answer was ruled in every era ([science](#answers-that-changed-over-time-the-science-history))      |
+| Presentation (10%)        | This README, the [audit report](docs/contextcon/AUDIT_REPORT.md), the [science report](docs/contextcon/SCIENCE_REPORT.md), the Meko Court view, the [submission](docs/contextcon/SUBMISSION.md) with the demo script                                                              |
 
 Theme 07's expected outcomes: a multi-agent system that makes real decisions (14 plan checks by six
 agents per run); traces for 10 or more decisions (14 per run); an "explain this decision" walkthrough
@@ -451,48 +457,48 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Unit tests            | **852 / 852** (93 files) · coverage thresholds in CI                                                        |
+| Unit tests            | **891 / 891** (94 files) · coverage thresholds in CI                                                        |
 | Browser               | 24 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |
 
 **Five-minute judge check:** `npm ci && npm test && npm run meko && npm run preview` gives
-852 / 852 tests including the benchmark gates, a fresh audit report, and the clickable UI.
+891 / 891 tests including the benchmark gates, a fresh audit report, and the clickable UI.
 
 ## Status: what is real and what is not yet
 
-| Claim                                        | Status                                                                                                                                   |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| The plan check engine                        | The production engine. Strong on plainly worded rules, weak on loose wording ([measured](#the-weak-spot))                                |
-| The court, audit, recall and gate on Meko    | Run live against a **local Meko server**; that run is what the reports and the UI show                                                   |
-| Meko Cloud                                   | **Not run yet**: it needs an account key. `npm run meko:check` compares every call with the live schemas first                           |
-| The Claude Code hook                         | Tested with the hook's documented input and output, not yet inside a live Claude Code session                                            |
-| Whether it makes coding agents better        | **Not measured.** No trial with real agents has been run                                                                                 |
-| The plans, decisions and labels              | Fictional and written by us                                                                                                              |
+| Claim                                     | Status                                                                                                         |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| The plan check engine                     | The production engine. Strong on plainly worded rules, weak on loose wording ([measured](#the-weak-spot))      |
+| The court, audit, recall and gate on Meko | Run live against a **local Meko server**; that run is what the reports and the UI show                         |
+| Meko Cloud                                | **Not run yet**: it needs an account key. `npm run meko:check` compares every call with the live schemas first |
+| The Claude Code hook                      | Tested with the hook's documented input and output, not yet inside a live Claude Code session                  |
+| Whether it makes coding agents better     | **Not measured.** No trial with real agents has been run                                                       |
+| The plans, decisions and labels           | Fictional and written by us                                                                                    |
 
 ## Releases
 
 Current: **v0.16.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
-| Version | Date       | Headline                                                      |
-| ------- | ---------- | ------------------------------------------------------------- |
+| Version | Date       | Headline                                                         |
+| ------- | ---------- | ---------------------------------------------------------------- |
 | 0.16.0  | 2026-12-23 | Recall, a cold audit from Meko alone, and a real gate for agents |
-| 0.15.0  | 2026-12-23 | Maths and physics: dated, cited answers with ruling history   |
-| 0.14.0  | 2026-12-15 | ContextCon: the record, rulings and traces on Meko            |
-| 0.13.0  | 2026-12-11 | Plan check: a plan checked against the record before work     |
-| 0.12.0  | 2026-12-09 | Conflicts: findings grouped by disagreement                   |
-| 0.11.0  | 2026-12-09 | Large records: 11–68× faster analysis                         |
-| 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing  |
-| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo |
-| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                    |
-| 0.7.0   | 2026-12-05 | Live layer, design-system look, short copy, icons             |
-| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                       |
-| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                         |
-| 0.4.0   | 2026-12-03 | Decision Labs                                                 |
-| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence  |
-| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox  |
-| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                     |
+| 0.15.0  | 2026-12-23 | Maths and physics: dated, cited answers with ruling history      |
+| 0.14.0  | 2026-12-15 | ContextCon: the record, rulings and traces on Meko               |
+| 0.13.0  | 2026-12-11 | Plan check: a plan checked against the record before work        |
+| 0.12.0  | 2026-12-09 | Conflicts: findings grouped by disagreement                      |
+| 0.11.0  | 2026-12-09 | Large records: 11–68× faster analysis                            |
+| 0.10.0  | 2026-12-09 | Close the loop: rulings, evidence-bound approval, re-hearing     |
+| 0.9.0   | 2026-12-05 | Landing → sign-in → dashboard; Check it yourself; hosted demo    |
+| 0.8.0   | 2026-12-05 | People web, Contrast lens, command palette                       |
+| 0.7.0   | 2026-12-05 | Live layer, design-system look, short copy, icons                |
+| 0.6.0   | 2026-12-04 | Context Relay: sealed Context Passports                          |
+| 0.5.0   | 2026-12-03 | Proofs, the operating loop, hardening                            |
+| 0.4.0   | 2026-12-03 | Decision Labs                                                    |
+| 0.3.0   | 2026-12-03 | Five detectors, landing page and film, cross-source evidence     |
+| 0.2.0   | 2026-10-31 | Human approval loop, read-back verification, browser sandbox     |
+| 0.1.0   | 2026-10-28 | Engine, adapters, audit ledger, benchmark                        |
 
 To cut a release: bump the version (`npm version minor --no-git-tag-version`), add its section at the
 top of `CHANGELOG.md`, commit, then tag and push the tag (`git tag -a vX.Y.Z -m vX.Y.Z`). The

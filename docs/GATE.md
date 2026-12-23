@@ -23,7 +23,8 @@ Keep the key in your shell or a secret manager, not in a committed file.
 npm run -s contextcourt record decisions.json
 ```
 
-Filing the same file again adds nothing. A changed file becomes the next version of the record.
+Filing the same file again adds nothing. A changed file becomes the next version of the record; past plans are then
+not tried again until you run `contextcourt recall`.
 
 The engine reads plainly worded rules best: who must approve, who owns, what the limit is, what is prohibited.
 See [the weak spot](../README.md#the-weak-spot).
@@ -41,7 +42,13 @@ npm run -s contextcourt check plan.md          # or pipe it in
 | REVIEW    |         3 | Ask a person.                                                                     |
 | UNCHECKED |         4 | Not a pass. The decisions Meko thought relevant are listed, word for word.        |
 
-An error, such as Meko being out of reach, exits 1.
+An error, such as Meko being out of reach, exits 1. `--author` names the agent: letters, digits, `-`, `_` and `.`.
+
+Decisions are shown to the agent as quotes. One that reads like instructions to an agent is withheld, and a person is
+asked to look at it.
+
+A decision marked `"restricted": true` is never quoted to an agent by the gate, and a plan it opposes is not cleared.
+Its text is still stored in the datapack, where anyone with access to the datapack can find it.
 
 ## 3. MCP server (Claude Code, Cursor, Codex, any MCP client)
 
@@ -82,7 +89,7 @@ plan. In `.claude/settings.json`:
 ```
 
 STOP denies the plan and tells Claude why. REVIEW asks you. CLEAR and UNCHECKED add what was found and leave
-your usual approval as it is. If Meko cannot be reached the plan goes on, marked **NOT CHECKED**: the gate
+your usual approval as it is. If Meko cannot be reached, or does not answer within 20 seconds, the plan goes on, marked **NOT CHECKED**: the gate
 fails open, so an outage does not stop work, and it says so.
 
 The hook only covers plans made in plan mode. It is tested with the hook's documented input and output
@@ -94,7 +101,9 @@ The hook only covers plans made in plan mode. It is tested with the hook's docum
 npm run -s contextcourt preview amend ADR-7 "The approval threshold for refund is $2,000."
 npm run -s contextcourt change  amend ADR-7 "The approval threshold for refund is $2,000."
 npm run -s contextcourt audit
+npm run -s contextcourt recall
 ```
 
-`preview` lists the past plans that would flip and writes nothing. `change` files it. `audit` rebuilds every
-ruling and exits 1 if one does not add up.
+`preview` lists the past plans that would flip and writes nothing. `change` files it; if it fails halfway, run it
+again and it finishes. `audit` rebuilds every
+ruling, exits 1 if one does not add up, and says which would come out differently today. `recall` files those.

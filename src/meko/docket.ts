@@ -14,18 +14,20 @@
  */
 import { MekoError, type Json, type MekoTools } from './client';
 import { parseCaseFile, tryAgain, decisionOf } from './caseFile';
-import { recordVersions, type RecordOnFile } from './clerk';
+import { isOffTheRecord, recordVersions, type RecordOnFile } from './clerk';
 import {
   AGENTS,
   SERVICE_CONVERSATION,
   asJson,
   getArtifact,
+  memoriesOn,
   nonEmpty,
   readTurns,
   strings,
+  turnHash,
   type SavedTurn,
 } from './desk';
-import { decisionMemoryText, sameDecision } from './record';
+import { decisionMemoryText, sameDecision, type DecisionOnRecord } from './record';
 
 export type Outcome = 'reproduced' | 'record-changed' | 'does-not-add-up' | 'cannot-check';
 
@@ -115,27 +117,33 @@ export async function readCourtTurns(meko: MekoTools, datapackId: string): Promi
   };
 }
 
-/** Every memory promoted into the datapack's shared knowledge, by id. */
-async function promotedMemories(meko: MekoTools, datapackId: string): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
-  const base = { datapack_id: datapackId, conversation_id: SERVICE_CONVERSATION, promoted: true };
-  for (let page = 1; ; page++) {
-    let reply: Json;
-    try {
-      reply = asJson(await meko.call('memory_get_all', page === 1 ? base : { ...base, page, page_size: 20 }));
-    } catch (e) {
-      // An older or local Meko takes no page: the first reply is all it gives.
-      if (page > 1 && e instanceof MekoError) return out;
-      throw e;
-    }
-    const rows = Array.isArray(reply.promoted_memories) ? reply.promoted_memories.map(asJson) : [];
-    for (const r of rows) {
-      const id = nonEmpty(r.id);
-      if (id) out.set(id, String(r.data ?? r.memory ?? ''));
-    }
-    if (rows.length === 0 || page >= Number(reply.total_pages ?? 1)) return out;
-  }
-}
+/** Whether an auditor's turn and a judge's are about one ruling. Turns from before 0.16 name no record version. */
+const sameCase = (audited: SavedTurn, judged: SavedTurn): boolean =>
+  audited.metadata.plan_id === judged.metadata.plan_id &&
+  audited.metadata.receipt === judged.metadata.receipt &&
+  (audited.metadata.record_version === undefined ||
+    audited.metadata.record_version === judged.metadata.record_version);
+
+/** Whether a memory already says a decision ended that the record still has in force. */
+const endedOnlyInMemory = (memory: string, d: DecisionOnRecord): boolean => {
+  if (isOffTheRecord(memory, d.id)) return true;
+  const until = / until (\d{4}-\d{2}-\d{2})(?:;[^()]*)?\)$/.exec(memory)?.[1];
+  return !!until && memory === decisionMemoryText({ ...d, until });
+};
+
+/**
+ * Whether a decision's memory says what it should. The memory the record still
+ * uses says what the record says today. One it no longer uses was marked as off
+ * the record, or left as it was when the ruling cited it.
+ */
+const saysItsDecision = (
+  memory: string,
+  today: DecisionOnRecord | null | undefined,
+  said: DecisionOnRecord,
+): boolean =>
+  today
+    ? memory === decisionMemoryText(today)
+    : memory === decisionMemoryText(said) || isOffTheRecord(memory, said.id);
 
 export async function auditDocket(meko: MekoTools, datapackId: string): Promise<DocketAudit> {
   const turns = await readCourtTurns(meko, datapackId);
@@ -164,8 +172,10 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
     }
     return m;
   };
-  const promoted = turns.judged.length ? await promotedMemories(meko, datapackId) : new Map<string, string>();
+  const { texts: promoted, complete } = await memoriesOn(meko, datapackId, true);
 
+  const lost = new Set<string>();
+  const unfinished = new Set<string>();
   const cases = await each(turns.judged, async (t): Promise<CaseAudit> => {
     const j = t.metadata;
     const base = {
@@ -177,11 +187,9 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
     };
     const end = (outcome: Outcome, findings: string[]): CaseAudit => ({ ...base, outcome, findings });
     // A retrial is tried and filed in one turn, so it is its own audit.
+    const signed = turns.audited.filter((x) => sameCase(x, t)).map((x) => x.metadata);
     const a =
-      j.kind === 'retrial'
-        ? j
-        : turns.audited.find((x) => x.metadata.plan_id === j.plan_id && x.metadata.receipt === j.receipt)
-            ?.metadata;
+      j.kind === 'retrial' ? j : (signed.filter((x) => nonEmpty(x.artifact_hash)).at(-1) ?? signed[0]);
     if (!a) return end('cannot-check', ['the auditor left no turn for this ruling']);
     const hash = nonEmpty(a.artifact_hash);
     if (!hash) return end('cannot-check', ['the auditor could not store its case file']);
@@ -210,6 +218,11 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
       if (traced !== filed)
         wrong.push(`the judge's trace gives the ${name} as ${String(traced)}, the case file as ${filed}`);
 
+    if (typeof a.judge_turn === 'string' && a.judge_turn !== turnHash(t))
+      wrong.push("the judge's turn is not the one the auditor signed for");
+    if (!t.reasoning.includes(file.sentence))
+      wrong.push('the reasoning on the trace does not give the reason the case file gives');
+
     const version = byHash.get(file.record_version);
     if (!version) wrong.push('the version of the record it names cannot be read');
     for (const d of file.record) {
@@ -230,15 +243,23 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
       if (!m) wrong.push(`the memory of decision ${d.id} is gone`);
       else if (m.agent_id !== AGENTS.clerk)
         wrong.push(`the memory of decision ${d.id} was written by ${String(m.agent_id)}, not the clerk`);
-      else if (today && m.memory !== decisionMemoryText(today))
-        wrong.push(`the memory of decision ${d.id} does not say what the record says`);
+      else {
+        const says = String(m.memory);
+        const current = d.memory_id === head?.memoryIds.get(d.id) ? today : null;
+        if (saysItsDecision(says, current, said)) continue;
+        // The clerk updates memories before it files the version that says so.
+        if (current && endedOnlyInMemory(says, current)) unfinished.add(d.id);
+        else wrong.push(`the memory of decision ${d.id} does not say what the record says`);
+      }
     }
     const rulingId = nonEmpty(a.ruling_memory_id);
     if (rulingId) {
       const text = a.promoted ? promoted.get(rulingId) : nonEmpty((await memory(rulingId))?.memory);
-      if (text === undefined || text === null)
-        notes.push('its ruling was not among the memories Meko returned, so its words were not compared');
-      else if (text !== `[ruling ${file.receipt} ${file.verdict}] ${file.sentence}`)
+      if (text === undefined || text === null) {
+        notes.push('its ruling is not among the memories Meko returned');
+        if (a.promoted && complete)
+          lost.add(`the ruling ${file.receipt} was promoted, but is not in shared knowledge any more`);
+      } else if (text !== `[ruling ${file.receipt} ${file.verdict}] ${file.sentence}`)
         wrong.push('the shared memory of the ruling does not say what the case file says');
     }
     wrong.push(...(await tryAgain(file)).problems);
@@ -251,6 +272,16 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
     turns.plans.map((t) => String(t.metadata.plan_id ?? '')).filter((p) => !ruled.has(p)),
   );
   for (const p of unruled) problems.push(`plan ${p} was submitted but never ruled on`);
+  for (const a of turns.audited)
+    if (!turns.judged.some((t) => sameCase(a, t)))
+      problems.push(
+        `the auditor filed ${String(a.metadata.receipt)} for plan ${String(a.metadata.plan_id)}, but the judge's turn for it is gone`,
+      );
+  problems.push(...lost);
+  for (const id of unfinished)
+    problems.push(
+      `a change that ends decision ${id} was started but never finished: make the same change again`,
+    );
   const audited = new Set(
     [...turns.audited, ...turns.judged].map((t) => nonEmpty(t.metadata.ruling_memory_id)),
   );

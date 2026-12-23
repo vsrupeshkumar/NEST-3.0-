@@ -411,7 +411,7 @@
   <div class="kicker">The numbers</div>
   <h2>Less context, same verdict, and where it is weak.</h2>
   <div class="stats">
-    <div class="stat hl"><div class="v">73.2<small>%</small></div><div class="l">fewer tokens read by the judge: 1,762 instead of 6,581</div></div>
+    <div class="stat hl"><div class="v">73.3<small>%</small></div><div class="l">fewer tokens read by the judge: 1,760 instead of 6,581</div></div>
     <div class="stat"><div class="v">14<small> / 14</small></div><div class="l">same verdict as reading the whole record</div></div>
     <div class="stat"><div class="v">0</div><div class="l">labelled contradictions let through as CLEAR</div></div>
     <div class="stat"><div class="v">34<small> / 34</small></div><div class="l">rulings rebuilt from Meko alone, in a second process, over both runs</div></div>
@@ -422,7 +422,7 @@
   </div>
   <div class="bar">
     <div>Whole record stuffed in</div><div class="track"><div class="fill" style="width:100%; background:#9aa0ab"><span>6,581</span></div></div>
-    <div>Meko slice</div><div class="track"><div class="fill" style="width:26.8%; background:var(--accent)"><span>1,762</span></div></div>
+    <div>Meko slice</div><div class="track"><div class="fill" style="width:26.7%; background:var(--accent)"><span>1,760</span></div></div>
   </div>
   <p class="note">Run on a local Meko server (Meko's own search, SQLite storage), not yet on Meko Cloud. Plans, decisions and labels were written by us. Tokens estimated at 4 characters each, same rule for both arms.</p>
   <div class="foot"><span>Sources: <b>AUDIT_REPORT.md</b> · <b>SCIENCE_REPORT.md</b> · <b>npm run bench:natural</b></span><span>07</span></div>
@@ -447,8 +447,8 @@
         <dt>Read</dt><dd>128 tokens instead of 471</dd>
         <dt>Whole record</dt><dd>STOP (same)</dd>
         <dt>Receipt</dt><dd>pc_f4e1bbced95709e5 · replay: same</dd>
-        <dt>Judge conv.</dt><dd>ee2eba5c5d7544975019ccf7f2d94cdc</dd>
-        <dt>Auditor conv.</dt><dd>15ac2566be5a8bf57b8a03cdd7a3637b</dd>
+        <dt>Judge conv.</dt><dd>1430060922353aee5911954ac1e00ae2</dd>
+        <dt>Auditor conv.</dt><dd>5ab50da7a98d849fee2d19e1694673d5</dd>
       </dl>
     </div>
   </div>
@@ -515,7 +515,7 @@
       <tbody>
         <tr><td>Use of Meko</td><td><span class="w" style="width:90px"></span>30%</td><td>Record, rulings, collective memory, traces and receipts all in one datapack; 6 Meko capabilities, each doing real work (slide 5).</td></tr>
         <tr><td>Impact</td><td><span class="w" style="width:75px"></span>25%</td><td>Broken plans stopped before code is written; a second agent's repeat caught from the first agent's ruling (2 / 2).</td></tr>
-        <tr><td>Technical</td><td><span class="w" style="width:60px"></span>20%</td><td>Deterministic engine; 34 / 34 rulings rebuilt from Meko alone; 73.2% fewer tokens with the same verdict 14 / 14.</td></tr>
+        <tr><td>Technical</td><td><span class="w" style="width:60px"></span>20%</td><td>Deterministic engine; 34 / 34 rulings rebuilt from Meko alone; 73.3% fewer tokens with the same verdict 14 / 14.</td></tr>
         <tr><td>Innovation</td><td><span class="w" style="width:45px"></span>15%</td><td>Recall: a new decision finds the past plans it breaks, even though their rulings never read it (slide 6). Dated history (slide 9).</td></tr>
         <tr><td>Presentation</td><td><span class="w" style="width:30px"></span>10%</td><td>One plan explained from its trace in about 90 seconds, in plain words; video under 5 minutes.</td></tr>
       </tbody>

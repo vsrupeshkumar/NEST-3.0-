@@ -7,6 +7,7 @@
  *   audit                       rebuild every ruling from Meko and try it again; exit 1 if any does not add up
  *   preview add|amend <id> <text>, preview withdraw <id>    which rulings would flip
  *   change  add|amend <id> <text>, change  withdraw <id>    make the change and file the retrials
+ *   recall                      try every past plan again on the record as it stands, and file what flipped
  *   hook                        Claude Code PreToolUse hook on ExitPlanMode (event on stdin)
  *   mcp                         MCP server on stdio
  */
@@ -18,7 +19,7 @@ import { putOnRecord } from '../src/meko/clerk';
 import { openDatapack } from '../src/meko/desk';
 import { OUTCOME_WORDS, auditDocket } from '../src/meko/docket';
 import { checkOnePlan, hookReply, openRecord, type GateOptions } from '../src/meko/gate';
-import { answerMcp, retrialWords, toAmendment } from '../src/meko/mcpServer';
+import { answerMcp, overdueWords, retrialWords, toAmendment } from '../src/meko/mcpServer';
 import { changeRecord } from '../src/meko/retrial';
 
 const say = (s: string) => process.stdout.write(`${s}\n`);
@@ -58,6 +59,8 @@ async function main(): Promise<number> {
           ? `Already on file: version ${r.number}.`
           : `Version ${r.number} filed: ${r.added.length} added, ${r.changed.length} changed, ${r.removed.length} taken off.`,
       );
+      if (!r.alreadyOnFile && r.number > 1)
+        say('Past plans were not tried again. To do that: contextcourt recall');
       return 0;
     }
     case 'check': {
@@ -76,6 +79,8 @@ async function main(): Promise<number> {
         for (const f of c.findings) say(`    ${f}`);
       }
       for (const p of a.problems) say(`! ${p}`);
+      for (const line of overdueWords(await changeRecord(meko, datapackId, null, { record: false })))
+        say(line);
       const bad = a.cases.filter((c) => c.outcome === 'does-not-add-up').length;
       const same = a.cases.filter((c) => c.outcome === 'reproduced' || c.outcome === 'record-changed').length;
       say(`${same} of ${a.cases.length} rulings reproduced from Meko alone; ${bad} do not add up.`);
@@ -91,6 +96,11 @@ async function main(): Promise<number> {
       say(retrialWords(await changeRecord(meko, datapackId, change, { record: command === 'change' })));
       return 0;
     }
+    case 'recall': {
+      const { datapackId } = await openRecord(o);
+      say(retrialWords(await changeRecord(meko, datapackId, null, { record: true })));
+      return 0;
+    }
     case 'hook': {
       let event: unknown = null;
       try {
@@ -99,8 +109,11 @@ async function main(): Promise<number> {
         return 0;
       }
       const r = await hookReply(o, event);
-      if (r) say(JSON.stringify(r));
-      return 0;
+      // Leave at once: a call Meko never answered would keep the process past the hook's own limit.
+      await new Promise<void>((done) =>
+        process.stdout.write(r ? `${JSON.stringify(r)}\n` : '', () => done()),
+      );
+      process.exit(0);
     }
     case 'mcp': {
       // One at a time: two checks of one plan must not race to file it.
@@ -117,7 +130,9 @@ async function main(): Promise<number> {
       return 0;
     }
     default:
-      process.stderr.write('Commands: record, check, audit, preview, change, hook, mcp. See docs/GATE.md.\n');
+      process.stderr.write(
+        'Commands: record, check, audit, preview, change, recall, hook, mcp. See docs/GATE.md.\n',
+      );
       return 1;
   }
 }

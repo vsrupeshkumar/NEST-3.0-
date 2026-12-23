@@ -18,7 +18,9 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
   again and reports change, loss, forged-looking memories and plans never ruled on. It only reads.
 - **A gate for coding agents** (`docs/GATE.md`): `contextcourt check`, an MCP server with the
   `contextcourt-check-plan` tool, and a Claude Code hook on `ExitPlanMode`.
-- The record has numbered versions, and a decision is ended, never edited.
+- The record has numbered versions. `contextcourt change` ends a decision and starts a new one, never edits one.
+- `contextcourt recall` tries every past plan again on the record as it stands, for a record filed again as a whole or a
+  change that failed halfway. The audit says which rulings are due.
 - Meko Court page: rule on your own plan, change a decision and see what flips, replay any ruling in the
   browser. It opens without signing in.
 - `npm run bench:natural`: 228 naturally worded and adversarial cases, showing where the engine is weak.
@@ -26,7 +28,8 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 ### Changed
 
 - CLEAR now needs every sentence of the plan to be read and to agree with the record. Before, one matching
-  sentence could clear a plan whose other sentences were never read.
+  sentence could clear a plan whose other sentences were never read. A sentence that says more than the decision it
+  matches, and a heading that carries a claim, no longer clear either.
 - Reports and the UI come from a run on a local Meko server and say so, with the day the run was made beside
   the day the record was read as of.
 - Meko's own `token_savings` estimate is no longer shown as a headline: it assumes a 10,000-token floor.
@@ -35,6 +38,13 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 
 - `contextcourt-check-plan` was described in the UI and the skill but did not exist.
 - Blocks of a view could stay invisible after going back to it.
+- A check never files its own copy of the record, so it cannot undo a change made while it runs.
+- A check or a change that failed halfway can be run again: nothing is filed twice and the audit still adds up.
+- The hook answers within 20 seconds when Meko hangs, and says the plan was not checked.
+- A STOP that Meko could not share at first is shared on the next check, and a recalled STOP that stands again says so.
+- The audit tells a change that was started but never finished from a memory that was altered.
+- Decisions are shown to an agent as one quoted line. One that reads like instructions is withheld.
+- An agent name must be a plain name, not an e-mail address or one of the court's own agents.
 - Plans and decisions are redacted before anything is sent to Meko, not only before the check.
 
 ## [0.15.0] - 2026-12-23

@@ -9,7 +9,7 @@ import type { Json } from './client';
 import { auditDocket, OUTCOME_WORDS } from './docket';
 import { checkOnePlan, openRecord, type GateOptions } from './gate';
 import { changeRecord, type Retrial } from './retrial';
-import type { Amendment } from './record';
+import { WITHHELD, readsLikeOrders, type Amendment } from './record';
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -78,6 +78,16 @@ export function retrialWords(r: Retrial): string {
   return lines.join('\n');
 }
 
+/** Said after an audit: rulings that reproduce, but would come out differently today. */
+export const overdueWords = (r: Retrial): string[] =>
+  r.flips.length === 0
+    ? []
+    : [
+        `${r.flips.length} rulings would come out differently on the record as it stands today: ` +
+          `${r.flips.map((f) => `${f.planId} (${f.from} -> ${f.to})`).join(', ')}. ` +
+          'A person can file that with: contextcourt recall',
+      ];
+
 async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{ text: string; data: Json }> {
   if (name === 'contextcourt-check-plan') {
     const a = checkArgs.parse(args);
@@ -88,7 +98,12 @@ async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{
         verdict: r.verdict,
         receipt: r.receipt,
         planId: r.planId,
-        conflicts: r.decision.conflicts,
+        conflicts: r.decision.conflicts.map((c) => ({
+          ...c,
+          planQuote: readsLikeOrders(c.planQuote) ? WITHHELD : c.planQuote,
+          decisionQuote: readsLikeOrders(c.decisionQuote) ? WITHHELD : c.decisionQuote,
+          reason: readsLikeOrders(c.reason) ? WITHHELD : c.reason,
+        })),
         decisionsRead: r.decision.retrieved.map((x) => x.decisionId),
       },
     };
@@ -106,13 +121,20 @@ async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{
     const { datapackId } = await openRecord(o);
     const r = await auditDocket(o.meko, datapackId);
     const lines = r.cases.map((c) => `${c.planId} ${c.verdict}: ${OUTCOME_WORDS[c.outcome]}`);
-    return { text: [...lines, ...r.problems].join('\n'), data: { ...r } };
+    const due = overdueWords(await changeRecord(o.meko, datapackId, null, { record: false }));
+    return { text: [...lines, ...r.problems, ...due].join('\n'), data: { ...r } };
   }
   throw new Error(`There is no tool called ${String(name)}.`);
 }
 
 /** The reply to one message, or null for a notification. */
 export async function answerMcp(o: GateOptions, message: unknown): Promise<Json | null> {
+  if (Array.isArray(message))
+    return {
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Send one message at a time, not a batch.' },
+    };
   const m = (message && typeof message === 'object' ? message : {}) as Json;
   if (m.id === undefined || m.id === null) return null;
   const params = (m.params ?? {}) as Json;

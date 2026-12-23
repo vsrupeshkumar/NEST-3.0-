@@ -70,7 +70,7 @@ run yet. All plans and decisions were written by us.
 | Measure                                              | Court run                                 | Science run                                |
 | ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------ |
 | Verdicts                                             | STOP 9 · REVIEW 1 · CLEAR 3 · UNCHECKED 1 | STOP 10 · REVIEW 1 · CLEAR 9 · UNCHECKED 0 |
-| Tokens the judge read vs stuffing the whole record   | 1,762 vs 6,581 (73.2% fewer)              | 2,957 vs 9,123 (67.6% fewer)               |
+| Tokens the judge read vs stuffing the whole record   | 1,760 vs 6,581 (73.3% fewer)              | 2,957 vs 9,123 (67.6% fewer)               |
 | Same verdict as reading the whole record             | 14 / 14                                   | 20 / 20                                    |
 | Matches the reviewer's answer                        | 13 / 14 (the miss is a REVIEW)            | 19 / 20 (the miss is a REVIEW)             |
 | Labelled contradictions let through as CLEAR         | 0                                         | 0                                          |

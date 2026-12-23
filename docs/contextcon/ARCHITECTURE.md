@@ -141,5 +141,6 @@ argument is left out, or a value has the wrong type. It writes nothing.
 - **Untrusted text.** A plan is screened for injected instructions and personal data before it is
   checked (`src/security/`).
 - **Attribution, not proof of identity.** `agent_id` is a label the caller sends. Anyone with the datapack's key
-  could write as the clerk; the audit catches change and loss, not a forger with the key.
+  could write as any agent. The audit catches an edited trace, a missing turn and a missing shared ruling, because the
+  auditor signs for the judge's turn. It does not catch a forger who holds the key and rewrites both.
 - **No evidence, no verified contradiction.** A failed evidence gate only downgrades a verdict.
