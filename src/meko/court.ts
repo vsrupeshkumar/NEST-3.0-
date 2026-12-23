@@ -183,6 +183,11 @@ export interface CourtOptions {
   clock?: () => number;
   /** Passed through to the plan check. */
   vocabulary?: 'team' | 'science';
+  /**
+   * When the whole record gives a stricter verdict than what Meko returned, also read the
+   * decisions behind it. For the gate, where a missed conflict costs more than a few tokens.
+   */
+  backstop?: boolean;
 }
 
 type CheckOpts = { vocabulary?: Vocabulary };
@@ -192,6 +197,8 @@ const checkOpts = (o: CheckOpts): { vocabulary?: Vocabulary } =>
 
 /** Rough token estimate, the usual 4 characters per token. Same rule for both arms. */
 export const tokensOf = (text: string): number => Math.ceil(text.length / 4);
+
+const STRICTNESS: Record<PlanVerdict, number> = { STOP: 3, REVIEW: 2, UNCHECKED: 1, CLEAR: 0 };
 
 const DECISION_TAG = /^\[decision ([A-Za-z0-9_.:-]+)\]\s*/;
 const RULING_TAG = /^\[ruling (pc_[0-9a-f]+) (STOP|REVIEW|CLEAR|UNCHECKED)\]\s*/;
@@ -405,10 +412,9 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
         '.',
     });
 
-    const decisionIds = retrieved.map((r) => r.decisionId).sort(byCodePoint);
-    const record = decisionIds.map((id) => decisionEvidence(decisionsById.get(id)!, TENANT));
-    const trial = await tryPlan({ plan, record, now, ...extra });
-    const { result, receipt } = trial;
+    let decisionIds = retrieved.map((r) => r.decisionId).sort(byCodePoint);
+    let record = decisionIds.map((id) => decisionEvidence(decisionsById.get(id)!, TENANT));
+    let trial = await tryPlan({ plan, record, now, ...extra });
     resetPropositionIds();
     const baseline = checkPlan({
       tenantId: TENANT,
@@ -417,6 +423,26 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
       now,
       ...extra,
     });
+    if (opts.backstop && STRICTNESS[baseline.verdict] > STRICTNESS[trial.result.verdict]) {
+      const have = new Set(decisionIds);
+      const missed = [
+        ...new Set([
+          ...baseline.conflicts.map((c) => c.decisionEvidenceId),
+          ...baseline.disputes.flatMap((x) => x.evidenceIds),
+        ]),
+      ].filter((id) => !have.has(id) && decisionsById.has(id));
+      for (const id of missed)
+        retrieved.push({ memoryId: filed.memoryIds.get(id) ?? '', decisionId: id, score: null });
+      decisionIds = retrieved.map((r) => r.decisionId).sort(byCodePoint);
+      record = decisionIds.map((id) => decisionEvidence(decisionsById.get(id)!, TENANT));
+      trial = await tryPlan({ plan, record, now, ...extra });
+      steps.push({
+        agent: AGENTS.judge,
+        action: 'read what the search missed',
+        detail: `The whole record gave ${baseline.verdict}, so it also read ${missed.join(', ')}.`,
+      });
+    }
+    const { result, receipt } = trial;
     const tokensSent = tokensOf(planText) + tokensOf(record.map((e) => e.extractedText).join('\n'));
     const tokensStuffed = tokensOf(planText) + stuffedTokens;
 
@@ -534,7 +560,10 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
       author: p.author,
       plan,
       injectionFlags: [...new Set(injectionFlags)].sort(byCodePoint),
-      read: retrieved.map((r) => ({ decision: decisionsById.get(r.decisionId)!, memoryId: r.memoryId })),
+      read: retrieved.map((r) => ({
+        decision: decisionsById.get(r.decisionId)!,
+        memoryId: r.memoryId || null,
+      })),
       trial,
       sentence,
       recordVersion: filed.hash,
