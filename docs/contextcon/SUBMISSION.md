@@ -16,7 +16,7 @@ token metrics. Every field below is ready to paste into the form.
 | Demo link          | https://vsrupeshkumar.github.io/context-con/ (the UI with the Meko Court view; published by `.github/workflows/pages.yml`) |
 | Demo video         | _Add the link once recorded (under 5 minutes; script below)_                                                               |
 | Presentation       | [presentation/deck.pdf](presentation/deck.pdf)                                                                             |
-| Setup instructions | [README: Quickstart](../../README.md#quickstart-60-seconds)                                                                |
+| Setup instructions | [README: Quickstart](../../README.md#quickstart)                                                                |
 | Documentation      | [ARCHITECTURE.md](ARCHITECTURE.md), [AUDIT_REPORT.md](AUDIT_REPORT.md), [SCIENCE_REPORT.md](SCIENCE_REPORT.md), this file  |
 | Built with         | Meko (MCP over Streamable HTTP), YugabyteDB (under Meko), TypeScript, Node 22, React + Vite, Vitest, Playwright            |
 

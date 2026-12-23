@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-labelledby="t d" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="t">One plan moves through ContextCourt</title>
+<desc id="d">Claude Code submits a plan. The judge searches the team's decisions in Meko and rules STOP. The auditor saves the ruling in Meko. When Codex submits the same plan later, the judge finds that ruling and stops it as a repeat.</desc>
+<style>
+.box{fill:#fff;stroke:#c9d8f2;stroke-width:1.5} .h{font-size:19px;font-weight:700;fill:#1d2433} .s{font-size:14px;fill:#55617a}
+.wire{fill:none;stroke:#b4c6e8;stroke-width:2.5} .n{font-size:13px;font-weight:700;fill:#fff} .l{font-size:14px;fill:#33405c}
+@media (prefers-reduced-motion: reduce){.move{display:none}}
+</style>
+<rect width="1200" height="600" rx="22" fill="#f3f7ff"/>
+<rect x="300" y="36" width="600" height="168" rx="18" fill="#e3edff" stroke="#8fb1ee" stroke-width="1.5"/>
+<text class="h" x="322" y="68">Meko datapack</text><text class="s" x="466" y="68">one shared memory for every agent</text>
+<rect class="box" x="322" y="86" width="176" height="98" rx="12"/><text class="h" x="338" y="115" style="font-size:16px">Decisions</text><text class="s" x="338" y="140" style="font-size:13px">DEC-102: the refund</text><text class="s" x="338" y="160" style="font-size:13px">threshold is $5,000</text>
+<rect class="box" x="512" y="86" width="176" height="98" rx="12"/><text class="h" x="528" y="115" style="font-size:16px">Rulings</text><text class="s" x="528" y="140" style="font-size:13px">what was stopped,</text><text class="s" x="528" y="160" style="font-size:13px">for the next agent</text>
+<rect class="box" x="702" y="86" width="176" height="98" rx="12"/><text class="h" x="718" y="115" style="font-size:16px">Traces</text><text class="s" x="718" y="140" style="font-size:13px">every turn, so any</text><text class="s" x="718" y="160" style="font-size:13px">ruling can be rebuilt</text>
+<rect class="box" x="36" y="268" width="206" height="100" rx="14"/>
+<text class="h" x="56" y="302">Claude Code</text>
+<text class="s" x="56" y="326">"The refund threshold</text>
+<text class="s" x="56" y="347">is $25,000."</text>
+<rect class="box" x="36" y="448" width="206" height="100" rx="14"/>
+<text class="h" x="56" y="482">Codex</text>
+<text class="s" x="56" y="506">the same plan,</text>
+<text class="s" x="56" y="527">another day</text>
+<rect class="box" x="400" y="300" width="230" height="120" rx="14" style="stroke:#2563eb;stroke-width:2.5"/>
+<text class="h" x="420" y="334">Judge</text>
+<text class="s" x="420" y="358">reads only what the plan</text>
+<text class="s" x="420" y="379">touches; a fixed engine</text>
+<text class="s" x="420" y="400">rules, not a model</text>
+<rect class="box" x="770" y="300" width="170" height="120" rx="14"/>
+<text class="h" x="790" y="334">Auditor</text>
+<text class="s" x="790" y="358">signs the ruling,</text>
+<text class="s" x="790" y="379">stores a receipt</text>
+<text class="s" x="790" y="400">and shares it</text>
+<rect x="292" y="492" width="208" height="72" rx="14" fill="#fff" stroke="#c62828" stroke-width="2"/><text x="310" y="522" font-size="17" font-weight="800" fill="#c62828">STOP</text><text class="s" x="310" y="546">breaks a decision</text>
+<rect x="516" y="492" width="208" height="72" rx="14" fill="#fff" stroke="#9a6700" stroke-width="2"/><text x="534" y="522" font-size="17" font-weight="800" fill="#9a6700">REVIEW</text><text class="s" x="534" y="546">a person decides</text>
+<rect x="740" y="492" width="208" height="72" rx="14" fill="#fff" stroke="#3f7a16" stroke-width="2"/><text x="758" y="522" font-size="17" font-weight="800" fill="#3f7a16">CLEAR</text><text class="s" x="758" y="546">follows the record</text>
+<rect x="964" y="492" width="208" height="72" rx="14" fill="#fff" stroke="#5b6475" stroke-width="2"/><text x="982" y="522" font-size="17" font-weight="800" fill="#5b6475">UNCHECKED</text><text class="s" x="982" y="546">not a pass</text>
+<defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7f9bd0"/></marker></defs>
+<text class="h" x="966" y="326" style="font-size:16px">When Codex comes later</text>
+<text class="s" x="966" y="350">step 3 also brings back</text>
+<text class="s" x="966" y="371">the first ruling, so the same</text>
+<text class="s" x="966" y="392">plan is stopped as a repeat.</text>
+<path id="in1" class="wire" d="M242 318 H400" marker-end="url(#m)"/>
+<path id="in2" class="wire" d="M242 498 H262 V390 H400" marker-end="url(#m)"/>
+<path id="search" class="wire" d="M450 300 V204" marker-end="url(#m)"/>
+<path id="back" class="wire" d="M560 204 V300" marker-end="url(#m)"/>
+<path id="aud" class="wire" d="M630 360 H770" marker-end="url(#m)"/>
+<path id="save" class="wire" d="M855 300 V204" marker-end="url(#m)"/>
+<path id="stop" class="wire" d="M470 420 V456 H396 V492" marker-end="url(#m)"/>
+<circle cx="262" cy="288" r="12" fill="#2563eb"/><text class="n" x="262" y="292.5" text-anchor="middle">1</text>
+<text class="l" x="281" y="293">submit the plan</text>
+<circle cx="430" cy="254" r="12" fill="#2563eb"/><text class="n" x="430" y="258.5" text-anchor="middle">2</text>
+<text class="l" x="411" y="259" text-anchor="end">search</text>
+<circle cx="652" cy="254" r="12" fill="#2563eb"/><text class="n" x="652" y="258.5" text-anchor="middle">3</text>
+<text class="l" x="671" y="259">what it touches</text>
+<circle cx="656" cy="334" r="12" fill="#2563eb"/><text class="n" x="656" y="338.5" text-anchor="middle">4</text>
+<text class="l" x="675" y="339">the ruling</text>
+<circle cx="880" cy="254" r="12" fill="#2563eb"/><text class="n" x="880" y="258.5" text-anchor="middle">5</text>
+<text class="l" x="899" y="259" text-anchor="start">remember it</text>
+<circle cx="494" cy="456" r="12" fill="#2563eb"/><text class="n" x="494" y="460.5" text-anchor="middle">6</text>
+<text class="l" x="513" y="461" text-anchor="start">the verdict</text>
+<g class="move" opacity="0"><rect x="-27.0" y="-13" width="54" height="26" rx="13" fill="#2563eb"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">plan</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.0214;0.1071;1"><mpath href="#in1"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.0174;0.0254;0.1071;0.1151;1"/></g>
+<g class="move" opacity="0"><rect x="-15.0" y="-13" width="30" height="26" rx="13" fill="#2563eb"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">?</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1143;0.1786;1"><mpath href="#search"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1103;0.1183;0.1786;0.1866;1"/></g>
+<g class="move" opacity="0"><rect x="-39.0" y="-13" width="78" height="26" rx="13" fill="#7c3aed"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">DEC-102</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.1857;0.2500;1"><mpath href="#back"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.1817;0.1897;0.2500;0.2580;1"/></g>
+<g class="move" opacity="0"><rect x="-27.0" y="-13" width="54" height="26" rx="13" fill="#c62828"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">STOP</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.2643;0.3429;1"><mpath href="#aud"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2603;0.2683;0.3429;0.3509;1"/></g>
+<g class="move" opacity="0"><rect x="-27.0" y="-13" width="54" height="26" rx="13" fill="#c62828"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">STOP</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.2643;0.3500;1"><mpath href="#stop"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.2603;0.2683;0.3500;0.3580;1"/></g>
+<g class="move" opacity="0"><rect x="-35.0" y="-13" width="70" height="26" rx="13" fill="#c62828"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">ruling</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.3571;0.4286;1"><mpath href="#save"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.3531;0.3611;0.4286;0.4366;1"/></g>
+<g class="move" opacity="0"><rect x="-47.0" y="-13" width="94" height="26" rx="13" fill="#2563eb"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">same plan</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.5143;0.6143;1"><mpath href="#in2"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.5103;0.5183;0.6143;0.6223;1"/></g>
+<g class="move" opacity="0"><rect x="-15.0" y="-13" width="30" height="26" rx="13" fill="#2563eb"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">?</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6214;0.6857;1"><mpath href="#search"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6174;0.6254;0.6857;0.6937;1"/></g>
+<g class="move" opacity="0"><rect x="-75.0" y="-13" width="150" height="26" rx="13" fill="#7c3aed"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">DEC-102 + ruling</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.6929;0.7643;1"><mpath href="#back"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.6889;0.6969;0.7643;0.7723;1"/></g>
+<g class="move" opacity="0"><rect x="-59.0" y="-13" width="118" height="26" rx="13" fill="#c62828"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">STOP, repeat</text><animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;0;1;1" keyTimes="0;0.7786;0.8857;1"><mpath href="#stop"/></animateMotion><animate attributeName="opacity" dur="14s" repeatCount="indefinite" values="0;0;1;1;0;0" keyTimes="0;0.7746;0.7826;0.8857;0.8937;1"/></g>
+</svg>
