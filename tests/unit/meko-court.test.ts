@@ -21,6 +21,9 @@ import {
   AGENTS,
   SERVICE_CONVERSATION,
   contextHits,
+  decisionEvidence,
+  decisionMemoryText,
+  inForce,
   openDatapack,
   recordManifest,
   replayDecision,
@@ -686,5 +689,109 @@ describe('ContextCourt on Meko', () => {
     expect(mekoSaved({})).toBeNull();
     expect(mekoSaved({ tokens_saved: 40 })).toBe(40);
     expect(mekoSaved({ memory: { tokens_saved: 30 }, knowledge_base: { tokens_saved: 12 } })).toBe(42);
+  });
+});
+
+describe('ContextCourt on Meko: as-of dates and history', () => {
+  const owner = (id: string, who: string, extra: Partial<DecisionOnRecord> = {}): DecisionOnRecord => ({
+    id,
+    text: `The ledger service is owned by @${who}.`,
+    source: 'confluence',
+    ...extra,
+  });
+  const A = owner('DEC-A', 'maria', { until: '2019-05-20' });
+  const B = owner('DEC-B', 'bob', { from: '2019-05-20', cite: 'Ops handbook s.4' });
+  const PLAN = { id: 'plan_t', author: 'claude-code', text: 'The ledger service is owned by @maria.' };
+
+  it('is in force from its first day up to, not on, its last', () => {
+    expect(inForce({}, '1900-01-01')).toBe(true);
+    expect(inForce({ from: '2019-05-20' }, '2019-05-20')).toBe(true);
+    expect(inForce({ from: '2019-05-20' }, '2019-05-19')).toBe(false);
+    expect(inForce({ until: '2019-05-20' }, '2019-05-20')).toBe(false);
+    expect(inForce({ until: '2019-05-20' }, '2019-05-19T23:59:59.000Z')).toBe(true);
+    expect(inForce({ until: '2019-05-20' }, '2019-05-20T00:00:00.000Z')).toBe(false);
+    // Partial dates mean their first day.
+    expect(inForce({ from: '1995' }, '1995-01-01')).toBe(true);
+    expect(inForce({ from: '1995' }, '1994-12-31')).toBe(false);
+    expect(inForce({ until: '2019-05' }, '2019-04-30')).toBe(true);
+    expect(inForce({ until: '2019-05' }, '2019-05-01')).toBe(false);
+    expect(inForce({ from: '2019', until: '2019' }, '2019-01-01')).toBe(false);
+  });
+
+  it('keeps an undated digest as it was, and digests the dates of a dated one', () => {
+    const undated = owner('DEC-T1', 'x', { text: 'The team uses PostgreSQL.' });
+    // The value the code gave before dates existed.
+    expect(decisionEvidence(undated, 't').contentDigest).toBe(
+      'c5764c1505c4d60403bb5b87cd65675ffe71d51880d4b63ed0f631e9acd65ea2',
+    );
+    expect(decisionEvidence({ ...undated, cite: 'ignored' }, 't').contentDigest).toBe(
+      decisionEvidence(undated, 't').contentDigest,
+    );
+    const dated = decisionEvidence({ ...undated, from: '1995' }, 't').contentDigest;
+    expect(dated).not.toBe(decisionEvidence(undated, 't').contentDigest);
+    expect(dated).not.toBe(decisionEvidence({ ...undated, until: '1995' }, 't').contentDigest);
+    expect(decisionMemoryText(undated)).toBe('[decision DEC-T1] The team uses PostgreSQL.');
+    expect(decisionMemoryText(B)).toBe(
+      '[decision DEC-B] The ledger service is owned by @bob. (in force from 2019-05-20; Ops handbook s.4)',
+    );
+    expect(recordManifest('dp', [undated])).not.toMatch(/from|until|cite/);
+    expect(JSON.parse(recordManifest('dp', [B])).decisions[0]).toMatchObject({
+      from: '2019-05-20',
+      until: null,
+      cite: 'Ops handbook s.4',
+    });
+    // A manual record, such as a standard, is allowed.
+    expect(decisionEvidence({ ...undated, source: 'manual' }, 't').sourceSystem).toBe('manual');
+  });
+
+  it('rules on what is in force now, and gives the ruling era by era', async () => {
+    const run = await runMekoCourt({
+      meko: new InMemoryMeko(),
+      datapackName: 'toy',
+      decisions: [A, B],
+      plans: [PLAN],
+      now: NOW,
+      clock: () => 0,
+    });
+    const d = run.decisions[0]!;
+    expect(d.retrieved.map((r) => r.decisionId)).toEqual(['DEC-B']);
+    expect(d.verdict).toBe('STOP');
+    const h = d.history!;
+    expect(h).toHaveLength(2);
+    expect(h[0]).toMatchObject({ from: null, until: '2019-05-20', verdict: 'CLEAR', decisionIds: ['DEC-A'] });
+    expect(h[1]).toMatchObject({ from: '2019-05-20', until: null, decisionIds: ['DEC-B'] });
+    expect(h[0]!.verdict).not.toBe(h[1]!.verdict);
+    // The last era is the ruling.
+    expect(h[h.length - 1]!.verdict).toBe(d.verdict);
+    expect(h[h.length - 1]!.receipt).toBe(d.receipt);
+    expect(h[1]!.sentence).toContain('DEC-B');
+
+    // Replay honors the same as-of filter: back then, A was the record.
+    const trace = { ...d, decisionIds: ['DEC-A', 'DEC-B'] };
+    expect((await replayDecision(trace, [A, B], NOW)).verdict).toBe('STOP');
+    const then = await replayDecision(trace, [A, B], new Date('2019-01-01T00:00:00Z'));
+    expect(then.verdict).toBe('CLEAR');
+    expect(then.receipt).toBe(h[0]!.receipt);
+  });
+
+  it('gives no history when nothing the plan touches is dated', async () => {
+    const run = await court(new InMemoryMeko());
+    expect(run.decisions.every((d) => d.history === undefined)).toBe(true);
+    const other = await runMekoCourt({
+      meko: new InMemoryMeko(),
+      datapackName: 'toy',
+      decisions: [
+        owner('DEC-A', 'maria'),
+        {
+          ...owner('DEC-Z', 'x'),
+          text: 'The approval threshold for marketing spend is $20,000.',
+          from: '2001',
+        },
+      ],
+      plans: [PLAN],
+      now: NOW,
+      clock: () => 0,
+    });
+    expect(other.decisions[0]!.history).toBeUndefined();
   });
 });
