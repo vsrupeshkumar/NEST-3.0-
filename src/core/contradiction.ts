@@ -16,6 +16,7 @@ import type {
 } from './types';
 import { assessSeverity } from './severity';
 import { conditionsOverlap } from './conditions';
+import { compareQuantities, type QuantityComparison } from './quantity';
 import { environmentWord, EXCEPTION_REVOKED, UNSPECIFIED_SUBJECT } from './normalizer';
 
 export interface AnalysisFailure {
@@ -540,6 +541,16 @@ export function compareScope(
  * Claims scoped to two different environments ("in staging" / "in
  * production") are about different things and never become candidates.
  */
+/**
+ * Do two claims state the same object? Quantities compare at the precision
+ * both sides support; a quantity never compares with a bare string.
+ */
+export function compareObjects(a: Proposition, b: Proposition): QuantityComparison {
+  if (a.quantity && b.quantity) return compareQuantities(a.quantity, b.quantity);
+  if (a.quantity || b.quantity) return 'incomparable';
+  return a.object === b.object ? 'same' : 'different';
+}
+
 export function generateCandidates(propositions: Proposition[]): Candidate[] {
   // Only propositions on the same predicate can ever conflict, so each one is
   // compared with the later members of its own predicate bucket instead of
@@ -566,7 +577,7 @@ export function generateCandidates(propositions: Proposition[]): Candidate[] {
       const b = propositions[bucket[k]!]!;
       if (opposing) {
         if (opposing[a.object] !== b.object) continue;
-      } else if (a.object === b.object) continue;
+      } else if (compareObjects(a, b) !== 'different') continue;
       if (!subjectsCompatible(a.subject, b.subject)) continue;
       if (environmentsDisjoint(a, b)) continue;
 

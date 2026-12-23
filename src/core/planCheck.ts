@@ -24,8 +24,9 @@
  * CLEAR is never the answer to "found nothing": with nothing to compare, the
  * verdict is UNCHECKED and says why (NO EVIDENCE → NO VERDICT).
  */
-import type { DetectionType, EvidenceRecord, Proposition } from './types';
+import type { DetectionType, EvidenceRecord, Proposition, Vocabulary } from './types';
 import {
+  compareObjects,
   generateCandidates,
   newVerificationMemo,
   subjectsCompatible,
@@ -91,6 +92,8 @@ export interface PlanCheckInput {
   /** What the team decided, permission-filtered upstream. */
   record: EvidenceRecord[];
   now?: Date;
+  /** Claim vocabulary for both plan and record. Defaults to 'team'. */
+  vocabulary?: Vocabulary;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -129,8 +132,9 @@ function summaryFor(
 export function checkPlan(input: PlanCheckInput): PlanCheckResult {
   const now = input.now ?? new Date();
   const record = input.record.filter((e) => e.id !== input.plan.id);
-  const planClaims = normalizeEvidence(input.plan);
-  const recorded = normalizeAll(record);
+  const vocabulary = input.vocabulary ?? 'team';
+  const planClaims = normalizeEvidence(input.plan, vocabulary);
+  const recorded = normalizeAll(record, vocabulary);
   const decisionSources = new Set(recorded.map((p) => p.evidenceId)).size;
   const counts = { planClaims: planClaims.length, recordedClaims: recorded.length, decisionSources };
 
@@ -238,7 +242,7 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
         named(d) &&
         !d.hedged &&
         d.predicate === p.predicate &&
-        d.object === p.object &&
+        compareObjects(d, p) === 'same' &&
         (d.environment ?? null) === (p.environment ?? null) &&
         conditionCovers(d.condition, p.condition) &&
         subjectsCompatible(p.subject, d.subject),

@@ -13,7 +13,8 @@
  * expanded, thousands separators removed); `originalText` always preserves
  * the source wording exactly.
  */
-import type { EvidenceRecord, Proposition } from './types';
+import type { EvidenceRecord, Proposition, Vocabulary } from './types';
+import { matchScienceClaim } from './science';
 import { extractCondition, formatCondition, parseAmount } from './conditions';
 
 let propositionCounter = 0;
@@ -500,8 +501,40 @@ function splitSentences(text: string): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Science vocabulary (opt-in): one science claim per sentence, no environment
+ * or exception scoping. Hedging and questions are read as in the team vocabulary.
+ */
+function normalizeScience(evidence: EvidenceRecord): Proposition[] {
+  const propositions: Proposition[] = [];
+  for (const original of splitSentences(evidence.extractedText)) {
+    if (original.endsWith('?')) continue;
+    const sentence = normalizeForMatching(original);
+    if (SENTENCE_NEGATION.test(sentence)) continue;
+    const claim = matchScienceClaim(sentence);
+    if (!claim) continue;
+    const hedged = HEDGE.test(sentence);
+    propositions.push({
+      id: nextPropositionId(),
+      subject: claim.subject || UNSPECIFIED_SUBJECT,
+      predicate: claim.predicate,
+      object: claim.object,
+      originalText: original,
+      condition: null,
+      evidenceId: evidence.id,
+      sourceSystem: evidence.sourceSystem,
+      sourceObjectId: evidence.sourceObjectId,
+      inferred: false,
+      ...(hedged ? { hedged: true } : {}),
+      ...(claim.quantity ? { quantity: claim.quantity } : {}),
+    });
+  }
+  return propositions;
+}
+
 /** Normalize a single evidence record's extracted text into propositions. */
-export function normalizeEvidence(evidence: EvidenceRecord): Proposition[] {
+export function normalizeEvidence(evidence: EvidenceRecord, vocabulary: Vocabulary = 'team'): Proposition[] {
+  if (vocabulary === 'science') return normalizeScience(evidence);
   const propositions: Proposition[] = [];
   for (const original of splitSentences(evidence.extractedText)) {
     // A question is not a claim: "Does this transfer require approval?"
@@ -559,6 +592,7 @@ export function normalizeEvidence(evidence: EvidenceRecord): Proposition[] {
 }
 
 /** Normalize multiple records; preserves input order for stable ids. */
-export function normalizeAll(evidence: EvidenceRecord[]): Proposition[] {
-  return evidence.flatMap(normalizeEvidence);
+export function normalizeAll(evidence: EvidenceRecord[], vocabulary: Vocabulary = 'team'): Proposition[] {
+  // An arrow, so flatMap's index is never read as a vocabulary.
+  return evidence.flatMap((e) => normalizeEvidence(e, vocabulary));
 }
