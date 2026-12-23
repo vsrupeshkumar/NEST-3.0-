@@ -53,7 +53,8 @@ export function Landing(props: {
         <button className="button primary landing-enter" onClick={props.onEnter}>
           {props.seat ? (
             <>
-              <Icon name="courtroom" size={15} /> Dashboard · {personaOf(props.seat).short}
+              <Icon name="courtroom" size={15} /> Dashboard
+              <span className="landing-seat"> · {personaOf(props.seat).short}</span>
             </>
           ) : (
             <>

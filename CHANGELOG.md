@@ -36,6 +36,9 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 
 ### Fixed
 
+- The landing page no longer scrolls sideways on phones and tablets, nor the dashboard on a 320 px phone.
+- The sign-in page has a `main` landmark, as the other pages do.
+- Lint covers scripts, benchmarks and browser tests too, not only `src` and `tests`.
 - `contextcourt-check-plan` was described in the UI and the skill but did not exist.
 - Blocks of a view could stay invisible after going back to it.
 - A check never files its own copy of the record, so it cannot undo a change made while it runs.

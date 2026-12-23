@@ -285,6 +285,7 @@
   list-style: none;
   font-size: 13px;
   color: var(--ink-2);
+  flex-wrap: wrap;
 }
 .verdict-split-legend li {
   display: inline-flex;
@@ -999,7 +1000,7 @@ i.v-unchecked {
     grid-template-columns: 1fr;
   }
   .meko-stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .both-sides {
     grid-template-columns: 1fr;

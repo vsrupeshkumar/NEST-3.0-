@@ -7,7 +7,7 @@
  * Usage: npm run bench            (table)
  *        npm run bench -- --json  (machine-readable)
  */
-/* eslint-disable no-console -- CLI output is the purpose of this script */
+ 
 import { readFileSync } from 'node:fs';
 import { runBenchmark, type Confusion, type Dataset } from './harness';
 

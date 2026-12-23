@@ -59,7 +59,7 @@ export function SignIn(props: { next: string | null; onEnter: (view: string) => 
   };
 
   return (
-    <div className="gate">
+    <main className="gate">
       <LiveField className="gate-field" seed={41} cell={10} params={{ level: 0.42 }} />
       <div className="gate-card">
         <div className="gate-intro">
@@ -131,6 +131,6 @@ export function SignIn(props: { next: string | null; onEnter: (view: string) => 
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }

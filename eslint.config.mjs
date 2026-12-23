@@ -35,6 +35,15 @@ export default [
     },
   },
   {
+    files: ['**/*.mjs'],
+    languageOptions: { globals: globals.node },
+  },
+  {
+    // Command-line tools: printing is what they are for.
+    files: ['scripts/**', 'benchmarks/**'],
+    rules: { 'no-console': 'off' },
+  },
+  {
     // An effect's return value is its cleanup. A concise arrow returns whatever
     // the expression returns, and browser APIs change: Chromium's scrollTo now
     // returns a Promise, which React then calls as cleanup and crashes on.
