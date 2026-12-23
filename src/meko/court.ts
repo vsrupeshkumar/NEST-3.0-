@@ -63,9 +63,40 @@ export const SERVICE_CONVERSATION = sha256('contextcourt-service').slice(0, 32);
 export interface DecisionOnRecord {
   id: string;
   text: string;
-  source: Extract<SourceSystem, 'confluence' | 'jira'>;
+  /** `manual` is for a cited record outside Atlassian, such as a textbook or a standard. */
+  source: Extract<SourceSystem, 'confluence' | 'jira' | 'manual'>;
   stale?: boolean;
   restricted?: boolean;
+  /** First day the decision is in force (ISO date; `YYYY` or `YYYY-MM` mean their first day). */
+  from?: string;
+  /** First day it is no longer in force, same format. */
+  until?: string;
+  /** Where the decision is written down, e.g. a standard and its clause. */
+  cite?: string;
+}
+
+/** A partial ISO date as its first day: `1995` is `1995-01-01`, `2019-05` is `2019-05-01`. */
+const firstDay = (date: string): string =>
+  /^\d{4}$/.test(date) ? `${date}-01-01` : /^\d{4}-\d{2}$/.test(date) ? `${date}-01` : date;
+
+const isDated = (d: DecisionOnRecord): boolean => d.from !== undefined || d.until !== undefined;
+
+/** Whether the decision is in force at `at`: from is inclusive, until exclusive. */
+export function inForce(d: Pick<DecisionOnRecord, 'from' | 'until'>, at: string): boolean {
+  const t = firstDay(at);
+  return (!d.from || firstDay(d.from) <= t) && (!d.until || t < firstDay(d.until));
+}
+
+/** The record as ruled on during one stretch of time, when the decisions a plan touches have dates. */
+export interface HistoryEra {
+  /** null: before the first change date. */
+  from: string | null;
+  /** null: still in force. */
+  until: string | null;
+  verdict: PlanVerdict;
+  receipt: string;
+  decisionIds: string[];
+  sentence: string;
 }
 
 export interface PlanSubmission {
@@ -132,6 +163,8 @@ export interface CourtDecision {
   artifactHash: string | null;
   latencyMs: number;
   steps: TraceStep[];
+  /** The ruling era by era, set only when a decision the plan touches has dates. The last era is the verdict above. */
+  history?: HistoryEra[];
 }
 
 export interface CourtRun {
@@ -161,7 +194,14 @@ export interface CourtOptions {
   now?: Date;
   /** Wall clock for latency; injectable so tests are deterministic. */
   clock?: () => number;
+  /** Passed through to the plan check. */
+  vocabulary?: 'team' | 'science';
 }
+
+type CheckOpts = { vocabulary?: 'team' | 'science' };
+/** Plan check options beyond the core input, typed locally so this compiles before checkPlan knows them. */
+const checkOpts = (o: CheckOpts): Record<string, never> =>
+  (o.vocabulary ? { vocabulary: o.vocabulary } : {}) as Record<string, never>;
 
 /** Rough token estimate, the usual 4 characters per token. Same rule for both arms. */
 export const tokensOf = (text: string): number => Math.ceil(text.length / 4);
@@ -169,7 +209,12 @@ export const tokensOf = (text: string): number => Math.ceil(text.length / 4);
 const DECISION_TAG = /^\[decision ([A-Za-z0-9_.:-]+)\]\s*/;
 const RULING_TAG = /^\[ruling (pc_[0-9a-f]+) (STOP|REVIEW|CLEAR|UNCHECKED)\]\s*/;
 
-export const decisionMemoryText = (d: DecisionOnRecord): string => `[decision ${d.id}] ${d.text}`;
+const dating = (d: DecisionOnRecord): string =>
+  `(in force${d.from ? ` from ${d.from}` : ''}${d.until ? ` until ${d.until}` : ''}${d.cite ? `; ${d.cite}` : ''})`;
+
+/** Undated decisions are their tag and text; a dated one adds when it is in force and its cite. */
+export const decisionMemoryText = (d: DecisionOnRecord): string =>
+  isDated(d) ? `[decision ${d.id}] ${d.text} ${dating(d)}` : `[decision ${d.id}] ${d.text}`;
 
 /** A decision becomes evidence exactly as a Confluence page or Jira field would. */
 export function decisionEvidence(d: DecisionOnRecord, tenantId: string): EvidenceRecord {
@@ -184,7 +229,10 @@ export function decisionEvidence(d: DecisionOnRecord, tenantId: string): Evidenc
     observedAt: '2026-10-01T00:00:00Z',
     sourceUpdatedAt: '2026-10-01T00:00:00Z',
     // By content, so a decision edited after a ruling no longer replays to the same receipt.
-    contentDigest: sha256(`${d.source}:${d.id}:${d.text}`),
+    // A dated decision's dates are part of its content; an undated one's digest is as it always was.
+    contentDigest: isDated(d)
+      ? sha256(`${d.source}:${d.id}:${d.text}:${d.from ?? ''}:${d.until ?? ''}`)
+      : sha256(`${d.source}:${d.id}:${d.text}`),
     accessContext: { userId: 'meko', retrievedVia: d.source },
     extractionMethod: 'text_pattern',
     verification: d.restricted ? 'access-restricted' : 'unverified',
@@ -210,6 +258,9 @@ export function recordManifest(datapackId: string, decisions: DecisionOnRecord[]
           stale: !!d.stale,
           restricted: !!d.restricted,
           digest: decisionEvidence(d, TENANT).contentDigest,
+          ...(isDated(d)
+            ? { from: d.from ?? null, until: d.until ?? null, ...(d.cite ? { cite: d.cite } : {}) }
+            : {}),
         })),
     },
     null,
@@ -433,6 +484,8 @@ export async function runMekoCourt(opts: CourtOptions): Promise<CourtRun> {
   const recallLimit = opts.recallLimit ?? 8;
   const searchLimit = Math.max(opts.searchLimit ?? recallLimit * 3, recallLimit);
   const decisionsById = new Map(opts.decisions.map((d) => [d.id, d]));
+  const extra = checkOpts(opts);
+  const at = now.toISOString();
 
   const pack = await openDatapack(meko, opts.datapackName);
   const datapackId = pack.id;
@@ -484,6 +537,9 @@ export async function runMekoCourt(opts: CourtOptions): Promise<CourtRun> {
           source: d.source,
           stale: !!d.stale,
           restricted: !!d.restricted,
+          ...(isDated(d)
+            ? { from: d.from ?? null, until: d.until ?? null, ...(d.cite ? { cite: d.cite } : {}) }
+            : {}),
         }),
       });
       recordAdded++;
@@ -551,7 +607,10 @@ export async function runMekoCourt(opts: CourtOptions): Promise<CourtRun> {
       limit: searchLimit,
     })) as Json | null;
     const sorted = sortHits(contextHits(search), decisionsById);
-    const retrieved = sorted.retrieved.slice(0, recallLimit);
+    // The judge reads only decisions in force when the run is made.
+    const recalled = (when: string) =>
+      sorted.retrieved.filter((r) => inForce(decisionsById.get(r.decisionId)!, when)).slice(0, recallLimit);
+    const retrieved = recalled(at);
     const rulings = sorted.rulings;
     const quality = matchBand(search);
     const savings = search?.token_savings;
@@ -573,15 +632,29 @@ export async function runMekoCourt(opts: CourtOptions): Promise<CourtRun> {
     const decisionIds = retrieved.map((r) => r.decisionId).sort(byCodePoint);
     const record = decisionIds.map((id) => decisionEvidence(decisionsById.get(id)!, TENANT));
     resetPropositionIds();
-    const result = checkPlan({ tenantId: TENANT, plan, record, now });
+    const result = checkPlan({ tenantId: TENANT, plan, record, now, ...extra });
     const receipt = await planCheckReceipt(plan, record, result);
     resetPropositionIds();
-    const baseline = checkPlan({ tenantId: TENANT, plan, record: allRecord, now });
+    const baseline = checkPlan({
+      tenantId: TENANT,
+      plan,
+      record: allRecord.filter((e) => inForce(decisionsById.get(e.id)!, at)),
+      now,
+      ...extra,
+    });
     const tokensSent = tokensOf(p.text) + tokensOf(record.map((e) => e.extractedText).join('\n'));
     const tokensStuffed = tokensOf(p.text) + stuffedTokens;
 
     const partial = { verdict: result.verdict, conflicts: result.conflicts, followed: result.followed };
     const sentence = rulingSentence(partial);
+    const history = await rulingHistory({
+      plan,
+      candidates: sorted.retrieved.map((r) => decisionsById.get(r.decisionId)!),
+      recallLimit,
+      at,
+      now,
+      extra,
+    });
     const rules = result.verdict === 'STOP' || result.verdict === 'REVIEW';
     // The same verdict for the same reason: the court answered this before, whatever else Meko returned beside it.
     const prior = rules
@@ -774,6 +847,7 @@ export async function runMekoCourt(opts: CourtOptions): Promise<CourtRun> {
       artifactHash,
       latencyMs: Math.round(clock() - started),
       steps,
+      ...(history ? { history } : {}),
     });
   }
 
@@ -791,6 +865,72 @@ export async function runMekoCourt(opts: CourtOptions): Promise<CourtRun> {
 }
 
 /**
+ * The plan's ruling era by era. A recalled decision is relevant to the plan
+ * when the plan check over that decision alone finds a conflict or an
+ * agreement (it speaks to one of the plan's subjects). The change dates are
+ * the from and until dates of the relevant decisions, up to the run's time;
+ * each era is checked over the recalled decisions in force at its start (the
+ * first era, before any change date, at the earliest time), at most
+ * recallLimit of them in Meko's order, as the judge reads them. So the last
+ * era is exactly the judge's ruling. A leading era with nothing in force is
+ * left out. Null when no relevant decision is dated.
+ */
+async function rulingHistory(a: {
+  plan: EvidenceRecord;
+  candidates: DecisionOnRecord[];
+  recallLimit: number;
+  at: string;
+  now: Date;
+  extra: Record<string, never>;
+}): Promise<HistoryEra[] | null> {
+  if (!a.candidates.some(isDated)) return null;
+  const check = (record: EvidenceRecord[]) => {
+    resetPropositionIds();
+    return checkPlan({ tenantId: TENANT, plan: a.plan, record, now: a.now, ...a.extra });
+  };
+  const relevant = a.candidates.filter((d) => {
+    const r = check([decisionEvidence(d, TENANT)]);
+    return r.conflicts.length > 0 || r.followed.length > 0;
+  });
+  if (!relevant.some(isDated)) return null;
+  const nowDay = firstDay(a.at);
+  const dates = [
+    ...new Set(
+      relevant
+        .flatMap((d) => [d.from, d.until])
+        .filter((x): x is string => !!x)
+        .map(firstDay)
+        .filter((x) => x <= nowDay),
+    ),
+  ].sort(byCodePoint);
+  const starts: (string | null)[] = [null, ...dates];
+  const eras: HistoryEra[] = [];
+  for (let i = 0; i < starts.length; i++) {
+    const from = starts[i] ?? null;
+    const when = from ?? '0000-01-01';
+    const inEra = a.candidates.filter((d) => inForce(d, when)).slice(0, a.recallLimit);
+    if (i === 0 && inEra.length === 0) continue;
+    const decisionIds = inEra.map((d) => d.id).sort(byCodePoint);
+    const record = decisionIds.map((id) =>
+      decisionEvidence(
+        inEra.find((d) => d.id === id)!,
+        TENANT,
+      ),
+    );
+    const result = check(record);
+    eras.push({
+      from,
+      until: starts[i + 1] ?? null,
+      verdict: result.verdict,
+      receipt: await planCheckReceipt(a.plan, record, result),
+      decisionIds,
+      sentence: rulingSentence(result),
+    });
+  }
+  return eras;
+}
+
+/**
  * Replay a decision from its trace: the same plan against the same decisions
  * (by the ids the trace recorded, in id order as the court read them) must give
  * the same receipt. A different receipt means the record or the engine changed
@@ -800,14 +940,19 @@ export async function replayDecision(
   trace: Pick<CourtDecision, 'planText' | 'author' | 'receipt'> & { decisionIds: string[] },
   decisions: DecisionOnRecord[],
   now: Date,
+  opts: CheckOpts = {},
 ): Promise<{ receipt: string; matches: boolean; verdict: PlanVerdict; missing: string[] }> {
   const byId = new Map(decisions.map((d) => [d.id, d]));
   const traced = [...trace.decisionIds].sort(byCodePoint);
   const missing = traced.filter((id) => !byId.has(id));
-  const record = traced.filter((id) => byId.has(id)).map((id) => decisionEvidence(byId.get(id)!, TENANT));
+  const at = now.toISOString();
+  // The same as-of filter the judge applied: a decision not in force then was not read then.
+  const record = traced
+    .filter((id) => byId.has(id) && inForce(byId.get(id)!, at))
+    .map((id) => decisionEvidence(byId.get(id)!, TENANT));
   const { evidence: plan } = await buildPlanEvidence(TENANT, trace.author, trace.planText, now.toISOString());
   resetPropositionIds();
-  const result = checkPlan({ tenantId: TENANT, plan, record, now });
+  const result = checkPlan({ tenantId: TENANT, plan, record, now, ...checkOpts(opts) });
   const receipt = await planCheckReceipt(plan, record, result);
   return {
     receipt,
