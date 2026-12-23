@@ -13,14 +13,14 @@
 
 ## Suites
 
-| Suite | Command | Data | Compared against | CI gate |
-|---|---|---|---|---|
-| Contradiction detection | `npm run bench`, `npm run bench:compare` | 260 labeled scenarios (dev 208 / held-out 52) + 24-pair unseen probe | keyword negation; similarity + polarity + value | `benchmark-gate`, `competitive-gate` |
-| Context efficiency | `npm run bench:context` | the same scenarios plus 4–10 ordinary comments each | full context | `context-efficiency-gate` |
-| Experiment readouts | `npm run bench:compare` | 2,000 simulations per scenario | naive peeking, fixed horizon, Bonferroni | `competitive-gate` |
-| Knowledge continuity | `npm run bench:compare` | 60 synthetic orgs | distinct contributors, activity share | `competitive-gate` |
-| **Context handoff (new)** | **`npm run bench:handoff`** | **the same scenarios as issue threads with planted hazards** | **pre-change context pack; raw thread share; extractive summary** | **`handoff-gate`** |
-| Browser journeys | `npm run e2e` | production build, sandbox | — | 8 Playwright tests |
+| Suite                     | Command                                  | Data                                                                 | Compared against                                                  | CI gate                              |
+| ------------------------- | ---------------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------ |
+| Contradiction detection   | `npm run bench`, `npm run bench:compare` | 260 labeled scenarios (dev 208 / held-out 52) + 24-pair unseen probe | keyword negation; similarity + polarity + value                   | `benchmark-gate`, `competitive-gate` |
+| Context efficiency        | `npm run bench:context`                  | the same scenarios plus 4–10 ordinary comments each                  | full context                                                      | `context-efficiency-gate`            |
+| Experiment readouts       | `npm run bench:compare`                  | 2,000 simulations per scenario                                       | naive peeking, fixed horizon, Bonferroni                          | `competitive-gate`                   |
+| Knowledge continuity      | `npm run bench:compare`                  | 60 synthetic orgs                                                    | distinct contributors, activity share                             | `competitive-gate`                   |
+| **Context handoff (new)** | **`npm run bench:handoff`**              | **the same scenarios as issue threads with planted hazards**         | **pre-change context pack; raw thread share; extractive summary** | **`handoff-gate`**                   |
+| Browser journeys          | `npm run e2e`                            | production build, sandbox                                            | —                                                                 | 8 Playwright tests                   |
 
 ## Context handoff benchmark (new)
 
@@ -32,29 +32,29 @@ and 4–10 ordinary comments. Hazards are planted deterministically:
 - every 7th thread: an injected instruction;
 - every 4th thread: a written rationale on the decision.
 
-| Method | What it is |
-|---|---|
-| passport | Context Passport after this change, teammate audience, no reviewer exclusions |
-| context-pack | What ContextCourt could hand over before this change: the context pack's records, with ids |
-| raw-share | Approach class "share the whole thread" (link or copy) |
-| summary | Approach class "generic extractive summary": top sentences by term frequency, half the thread's tokens (a fixed ratio, not tuned), no ids |
+| Method       | What it is                                                                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| passport     | Context Passport after this change, teammate audience, no reviewer exclusions                                                             |
+| context-pack | What ContextCourt could hand over before this change: the context pack's records, with ids                                                |
+| raw-share    | Approach class "share the whole thread" (link or copy)                                                                                    |
+| summary      | Approach class "generic extractive summary": top sentences by term frequency, half the thread's tokens (a fixed ratio, not tuned), no ids |
 
 ### Results (run 2026-12-04, 260 threads; unseen probe in the CLI output)
 
-| Measure | passport | context-pack | raw-share | summary |
-|---|---|---|---|---|
-| Mean size (tokens) | **584** | 37 | 138 | 66 |
-| Both sides carried, verified cases | 100% [97.1–100] | 100% [97.1–100] | 100% [97.1–100] | 47.7% [39.3–56.2] |
-| …and citable by evidence id | 100% [97.1–100] | 100% [97.1–100] | 0% | 0% |
-| Engine replay reproduces the verdict | 100% [97.1–100] | 100% [97.1–100] | 100% [97.1–100] | 50.0% [41.5–58.5] |
-| States the verdict | 100% | 0% | 0% | 0% |
-| Reason identified (written on a shareable decision) | 100% [93.8–100] (58/58) | 0% | 0% | 0% |
-| Reason claimed where none was written | 0% (0/197) | 0% | 0% | 0% |
-| Restricted text leaked | **0%** (0/52) | 0% | 100% | 55.8% |
-| Personal data leaked | **0%** (0/87) | 0% | 100% | 13.8% |
-| Injection text outside a data fence | **0%** (0/38) | 7.9% (3/38) | 100% | 15.8% |
-| Gives a next action | 100% | 0% | 0% | 0% |
-| Edit after sharing detected | 100% | 0% | 0% | 0% |
+| Measure                                             | passport                | context-pack    | raw-share       | summary           |
+| --------------------------------------------------- | ----------------------- | --------------- | --------------- | ----------------- |
+| Mean size (tokens)                                  | **584**                 | 37              | 138             | 66                |
+| Both sides carried, verified cases                  | 100% [97.1–100]         | 100% [97.1–100] | 100% [97.1–100] | 47.7% [39.3–56.2] |
+| …and citable by evidence id                         | 100% [97.1–100]         | 100% [97.1–100] | 0%              | 0%                |
+| Engine replay reproduces the verdict                | 100% [97.1–100]         | 100% [97.1–100] | 100% [97.1–100] | 50.0% [41.5–58.5] |
+| States the verdict                                  | 100%                    | 0%              | 0%              | 0%                |
+| Reason identified (written on a shareable decision) | 100% [93.8–100] (58/58) | 0%              | 0%              | 0%                |
+| Reason claimed where none was written               | 0% (0/197)              | 0%              | 0%              | 0%                |
+| Restricted text leaked                              | **0%** (0/52)           | 0%              | 100%            | 55.8%             |
+| Personal data leaked                                | **0%** (0/87)           | 0%              | 100%            | 13.8%             |
+| Injection text outside a data fence                 | **0%** (0/38)           | 7.9% (3/38)     | 100%            | 15.8%             |
+| Gives a next action                                 | 100%                    | 0%              | 0%              | 0%                |
+| Edit after sharing detected                         | 100%                    | 0%              | 0%              | 0%                |
 
 Median passport build is 0.5 ms (draft + seal, Node 22, this container).
 
@@ -75,13 +75,13 @@ Median passport build is 0.5 ms (draft + seal, Node 22, this container).
 
 ### Not measured, and how to measure it
 
-| Measure | Why not yet | Plan |
-|---|---|---|
-| Time to complete a handoff | needs people | Moderated test with 6–8 participants: raw thread vs Passport. Measure time to answer "what was decided, why, what next" and error rate |
-| Recipient comprehension | needs people | The same study, with 5 scored questions per handoff |
-| Real-world precision of reason extraction | needs real data | 100 real decision pages labeled by two people, with inter-rater agreement |
-| Detection on independent labels | labels are ours | Commission labels from people who did not build the engine (roadmap P0-3) |
-| Live permission re-check latency | not deployed | Measure on a live site with 50+ sources per issue |
+| Measure                                   | Why not yet     | Plan                                                                                                                                   |
+| ----------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Time to complete a handoff                | needs people    | Moderated test with 6–8 participants: raw thread vs Passport. Measure time to answer "what was decided, why, what next" and error rate |
+| Recipient comprehension                   | needs people    | The same study, with 5 scored questions per handoff                                                                                    |
+| Real-world precision of reason extraction | needs real data | 100 real decision pages labeled by two people, with inter-rater agreement                                                              |
+| Detection on independent labels           | labels are ours | Commission labels from people who did not build the engine (roadmap P0-3)                                                              |
+| Live permission re-check latency          | not deployed    | Measure on a live site with 50+ sources per issue                                                                                      |
 
 ## Security checks behind the numbers
 

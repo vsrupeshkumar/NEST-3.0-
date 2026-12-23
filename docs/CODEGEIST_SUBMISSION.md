@@ -62,7 +62,7 @@ forge login
 ```
 
 ```bash
-git clone https://github.com/victrvondoom/ContextCourt--Atlassian-teams.git
+git clone https://github.com/vsrupeshkumar/context-con.git
 cd ContextCourt--Atlassian-teams
 npm ci
 npm run build
@@ -196,7 +196,7 @@ Anything that fails here should not be in the video or the bonus write-up.
 >     tools to any agent.
 >
 > **No site?** The same engine runs in the browser over fictional data:
-> https://victrvondoom.github.io/ContextCourt--Atlassian-teams/ (no account,
+> https://vsrupeshkumar.github.io/context-con/ (no account,
 > nothing sent anywhere).
 
 ## Demo video: script and shot list
@@ -299,5 +299,5 @@ Vite, Vitest, Playwright.
 - [ ] Video under 5 minutes, public on YouTube, link pasted
 - [ ] Category and bonus prizes selected, write-ups pasted
 - [ ] Judge instructions and installation link pasted
-- [ ] Repo link: https://github.com/victrvondoom/ContextCourt--Atlassian-teams
+- [ ] Repo link: https://github.com/vsrupeshkumar/context-con
 - [ ] Submitted before Tue 22 Dec 2026, 12:00 PM PT (Wed 23 Dec, 1:30 AM IST)

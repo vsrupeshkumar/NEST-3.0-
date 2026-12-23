@@ -7,33 +7,33 @@ A and B once they answer on the live site; do not claim C or D. See
 
 ## A — Best Agents (Rovo)
 
-| Requirement | Status |
-|---|---|
+| Requirement                                       | Status                                                 |
+| ------------------------------------------------- | ------------------------------------------------------ |
 | Deployed `rovo:agent` (ContextCourt Investigator) | IMPLEMENTED — UNVERIFIED (manifest + prompt + actions) |
-| Reusable Forge `action` modules (6) | IMPLEMENTED — UNVERIFIED |
-| `rovo:skill` modules (2, real SKILL.md) | IMPLEMENTED — UNVERIFIED |
-| Live invocation in an Atlassian tenant | BLOCKED — EXTERNAL ACTION REQUIRED |
+| Reusable Forge `action` modules (6)               | IMPLEMENTED — UNVERIFIED                               |
+| `rovo:skill` modules (2, real SKILL.md)           | IMPLEMENTED — UNVERIFIED                               |
+| Live invocation in an Atlassian tenant            | BLOCKED — EXTERNAL ACTION REQUIRED                     |
 
 ## B — Best App with Atlassian MCP
 
-| Requirement | Status |
-|---|---|
-| Valid `rovo:mcp` module (≤50 tools, real action keys) | IMPLEMENTED — UNVERIFIED |
-| Tool contracts (get-case, investigate-issue, get-evidence, get-impact, prepare-remediation, get-approval-status) | IMPLEMENTED — UNVERIFIED |
-| Live tool call by a Rovo Studio agent | BLOCKED — EXTERNAL ACTION REQUIRED |
+| Requirement                                                                                                      | Status                             |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Valid `rovo:mcp` module (≤50 tools, real action keys)                                                            | IMPLEMENTED — UNVERIFIED           |
+| Tool contracts (get-case, investigate-issue, get-evidence, get-impact, prepare-remediation, get-approval-status) | IMPLEMENTED — UNVERIFIED           |
+| Live tool call by a Rovo Studio agent                                                                            | BLOCKED — EXTERNAL ACTION REQUIRED |
 
 ## C — Best Teamwork Graph Integration
 
-| Requirement | Status |
-|---|---|
-| `TeamworkGraphAdapter` with documented curated queries | VERIFIED LOCALLY (fixture tests) |
-| Granular scopes + permission-aware errors | IMPLEMENTED — UNVERIFIED |
-| Live authorized graph request | BLOCKED — EXTERNAL ACTION REQUIRED |
+| Requirement                                            | Status                             |
+| ------------------------------------------------------ | ---------------------------------- |
+| `TeamworkGraphAdapter` with documented curated queries | VERIFIED LOCALLY (fixture tests)   |
+| Granular scopes + permission-aware errors              | IMPLEMENTED — UNVERIFIED           |
+| Live authorized graph request                          | BLOCKED — EXTERNAL ACTION REQUIRED |
 
 ## D — Best Marketplace Published App
 
-| Requirement | Status |
-|---|---|
-| Marketplace listing | NOT STARTED |
-| Developer/partner account, listing assets | NOT STARTED |
-| Installable production app | BLOCKED (needs Forge deployment) |
+| Requirement                               | Status                           |
+| ----------------------------------------- | -------------------------------- |
+| Marketplace listing                       | NOT STARTED                      |
+| Developer/partner account, listing assets | NOT STARTED                      |
+| Installable production app                | BLOCKED (needs Forge deployment) |

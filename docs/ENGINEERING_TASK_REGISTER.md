@@ -4,13 +4,13 @@ Generated from `scripts/register-data/` (single source of truth). Validated by `
 
 **459 tasks** across 10 workstreams. Statuses are honest: a task is complete only when its acceptance criteria are satisfied AND its evidence is recorded.
 
-| Status | Count |
-|---|---|
-| TEST_VERIFIED | 312 |
-| IMPLEMENTED | 46 |
-| NOT_STARTED | 45 |
-| DEFERRED | 48 |
-| BLOCKED | 8 |
+| Status        | Count |
+| ------------- | ----- |
+| TEST_VERIFIED | 312   |
+| IMPLEMENTED   | 46    |
+| NOT_STARTED   | 45    |
+| DEFERRED      | 48    |
+| BLOCKED       | 8     |
 
 ---
 

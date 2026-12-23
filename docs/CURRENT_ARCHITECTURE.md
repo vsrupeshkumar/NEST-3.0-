@@ -54,4 +54,4 @@ Sandbox mode runs this same graph in-browser (`src/frontend/sandbox/sandboxEngin
 
 ## Known unreachable-in-production modules
 
-`core/supersession.ts` (no DecisionRecord source) and `integrations/teamworkGraph.ts` (not wired; needs graph scopes + live verification). These are gaps, not fabrications — no UI claims they run. The approval *execution* half is no longer in this list: it is implemented, wired, and test-verified.
+`core/supersession.ts` (no DecisionRecord source) and `integrations/teamworkGraph.ts` (not wired; needs graph scopes + live verification). These are gaps, not fabrications — no UI claims they run. The approval _execution_ half is no longer in this list: it is implemented, wired, and test-verified.

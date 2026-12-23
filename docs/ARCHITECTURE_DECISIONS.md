@@ -4,18 +4,18 @@ Indexed decisions. Each entry records context, choice, rejected alternatives,
 trade-offs and reversal conditions. Accepted decisions are not reconsidered
 without new evidence (see docs/MISTRAL_VIBE_HANDOFF.md).
 
-| ID | Decision | Status |
-|---|---|---|
-| ADR-001 | Deterministic engine; no LLM in the verification path | Accepted |
-| ADR-002 | Agents investigate/draft only; approve/execute are human-only resolver surfaces (structural, not prompt-based) | Accepted |
-| ADR-003 | Forge modular monolith; no self-managed infra (K8s/Kafka/Redis rejected) | Accepted |
-| ADR-004 | KVS with tenant-prefixed keys + payload tenant re-checks; no external database | Accepted |
-| ADR-005 | Digest-chained audit ledger with insertion-monotonic ids | Accepted |
+| ID      | Decision                                                                                                                                    | Status   |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| ADR-001 | Deterministic engine; no LLM in the verification path                                                                                       | Accepted |
+| ADR-002 | Agents investigate/draft only; approve/execute are human-only resolver surfaces (structural, not prompt-based)                              | Accepted |
+| ADR-003 | Forge modular monolith; no self-managed infra (K8s/Kafka/Redis rejected)                                                                    | Accepted |
+| ADR-004 | KVS with tenant-prefixed keys + payload tenant re-checks; no external database                                                              | Accepted |
+| ADR-005 | Digest-chained audit ledger with insertion-monotonic ids                                                                                    | Accepted |
 | ADR-006 | Review queue ordered by a documented review-utility function (severity-dominant, risk-boosted, age-capped, pending-first), not an optimizer | Accepted |
-| ADR-007 | Concurrent decisions: re-read-then-transition; last-writer-wins accepted (no KVS CAS) | Accepted |
-| ADR-008 | Execution writes are single-attempt; retries restricted to idempotent reads | Accepted |
-| ADR-009 | Sandbox = the real core in-browser over deterministic fixtures with a scripted transport, labeled as such | Accepted |
-| ADR-010 | Registers generated from data modules and machine-validated; generated docs are never hand-edited | Accepted |
+| ADR-007 | Concurrent decisions: re-read-then-transition; last-writer-wins accepted (no KVS CAS)                                                       | Accepted |
+| ADR-008 | Execution writes are single-attempt; retries restricted to idempotent reads                                                                 | Accepted |
+| ADR-009 | Sandbox = the real core in-browser over deterministic fixtures with a scripted transport, labeled as such                                   | Accepted |
+| ADR-010 | Registers generated from data modules and machine-validated; generated docs are never hand-edited                                           | Accepted |
 
 ## ADR-007 — Concurrent decision handling (2026-10-31)
 

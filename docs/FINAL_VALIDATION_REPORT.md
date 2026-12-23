@@ -6,17 +6,17 @@ this repository at the final commit. Labels follow the project convention
 
 ## Proof-of-work appendix — exact command results
 
-| Check | Command | Result |
-|---|---|---|
-| Repository integrity | `git status` / `git log` | clean tree; mission started at verified `d3acfca` on `main` |
-| Typecheck | `npm run typecheck` | **PASS — 0 errors** |
-| Lint | `npm run lint` | **PASS — 0 problems** |
-| Format | `npm run format:check` | **PASS** |
-| Tests | `npm test` | **PASS — 137/137 tests, 20 files** (87 at mission start; +18 mission, +11 dynamics, +21 reliability/security pass) |
-| Frontend build | `npm run build` | **PASS** |
-| Benchmark replay | `npx vite-node benchmarks/evaluate.ts benchmarks/dataset.json` | **MEASURED, exact**: P=0.800 R=0.571 F1=0.667 FPR=0.200 (unchanged by the mission — engine untouched) |
-| Demo | `npm run demo` | **PASS — 6/6 scenarios**, deterministic (Scenarios A–F) |
-| Registers | `npm run validate:registers` | **PASS** — 468 features + 459 tasks, all §15 rules (counts, uniqueness, consecutiveness, valid FR references, dispositions with reasons, evidence on completed, reasons on deferred, dependencies on blocked) |
+| Check                | Command                                                        | Result                                                                                                                                                                                                        |
+| -------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repository integrity | `git status` / `git log`                                       | clean tree; mission started at verified `d3acfca` on `main`                                                                                                                                                   |
+| Typecheck            | `npm run typecheck`                                            | **PASS — 0 errors**                                                                                                                                                                                           |
+| Lint                 | `npm run lint`                                                 | **PASS — 0 problems**                                                                                                                                                                                         |
+| Format               | `npm run format:check`                                         | **PASS**                                                                                                                                                                                                      |
+| Tests                | `npm test`                                                     | **PASS — 137/137 tests, 20 files** (87 at mission start; +18 mission, +11 dynamics, +21 reliability/security pass)                                                                                            |
+| Frontend build       | `npm run build`                                                | **PASS**                                                                                                                                                                                                      |
+| Benchmark replay     | `npx vite-node benchmarks/evaluate.ts benchmarks/dataset.json` | **MEASURED, exact**: P=0.800 R=0.571 F1=0.667 FPR=0.200 (unchanged by the mission — engine untouched)                                                                                                         |
+| Demo                 | `npm run demo`                                                 | **PASS — 6/6 scenarios**, deterministic (Scenarios A–F)                                                                                                                                                       |
+| Registers            | `npm run validate:registers`                                   | **PASS** — 468 features + 459 tasks, all §15 rules (counts, uniqueness, consecutiveness, valid FR references, dispositions with reasons, evidence on completed, reasons on deferred, dependencies on blocked) |
 
 ## Problems discovered this mission — all fixed and regression-tested
 
@@ -77,8 +77,7 @@ No tests were skipped, disabled, or weakened. Existing suites untouched.
 
 1. Live Forge deployment (`forge login` → `register` → `deploy` → `install`)
    — live ADF shapes, live KVS behavior, real approve+execute, Rovo/MCP
-   invocation. 2. Teamwork Graph wiring (graph scopes + dev site).
-   3. Marketplace listing (partner account). 4. Remote push (awaiting explicit
+   invocation. 2. Teamwork Graph wiring (graph scopes + dev site). 3. Marketplace listing (partner account). 4. Remote push (awaiting explicit
    user authorization).
 
 ## Still simulated/limited (explicit)

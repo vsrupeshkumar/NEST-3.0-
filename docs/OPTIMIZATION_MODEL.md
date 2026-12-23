@@ -1,8 +1,8 @@
 # Optimization Model — ContextCourt AI
 
-Written 2026-10-31. This document answers the required question: *what does
+Written 2026-10-31. This document answers the required question: _what does
 the system optimize, is the "priority" computation aligned with that objective,
-and is a dedicated optimizer justified?*
+and is a dedicated optimizer justified?_
 
 ## What the system actually schedules today
 
@@ -12,14 +12,14 @@ the Forge runtime. There is **no background worker, no async job, no queue
 infrastructure** — by platform design, not omission.
 
 The only ranked surface is **finding severity** (`src/core/severity.ts`),
-which orders *human attention*, not task execution:
+which orders _human attention_, not task execution:
 
 - Objective: rank which detected contradiction deserves review first.
 - Decision variables: detection type, evidence strength (number of supporting
   evidence records on both sides), affected-work count, evidence age, verified
   dependency flag. All documented in code; no hidden weights.
 - Constraints: severity can never exceed what evidence supports; the
-  verification pipeline (`src/core/contradiction.ts`) can only *downgrade* a
+  verification pipeline (`src/core/contradiction.ts`) can only _downgrade_ a
   candidate, never upgrade. Rank follows verified state, not confidence alone.
 - Determinism: same inputs → same severity (tested in
   `tests/unit/severity.test.ts`, `tests/unit/contradiction.test.ts`).
@@ -35,10 +35,10 @@ human-readable `priorityExplanation`; nine property/invariant tests pin the
 order (determinism, severity dominance, age monotonicity, age bound,
 pending-first). The previous newest-first listing is superseded.
 
-The reasoning below still governs why it is a *review-attention* ordering and
+The reasoning below still governs why it is a _review-attention_ ordering and
 not a throughput scheduler:
 
-1. The queue's purpose is *human governance*, not throughput. The bottleneck
+1. The queue's purpose is _human governance_, not throughput. The bottleneck
    is a human decision; "optimal" batching would not change how fast a
    reviewer can approve, and a score would obscure the governance semantics.
 2. The state machine enforces the actual invariants that matter: only

@@ -418,18 +418,18 @@ Near misses: Slack Agent+ for Jira (A3), Simple Decision Log (A8).
 
 Answer from public evidence: no single product found combines all five properties (portable outside the tenant, evidence-cited, permission-filtered, integrity-sealed, human-reviewed) for a decision handoff. However, every individual property already exists somewhere, and some combinations are close. Counter-evidence, by property:
 
-| Product | Portable outside tenant | Evidence-cited | Permission-filtered | Integrity-sealed | Human-reviewed before share | Decision-structured |
-|---|---|---|---|---|---|---|
-| Rovo Chat share [R3][R4] | No (in-org link) | Not established | Yes (view time) | Not established | Sharer chooses | No |
-| Glean chat share [GL4] | No (in-org link) | Yes | Yes, per recipient citations | Not established | Sharer chooses | No |
-| Claude shared chat [C1] | Yes (public link on consumer plans) | No enterprise citations | No per-recipient filtering (anyone with link); files and raw tool data excluded | No | Sharer chooses | No |
-| ChatGPT shared link [C4] | Yes (personal) / workspace-only (business) | No | Workspace restriction only | No | Sharer chooses | No |
-| Amp Handoff [S3] | Within Amp | Lists relevant files | Not established | No | Yes (editable draft) | No (task-oriented) |
-| Simple Decision Log [L6] | Yes (Markdown/PDF/CSV) | Links to Jira issues | Not established | Not established | Manual authoring | Yes (status, DACI, history) |
-| Precedent (hackathon) [P1][P2] | Not established | Yes (Slack receipts) | Not established | Not established | Yes (confirm/edit/dismiss) | Yes (decision, rationale, rejected alternatives, supersession timeline) |
-| Egoist AI Passport [X1] | Yes (across assistants) | No | Yes (scoped, revocable, user-chosen) | Not established | Yes (user picks) | No (personal preferences) |
-| ContextPassport GitHub [X2] | Yes (across assistants) | No | Per-user isolation only | Encrypted (AES-256-GCM), no integrity seal stated | Not established | No |
-| IETF audit-trail / receipts drafts [I16][I17] | Yes (JSONL/CSV export) | Records, not citations | No | Yes (hash chain + signatures) | No | No (agent actions) |
+| Product                                       | Portable outside tenant                    | Evidence-cited          | Permission-filtered                                                             | Integrity-sealed                                  | Human-reviewed before share | Decision-structured                                                     |
+| --------------------------------------------- | ------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------- | --------------------------- | ----------------------------------------------------------------------- |
+| Rovo Chat share [R3][R4]                      | No (in-org link)                           | Not established         | Yes (view time)                                                                 | Not established                                   | Sharer chooses              | No                                                                      |
+| Glean chat share [GL4]                        | No (in-org link)                           | Yes                     | Yes, per recipient citations                                                    | Not established                                   | Sharer chooses              | No                                                                      |
+| Claude shared chat [C1]                       | Yes (public link on consumer plans)        | No enterprise citations | No per-recipient filtering (anyone with link); files and raw tool data excluded | No                                                | Sharer chooses              | No                                                                      |
+| ChatGPT shared link [C4]                      | Yes (personal) / workspace-only (business) | No                      | Workspace restriction only                                                      | No                                                | Sharer chooses              | No                                                                      |
+| Amp Handoff [S3]                              | Within Amp                                 | Lists relevant files    | Not established                                                                 | No                                                | Yes (editable draft)        | No (task-oriented)                                                      |
+| Simple Decision Log [L6]                      | Yes (Markdown/PDF/CSV)                     | Links to Jira issues    | Not established                                                                 | Not established                                   | Manual authoring            | Yes (status, DACI, history)                                             |
+| Precedent (hackathon) [P1][P2]                | Not established                            | Yes (Slack receipts)    | Not established                                                                 | Not established                                   | Yes (confirm/edit/dismiss)  | Yes (decision, rationale, rejected alternatives, supersession timeline) |
+| Egoist AI Passport [X1]                       | Yes (across assistants)                    | No                      | Yes (scoped, revocable, user-chosen)                                            | Not established                                   | Yes (user picks)            | No (personal preferences)                                               |
+| ContextPassport GitHub [X2]                   | Yes (across assistants)                    | No                      | Per-user isolation only                                                         | Encrypted (AES-256-GCM), no integrity seal stated | Not established             | No                                                                      |
+| IETF audit-trail / receipts drafts [I16][I17] | Yes (JSONL/CSV export)                     | Records, not citations  | No                                                                              | Yes (hash chain + signatures)                     | No                          | No (agent actions)                                                      |
 
 Honest reading:
 
@@ -445,6 +445,7 @@ Honest reading:
 ## Sources
 
 Atlassian Marketplace and Atlassian
+
 - [L1] Anchorr: https://marketplace.atlassian.com/apps/3628381141/anchorr
 - [L2] EthicGuard AI: https://marketplace.atlassian.com/apps/914032111/ethicguard ; vendor page https://marketplace.atlassian.com/vendors/566239256/ethicguard-ai
 - [L3] Slack Agent+ for Jira: https://marketplace.atlassian.com/apps/1267677387/slack-agent-for-jira
@@ -464,6 +465,7 @@ Atlassian Marketplace and Atlassian
 - [G4] Teamwork Graph at Team '26: https://www.atlassian.com/blog/company-news/teamwork-graph-team-26
 
 Engineering context / org memory
+
 - [U1] Unblocked Context Engine: https://getunblocked.com/context-engine/index.md
 - [U2] Unblocked blog and pages: https://getunblocked.com/blog/ ; https://getunblocked.com/blog/unblocked-vs-glean/ ; https://getunblocked.com/llms-full.txt
 - [GL1] Glean Sept 2025 Enterprise Graph: https://www.glean.com/press/glean-introduces-third-generation-ai-assistant-new-enterprise-graph-to-enable-the-superintelligent-enterprise
@@ -490,6 +492,7 @@ Engineering context / org memory
 - [M3] CaviraOSS OpenMemory: https://raw.githubusercontent.com/CaviraOSS/OpenMemory/main/README.md
 
 Context sharing
+
 - [C1] Claude share and unshare chats: https://support.claude.com/en/articles/10593882-share-and-unshare-chats
 - [C2] Claude project visibility and sharing: https://support.claude.com/en/articles/9519189-project-visibility-and-sharing
 - [C3] Claude memory import/export: https://support.claude.com/en/articles/12123587-importing-and-exporting-your-memory-from-chatgpt-and-other-ai-providers
@@ -507,6 +510,7 @@ Context sharing
 - [X4] ServiceNow AI Passport (secondary): https://www.baytechconsulting.com/blog/how-servicenow-ai-passport-enforces-agent-scope-at-runtime
 
 Experimentation / governance
+
 - [E1] Statsig sequential testing: https://docs.statsig.com/experiments/advanced-setup/sequential-testing
 - [E2] OpenAI acquires Statsig: https://techcrunch.com/2025/09/02/openai-acquires-product-testing-startup-statsig-and-shakes-up-its-leadership-team/
 - [E3] OpenAI announcement: https://openai.com/index/vijaye-raji-to-become-cto-of-applications-with-acquisition-of-statsig/
@@ -520,6 +524,7 @@ Experimentation / governance
 - [E11] CodeScene knowledge distribution: https://codescene.ta.philips.com/docs/guides/social/knowledge-distribution.html
 
 Interop / memory / HITL / standards
+
 - [I1] MCP 2025-11-25 changelog: https://modelcontextprotocol.io/specification/2025-11-25/changelog
 - [I2] WorkOS summary: https://workos.com/blog/mcp-2025-11-25-spec-update
 - [I3] MCP 2026-07-28 changelog: https://modelcontextprotocol.io/specification/2026-07-28/changelog

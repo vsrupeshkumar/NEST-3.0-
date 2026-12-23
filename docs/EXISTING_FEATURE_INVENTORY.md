@@ -5,6 +5,7 @@ parentheses). Full capability catalogue with dispositions:
 `docs/FEATURE_CATALOG.md` (468 records).
 
 ## Engine (deterministic, no LLM in the verified path)
+
 - Evidence records with provenance, digests, access context, tenant scoping
   (`tests/unit/*`, `tests/security/tenant-isolation.test.ts`)
 - ADF→text extraction for Jira v3 descriptions/comments (`tests/unit/adf.test.ts`)
@@ -17,6 +18,7 @@ parentheses). Full capability catalogue with dispositions:
 - Severity with recency weight + confidence as a separate axis
 
 ## Remediation + governance loop
+
 - Proposal drafting with operation catalog, severity/risk gates, evidence
   requirement (`tests/unit/impact-remediation.test.ts`)
 - Review queue ordered by the documented review-utility function with
@@ -34,6 +36,7 @@ parentheses). Full capability catalogue with dispositions:
   `tests/unit/audit-determinism.test.ts` — incl. same-ms regression)
 
 ## Surfaces
+
 - Custom UI: Overview (analysis + dynamic open cases), Cases, CaseDetail
   (findings + prepare-remediation), Review queue (approve/reject/execute with
   governance-reason disabled states, verification pills, priority
@@ -46,6 +49,7 @@ parentheses). Full capability catalogue with dispositions:
   (`scripts/demo-scenarios.ts`)
 
 ## Dynamics pass (2026-10-31, all TEST-VERIFIED)
+
 - Cancellation with authority rules: the actor withdraws pending proposals;
   only the approver on record revokes approved ones; terminal states
   irreversible (`tests/unit/execution.test.ts` — 5 cancel tests + 2 rationale)
@@ -58,10 +62,12 @@ parentheses). Full capability catalogue with dispositions:
 - Sandbox parity: cancel/rationale/timeline run the same core in-browser
 
 ## Registers and tooling
+
 - 468-feature catalogue + 459-task register + traceability, generated and
   validated (`npm run build:registers`, `npm run validate:registers`)
 
 ## Deliberately NOT implemented (honest)
+
 - Teamwork Graph wiring (BLOCKED: scopes + dev site)
 - Live Forge deployment (BLOCKED: credentials) — all live-path claims stay
   TEST-VERIFIED locally

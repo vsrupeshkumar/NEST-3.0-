@@ -4,11 +4,11 @@ Generated from `scripts/register-data/` (single source of truth). Validated by `
 
 **468 capabilities** across 10 domains. Dispositions: IMPLEMENT (this mission slice), EXISTING (already implemented and verified), MERGE (merged duplicate with reason), DEFER (prioritized backlog), REJECT_WITH_REASON (explicitly rejected as anti-product).
 
-| Disposition | Count |
-|---|---|
-| EXISTING | 349 |
-| DEFER | 108 |
-| REJECT_WITH_REASON | 11 |
+| Disposition        | Count |
+| ------------------ | ----- |
+| EXISTING           | 349   |
+| DEFER              | 108   |
+| REJECT_WITH_REASON | 11    |
 
 ---
 

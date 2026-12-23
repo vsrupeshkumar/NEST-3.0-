@@ -6,11 +6,11 @@ held-out). Procedure and definitions: `docs/BENCHMARK_METHODOLOGY.md`.
 
 ## Detection quality — measured 2026-10-31 (post-mission, exact replay)
 
-| Split | n | TP | FP | FN | TN | Precision | Recall | F1 | FPR |
-|---|---|---|---|---|---|---|---|---|---|
-| overall | 120 | 40 | 10 | 30 | 40 | **0.800** | **0.571** | **0.667** | 0.200 |
-| dev | 96 | 32 | 8 | 24 | 32 | 0.800 | 0.571 | 0.667 | 0.200 |
-| heldout | 24 | 8 | 2 | 6 | 8 | 0.800 | 0.571 | 0.667 | 0.200 |
+| Split   | n   | TP  | FP  | FN  | TN  | Precision | Recall    | F1        | FPR   |
+| ------- | --- | --- | --- | --- | --- | --------- | --------- | --------- | ----- |
+| overall | 120 | 40  | 10  | 30  | 40  | **0.800** | **0.571** | **0.667** | 0.200 |
+| dev     | 96  | 32  | 8   | 24  | 32  | 0.800     | 0.571     | 0.667     | 0.200 |
+| heldout | 24  | 8   | 2   | 6   | 8   | 0.800     | 0.571     | 0.667     | 0.200 |
 
 Reproduce: `npx vite-node benchmarks/evaluate.ts benchmarks/dataset.json` —
 output is byte-identical across runs (re-verified 2026-10-28 and 2026-10-31
@@ -31,14 +31,14 @@ confirming the mission slice did not alter detection behavior).
 
 ## Invariant measurements (all MEASURED via automated tests, 2026-10-31)
 
-| Invariant | Result | Evidence |
-|---|---|---|
-| Unauthorized execution success rate | **0** (self-approve, non-approver, expired, replay, unapproved) | `tests/unit/execution.test.ts`, demo Scenario B |
-| Audit chain tamper detection | detected on any edit | `tests/unit/audit-log.test.ts` |
-| Queue ordering determinism | 20/20 permutations identical | `tests/unit/queue-ordering.test.ts` |
+| Invariant                            | Result                                                                                   | Evidence                                           |
+| ------------------------------------ | ---------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| Unauthorized execution success rate  | **0** (self-approve, non-approver, expired, replay, unapproved)                          | `tests/unit/execution.test.ts`, demo Scenario B    |
+| Audit chain tamper detection         | detected on any edit                                                                     | `tests/unit/audit-log.test.ts`                     |
+| Queue ordering determinism           | 20/20 permutations identical                                                             | `tests/unit/queue-ordering.test.ts`                |
 | Post-execution verification accuracy | VERIFIED on confirmed writes; MISMATCH on absent writes; UNVERIFIED on unreadable source | `tests/unit/verification.test.ts`, demo Scenario E |
-| Demo reproducibility | 6/6 scenarios, deterministic | `npm run demo` |
-| Register validity | 468+459 records, all §15 rules pass | `npm run validate:registers` |
+| Demo reproducibility                 | 6/6 scenarios, deterministic                                                             | `npm run demo`                                     |
+| Register validity                    | 468+459 records, all §15 rules pass                                                      | `npm run validate:registers`                       |
 
 ## Not measured (and never claimed)
 

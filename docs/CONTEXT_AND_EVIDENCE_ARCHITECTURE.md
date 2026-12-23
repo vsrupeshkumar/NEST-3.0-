@@ -16,16 +16,16 @@ SOURCE (Jira description/comment, ADF)          ← untrusted, asUser-scoped
 
 ## Context classes and where they live
 
-| Class | Representation | Trust |
-|---|---|---|
-| Raw source | Jira ADF / comment text | untrusted — sanitized before anything else |
-| Retrieved context | `EvidenceRecord.extractedText` | sanitized, digest-pinned |
-| Validated context | proposition + verification pipeline result | downgrade-only |
-| Historical context | persisted findings/cases per tenant | stored, re-verifiable on re-analysis |
-| Runtime context | `accessContext` (tenant, user, via) on every record | trusted platform context |
-| Task context | issue key, affectedWork links | Jira-sourced |
-| User-provided context | not yet implemented (backlog FR-094) | n/a |
-| Derived context | `inferred` flag on propositions | labeled, never merged with fact |
+| Class                 | Representation                                      | Trust                                      |
+| --------------------- | --------------------------------------------------- | ------------------------------------------ |
+| Raw source            | Jira ADF / comment text                             | untrusted — sanitized before anything else |
+| Retrieved context     | `EvidenceRecord.extractedText`                      | sanitized, digest-pinned                   |
+| Validated context     | proposition + verification pipeline result          | downgrade-only                             |
+| Historical context    | persisted findings/cases per tenant                 | stored, re-verifiable on re-analysis       |
+| Runtime context       | `accessContext` (tenant, user, via) on every record | trusted platform context                   |
+| Task context          | issue key, affectedWork links                       | Jira-sourced                               |
+| User-provided context | not yet implemented (backlog FR-094)                | n/a                                        |
+| Derived context       | `inferred` flag on propositions                     | labeled, never merged with fact            |
 
 ## Evidence record contract (`src/core/types.ts`)
 
@@ -34,6 +34,7 @@ SOURCE (Jira description/comment, ADF)          ← untrusted, asUser-scoped
 · extractionMethod · verification · staleness`
 
 Design decisions:
+
 - **Cited spans, not whole documents** (data minimization).
 - **Two timestamps** — observation time ≠ source update time; age feeds severity.
 - **Digest** — SHA-256 over canonical content; key order normalized so

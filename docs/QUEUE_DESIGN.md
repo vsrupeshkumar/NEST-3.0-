@@ -18,11 +18,13 @@ ageHours:     hours since createdAt, capped at +90
 ```
 
 Hard constraints (applied before ranking):
+
 1. Only `PENDING_APPROVAL` items occupy the reviewable front of the queue —
    decided/executed items follow as history.
 2. Ordering is a total order: deterministic tiebreak by proposal id.
 
 Soft-ordered factors and why they have the weights they have:
+
 - **Severity dominates** (×100 classes): a verified CRITICAL contradiction
   deserves eyes before any LOW one regardless of age. This is a review-value
   judgement, documented and tested, not a hidden score.

@@ -22,16 +22,16 @@ obvious to the people who use it.
 ## Interface review (post 2026-10-31 pass)
 
 Every previously static surface is now driven by real data, and the UI states
-the *reason* a control is unavailable:
+the _reason_ a control is unavailable:
 
-| Surface | Before | After |
-|---|---|---|
-| Review queue | fixed placeholder text | live proposal list; Approve disabled *with explanation* when the viewer authored the proposal; Execute disabled *with explanation* when expired or not the approver; every action's outcome shown inline |
-| Review badge | counted cases / hardcoded 1 in sandbox | real pending-proposal count |
-| Open cases (Overview) | static sentence | real stored case table + sandbox engine counters |
-| Audit ledger | empty in live mode (no events written) | chained events for every analysis/decision/execution |
-| Case detail | misnamed `Static.tsx` | `CaseDetail.tsx`; findings with evidence ids; "Prepare remediation" gated to meaningful findings only |
-| Sandbox | hardcoded 1970-dated mock objects | computed values from the real engine; scripted Jira writes are surfaced, not hidden |
+| Surface               | Before                                 | After                                                                                                                                                                                                    |
+| --------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Review queue          | fixed placeholder text                 | live proposal list; Approve disabled _with explanation_ when the viewer authored the proposal; Execute disabled _with explanation_ when expired or not the approver; every action's outcome shown inline |
+| Review badge          | counted cases / hardcoded 1 in sandbox | real pending-proposal count                                                                                                                                                                              |
+| Open cases (Overview) | static sentence                        | real stored case table + sandbox engine counters                                                                                                                                                         |
+| Audit ledger          | empty in live mode (no events written) | chained events for every analysis/decision/execution                                                                                                                                                     |
+| Case detail           | misnamed `Static.tsx`                  | `CaseDetail.tsx`; findings with evidence ids; "Prepare remediation" gated to meaningful findings only                                                                                                    |
+| Sandbox               | hardcoded 1970-dated mock objects      | computed values from the real engine; scripted Jira writes are surfaced, not hidden                                                                                                                      |
 
 ## Deliberate non-features (rejected)
 
