@@ -4,6 +4,7 @@
  * Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.
  * Missing evidence must produce an explicit unknown / insufficient-evidence state.
  */
+import type { Quantity } from './quantity';
 
 export type SourceSystem = 'jira' | 'confluence' | 'bitbucket' | 'teamwork-graph' | 'manual';
 
@@ -66,6 +67,9 @@ export interface Requirement {
 }
 
 /** Normalized proposition produced by Layer B (claim normalization). */
+/** Which claim vocabulary the normalizer reads: team decisions (default) or science facts (opt-in). */
+export type Vocabulary = 'team' | 'science';
+
 export interface Proposition {
   id: string;
   /** Canonical subject, e.g. "high-value-transfer". */
@@ -93,6 +97,8 @@ export interface Proposition {
    * before its expiry; otherwise it is a potential conflict.
    */
   exception?: { grantor: string | null; expiresAt: string | null } | null;
+  /** Science vocabulary only: the stated value, compared at the precision both sides support. */
+  quantity?: Quantity;
 }
 
 export type DetectionType =
