@@ -135,7 +135,7 @@ describe('live field: ticker and annotations never invent numbers', () => {
     expect(items).toContain('Labeled scenarios 260');
     expect(items).toContain('Awaiting review 1');
     expect(heroAnnotations(s).map((a) => a.value)).toEqual([
-      '2 systems',
+      '2 sources',
       'FPR 0.000',
       'F1 0.909',
       '1 pending',
@@ -147,10 +147,8 @@ describe('live field: ticker and annotations never invent numbers', () => {
   });
 
   it('rail reports the real mode and queue', () => {
-    expect(railStatus('live')).toEqual({ text: 'Engine online · live', ok: true });
-    expect(railStatus('sandbox').ok).toBe(true);
-    expect(railStatus('offline')).toEqual({ text: 'Jira unreachable · engine idle', ok: false });
-    const items = railTicker({ mode: 'live', pending: 3, view: 'Courtroom', version: 'v0.1.0' });
+    expect(railStatus('local')).toEqual({ text: 'Engine online · local engine', ok: true });
+    const items = railTicker({ mode: 'local', pending: 3, view: 'Courtroom', version: 'v0.1.0' });
     expect(items).toContain('Awaiting review 3');
     expect(items).toContain('View Courtroom');
     expect(items).toContain('Agents draft · people decide');

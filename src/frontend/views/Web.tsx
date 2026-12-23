@@ -29,7 +29,7 @@ import { ErrorNote, errorOf, useLabs } from './labs/useLabs';
 
 const W = 860;
 const H = 600;
-/** The fictional corpus the sandbox loop can investigate. */
+/** The fictional corpus the local loop can investigate. */
 const SANDBOX_KEYS = ['PAY-142', 'OPS-12', 'REL-88', 'FIN-300'];
 
 type Selection = { kind: 'node' | 'clash'; id: string } | null;
@@ -38,7 +38,7 @@ const stance = (v: string) => (v === 'true' ? 'yes' : v === 'false' ? 'no' : v);
 const day = (iso: string) => iso.slice(0, 10);
 
 export function WebView({ onOpenOperate }: { onOpenOperate?: () => void }) {
-  const { sandbox, call } = useLabs();
+  const { call } = useLabs();
   const [facts, setFacts] = useState<WebFact[] | null>(null);
   const [conflicts, setConflicts] = useState<WebConflict[]>([]);
   const [withheld, setWithheld] = useState(0);
@@ -50,7 +50,6 @@ export function WebView({ onOpenOperate }: { onOpenOperate?: () => void }) {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Selection>(null);
   const [hover, setHover] = useState<string | null>(null);
-  const [keyInput, setKeyInput] = useState('');
   const [, setFrame] = useState(0);
   const webRef = useRef<Web | null>(null);
   const alphaRef = useRef(0);
@@ -213,47 +212,26 @@ export function WebView({ onOpenOperate }: { onOpenOperate?: () => void }) {
       <section className="card web-controls" aria-label="Map issues">
         <div className="row wrap">
           <span className="muted">Map:</span>
-          {sandbox ? (
-            <>
-              {SANDBOX_KEYS.map((k) => (
-                <button
-                  key={k}
-                  className={`chip-button${mapped.has(k) ? ' active' : ''}`}
-                  aria-pressed={mapped.has(k)}
-                  disabled={!!busy}
-                  onClick={() => void investigate([k])}
-                >
-                  {busy === k ? '…' : k}
-                </button>
-              ))}
+          <>
+            {SANDBOX_KEYS.map((k) => (
               <button
-                className="button primary"
+                key={k}
+                className={`chip-button${mapped.has(k) ? ' active' : ''}`}
+                aria-pressed={mapped.has(k)}
                 disabled={!!busy}
-                onClick={() => void investigate(SANDBOX_KEYS.filter((k) => !mapped.has(k)))}
+                onClick={() => void investigate([k])}
               >
-                <Icon name="web" size={16} /> {busy ? `Mapping ${busy}…` : 'Map all'}
+                {busy === k ? '…' : k}
               </button>
-            </>
-          ) : (
-            <form
-              className="row"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (keyInput.trim()) void investigate([keyInput.trim().toUpperCase()]);
-              }}
+            ))}
+            <button
+              className="button primary"
+              disabled={!!busy}
+              onClick={() => void investigate(SANDBOX_KEYS.filter((k) => !mapped.has(k)))}
             >
-              <input
-                className="input"
-                aria-label="Issue key to map"
-                placeholder="Issue key, e.g. PAY-142"
-                value={keyInput}
-                onChange={(e) => setKeyInput(e.target.value)}
-              />
-              <button className="button primary" disabled={!!busy || !keyInput.trim()}>
-                {busy ? 'Mapping…' : 'Map'}
-              </button>
-            </form>
-          )}
+              <Icon name="web" size={16} /> {busy ? `Mapping ${busy}…` : 'Map all'}
+            </button>
+          </>
         </div>
         <p className="muted small-print">
           Read steps only. Any write waits for a second person in{' '}

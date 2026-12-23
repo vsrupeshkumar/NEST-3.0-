@@ -1,10 +1,11 @@
 /**
  * Home — the landing page of the standalone preview.
  *
- * Told like a product film: big type, short lines, one 3D object per scene. Nothing on this page is a screenshot: the framed "stage" is the live
- * sandbox. Its counters read the in-memory stores, the quick-run box and
- * every detector card call the real engine, and the metrics are the measured
- * numbers from benchmarks/RESULTS.md.
+ * Told like a product film: big type, short lines, one 3D object per scene.
+ * Nothing on this page is a screenshot: the Meko Court teaser reads the
+ * recorded court run, the framed "stage" is the local engine (its counters
+ * read the in-memory stores, the quick-run box and every detector card call
+ * the real engine), and the metrics are measured in this tab.
  */
 import { useEffect, useRef, useState } from 'react';
 import { runLiveBenchmark, type LiveBenchmark } from '../sandbox/liveBenchmark';
@@ -16,6 +17,8 @@ import { CountUp, RotatingWord, useTravel } from '../live/Motion';
 import { FieldAnnotations, LiveField, LiveTicker } from '../live/LiveField';
 import { heroAnnotations, heroTicker, type LiveStats } from '../live/field';
 import { version } from '../../../package.json';
+import { compact, RUNS } from '../meko/runs';
+import { VerdictChip } from '../components/VerdictChip';
 import {
   listSandboxProposals,
   runSandboxAnalysis,
@@ -63,10 +66,10 @@ const DETECTORS: Array<{ key: string; title: string; type: string; quote: string
   },
   {
     key: 'DOC-7',
-    title: 'Confluence vs Jira',
+    title: 'Doc vs comment',
     type: 'cross-source',
     quote: '“Over $500: no finance sign-off.”',
-    body: 'Page says yes. Comment says no.',
+    body: 'Design doc says yes. Comment says no.',
   },
   {
     key: 'EPIC-3',
@@ -86,7 +89,7 @@ const DETECTORS: Array<{ key: string; title: string; type: string; quote: string
 
 /** The loop, evidence to proof; Approve is the human step. */
 const LOOP: Array<{ step: string; note: string; icon: IconName; human?: boolean }> = [
-  { step: 'Evidence', note: 'Jira + Confluence', icon: 'evidence' },
+  { step: 'Evidence', note: 'decision records', icon: 'evidence' },
   { step: 'Detect', note: 'claims that clash', icon: 'detect' },
   { step: 'Verify', note: 'can only downgrade', icon: 'verify' },
   { step: 'Propose', note: 'one exact fix', icon: 'propose' },
@@ -119,6 +122,8 @@ function readCounts(): Counts {
 
 export function Home(props: {
   onOpenApp: () => void;
+  /** The Meko Court: why each agent plan was ruled the way it was. */
+  onOpenMeko: () => void;
   onWatchFilm: () => void;
   onOpenReview: () => void;
   /** The public self-check (standalone). */
@@ -178,24 +183,28 @@ export function Home(props: {
         <div>
           <span className="hero-chip reveal">
             <i aria-hidden="true" />
-            Evidence court · Jira + Confluence
+            Context court on Meko · ContextCon
           </span>
           <h1 className="reveal d1">
-            Your team{' '}
+            Your agents{' '}
             <em>
-              <RotatingWord words={['decided.', 'agreed.', 'signed off.', 'approved.']} />
+              <RotatingWord words={['decided.', 'planned.', 'answered.', 'shipped.']} />
             </em>
             <br />
-            We notice
+            We show
             <br />
-            when it drifts.
+            you why.
           </h1>
           <p className="hero-lede reveal d2">
-            Spot the drift. Cite both sides. Fix it only when a person says yes.
+            Every plan is held against what your team already decided. Both sides quoted, a receipt for each
+            ruling, replayable from its trace.
           </p>
           <div className="hero-actions reveal d3">
-            <button className="button primary cta" onClick={props.onOpenApp}>
-              <Icon name="courtroom" size={17} /> Open the courtroom
+            <button className="button primary cta" onClick={props.onOpenMeko}>
+              <Icon name="meko" size={17} /> Ask why in the Meko Court
+            </button>
+            <button className="button ghost" onClick={props.onOpenApp}>
+              <Icon name="courtroom" size={15} /> Open the courtroom
             </button>
             {props.onVerify && (
               <button className="button ghost" onClick={props.onVerify}>
@@ -209,7 +218,9 @@ export function Home(props: {
               <Icon name="code" size={15} /> GitHub
             </a>
           </div>
-          <div className="hero-note reveal d3">No password · runs in this tab</div>
+          <div className="hero-note reveal d3">
+            No password · real engine in this tab · answer in 2 minutes
+          </div>
         </div>
         <div className="hero-art reveal d2" aria-hidden="true">
           <Art name="coin" />
@@ -223,18 +234,18 @@ export function Home(props: {
             <div className="tag-bar">
               <i />
             </div>
-            <div className="tag-foot">2 sources cited · high severity</div>
+            <div className="tag-foot">both sides quoted · receipt replays</div>
           </div>
           <FieldAnnotations items={heroAnnotations(live)} />
           <div className="glass-tag tag-sources">
             <div className="tag-head">
               <span>Weighed</span>
-              <b>2 systems</b>
+              <b>2 sources</b>
             </div>
             <div className="tag-foot" style={{ opacity: 1, fontSize: 13 }}>
-              Confluence decision page
+              Decision record in Meko
               <br />
-              Jira comment
+              Agent plan
             </div>
           </div>
         </div>
@@ -242,16 +253,18 @@ export function Home(props: {
 
       <LiveTicker className="hero-ticker reveal d3" label="Measured in this tab" items={heroTicker(live)} />
 
+      <MekoTeaser onOpen={props.onOpenMeko} />
+
       <section className="scene-band">
         <div>
           <h2 className="reveal">
-            Decided in <em>Confluence.</em>
+            Decided in a <em>design doc.</em>
             <br />
             Undone in a <em>comment.</em>
           </h2>
           <p className="reveal d1">
-            Policy: finance approves refunds over $500. Three weeks later, a comment says no. Caught, with
-            your own permissions.
+            Policy: finance approves refunds over $500. Three weeks later, a comment says no. Caught, both
+            sides quoted.
           </p>
         </div>
         <div className="scene-visual reveal d1">
@@ -263,7 +276,7 @@ export function Home(props: {
             </div>
             <div className="tag-value">2</div>
             <div className="tag-foot" style={{ opacity: 1 }}>
-              sources · page + comment
+              sources · doc + comment
             </div>
           </div>
         </div>
@@ -277,10 +290,10 @@ export function Home(props: {
               <i />
               <i />
             </span>
-            <span>sandbox · in memory · no live Jira</span>
+            <span>local engine · in memory · runs in this tab</span>
           </div>
           <div className="stage-body">
-            <div className="stat-strip" aria-label="Sandbox session counters">
+            <div className="stat-strip" aria-label="Local engine counters">
               <Stat value={counts.cases} label="cases" icon="cases" />
               <Stat value={counts.pending} label="to review" icon="pending" />
               <Stat value={counts.executed} label="executed" icon="executed" />
@@ -300,7 +313,7 @@ export function Home(props: {
                 placeholder="e.g. DOC-7"
                 value={key}
                 onChange={(e) => setKey(e.target.value)}
-                aria-label="Jira issue key"
+                aria-label="Case id"
               />
               <button className="button primary grip" type="submit" disabled={busy}>
                 {busy ? 'Weighing…' : 'Weigh evidence'}
@@ -343,7 +356,7 @@ export function Home(props: {
               <span className="eyebrow">90-second tour</span>
               <ol>
                 <li>
-                  <b>Weigh DOC-7.</b> Confluence vs Jira: caught.
+                  <b>Weigh DOC-7.</b> Design doc vs comment: caught.
                 </li>
                 <li>
                   <b>Weigh PAY-150.</b> No conflict: stays quiet.
@@ -491,8 +504,11 @@ export function Home(props: {
           <em>Kept true.</em>
         </h2>
         <div className="hero-actions reveal d2">
-          <button className="button primary cta" onClick={props.onOpenApp}>
-            <Icon name="courtroom" size={17} /> Open the courtroom
+          <button className="button primary cta" onClick={props.onOpenMeko}>
+            <Icon name="meko" size={17} /> Ask why in the Meko Court
+          </button>
+          <button className="button ghost" onClick={props.onOpenApp}>
+            <Icon name="courtroom" size={15} /> Open the courtroom
           </button>
           <button className="button ghost" onClick={props.onWatchFilm}>
             <Icon name="play" size={15} /> Watch the film
@@ -501,9 +517,9 @@ export function Home(props: {
       </section>
 
       <footer className="site-footer">
-        <span>ContextCourt · decision intelligence for Jira</span>
+        <span>ContextCourt · context court on Meko</span>
         <span>
-          MIT · Codegeist 2026 ·{' '}
+          MIT · ContextCon 2026 ·{' '}
           <a
             className="text-link"
             href={`${REPO_URL}/blob/main/CHANGELOG.md`}
@@ -515,6 +531,56 @@ export function Home(props: {
         </span>
       </footer>
     </div>
+  );
+}
+
+/** The Meko Court in one glance: three rulings from the recorded run and its totals. */
+function MekoTeaser({ onOpen }: { onOpen: () => void }) {
+  const run = RUNS[0]!.data;
+  const picks = ['plan_01', 'plan_09', 'plan_08', 'plan_12']
+    .map((id) => run.run.decisions.find((d) => d.planId === id))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d));
+  const replayed = run.replays.filter((r) => r.matches).length;
+  return (
+    <section className="section meko-teaser" aria-labelledby="meko-h">
+      <div className="section-head">
+        <h2 id="meko-h" className="reveal">
+          Why did the agent <em>do that?</em>
+        </h2>
+        <span className="eyebrow">Meko Court · recorded run</span>
+      </div>
+      <div className="teaser-grid reveal d1">
+        <ul className="teaser-docket" aria-label="Rulings from the recorded run">
+          {picks.map((d) => (
+            <li key={d.planId}>
+              <span className={`agent-badge a-${d.author.replace(/[^a-z]/g, '')}`}>{d.author}</span>
+              <q>{d.planText}</q>
+              <VerdictChip verdict={d.verdict} size="sm" />
+              <span className="teaser-why">{d.summary}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="teaser-side">
+          <div className="teaser-num">
+            <b>{compact(run.totals.mekoTokensSaved)}</b>
+            <span>tokens saved by Meko</span>
+          </div>
+          <div className="teaser-num">
+            <b>
+              {replayed}/{run.replays.length}
+            </b>
+            <span>rulings replay from their trace</span>
+          </div>
+          <div className="teaser-num">
+            <b>{run.totals.contradictionsCleared}</b>
+            <span>contradictions waved through</span>
+          </div>
+          <button className="button primary" onClick={onOpen}>
+            <Icon name="meko" size={16} /> See every ruling and why
+          </button>
+        </div>
+      </div>
+    </section>
   );
 }
 

@@ -1,11 +1,10 @@
 /**
- * The sandbox seats. One list, read by the engine wiring (labs, operating
+ * The seats of the local engine. One list, read by the engine wiring (labs, operating
  * loop), the "Acting as" picker and the sign-in page, so a seat can never mean
  * one thing on the gate and another in the engine.
  *
- * These are sandbox identities, not accounts: there is no password and nothing
- * leaves the browser. Inside Jira, Atlassian signs the user in and the Forge
- * resolvers take identity from the platform.
+ * These are local identities, not accounts: there is no password and nothing
+ * leaves the browser.
  */
 export const LABS_PERSONAS = [
   { id: 'sandbox-analyst', label: 'Analyst (designs, sponsors)', short: 'Analyst' },
@@ -15,7 +14,7 @@ export const LABS_PERSONAS = [
 
 export type PersonaId = (typeof LABS_PERSONAS)[number]['id'];
 
-/** The seat that stands in for a Jira administrator in the operating loop. */
+/** The seat that stands in for an administrator in the operating loop. */
 export const ADMIN_PERSONA: PersonaId = 'sandbox-lead';
 
 export function isPersonaId(x: unknown): x is PersonaId {

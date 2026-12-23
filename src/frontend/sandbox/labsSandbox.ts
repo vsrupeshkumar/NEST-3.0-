@@ -1,7 +1,7 @@
 /**
- * Decision Labs sandbox: the SAME validated core the Forge resolvers use
+ * Decision Labs, local engine: the SAME validated core the server uses
  * (src/labs/core.ts → LabsService → src/core/*), running in the browser over
- * an in-memory store. Nothing calls live Jira or a flag provider.
+ * an in-memory store. Nothing calls a live tracker or a flag provider.
  *
  * Three sandbox personas make separation of duties visible: whoever designs
  * an experiment cannot approve its launch or decide it, and whoever sponsors
@@ -330,11 +330,11 @@ const HANDLERS: Record<string, Handler> = {
   decideExperiment: (u, p) => core.decide(LABS_TENANT, u, p),
   applyExperimentFlag: async () => ({
     status: 'CONFLICT',
-    error: 'Flagsmith is not configured in the sandbox',
+    error: 'Flagsmith is not configured in the local engine',
   }),
   getContinuityRadar: () => core.radar(LABS_TENANT),
   simulateHandover: (u, p) => core.handover(LABS_TENANT, u, p),
-  scanKnowledge: async () => ({ status: 'CONFLICT', error: 'The sandbox has no Jira project to scan' }),
+  scanKnowledge: async () => ({ status: 'CONFLICT', error: 'The local engine has no project to scan' }),
   getRoom: (_u, p) => core.getRoom(LABS_TENANT, p),
   postRoomMessage: (u, p) => core.postRoom(LABS_TENANT, u, p),
   fileRoomMotion: (u, p) => core.fileMotion(LABS_TENANT, u, p),

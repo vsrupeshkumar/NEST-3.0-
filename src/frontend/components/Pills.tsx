@@ -3,10 +3,11 @@ import { Icon, STATE_ICON } from './Icon';
 
 const LABELS: Record<string, string> = {
   available: 'Available',
+  recorded: 'Recorded run',
   degraded: 'Degraded',
   'not-wired': 'Not wired',
   unavailable: 'Unavailable',
-  declared: 'Declared (needs Rovo)',
+  declared: 'Declared',
   'not-installed': 'Not on this site',
   'verified-contradiction': 'Verified contradiction',
   'potential-contradiction': 'Potential contradiction',

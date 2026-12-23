@@ -14,11 +14,9 @@ const RISK_CLASS: Record<SubjectRisk, string> = {
 type Radar = ContinuityRadar & { issuesRead: number };
 
 export function Continuity() {
-  const { sandbox, call } = useLabs();
+  const { call } = useLabs();
   const [radar, setRadar] = useState<Radar | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [project, setProject] = useState('');
-  const [busy, setBusy] = useState(false);
   const [person, setPerson] = useState('');
   const [plan, setPlan] = useState<HandoverPlan | null>(null);
   const [filter, setFilter] = useState<'all' | SubjectRisk>('all');
@@ -32,17 +30,6 @@ export function Continuity() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  const scan = async () => {
-    setBusy(true);
-    setError(null);
-    const res = await call<{ radar: Radar; issuesRead: number }>('scanKnowledge', {
-      projectKey: project.trim().toUpperCase(),
-    });
-    setBusy(false);
-    if (res.status === 'OK' && res.radar) setRadar(res.radar);
-    else setError(errorOf(res));
-  };
 
   const simulate = async (who: string) => {
     setPerson(who);
@@ -70,25 +57,6 @@ export function Continuity() {
           'Purpose limit: this shows where knowledge is concentrated so it can be shared. It is not a performance measure.'}
       </div>
       <ErrorNote error={error} />
-
-      {!sandbox && (
-        <section className="card">
-          <h2>Read a project</h2>
-          <div className="row">
-            <input
-              className="input"
-              placeholder="Jira project key, e.g. PAY"
-              value={project}
-              onChange={(e) => setProject(e.target.value)}
-              aria-label="Jira project key"
-            />
-            <button className="button primary" disabled={busy || !project.trim()} onClick={scan}>
-              {busy ? 'Reading…' : 'Read 50 recent issues as me'}
-            </button>
-          </div>
-          <p className="muted">Runs as you. Issues you can't see aren't counted.</p>
-        </section>
-      )}
 
       {radar === null ? (
         <p className="muted">Loading radar…</p>

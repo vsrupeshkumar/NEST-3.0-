@@ -40,7 +40,7 @@ test('a plan that breaks a recorded decision is stopped, one that follows it is 
   }
 
   // A disputed record never yields a STOP.
-  await page.getByLabel('Issue whose decisions apply').selectOption('PAY-142');
+  await page.getByLabel('Case whose decisions apply').selectOption('PAY-142');
   await page.getByLabel('Plan text').fill('This high-value transfer does not require approval.');
   await check.click();
   await expect(result).toHaveAttribute('data-verdict', 'REVIEW');

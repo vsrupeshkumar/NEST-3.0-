@@ -4,7 +4,7 @@
  * Told in the language of a product film: big light type on a teal-to-sky
  * field, a phone running the product, and 3D objects (coin, scale, seal,
  * lock) rendered offline and bundled locally. No video file and no external
- * assets, so it runs inside the Forge iframe as well as the standalone preview. One
+ * assets, so it runs offline in any browser. One
  * requestAnimationFrame clock drives auto-advance AND the progress bar, and
  * pausing also pauses every CSS animation, so the three never drift apart.
  *
@@ -44,7 +44,7 @@ function Obj({ name, className = '', style }: { name: ArtName; className?: strin
 }
 
 // ---------------------------------------------------------------------------
-// Product mock (a Jira issue panel running ContextCourt)
+// Product mock (a case panel running ContextCourt)
 // ---------------------------------------------------------------------------
 
 function Device({
@@ -65,7 +65,7 @@ function Device({
           <span className="device-sig" />
         </div>
         <div className="device-nav">
-          <span>‹ Jira</span>
+          <span>‹ Cases</span>
           <b>{title}</b>
           <span className="cc-dot" />
         </div>
@@ -179,19 +179,19 @@ const SCENES: Scene[] = [
     id: 'cross',
     theme: 'verdigris',
     duration: 5200,
-    caption: 'Decided in Confluence. Undone in Jira. ContextCourt reads both, as you.',
+    caption: 'Decided in a design doc. Undone by an agent. ContextCourt reads both.',
     render: () => (
       <div className="split">
         <span className="w" style={d(100)}>
           Decided in
           <br />
-          <em>Confluence.</em>
+          <em>a doc.</em>
         </span>
         <Obj name="cards" className="pop big" style={d(500)} />
         <span className="w right" style={d(1000)}>
           Undone
           <br />
-          in <em>Jira.</em>
+          by an <em>agent.</em>
         </span>
       </div>
     ),
@@ -335,7 +335,7 @@ const SCENES: Scene[] = [
     id: 'outro',
     theme: 'verdigris',
     duration: 5600,
-    caption: 'ContextCourt. Evidence-driven decision intelligence for Jira.',
+    caption: 'ContextCourt. A context court on Meko: why the agent did that.',
     render: () => (
       <div className="outro">
         <Obj name="scale" className="pop outro-obj" style={d(0)} />
@@ -343,7 +343,7 @@ const SCENES: Scene[] = [
           <BrandMark className="outro-mark" /> ContextCourt
         </div>
         <div className="outro-sub w" style={d(1100)}>
-          Evidence-driven decision intelligence for Jira. <em>No evidence, no verdict.</em>
+          A context court on Meko. <em>No evidence, no verdict.</em>
         </div>
       </div>
     ),

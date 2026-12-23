@@ -53,16 +53,12 @@ export function Masthead(props: {
   active: string;
   onSelect: (id: string) => void;
   badge?: { id: string; count: number };
-  mode: 'live' | 'sandbox' | 'offline';
+  mode: 'local';
   version: string;
-  /** Shown only inside Forge, where switching to the sandbox is meaningful. */
-  onToggleSandbox?: () => void;
-  sandbox: boolean;
-  /** The signed-in sandbox seat (standalone only; in Jira, Atlassian signs the user in). */
+  /** The signed-in seat. */
   seat?: { name: string; onSwitch: () => void; onSignOut: () => void };
 }) {
   const clock = useClock();
-  const modeLabel = props.mode === 'live' ? 'live' : props.mode === 'sandbox' ? 'sandbox' : 'offline';
   return (
     <div className="masthead-wrap">
       <header className="masthead">
@@ -73,7 +69,7 @@ export function Masthead(props: {
         >
           <BrandMark />
           <span className="brand-name">ContextCourt</span>
-          <span className="brand-tag">decision intelligence · Jira</span>
+          <span className="brand-tag">context court · Meko</span>
         </button>
 
         <nav aria-label="ContextCourt sections">
@@ -99,10 +95,8 @@ export function Masthead(props: {
         </nav>
 
         <div className="status-cluster">
-          <span
-            className={`live-dot ${props.mode === 'live' ? '' : props.mode === 'sandbox' ? 'sandbox' : 'off'}`}
-          >
-            {modeLabel}
+          <span className="live-dot" title="The court engine runs in this tab">
+            local engine
           </span>
           <span>{props.version}</span>
           <button
@@ -136,11 +130,6 @@ export function Masthead(props: {
                 <Icon name="signout" size={14} />
               </button>
             </span>
-          )}
-          {props.onToggleSandbox && (
-            <button className="mode-toggle" onClick={props.onToggleSandbox} aria-pressed={props.sandbox}>
-              {props.sandbox ? 'exit sandbox' : 'sandbox'}
-            </button>
           )}
         </div>
       </header>

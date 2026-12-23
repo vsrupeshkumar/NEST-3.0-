@@ -13,7 +13,6 @@
  */
 import { useCallback, useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { useSandbox } from '../sandbox/SandboxContext';
 import type { Finding } from '../../core/types';
 import { sourceLabel, type RulingOptions } from '../../core/ruling';
 import type { ResolutionCertificate } from '../../core/rehearing';
@@ -110,13 +109,8 @@ function Certificate({ cert, history }: { cert: ResolutionCertificate; history: 
   );
 }
 
-function RulingForm(props: {
-  finding: Finding;
-  caseId: string;
-  sandbox: boolean;
-  onPrepared: (msg: string) => void;
-}) {
-  const { finding, caseId, sandbox } = props;
+function RulingForm(props: { finding: Finding; caseId: string; onPrepared: (msg: string) => void }) {
+  const { finding, caseId } = props;
   const [opts, setOpts] = useState<RulingOptions | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [side, setSide] = useState<0 | 1>(0);
@@ -128,7 +122,7 @@ function RulingForm(props: {
 
   useEffect(() => {
     let live = true;
-    void rulingOptionsApi(sandbox, finding.findingId).then((r) => {
+    void rulingOptionsApi(finding.findingId).then((r) => {
       if (!live) return;
       if (r.status !== 'OK' || !r.options) return setError(r.error ?? r.status);
       setOpts(r.options);
@@ -140,7 +134,7 @@ function RulingForm(props: {
     return () => {
       live = false;
     };
-  }, [finding.findingId, sandbox]);
+  }, [finding.findingId]);
 
   if (error) return <p className="alert">{error}</p>;
   if (!opts) return <p className="muted">Reading both sides as you…</p>;
@@ -148,7 +142,7 @@ function RulingForm(props: {
   const canCorrect = opts.canCorrectRequirement[side] && kind === 'uphold';
   const submit = async () => {
     setBusy(true);
-    const r = await prepareRulingApi(sandbox, {
+    const r = await prepareRulingApi({
       caseId,
       findingId: finding.findingId,
       upheldSide: side,
@@ -265,7 +259,7 @@ function RulingForm(props: {
   );
 }
 
-function Docket(props: { entries: RulingEntry[]; sandbox: boolean; onChanged: (msg: string) => void }) {
+function Docket(props: { entries: RulingEntry[]; onChanged: (msg: string) => void }) {
   const [busy, setBusy] = useState<string | null>(null);
   const act = async (id: string, fn: () => Promise<{ status: string; error?: string; outcome?: any }>) => {
     setBusy(id);
@@ -332,18 +326,14 @@ function Docket(props: { entries: RulingEntry[]; sandbox: boolean; onChanged: (m
                   <button
                     className="button primary"
                     disabled={busy === p.id}
-                    onClick={() =>
-                      void act(p.id, () => decideRulingApi(props.sandbox, p.id, 'approve', null))
-                    }
+                    onClick={() => void act(p.id, () => decideRulingApi(p.id, 'approve', null))}
                   >
-                    {props.sandbox ? 'Approve as the Reviewer' : 'Approve'}
+                    Approve as the Reviewer
                   </button>
                   <button
                     className="button subtle"
                     disabled={busy === p.id}
-                    onClick={() =>
-                      void act(p.id, () => decideRulingApi(props.sandbox, p.id, 'reject', 'Not this way.'))
-                    }
+                    onClick={() => void act(p.id, () => decideRulingApi(p.id, 'reject', 'Not this way.'))}
                   >
                     Reject
                   </button>
@@ -353,16 +343,16 @@ function Docket(props: { entries: RulingEntry[]; sandbox: boolean; onChanged: (m
                 <button
                   className="button primary"
                   disabled={busy === p.id}
-                  onClick={() => void act(p.id, () => applyRulingApi(props.sandbox, p.id))}
+                  onClick={() => void act(p.id, () => applyRulingApi(p.id))}
                 >
-                  {props.sandbox ? 'Apply as the Reviewer' : 'Apply'}
+                  Apply as the Reviewer
                 </button>
               )}
               {p.state === 'EXECUTED' && (
                 <button
                   className="button subtle"
                   disabled={busy === p.id}
-                  onClick={() => void act(p.id, () => rehearApi(props.sandbox, p.id))}
+                  onClick={() => void act(p.id, () => rehearApi(p.id))}
                 >
                   Re-hear now
                 </button>
@@ -375,9 +365,8 @@ function Docket(props: { entries: RulingEntry[]; sandbox: boolean; onChanged: (m
   );
 }
 
-export function Resolve(props: { issueKey?: string | null }) {
-  const { sandbox } = useSandbox();
-  const [key, setKey] = useState(sandbox ? 'DOC-9' : (props.issueKey ?? ''));
+export function Resolve() {
+  const [key, setKey] = useState('DOC-9');
   const [heard, setHeard] = useState<{ status: string; caseId: string | null; findings: Finding[] } | null>(
     null,
   );
@@ -388,19 +377,19 @@ export function Resolve(props: { issueKey?: string | null }) {
 
   const refresh = useCallback(async () => {
     if (!key) return;
-    setEntries(await listRulingsApi(sandbox, key));
-    if (sandbox) setIssueText(await sandboxIssueText(key));
-  }, [key, sandbox]);
+    setEntries(await listRulingsApi(key));
+    setIssueText(await sandboxIssueText(key));
+  }, [key]);
 
   const hear = useCallback(async () => {
     setBusy(true);
     setMessage(null);
-    const r = await hearIssue(sandbox, key.trim().toUpperCase());
+    const r = await hearIssue(key.trim().toUpperCase());
     setBusy(false);
     if (r.error) setMessage(r.error);
     setHeard({ status: r.status, caseId: r.caseId ?? null, findings: r.findings ?? [] });
     await refresh();
-  }, [key, sandbox, refresh]);
+  }, [key, refresh]);
 
   useEffect(() => {
     void refresh();
@@ -425,12 +414,10 @@ export function Resolve(props: { issueKey?: string | null }) {
           write is never proof.
         </p>
       </header>
-      {sandbox && (
-        <div className="alert labs-purpose" role="note">
-          Sandbox: a fictional site with one decision page and one issue that drifted from it. The real engine
-          runs in your browser; you rule as the Analyst and the Reviewer approves.
-        </div>
-      )}
+      <div className="alert labs-purpose" role="note">
+        A fictional record with one decision doc and one ticket that drifted from it. The real engine runs in
+        your browser; you rule as the Analyst and the Reviewer approves.
+      </div>
 
       <section className="card">
         <form
@@ -441,7 +428,7 @@ export function Resolve(props: { issueKey?: string | null }) {
           }}
         >
           <label>
-            Jira issue{' '}
+            Case{' '}
             <input
               className="input"
               value={key}
@@ -459,7 +446,7 @@ export function Resolve(props: { issueKey?: string | null }) {
             {message}
           </p>
         )}
-        {sandbox && issueText && (
+        {issueText && (
           <p className="muted">
             {key} description now: <q>{issueText}</q>
           </p>
@@ -479,7 +466,7 @@ export function Resolve(props: { issueKey?: string | null }) {
                 {f.severity.toLowerCase()}
               </summary>
               {f.status === 'VERIFIED_CONTRADICTION' && heard.caseId ? (
-                <RulingForm finding={f} caseId={heard.caseId} sandbox={sandbox} onPrepared={changed} />
+                <RulingForm finding={f} caseId={heard.caseId} onPrepared={changed} />
               ) : (
                 <p className="muted">Only a verified contradiction can be ruled on.</p>
               )}
@@ -490,43 +477,38 @@ export function Resolve(props: { issueKey?: string | null }) {
 
       <section className="card" aria-label="Rulings">
         <h2>Rulings on {key || 'this issue'}</h2>
-        <Docket entries={entries} sandbox={sandbox} onChanged={changed} />
+        <Docket entries={entries} onChanged={changed} />
       </section>
 
-      {sandbox && (
-        <section className="card" aria-label="What happens next">
-          <h2>What happens next?</h2>
-          <p className="muted">Change the world, then watch the verdict follow the evidence.</p>
-          <div className="row">
-            <button className="button subtle" onClick={() => void sandboxEvent('reassert').then(changed)}>
-              A teammate re-asserts the old claim
-            </button>
-            <button className="button subtle" onClick={() => void sandboxEvent('editPage').then(changed)}>
-              Someone edits the decision page
-            </button>
-            <button className="button subtle" onClick={() => void sandboxEvent('restrictPage').then(changed)}>
-              I lose access to the decision page
-            </button>
-            <button
-              className="button subtle"
-              onClick={() => void sandboxEvent('unrestrictPage').then(changed)}
-            >
-              Access is back
-            </button>
-            <button
-              className="button subtle"
-              onClick={() =>
-                void resetSandboxCourt().then(() => {
-                  setHeard(null);
-                  return changed('The docket was reset.');
-                })
-              }
-            >
-              Start over
-            </button>
-          </div>
-        </section>
-      )}
+      <section className="card" aria-label="What happens next">
+        <h2>What happens next?</h2>
+        <p className="muted">Change the world, then watch the verdict follow the evidence.</p>
+        <div className="row">
+          <button className="button subtle" onClick={() => void sandboxEvent('reassert').then(changed)}>
+            A teammate re-asserts the old claim
+          </button>
+          <button className="button subtle" onClick={() => void sandboxEvent('editPage').then(changed)}>
+            Someone edits the decision page
+          </button>
+          <button className="button subtle" onClick={() => void sandboxEvent('restrictPage').then(changed)}>
+            I lose access to the decision page
+          </button>
+          <button className="button subtle" onClick={() => void sandboxEvent('unrestrictPage').then(changed)}>
+            Access is back
+          </button>
+          <button
+            className="button subtle"
+            onClick={() =>
+              void resetSandboxCourt().then(() => {
+                setHeard(null);
+                return changed('The docket was reset.');
+              })
+            }
+          >
+            Start over
+          </button>
+        </div>
+      </section>
     </div>
   );
 }

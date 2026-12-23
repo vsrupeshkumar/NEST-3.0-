@@ -3,16 +3,15 @@
  *
  * - One line-icon set (components/Icon.tsx): tabs, buttons, pills, stats,
  *   metrics, the loop and the drift cards. Each kind of drift gets its own
- *   Atlassian accent colour, so the cards read apart at a glance.
+ *   accent colour, so the cards read apart at a glance.
  * - Motion that follows the content: blocks rise in as they scroll into
  *   view, cards tilt toward the pointer, the loop's "now" step travels, the
  *   headline word rotates, icons draw themselves on hover.
- * Everything is still under prefers-reduced-motion. Colours are ADS
- * accent values (checked by tests/unit/ads-tokens.test.ts).
+ * Everything is still under prefers-reduced-motion.
  */
 
 :root {
-  /* ADS accent pairs: color.text.accent.<c> on color.background.accent.<c>.subtlest */
+  /* Accent pairs: a text colour on its subtlest background */
   --kind-red: #ae2e24;
   --kind-red-bg: #ffeceb;
   --kind-orange: #9e4c00;
@@ -145,7 +144,7 @@
 .stat-icon,
 .metric-icon {
   display: block;
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
   margin-bottom: 8px;
 }
 .stat:last-child .stat-icon,
@@ -157,7 +156,7 @@
 
 .loop-icon {
   display: block;
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
   margin-bottom: 10px;
 }
 .loop li.human .loop-icon {
@@ -302,7 +301,7 @@
   background: rgba(255, 255, 255, 0.55);
 }
 .mini-stat .icon {
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
 }
 .mini-stat b {
   font-family: var(--font-classic);
@@ -321,7 +320,7 @@
   justify-content: flex-start;
 }
 .integration-icon {
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
 }
 .integration-name {
   flex: 1;

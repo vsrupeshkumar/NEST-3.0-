@@ -55,7 +55,7 @@ const EMPTY: Draft = {
 };
 
 export function Experiments() {
-  const { sandbox, persona, setPersona, call } = useLabs();
+  const { persona, setPersona, call } = useLabs();
   const [list, setList] = useState<Experiment[] | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [readout, setReadout] = useState<{
@@ -67,7 +67,6 @@ export function Experiments() {
   const [busy, setBusy] = useState(false);
   const [showDesign, setShowDesign] = useState(false);
   const [draft, setDraft] = useState<Draft>(EMPTY);
-  const [counts, setCounts] = useState({ an: '', ac: '', bn: '', bc: '' });
 
   const refresh = useCallback(async () => {
     const res = await call<{ experiments: Experiment[] }>('listExperiments');
@@ -149,7 +148,6 @@ export function Experiments() {
   const e = readout?.experiment ?? list?.find((x) => x.id === selected) ?? null;
   const r = readout?.experiment.id === selected ? readout.readout : null;
   const source = readout?.experiment.id === selected ? readout.observations : null;
-  const [ctrl, treat] = e?.contract.variants ?? [];
 
   return (
     <div className="view">
@@ -164,7 +162,7 @@ export function Experiments() {
             </h1>
             <p className="muted">Sealed before launch. Safe to peek. Guardrails decide.</p>
           </div>
-          <PersonaPicker sandbox={sandbox} persona={persona} onChange={setPersona} />
+          <PersonaPicker persona={persona} onChange={setPersona} />
         </div>
       </header>
       <ErrorNote error={error} />
@@ -190,7 +188,7 @@ export function Experiments() {
                 ['control', 'Control variant key'],
                 ['treatment', 'Treatment variant key'],
                 ['guardrail', 'Guardrail metric (harm = increase)'],
-                ['linkedIssueKey', 'Linked Jira issue (optional)'],
+                ['linkedIssueKey', 'Linked case (optional)'],
               ] as Array<[keyof Draft, string]>
             ).map(([k, label]) => (
               <label key={k} className="labs-field">
@@ -369,7 +367,7 @@ export function Experiments() {
             )}
           </div>
 
-          {(e.state === 'RUNNING' || e.state === 'STOPPED') && sandbox && (
+          {(e.state === 'RUNNING' || e.state === 'STOPPED') && (
             <div className="labs-sim" aria-label="Simulate traffic">
               <span className="muted">Simulate (labeled simulated):</span>
               <div className="row">
@@ -387,52 +385,6 @@ export function Experiments() {
                     {s.label}
                   </button>
                 ))}
-              </div>
-            </div>
-          )}
-          {(e.state === 'RUNNING' || e.state === 'STOPPED') && !sandbox && ctrl && treat && (
-            <div className="labs-sim" aria-label="Record observations">
-              <span className="muted">Enter counts (stored as manual):</span>
-              <div className="row">
-                {(
-                  [
-                    ['an', `${ctrl.key} exposures`],
-                    ['ac', `${ctrl.key} conversions`],
-                    ['bn', `${treat.key} exposures`],
-                    ['bc', `${treat.key} conversions`],
-                  ] as Array<[keyof typeof counts, string]>
-                ).map(([k, label]) => (
-                  <input
-                    key={k}
-                    className="input labs-num"
-                    inputMode="numeric"
-                    placeholder={label}
-                    aria-label={label}
-                    value={counts[k]}
-                    onChange={(ev) => setCounts({ ...counts, [k]: ev.target.value })}
-                  />
-                ))}
-                <button
-                  className="button"
-                  disabled={busy}
-                  onClick={() =>
-                    act(() =>
-                      call('recordExperimentObservations', {
-                        experimentId: e.id,
-                        observations: {
-                          primary: {
-                            arms: {
-                              [ctrl.key]: { n: Number(counts.an), conversions: Number(counts.ac) },
-                              [treat.key]: { n: Number(counts.bn), conversions: Number(counts.bc) },
-                            },
-                          },
-                        },
-                      }),
-                    )
-                  }
-                >
-                  Record
-                </button>
               </div>
             </div>
           )}

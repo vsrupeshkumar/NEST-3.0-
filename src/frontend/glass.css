@@ -10,8 +10,7 @@
  *    the light surfaces (masthead, cards, tiles, chips, the status rail);
  *  - a classier blue on primary buttons.
  * Body text, labels and the dark tiles keep their existing styles.
- * Every colour is an Atlassian Design System Blue or Neutral palette value
- * (checked by tests/unit/ads-tokens.test.ts).
+ * Every colour is a value from the product blue or neutral ramp.
  */
 
 @font-face {
@@ -26,7 +25,7 @@
 :root {
   --font-classic: 'Playfair Display Variable', 'Book Antiqua', Palatino, 'Times New Roman', serif;
 
-  /* Blue glass, from the ADS Blue ramp (Blue100 #E9F2FE, Blue200 #CFE1FD,
+  /* Blue glass, from the product blue ramp (Blue100 #E9F2FE, Blue200 #CFE1FD,
      Blue300 #8FB8F6, Blue400 #669DF1, Blue700 #1868DB, Blue800 #1558BC,
      Blue900 #123263). */
   --glass-tint:

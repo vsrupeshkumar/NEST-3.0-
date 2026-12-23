@@ -24,6 +24,10 @@ const PATHS = {
   integrations: 'M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5',
   web: 'M12 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM5 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM19 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM12 22.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10.6 4.9 6.4 10.6M13.4 4.9l4.2 5.7M6.8 13.2l4 6.2M17.2 13.2l-4 6.2M7 12h10',
   case: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4',
+  meko: 'M12 3c4.4 0 8 1.3 8 3s-3.6 3-8 3-8-1.3-8-3 3.6-3 8-3zM4 6v6c0 1.7 3.6 3 8 3M20 6v4M4 12v6c0 1.7 3.6 3 8 3M15 17l2 2 4-4.5',
+  receipt: 'M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21zM9 8h6M9 12h6M9 16h3',
+  replay: 'M3 12a9 9 0 1 0 3-6.7M3 4v5h5M10 9v6l5-3z',
+  timeline: 'M3 12h18M6 8v8M12 6v12M18 9v6',
 
   // Kinds of drift
   contradiction: 'M4 8h11M11 4l4 4-4 4M20 16H9M13 12l-4 4 4 4',
@@ -109,6 +113,7 @@ export function Icon({
 /** Icon for a navigation id. */
 export const VIEW_ICON: Record<string, IconName> = {
   home: 'home',
+  meko: 'meko',
   overview: 'courtroom',
   web: 'web',
   handoff: 'handoff',
@@ -150,6 +155,7 @@ export const STATE_ICON: Record<string, IconName> = {
   'verification-mismatch': 'incompatible',
   'verification-unverified': 'pending',
   available: 'executed',
+  recorded: 'receipt',
   degraded: 'alarm',
   unavailable: 'alarm',
   'not-wired': 'integrations',

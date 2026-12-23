@@ -12,9 +12,9 @@ const KIND_CLASS: Record<string, string> = {
 };
 
 export function CaseRoom() {
-  const { sandbox, persona, setPersona, call } = useLabs();
-  const [topic, setTopic] = useState(sandbox ? 'case-pay-142' : '');
-  const [topicInput, setTopicInput] = useState(sandbox ? 'case-pay-142' : '');
+  const { persona, setPersona, call } = useLabs();
+  const [topic, setTopic] = useState('case-pay-142');
+  const [topicInput, setTopicInput] = useState('case-pay-142');
   const [room, setRoom] = useState<Room | null>(null);
   const [integrity, setIntegrity] = useState<{ valid: boolean; brokenAt: number | null } | null>(null);
   const [text, setText] = useState('@investigator @analyst @steward what is the state of this case?');
@@ -64,7 +64,7 @@ export function CaseRoom() {
             </h1>
             <p className="muted">People and agents, one case. Agents cite or stay quiet. People rule.</p>
           </div>
-          <PersonaPicker sandbox={sandbox} persona={persona} onChange={setPersona} />
+          <PersonaPicker persona={persona} onChange={setPersona} />
         </div>
       </header>
       <ErrorNote error={error} />

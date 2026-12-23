@@ -61,7 +61,7 @@ test('landing → Sign in → seat; the seat is who acts, everywhere', async ({ 
   await expect(page).toHaveURL(/#\/app\/operate$/);
 
   // The "Acting as" picker is the seat: switching it switches the masthead too.
-  const picker = page.getByLabel('Sandbox persona').first();
+  const picker = page.getByLabel('Acting as').first();
   await expect(picker).toHaveValue('sandbox-lead');
   await picker.selectOption('sandbox-analyst');
   await expect(page.getByRole('button', { name: 'Signed in as Analyst. Switch seat' })).toBeVisible();
@@ -72,7 +72,7 @@ test('landing → Sign in → seat; the seat is who acts, everywhere', async ({ 
   await expect(page.getByRole('button', { name: 'Sit as Analyst (current seat)' })).toBeVisible();
   await page.getByRole('button', { name: /^Sit as Reviewer/ }).click();
   await expect(page).toHaveURL(/#\/app\/operate$/);
-  await expect(page.getByLabel('Sandbox persona').first()).toHaveValue('sandbox-reviewer');
+  await expect(page.getByLabel('Acting as').first()).toHaveValue('sandbox-reviewer');
 });
 
 test('the command palette signs out', async ({ page }) => {

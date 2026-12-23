@@ -1,6 +1,6 @@
 /**
- * Sign-in for the standalone sandbox: take a seat. Each seat card reads what
- * is waiting for that seat from the live sandbox stores. A seat is a sandbox
+ * Sign-in for the app: take a seat. Each seat card reads what
+ * is waiting for that seat from the local engine's stores. A seat is a local
  * identity, not an account: no password, nothing leaves the browser, and the
  * engine (not this page) decides what each seat may do.
  */
@@ -76,7 +76,7 @@ export function SignIn(props: { next: string | null; onEnter: (view: string) => 
               <Icon name="lock" size={14} /> Sign in to open <b>{props.next}</b>
             </p>
           )}
-          <ul className="gate-facts" aria-label="About sandbox seats">
+          <ul className="gate-facts" aria-label="About seats">
             <li>
               <Icon name="lock" size={14} /> No password
             </li>
@@ -84,7 +84,7 @@ export function SignIn(props: { next: string | null; onEnter: (view: string) => 
               <Icon name="executed" size={14} /> Stays in this tab
             </li>
             <li>
-              <Icon name="integrations" size={14} /> In Jira, Atlassian signs you in
+              <Icon name="meko" size={14} /> Real engine, recorded Meko runs
             </li>
           </ul>
         </div>

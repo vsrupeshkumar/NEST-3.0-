@@ -5,12 +5,11 @@
  * Paste a plan (a coding agent's plan, a pull request description, a new
  * ticket). The engine pairs its claims with the decisions on record for the
  * issue and answers STOP, REVIEW, CLEAR or UNCHECKED, quoting both sides.
- * The same check is a Rovo action and an MCP tool (`contextcourt-check-plan`),
- * so a coding agent can call it before it writes code.
+ * The same check is an MCP tool (`contextcourt-check-plan`) and runs in the
+ * Meko court (see the Meko Court view), so a coding agent can call it before
+ * it writes code.
  */
 import { useState } from 'react';
-import { invoke } from '../bridge';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { sandboxCheckPlan, SANDBOX_DEMO_KEYS } from '../sandbox/sandboxEngine';
 import { ContrastLens } from '../components/ContrastLens';
 import { Icon } from '../components/Icon';
@@ -34,7 +33,7 @@ interface PlanCheckResponse {
 }
 
 /**
- * Example plans for the sandbox's PAY-150 record, whose two rules agree:
+ * Example plans for the PAY-150 record, whose two rules agree:
  * "Transfers above $10,000 must be additionally approved by the controller."
  * "Transfers below $1,000 do not require additional approval."
  */
@@ -75,10 +74,9 @@ const VERDICT_TEXT: Record<string, { title: string; tone: string; hint: string }
 
 const errorText = (e: unknown) => (e instanceof Error ? e.message : 'something went wrong');
 
-export function PlanCheck({ issueKey: initialKey }: { issueKey: string | null }) {
-  const { sandbox } = useSandbox();
-  // The sandbox opens on a record that agrees with itself, so every verdict can be shown.
-  const [issueKey, setIssueKey] = useState(sandbox ? DEMO_KEY : (initialKey ?? ''));
+export function PlanCheck() {
+  // Opens on a record that agrees with itself, so every verdict can be shown.
+  const [issueKey, setIssueKey] = useState(DEMO_KEY);
   const [plan, setPlan] = useState(EXAMPLES[0]!.plan);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,9 +87,7 @@ export function PlanCheck({ issueKey: initialKey }: { issueKey: string | null })
     setError(null);
     try {
       const key = issueKey.trim().toUpperCase();
-      const res: PlanCheckResponse = sandbox
-        ? await sandboxCheckPlan(key, plan)
-        : ((await invoke('checkPlan', { issueKey: key, plan })) as PlanCheckResponse);
+      const res: PlanCheckResponse = await sandboxCheckPlan(key, plan);
       if (res.status !== 'OK') {
         setResult(null);
         setError(res.error ?? res.status);
@@ -123,24 +119,14 @@ export function PlanCheck({ issueKey: initialKey }: { issueKey: string | null })
 
       <section className="card plan-form" aria-label="Plan to check">
         <label className="field">
-          <span>Issue whose decisions apply</span>
-          {sandbox ? (
-            <select className="input" value={issueKey} onChange={(e) => setIssueKey(e.target.value)}>
-              {SANDBOX_DEMO_KEYS.map((d) => (
-                <option key={d.key} value={d.key}>
-                  {d.key}: {d.label}
-                </option>
-              ))}
-            </select>
-          ) : (
-            <input
-              className="input mono"
-              value={issueKey}
-              onChange={(e) => setIssueKey(e.target.value)}
-              placeholder="PAY-142"
-              aria-label="Jira issue key"
-            />
-          )}
+          <span>Case whose decisions apply</span>
+          <select className="input" value={issueKey} onChange={(e) => setIssueKey(e.target.value)}>
+            {SANDBOX_DEMO_KEYS.map((d) => (
+              <option key={d.key} value={d.key}>
+                {d.key}: {d.label}
+              </option>
+            ))}
+          </select>
         </label>
         <label className="field">
           <span>Plan</span>
@@ -176,7 +162,7 @@ export function PlanCheck({ issueKey: initialKey }: { issueKey: string | null })
           >
             {busy ? 'Checking…' : 'Check plan'}
           </button>
-          <span className="muted small-print">Read-only. Nothing is written to Jira or Confluence.</span>
+          <span className="muted small-print">Read-only. Nothing is written to the record.</span>
         </div>
       </section>
 
@@ -265,9 +251,9 @@ export function PlanCheck({ issueKey: initialKey }: { issueKey: string | null })
       <section className="card plan-agents" aria-label="For coding agents">
         <h3>For coding agents</h3>
         <p className="muted">
-          The same check is the <span className="mono">contextcourt-check-plan</span> tool on the Atlassian
-          MCP server and a Rovo action. Claude Code, Cursor or a Rovo agent calls it before writing code and
-          stops on STOP.
+          The same check is the <span className="mono">contextcourt-check-plan</span> MCP tool. Claude Code,
+          Cursor or Codex calls it before writing code and stops on STOP. The Meko Court view shows a whole
+          run of them, with receipts.
         </p>
         <pre className="mono plan-snippet">{`contextcourt-check-plan {
   "issueKey": "${issueKey.trim().toUpperCase() || 'PAY-142'}",

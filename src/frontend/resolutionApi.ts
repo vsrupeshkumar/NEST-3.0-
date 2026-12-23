@@ -1,13 +1,11 @@
 /**
- * Closed-loop resolution calls for the UI: the Forge resolvers when live, the
- * in-browser court (the real pipeline over an in-memory Jira + Confluence)
- * in sandbox. Same shapes either way.
+ * Closed-loop resolution calls for the UI: the in-browser court of the local
+ * engine (the real pipeline over an in-memory record of tickets and design
+ * docs).
  *
- * In sandbox two personas act: the analyst rules, the reviewer approves and
- * applies. Live, the signed-in user is whoever they are; the server enforces
- * that the person who ruled cannot approve their own ruling.
+ * Two seats act: the analyst rules, the reviewer approves and applies. The
+ * engine enforces that the person who ruled cannot approve their own ruling.
  */
-import { invoke } from './bridge';
 import type { Finding, RemediationProposal } from '../core/types';
 import type { RulingOptions } from '../core/ruling';
 import type { ResolutionCertificate } from '../core/rehearing';
@@ -59,77 +57,50 @@ export async function resetSandboxCourt(): Promise<void> {
   courtLoading = Promise.resolve(court);
 }
 
-export async function hearIssue(sandbox: boolean, issueKey: string): Promise<HearResponse> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    if (!c.site.issues.has(issueKey))
-      return { status: 'NOT_FOUND', error: `${issueKey} is not on the sandbox site; try DOC-9` };
-    const a = await c.analyze(SANDBOX_RULER, issueKey);
-    return {
-      status: a.result.status,
-      caseId: a.caseId,
-      findings: a.caseId ? await c.findings(a.caseId) : [],
-    };
-  }
-  const r = await invoke<{ status: string; caseId?: string; findings?: Finding[]; error?: string }>(
-    'analyzeIssue',
-    { issueKey },
-  );
-  return { status: r.status, caseId: r.caseId ?? null, findings: r.findings ?? [], error: r.error };
+export async function hearIssue(issueKey: string): Promise<HearResponse> {
+  const c = await sandboxCourt();
+  if (!c.site.issues.has(issueKey))
+    return { status: 'NOT_FOUND', error: `${issueKey} is not in the local record; try DOC-9` };
+  const a = await c.analyze(SANDBOX_RULER, issueKey);
+  return {
+    status: a.result.status,
+    caseId: a.caseId,
+    findings: a.caseId ? await c.findings(a.caseId) : [],
+  };
 }
 
-export async function rulingOptionsApi(sandbox: boolean, findingId: string): Promise<OptionsResponse> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    return (await c.svc.options(c.tenantId, SANDBOX_RULER, findingId)) as OptionsResponse;
-  }
-  return invoke<OptionsResponse>('getRulingOptions', { findingId });
+export async function rulingOptionsApi(findingId: string): Promise<OptionsResponse> {
+  const c = await sandboxCourt();
+  return (await c.svc.options(c.tenantId, SANDBOX_RULER, findingId)) as OptionsResponse;
 }
 
-export async function prepareRulingApi(sandbox: boolean, input: PrepareRulingInput): Promise<ActionResponse> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    return (await c.svc.prepare(c.tenantId, SANDBOX_RULER, input)) as ActionResponse;
-  }
-  return invoke<ActionResponse>('prepareRuling', { ...input });
+export async function prepareRulingApi(input: PrepareRulingInput): Promise<ActionResponse> {
+  const c = await sandboxCourt();
+  return (await c.svc.prepare(c.tenantId, SANDBOX_RULER, input)) as ActionResponse;
 }
 
-export async function listRulingsApi(sandbox: boolean, issueKey: string): Promise<RulingEntry[]> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    return c.svc.forIssue(c.tenantId, SANDBOX_RULER, issueKey, true);
-  }
-  const r = await invoke<{ status: string; rulings?: RulingEntry[] }>('listRulings', { issueKey });
-  return r.rulings ?? [];
+export async function listRulingsApi(issueKey: string): Promise<RulingEntry[]> {
+  const c = await sandboxCourt();
+  return c.svc.forIssue(c.tenantId, SANDBOX_RULER, issueKey, true);
 }
 
 export async function decideRulingApi(
-  sandbox: boolean,
   proposalId: string,
   decision: 'approve' | 'reject',
   rationale: string | null,
 ): Promise<ActionResponse> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    return c.decide(proposalId, SANDBOX_REVIEWER, decision, rationale ?? undefined);
-  }
-  return invoke<ActionResponse>('decideProposal', { proposalId, decision, rationale });
+  const c = await sandboxCourt();
+  return c.decide(proposalId, SANDBOX_REVIEWER, decision, rationale ?? undefined);
 }
 
-export async function applyRulingApi(sandbox: boolean, proposalId: string): Promise<ActionResponse> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    return (await c.svc.execute(c.tenantId, SANDBOX_REVIEWER, proposalId)) as ActionResponse;
-  }
-  return invoke<ActionResponse>('executeProposal', { proposalId });
+export async function applyRulingApi(proposalId: string): Promise<ActionResponse> {
+  const c = await sandboxCourt();
+  return (await c.svc.execute(c.tenantId, SANDBOX_REVIEWER, proposalId)) as ActionResponse;
 }
 
-export async function rehearApi(sandbox: boolean, proposalId: string): Promise<ActionResponse> {
-  if (sandbox) {
-    const c = await sandboxCourt();
-    return (await c.svc.rehear(c.tenantId, SANDBOX_RULER, proposalId)) as ActionResponse;
-  }
-  return invoke<ActionResponse>('rehearCase', { proposalId });
+export async function rehearApi(proposalId: string): Promise<ActionResponse> {
+  const c = await sandboxCourt();
+  return (await c.svc.rehear(c.tenantId, SANDBOX_RULER, proposalId)) as ActionResponse;
 }
 
 /** Sandbox-only world events: real changes to the in-memory site. */
@@ -141,7 +112,7 @@ export async function sandboxEvent(
   switch (event) {
     case 'reassert': {
       const n = await demoEvents.reassert(c);
-      return `Alex commented on ${DEMO_ISSUE} re-stating the overruled claim. The Jira trigger marked ${n} applied ruling(s) due for re-hearing.`;
+      return `Alex commented on ${DEMO_ISSUE} re-stating the overruled claim. The comment trigger marked ${n} applied ruling(s) due for re-hearing.`;
     }
     case 'editPage':
       demoEvents.editDecisionPage(c);

@@ -5,15 +5,13 @@
  * `listProposals` resolver (documented utility ordering); every action goes
  * through server-side resolvers (approve/reject with rationale, cancel with
  * authority rules, execute with binding checks + independent verification).
- * Sandbox mode: the same core decision/execution modules run in-browser over
- * the sandbox stores — nothing is hardcoded.
+ * The local engine: the same core decision/execution modules run in-browser over
+ * the local engine's stores. Nothing is hardcoded.
  */
 import { InlineConfirm } from '../components/InlineConfirm';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { invoke } from '../bridge';
 import { StatusPill } from '../components/Pills';
 import { Icon } from '../components/Icon';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { VerdictPill } from './Resolve';
 import {
   cancelSandboxProposal,
@@ -82,7 +80,6 @@ function remainingLabel(expiresAt: string): string {
 }
 
 export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
-  const { sandbox } = useSandbox();
   const [proposals, setProposals] = useState<ProposalView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -116,51 +113,34 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
   /** Cases with a verified finding that no live proposal covers yet. */
   const [drafts, setDrafts] = useState<Array<{ caseId: string; title: string; findingId: string }>>([]);
 
-  const loadDrafts = useCallback(
-    async (existing: ProposalView[]) => {
-      const covered = new Set(
-        existing.filter((p) => !['REJECTED', 'CANCELLED'].includes(p.state)).map((p) => p.caseId),
-      );
-      const out: Array<{ caseId: string; title: string; findingId: string }> = [];
-      try {
-        const cases = sandbox
-          ? listSandboxCases()
-          : (((await invoke('listCases')) as { cases?: Array<{ caseId: string; title: string }> }).cases ??
-            []);
-        for (const c of cases.filter((x) => !covered.has(x.caseId)).slice(0, 10)) {
-          const detail = sandbox
-            ? getSandboxCase(c.caseId)
-            : ((await invoke('getCase', { caseId: c.caseId })) as {
-                findings?: Array<{ findingId: string; status: string }>;
-              });
-          const f = detail?.findings?.find((x) => x.status === 'VERIFIED_CONTRADICTION');
-          if (f) out.push({ caseId: c.caseId, title: c.title, findingId: f.findingId });
-        }
-        setDrafts(out);
-      } catch (e) {
-        setError(`Could not load cases awaiting a proposal: ${String(e)}`);
+  const loadDrafts = useCallback(async (existing: ProposalView[]) => {
+    const covered = new Set(
+      existing.filter((p) => !['REJECTED', 'CANCELLED'].includes(p.state)).map((p) => p.caseId),
+    );
+    const out: Array<{ caseId: string; title: string; findingId: string }> = [];
+    try {
+      const cases = listSandboxCases();
+      for (const c of cases.filter((x) => !covered.has(x.caseId)).slice(0, 10)) {
+        const detail = getSandboxCase(c.caseId);
+        const f = detail?.findings?.find((x) => x.status === 'VERIFIED_CONTRADICTION');
+        if (f) out.push({ caseId: c.caseId, title: c.title, findingId: f.findingId });
       }
-    },
-    [sandbox],
-  );
+      setDrafts(out);
+    } catch (e) {
+      setError(`Could not load cases awaiting a proposal: ${String(e)}`);
+    }
+  }, []);
 
   const refresh = useCallback(async () => {
     try {
-      if (sandbox) {
-        const list = listSandboxProposals();
-        void loadDrafts(list);
-        setProposals(list);
-        props.onPendingCount?.(list.filter((p) => p.state === 'PENDING_APPROVAL').length);
-        return;
-      }
-      const res = (await invoke('listProposals')) as { proposals: ProposalView[] };
-      setProposals(res.proposals);
-      void loadDrafts(res.proposals);
-      props.onPendingCount?.(res.proposals.filter((p) => p.state === 'PENDING_APPROVAL').length);
+      const list = listSandboxProposals();
+      void loadDrafts(list);
+      setProposals(list);
+      props.onPendingCount?.(list.filter((p) => p.state === 'PENDING_APPROVAL').length);
     } catch (e) {
       setError(String(e));
     }
-  }, [sandbox, loadDrafts]);
+  }, [loadDrafts]);
 
   useEffect(() => {
     refresh();
@@ -179,30 +159,14 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
         error?: string;
         outcome?: { state: string; detail: string };
       };
-      if (sandbox) {
-        if (action === 'prepare') {
-          res = await prepareSandboxProposal(opts.caseId!, opts.findingId!);
-        } else if (action === 'execute') {
-          res = await executeSandboxProposal(proposalId);
-        } else if (action === 'cancel') {
-          res = await cancelSandboxProposal(proposalId, opts.rationale);
-        } else {
-          res = await decideSandboxProposal(proposalId, action, opts.rationale);
-        }
-      } else if (action === 'prepare') {
-        res = (await invoke('prepareProposal', { caseId: opts.caseId, findingId: opts.findingId })) as never;
+      if (action === 'prepare') {
+        res = await prepareSandboxProposal(opts.caseId!, opts.findingId!);
       } else if (action === 'execute') {
-        res = (await invoke('executeProposal', { proposalId })) as never;
+        res = await executeSandboxProposal(proposalId);
       } else if (action === 'cancel') {
-        res = (await invoke('cancelProposal', { proposalId, rationale: opts.rationale })) as never;
-      } else if (action === 'reject') {
-        res = (await invoke('decideProposal', {
-          proposalId,
-          decision: 'reject',
-          rationale: opts.rationale ?? '',
-        })) as never;
+        res = await cancelSandboxProposal(proposalId, opts.rationale);
       } else {
-        res = (await invoke('decideProposal', { proposalId, decision: 'approve' })) as never;
+        res = await decideSandboxProposal(proposalId, action, opts.rationale);
       }
       if (res.status === 'OK') {
         setFeedback(
@@ -239,12 +203,10 @@ export function ReviewQueue(props: { onPendingCount?: (n: number) => void }) {
         <p className="muted">Fixes wait here for a person. Authors can't approve their own.</p>
       </header>
 
-      {sandbox && (
-        <p className="persona-note" role="note">
-          <span className="eyebrow">sandbox</span> Drafted by <code>{SANDBOX_PERSONAS.drafter}</code> · you
-          review as <code>{SANDBOX_PERSONAS.viewer}</code>
-        </p>
-      )}
+      <p className="persona-note" role="note">
+        <span className="eyebrow">local engine</span> Drafted by <code>{SANDBOX_PERSONAS.drafter}</code> · you
+        review as <code>{SANDBOX_PERSONAS.viewer}</code>
+      </p>
 
       {feedback && (
         <div
@@ -453,7 +415,7 @@ function ProposalCard(props: {
               <InlineConfirm
                 label="Execute"
                 primary
-                prompt="Apply this approved change in Jira? The result is then checked independently."
+                prompt="Apply this approved change to the record? The result is then checked independently."
                 confirmLabel="Execute"
                 disabled={props.busy || expired || !p.viewerIsApprover}
                 title={

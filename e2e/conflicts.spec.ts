@@ -9,7 +9,7 @@ test('a case shows its findings grouped into conflicts', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await enterApp(page, 'overview');
-  await page.getByLabel('Jira issue key').fill('PAY-142');
+  await page.getByLabel('Case id').fill('PAY-142');
   await page.getByRole('button', { name: 'Analyze', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Analyze', exact: true })).toBeEnabled({ timeout: 20_000 });
 

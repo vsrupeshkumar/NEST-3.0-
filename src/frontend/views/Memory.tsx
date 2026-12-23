@@ -1,13 +1,12 @@
 /**
  * Team memory: search what the team already resolved, see what was learned
  * (shared vs. private), which issues drifted since their last analysis, and
- * the measured context savings. Also rendered compact as the Jira dashboard
+ * the measured context savings. Also rendered compact as a dashboard
  * gadget.
  */
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { CountUp } from '../live/Motion';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { memoryOverview, searchMemory, type MemoryOverviewView, type MemorySearchView } from '../memoryApi';
 
 const OUTCOME: Record<string, string> = {
@@ -17,22 +16,21 @@ const OUTCOME: Record<string, string> = {
 };
 
 export function Memory({ compact = false }: { compact?: boolean }) {
-  const { sandbox } = useSandbox();
   const [overview, setOverview] = useState<MemoryOverviewView | null>(null);
   const [query, setQuery] = useState('');
   const [result, setResult] = useState<MemorySearchView | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    memoryOverview(sandbox)
+    memoryOverview()
       .then(setOverview)
       .catch((e: unknown) => setError(e instanceof Error ? e.message : 'memory unavailable'));
-  }, [sandbox]);
+  }, []);
 
   const run = async (q = query) => {
     if (!q.trim()) return;
     setQuery(q);
-    setResult(await searchMemory(sandbox, q));
+    setResult(await searchMemory(q));
   };
 
   const s = overview?.stats;

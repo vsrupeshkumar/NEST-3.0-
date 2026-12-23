@@ -14,6 +14,7 @@ const Home = lazy(() => import('../views/Home').then((m) => ({ default: m.Home }
 
 /** Sections of the landing page the header jumps to (scrolling, not hash links: the hash is the route). */
 const JUMPS = [
+  { id: 'meko-h', label: 'Meko Court' },
   { id: 'detectors-h', label: 'Detectors' },
   { id: 'loop-h', label: 'How it works' },
   { id: 'metrics-h', label: 'Numbers' },
@@ -23,6 +24,7 @@ export function Landing(props: {
   seat: PersonaId | null;
   onEnter: () => void;
   onOpenReview: () => void;
+  onOpenMeko: () => void;
   onWatchFilm: () => void;
   onVerify: () => void;
 }) {
@@ -66,6 +68,7 @@ export function Landing(props: {
             <Home
               onOpenApp={props.onEnter}
               onOpenReview={props.onOpenReview}
+              onOpenMeko={props.onOpenMeko}
               onWatchFilm={props.onWatchFilm}
               onVerify={props.onVerify}
             />

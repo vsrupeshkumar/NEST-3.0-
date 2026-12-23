@@ -129,7 +129,7 @@ export function census(cols: number, rows: number, t: number, p: FieldParams = D
   };
 }
 
-/** Palettes: Atlassian Design System palette values (Blue, Purple, Orange ramps). */
+/** Palettes: product palette values (blue, purple, orange ramps). */
 export interface FieldPalette {
   /** RGB triplets. */
   cell: [number, number, number];
@@ -209,7 +209,7 @@ export interface Annotation {
 /** The four floating labels over the hero field, one per stage of the loop. */
 export function heroAnnotations(s: LiveStats): Annotation[] {
   return [
-    { label: 'Weigh 01: Confluence / Jira', value: '2 systems' },
+    { label: 'Weigh 01: decision vs plan', value: '2 sources' },
     { label: 'Verify 02: downgrade-only', value: `FPR ${f3(s.fpr)}` },
     { label: 'Probe 03: unseen pairs', value: `F1 ${f3(s.probeF1)}` },
     { label: 'Approve 04: second person', value: `${n0(s.pending)} pending` },
@@ -217,7 +217,7 @@ export function heroAnnotations(s: LiveStats): Annotation[] {
 }
 
 export interface RailState {
-  mode: 'live' | 'sandbox' | 'offline';
+  mode: 'local';
   pending: number;
   view: string;
   version: string;
@@ -238,7 +238,5 @@ export function railTicker(r: RailState): string[] {
 
 /** Center status text of the rail. */
 export function railStatus(mode: RailState['mode']): { text: string; ok: boolean } {
-  if (mode === 'offline') return { text: 'Jira unreachable · engine idle', ok: false };
-  if (mode === 'sandbox') return { text: 'Engine online · sandbox', ok: true };
-  return { text: 'Engine online · live', ok: true };
+  return { text: `Engine online · ${mode} engine`, ok: true };
 }

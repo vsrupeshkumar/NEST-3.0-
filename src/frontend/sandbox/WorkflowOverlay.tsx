@@ -2,22 +2,19 @@ import { useSandbox } from './SandboxContext';
 import { WORKFLOW_STEPS } from './workflowSteps';
 
 export function WorkflowOverlay({ onGoto }: { onGoto: (viewId: string) => void }) {
-  const { sandbox, overlayStep, setOverlayStep, setSandbox } = useSandbox();
-  if (!sandbox || overlayStep === null) return null;
+  const { overlayStep, setOverlayStep } = useSandbox();
+  if (overlayStep === null) return null;
 
   const step = WORKFLOW_STEPS[overlayStep];
   if (!step) return null;
   const isLast = overlayStep === WORKFLOW_STEPS.length - 1;
 
   const close = () => setOverlayStep(null);
-  const exitSandbox = () => {
-    setSandbox(false);
-  };
 
   return (
     <aside className="workflow-overlay" aria-label="Guided workflow">
       <div className="workflow-overlay-head">
-        <span className="pill status-available">Sandbox</span>
+        <span className="pill status-available">Guide</span>
         <span className="workflow-step-indicator">
           Step {overlayStep + 1} of {WORKFLOW_STEPS.length}
         </span>
@@ -53,9 +50,6 @@ export function WorkflowOverlay({ onGoto }: { onGoto: (viewId: string) => void }
           <span key={s.id} className={i === overlayStep ? 'dot active' : 'dot'} />
         ))}
       </div>
-      <button className="link-button" onClick={exitSandbox}>
-        Exit sandbox
-      </button>
     </aside>
   );
 }

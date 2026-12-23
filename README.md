@@ -255,7 +255,7 @@ an independently labeled benchmark, storage migrations and usage metering.
 | Competitive gate vs approach-class baselines      | passes in CI (`bench:compare`)                                                                                                                           |
 | Minimal repair vs brute force                     | matches on 300 random graphs                                                                                                                             |
 | Operating-loop evaluation suite                   | 4 / 4 cases pass; broken variant rolled back                                                                                                             |
-| Tests                                             | **873 / 873** (88 files) · coverage thresholds in CI · 20 Playwright tests · `npm audit` 0 high or critical                                              |
+| Tests                                             | **873 / 873** (88 files) · coverage thresholds in CI · 22 Playwright tests · `npm audit` 0 high or critical                                              |
 | Browser (Playwright)                              | Operate flow, Handoff (seal, open, tamper, encrypt), case Conflicts, Plan check verdicts, 0 page errors                                                  |
 | Context handoff, 260 threads (`bench:handoff`)    | 0 restricted / PII / unfenced-injection leaks; 100% both sides cited; 0 invented reasons                                                                 |
 | Scale gate (`bench:scale`)                        | 2,000-comment issue in 0.36 s (was 24.2 s); stored in 52 KVS calls (was 98,038)                                                                          |
@@ -931,7 +931,7 @@ Statuses are used truthfully: `VERIFIED LOCALLY`, `IMPLEMENTED — UNVERIFIED`,
 
 | Workstream                                                                        | Status                                                                                                          |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (873 / 873 tests, coverage thresholds, 20 Playwright tests in CI)                              |
+| Core engine, Jira adapter, tests, CI                                              | VERIFIED LOCALLY (873 / 873 tests, coverage thresholds, 22 Playwright tests in CI)                              |
 | Decision Labs: experiments, continuity, case rooms (core, resolvers, UI, sandbox) | VERIFIED LOCALLY (`experiments`, `continuity`, `room`, `decision-labs` tests; Playwright, 0 page errors)        |
 | Operating loop: engine, policy, temporal graph, telemetry, evaluation, Operate UI | VERIFIED LOCALLY (`operating-loop`, `os-service` tests; Playwright, 0 page errors)                              |
 | Operating loop in Forge (asUser reads, ADMINISTER gating)                         | IMPLEMENTED — UNVERIFIED (needs the live deployment)                                                            |

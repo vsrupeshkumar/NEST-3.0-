@@ -6,7 +6,7 @@
  * Now every sandbox value is computed: evidence fixtures are normalized,
  * analyzed, persisted, decided and executed by the same core modules
  * (src/core/*) the production backend uses. The only difference is the
- * storage (in-memory) and the Jira transport (a scripted fake that records
+ * storage (in-memory) and the ticket transport (a scripted fake that records
  * calls instead of touching the network).
  */
 import { analyze, resetFindingIds } from '../../core/contradiction';
@@ -100,7 +100,7 @@ export function restoreSandboxEngine(s: SandboxEngineSnapshot): void {
   auditEvents.push(...(s.auditEvents ?? []));
 }
 /**
- * In-memory KVS with the same query surface as Forge KVS, so the sandbox
+ * In-memory KVS with the same query surface as the server KVS, so the sandbox
  * runs the production MemoryService unchanged.
  */
 class MapKvs implements KvsLike {
@@ -164,7 +164,7 @@ interface Scenario {
   comments: Array<{ author: string; created: string; body: string }>;
   /**
    * Where the team decided, outside the issue itself — the same shape the
-   * production resolver gathers (parent / linked issues, Confluence pages).
+   * production resolver gathers (parent / linked issues, design docs).
    */
   context?: {
     linkedIssues?: Array<{
@@ -305,10 +305,10 @@ const NAMED_SCENARIOS: Record<string, Scenario & { label: string }> = {
     ],
   },
   'DOC-7': {
-    label: 'Confluence decision vs. Jira comment (cross-source)',
+    label: 'Design doc decision vs. ticket comment (cross-source)',
     summary: 'Vendor refund flow',
     status: 'In Progress',
-    description: 'Implement the vendor refund flow. Decision: see the linked Confluence page.',
+    description: 'Implement the vendor refund flow. Decision: see the linked design doc.',
     comments: [
       {
         author: 'Dana Dev',
@@ -559,12 +559,12 @@ export async function runSandboxAnalysis(issueKey: string) {
         summary,
         relation,
       })),
-      confluencePages: (scenario.context?.pages ?? []).map(({ id, title }) => ({
+      designDocs: (scenario.context?.pages ?? []).map(({ id, title }) => ({
         id,
         title,
-        webPath: `/spaces/CC/pages/${id}`,
+        webPath: `/docs/${id}`,
       })),
-      skipped: [] as Array<{ source: 'jira' | 'confluence'; id: string; reason: string }>,
+      skipped: [] as Array<{ source: 'ticket' | 'design doc'; id: string; reason: string }>,
     },
     ...(caseId ? { caseId } : {}),
     memory: {
@@ -589,7 +589,7 @@ export async function runSandboxAnalysis(issueKey: string) {
 
 /** The sealed certificate of a verified sandbox finding, if any. */
 /**
- * The plan check over a fixture issue's record: the same core as the Forge
+ * The plan check over a fixture issue's record: the same core as the server
  * resolver (`resolvers/planCheck.ts`), with the same sanitization of both the
  * record and the plan. Read-only: nothing is stored and no case changes.
  */
@@ -613,7 +613,7 @@ export async function sandboxCheckPlan(issueKey: string, plan: string) {
     if (!e) return id;
     if (e.sourceSystem === 'confluence') {
       const page = scenario.context?.pages?.find((pg) => `confluence:page:${pg.id}` === e.sourceObjectId);
-      return page ? `Confluence page “${page.title}”` : e.sourceObjectId;
+      return page ? `design doc “${page.title}”` : e.sourceObjectId;
     }
     return e.sourceObjectId.includes(':comment:')
       ? `${key} comment ${Number(e.sourceObjectId.split(':').pop()) + 1}`
@@ -667,7 +667,7 @@ export async function prepareSandboxProposal(
     caseId,
     finding,
     operation: operation as never,
-    expectedChange: `Proposed in sandbox for case ${caseId}: ${operation}`,
+    expectedChange: `Proposed by the local engine for case ${caseId}: ${operation}`,
     actor: SANDBOX_ACTOR,
     now: new Date(),
   });
@@ -855,7 +855,7 @@ export async function executeSandboxProposal(proposalId: string) {
     executedDigests.set(proposalId, [...digests, proposal.payloadDigest]);
     // Independent verification against the scripted transport's recorded
     // writes — the same read-back contract as production, over the sandbox
-    // source of truth (recorded writes are all the "Jira" there is here).
+    // source of truth (recorded writes are all the tracker there is here).
     const verification = await verifyExecutionOutcome({
       proposal,
       resultRef: outcome.resultRef,
@@ -908,7 +908,7 @@ export async function executeSandboxProposal(proposalId: string) {
 }
 
 /**
- * Scripted "Jira" read-back for verification: the only source of truth in
+ * Scripted tracker read-back for verification: the only source of truth in
  * sandbox is the set of writes the scripted transport recorded. A comment
  * write shows up as a comment on its issue; an issue-creation write shows up
  * as an issue. Anything else reads as absent (→ MISMATCH / UNVERIFIED).
@@ -1015,7 +1015,7 @@ export function listSandboxAuditEvents(): AuditEvent[] {
   return orderAuditEvents([...auditEvents]);
 }
 
-/** Recorded (never sent) Jira writes — surfaced for transparency in sandbox. */
+/** Recorded (never sent) tracker writes, surfaced for transparency. */
 export function sandboxJiraWrites() {
   return [...jiraWrites];
 }
@@ -1051,7 +1051,7 @@ export async function sandboxReplayTrace(issueKey: string) {
   return memory.replay('sandbox', { issueKey: issueKey.toUpperCase() }, SANDBOX_APPROVER);
 }
 
-/** Simulates the Jira comment trigger for an issue (drift watch). */
+/** Simulates the comment trigger for an issue (drift watch). */
 export async function sandboxSimulateComment(issueKey: string) {
   await memory.markContextChanged('sandbox', issueKey.toUpperCase(), 'commented', 'sandbox-teammate');
 }
@@ -1079,7 +1079,7 @@ function sandboxPassportDeps(): PassportDeps {
   };
 }
 
-const SANDBOX_SIGNER = 'ContextCourt sandbox (this browser tab)';
+const SANDBOX_SIGNER = 'ContextCourt local engine (this browser tab)';
 let sandboxKey: Promise<SigningKey> | null = null;
 
 /**

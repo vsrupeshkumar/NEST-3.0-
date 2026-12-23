@@ -1,7 +1,7 @@
 /*
  * People web, contrast lens and command palette: an additive layer loaded
- * after motion.css. Colours are the ADS accent pairs from motion.css
- * (--kind-*) and ADS Blue/Neutral values (checked by ads-tokens.test.ts).
+ * after motion.css. Colours are the accent pairs from motion.css
+ * (--kind-*) and the product blue/neutral values.
  */
 
 /* ------------------------------------------------------------ web view */
@@ -54,13 +54,13 @@
 }
 .web-slider {
   flex: 1;
-  accent-color: var(--ds-text-brand);
+  accent-color: var(--cc-text-brand);
 }
 .web-when {
   min-width: 9.5em;
   text-align: right;
   font-size: 0.85rem;
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
 }
 
 .web-canvas {
@@ -168,7 +168,7 @@
 }
 .web-node:focus-visible .halo,
 .web-node.selected .halo {
-  stroke: var(--ds-text-brand);
+  stroke: var(--cc-text-brand);
   stroke-dasharray: 3 4;
 }
 .web-node .disc {
@@ -228,11 +228,11 @@
 }
 .web-node.selected .pill-bg,
 .web-node:focus-visible .pill-bg {
-  stroke: var(--ds-text-brand);
+  stroke: var(--cc-text-brand);
   stroke-width: 2.5;
 }
 
-/* Person tones: one ADS accent pair per person. */
+/* Person tones: one accent pair per person. */
 .tone-red .disc {
   fill: var(--kind-red-bg);
   stroke: var(--kind-red);
@@ -419,7 +419,7 @@
   height: 10px;
   border-radius: 50%;
   background: #ffffff;
-  border: 2px solid var(--ds-text-brand);
+  border: 2px solid var(--cc-text-brand);
 }
 .web-timeline .quote {
   font-size: 0.9rem;
@@ -579,7 +579,7 @@
   border-radius: 8px;
   border: 1px solid rgba(143, 184, 246, 0.6);
   background: rgba(255, 255, 255, 0.7);
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
   font: 600 12px/1.4 var(--font-sans, sans-serif);
   cursor: pointer;
 }
@@ -614,7 +614,7 @@
   gap: 10px;
   padding: 14px 18px;
   border-bottom: 1px solid #cfe1fd;
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
 }
 .palette-input {
   flex: 1;
@@ -647,7 +647,7 @@
   cursor: pointer;
 }
 .palette-item .icon {
-  color: var(--ds-text-brand);
+  color: var(--cc-text-brand);
 }
 .palette-item.active {
   background: #e9f2fe;

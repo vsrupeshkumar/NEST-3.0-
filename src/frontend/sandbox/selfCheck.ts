@@ -295,7 +295,7 @@ export function selfCheckReport(s: SelfCheckSnapshot, version: string) {
   return {
     kind: 'contextcourt.self-check',
     version,
-    mode: 'sandbox (real engine in the browser, no live Jira)',
+    mode: 'local engine (real engine in the browser, Meko runs recorded)',
     startedAt: s.startedAt,
     finishedAt: s.finishedAt,
     decision: s.decision,

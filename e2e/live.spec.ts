@@ -44,7 +44,7 @@ test('dashboard: the status rail can be paused and names the engine', async ({ p
     'paused',
   );
 
-  await expect(page.getByRole('status').filter({ hasText: 'Engine online · sandbox' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: 'Engine online · local engine' })).toBeVisible();
 });
 
 test('every view gets its own field behind the header; the rail names the view', async ({ page }) => {

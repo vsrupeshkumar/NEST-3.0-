@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { invoke } from '../bridge';
 import { LabelStatsCard } from './labs/Labels';
 import { Icon } from '../components/Icon';
 import { CountUp } from '../live/Motion';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { listSandboxCases } from '../sandbox/sandboxEngine';
 
 interface CaseRecordView {
@@ -19,30 +17,18 @@ const SEVERITY_ORDER: Record<string, number> = { CRITICAL: 3, HIGH: 2, MEDIUM: 1
 const PAGE_SIZE = 10;
 
 export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: string) => void }) {
-  const { sandbox } = useSandbox();
   const [cases, setCases] = useState<CaseRecordView[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [sortKey, setSortKey] = useState<SortKey>('updatedAt');
   const [sortAsc, setSortAsc] = useState(false);
   const [page, setPage] = useState(0);
 
   useEffect(() => {
-    if (sandbox) {
-      // Real in-memory store written by the in-browser engine — not fixtures.
-      const list = listSandboxCases();
-      setCases(list);
-      props.onCount?.(list.length);
-      return;
-    }
-    invoke('listCases')
-      .then((res) => {
-        const list = (res as { cases: CaseRecordView[] }).cases;
-        setCases(list);
-        props.onCount?.(list.length);
-      })
-      .catch((e) => setError(String(e)));
-  }, [sandbox]);
+    // Real in-memory store written by the local engine, not fixtures.
+    const list = listSandboxCases();
+    setCases(list);
+    props.onCount?.(list.length);
+  }, []);
 
   const filtered = useMemo(() => {
     if (!cases) return null;
@@ -88,13 +74,6 @@ export function Cases(props: { onCount?: (n: number) => void; onOpen?: (caseId: 
     </button>
   );
 
-  if (error) {
-    return (
-      <div className="alert error" role="alert">
-        Could not load cases: {error}
-      </div>
-    );
-  }
   if (cases === null) {
     return <p className="muted">Loading cases…</p>;
   }

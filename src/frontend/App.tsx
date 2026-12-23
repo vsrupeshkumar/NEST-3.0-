@@ -5,7 +5,6 @@ import { SandboxProvider, useSandbox } from './sandbox/SandboxContext';
 import { WorkflowOverlay } from './sandbox/WorkflowOverlay';
 import { listSandboxProposals, SANDBOX_DEMO_KEYS } from './sandbox/sandboxEngine';
 import { CommandPalette, viewCommands, type Command } from './components/CommandPalette';
-import { forgeBridgeAvailable, invoke, view } from './bridge';
 import { DotLoader, LiveField, LiveTicker } from './live/LiveField';
 import { railStatus, railTicker } from './live/field';
 import { useAutoRise, usePointerTilt } from './live/Motion';
@@ -14,9 +13,8 @@ import { guard, parseHash, toHash, DEFAULT_VIEW, type Route } from './gate/route
 import { seatStore, useSeat } from './gate/seat';
 import { personaOf } from './sandbox/personas';
 import { version } from '../../package.json';
-import type { HealthStatus } from './types';
 
-// Views load on first use: the shell paints fast and Forge panels stay light.
+// Views load on first use: the shell paints fast.
 const Landing = lazy(() => import('./gate/Landing').then((m) => ({ default: m.Landing })));
 const SignIn = lazy(() => import('./gate/SignIn').then((m) => ({ default: m.SignIn })));
 const Verify = lazy(() => import('./gate/Verify').then((m) => ({ default: m.Verify })));
@@ -35,9 +33,11 @@ const Resolve = lazy(() => import('./views/Resolve').then((m) => ({ default: m.R
 const Handoff = lazy(() => import('./views/Handoff').then((m) => ({ default: m.Handoff })));
 const PlanCheck = lazy(() => import('./views/PlanCheck').then((m) => ({ default: m.PlanCheck })));
 const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebView })));
+const MekoCourt = lazy(() => import('./views/MekoCourt').then((m) => ({ default: m.MekoCourt })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
+  { id: 'meko', label: 'Meko Court' },
   { id: 'overview', label: 'Courtroom' },
   { id: 'plan', label: 'Plan check' },
   { id: 'web', label: 'Web' },
@@ -57,19 +57,15 @@ const APP_NAV: NavItem[] = [
 const ROUTABLE = APP_NAV.map((n) => n.id);
 
 /**
- * Standalone detection: outside the Forge panel (e.g. `npm run preview` in a
- * plain browser) there is no panel context and no Forge backend — the app
- * then starts in sandbox mode, which runs the REAL engine in-browser over
- * deterministic fixtures and never calls live Jira. Standalone it has three
- * stages — landing page, sign-in, dashboard — and the dashboard opens only
- * with a seat (see gate/route.ts). Inside Jira, Atlassian has already signed
- * the user in: it opens straight on the courtroom.
+ * The app always runs the REAL engine locally, in this tab, over
+ * deterministic fixtures, and shows the recorded Meko court runs. It has
+ * three stages (landing page, sign-in, dashboard) and the dashboard opens
+ * only with a seat (see gate/route.ts).
  */
 export function App() {
-  const standalone = !forgeBridgeAvailable();
   return (
-    <SandboxProvider initialSandbox={standalone}>
-      {standalone ? <Standalone /> : <Shell standaloneAtBoot={false} />}
+    <SandboxProvider>
+      <Standalone />
     </SandboxProvider>
   );
 }
@@ -139,6 +135,9 @@ function Standalone() {
           onOpenReview={() =>
             go(seatStore.get() ? { stage: 'app', view: 'review' } : { stage: 'sign-in', next: 'review' })
           }
+          onOpenMeko={() =>
+            go(seatStore.get() ? { stage: 'app', view: 'meko' } : { stage: 'sign-in', next: 'meko' })
+          }
           onWatchFilm={() => setFilmOpen(true)}
           onVerify={() => go({ stage: 'verify' })}
         />
@@ -177,7 +176,6 @@ function Standalone() {
   return (
     <>
       <Shell
-        standaloneAtBoot
         routeView={route.view}
         onRoute={(view) => go({ stage: 'app', view })}
         onWatchFilm={() => setFilmOpen(true)}
@@ -218,58 +216,27 @@ function Doors({ onDone }: { onDone: () => void }) {
 }
 
 interface ShellProps {
-  standaloneAtBoot: boolean;
-  /** Standalone: the view the URL names, and how to change it. */
+  /** The view the URL names, and how to change it. */
   routeView?: string;
   onRoute?: (view: string) => void;
   onWatchFilm?: () => void;
   onVerify?: () => void;
-  /** Standalone: the signed-in seat. */
+  /** The signed-in seat. */
   gate?: { name: string; onSwitch: () => void; onSignOut: () => void; onHome: () => void };
 }
 
-function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, gate }: ShellProps) {
+function Shell({ routeView, onRoute, onWatchFilm, onVerify, gate }: ShellProps) {
   const [active, setActive] = useState(routeView ?? DEFAULT_VIEW);
-  const [standalone, setStandalone] = useState(standaloneAtBoot);
-  const [issueKey, setIssueKey] = useState<string | null>(null);
-  const [health, setHealth] = useState<HealthStatus | null>(null);
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [pendingProposals, setPendingProposals] = useState(0);
   const [handoffKey, setHandoffKey] = useState<string | null>(null);
   const [autoRun, setAutoRun] = useState<{ key: string; n: number } | null>(null);
-  const { sandbox, setSandbox, setOverlayStep } = useSandbox();
-
-  useEffect(() => {
-    // No Forge panel context → standalone browser preview: enable the
-    // in-browser engine (sandbox) so every control is live and clickable.
-    const goStandalone = () => {
-      setIssueKey(null);
-      setStandalone(true);
-      setSandbox(true);
-    };
-    if (standaloneAtBoot) return;
-    view
-      .getContext()
-      .then((ctx) => {
-        const key = (ctx as { extension?: { issue?: { key?: string } } })?.extension?.issue?.key ?? null;
-        setIssueKey(key);
-      })
-      .catch(goStandalone);
-  }, []);
+  const { setOverlayStep } = useSandbox();
 
   // The review badge shows real pending proposals, refreshed when views change.
   useEffect(() => {
-    const count = (list: { state: string }[]) => list.filter((p) => p.state === 'PENDING_APPROVAL').length;
-    if (sandbox) {
-      setPendingProposals(count(listSandboxProposals()));
-      return;
-    }
-    invoke('listProposals')
-      .then((res) => setPendingProposals(count((res as { proposals: { state: string }[] }).proposals)))
-      .catch(() => setPendingProposals(0));
-  }, [sandbox, active]);
-
-  const onHealth = useCallback((h: HealthStatus) => setHealth(h), []);
+    setPendingProposals(listSandboxProposals().filter((p) => p.state === 'PENDING_APPROVAL').length);
+  }, [active]);
 
   const openCase = useCallback((caseId: string) => {
     setSelectedCase(caseId);
@@ -305,18 +272,23 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
   const commands = useMemo<Command[]>(
     () => [
       ...viewCommands(nav, navigate),
-      ...(sandbox
-        ? SANDBOX_DEMO_KEYS.map((d) => ({
-            id: `analyze-${d.key}`,
-            label: `Analyze ${d.key}`,
-            hint: d.label.replace(/\s*\(.*\)$/, ''),
-            icon: 'evidence' as const,
-            run: () => {
-              setAutoRun((r) => ({ key: d.key, n: (r?.n ?? 0) + 1 }));
-              navigate('overview');
-            },
-          }))
-        : []),
+      ...SANDBOX_DEMO_KEYS.map((d) => ({
+        id: `analyze-${d.key}`,
+        label: `Analyze ${d.key}`,
+        hint: d.label.replace(/\s*\(.*\)$/, ''),
+        icon: 'evidence' as const,
+        run: () => {
+          setAutoRun((r) => ({ key: d.key, n: (r?.n ?? 0) + 1 }));
+          navigate('overview');
+        },
+      })),
+      {
+        id: 'meko-why',
+        label: 'Why did the agent do that?',
+        hint: 'Meko Court',
+        icon: 'meko',
+        run: () => navigate('meko'),
+      },
       {
         id: 'map-web',
         label: 'Map the people web',
@@ -358,13 +330,9 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
           ]
         : []),
     ],
-    [nav, navigate, sandbox, onWatchFilm, onVerify, gate],
+    [nav, navigate, onWatchFilm, onVerify, gate],
   );
-  const mode: 'live' | 'sandbox' | 'offline' = sandbox
-    ? 'sandbox'
-    : health && health.integrations.jira !== 'available'
-      ? 'offline'
-      : 'live';
+  const mode = 'local' as const;
   const tabActive = active === 'case-detail' ? 'cases' : active;
   const viewLabel =
     active === 'case-detail' ? 'Case' : (APP_NAV.find((n) => n.id === active)?.label ?? active);
@@ -374,28 +342,22 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
   usePointerTilt();
 
   return (
-    <div className={`app-shell${sandbox ? ' sandbox-active' : ''}`}>
-      {sandbox && (
-        <div className="top-banner" role="status">
-          Sandbox · real engine, in your browser · no live Jira · v{version}
-          {standalone && (
-            <>
-              {' · '}saved locally{' · '}
-              <button
-                className="link-button banner-reset"
-                onClick={() => {
-                  if (
-                    window.confirm('Reset the sandbox? Cases, proposals, experiments and labels are cleared.')
-                  )
-                    void import('./sandbox/persist').then((m) => m.resetSandbox());
-                }}
-              >
-                Reset sandbox
-              </button>
-            </>
-          )}
-        </div>
-      )}
+    <div className="app-shell local-engine">
+      <div className="top-banner" role="status">
+        Local engine · real engine, in your browser · Meko runs recorded · v{version}
+        {' · '}saved locally{' · '}
+        <button
+          className="link-button banner-reset"
+          onClick={() => {
+            if (
+              window.confirm('Reset the local engine? Cases, proposals, experiments and labels are cleared.')
+            )
+              void import('./sandbox/persist').then((m) => m.resetSandbox());
+          }}
+        >
+          Reset
+        </button>
+      </div>
       <Masthead
         items={nav}
         active={tabActive}
@@ -403,8 +365,6 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
         badge={{ id: 'review', count: Math.min(pendingProposals, 99) }}
         mode={mode}
         version={`v${version}`}
-        sandbox={sandbox}
-        onToggleSandbox={standalone ? undefined : () => setSandbox(!sandbox)}
         seat={gate}
       />
       <main className="app-main" role="main" data-view={active} ref={mainRef}>
@@ -416,24 +376,23 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
           cell={10}
           params={{ level: 0.46 }}
         />
-        <ErrorBoundary label="This view" resetKey={`${active}:${sandbox}`}>
+        <ErrorBoundary label="This view" resetKey={active}>
           <Suspense fallback={<DotLoader />}>
-            {active === 'overview' && (
-              <Overview issueKey={issueKey} onHealth={onHealth} onHandoff={openHandoff} autoRun={autoRun} />
-            )}
+            {active === 'meko' && <MekoCourt />}
+            {active === 'overview' && <Overview onHandoff={openHandoff} autoRun={autoRun} />}
             {active === 'web' && <WebView onOpenOperate={() => navigate('operate')} />}
-            {active === 'handoff' && <Handoff issueKey={handoffKey ?? issueKey} />}
-            {active === 'plan' && <PlanCheck issueKey={issueKey} />}
+            {active === 'handoff' && <Handoff issueKey={handoffKey} />}
+            {active === 'plan' && <PlanCheck />}
             {active === 'cases' && <Cases onOpen={openCase} />}
             {active === 'review' && <ReviewQueue onPendingCount={setPendingProposals} />}
-            {active === 'resolve' && <Resolve issueKey={issueKey} />}
+            {active === 'resolve' && <Resolve />}
             {active === 'experiments' && <Experiments />}
             {active === 'continuity' && <Continuity />}
             {active === 'room' && <CaseRoom />}
             {active === 'operate' && <Operate />}
             {active === 'proofs' && <Proofs />}
             {active === 'audit' && <AuditLedger />}
-            {active === 'integrations' && <Integrations health={health} />}
+            {active === 'integrations' && <Integrations />}
             {active === 'case-detail' && (
               <CaseDetail caseId={selectedCase} onBack={() => navigate('cases')} onHandoff={openHandoff} />
             )}
@@ -452,11 +411,9 @@ function Shell({ standaloneAtBoot, routeView, onRoute, onWatchFilm, onVerify, ga
           />
         </div>
       </footer>
-      {sandbox && (
-        <button className="help-fab" onClick={() => setOverlayStep(0)} aria-label="Open the guided workflow">
-          ?
-        </button>
-      )}
+      <button className="help-fab" onClick={() => setOverlayStep(0)} aria-label="Open the guided workflow">
+        ?
+      </button>
       <WorkflowOverlay onGoto={navigate} />
       <CommandPalette commands={commands} />
     </div>

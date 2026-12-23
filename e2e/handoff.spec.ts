@@ -64,7 +64,7 @@ test('seal a reviewed passport, then open it as the recipient', async ({ page },
   await page.getByLabel(/Choose a passport file/).setInputFiles(file);
   await expect(page.getByText(/Seal intact/)).toBeVisible();
   await expect(page.locator('.passport')).toContainText('Refunds over $500 require finance approval.');
-  await expect(page.locator('[data-signature="unconfirmed"]')).toContainText('ContextCourt sandbox');
+  await expect(page.locator('[data-signature="unconfirmed"]')).toContainText('ContextCourt local engine');
   await page.getByRole('button', { name: 'trust this key' }).click();
   await expect(page.locator('[data-signature="trusted"]')).toContainText('a key you confirmed earlier');
 

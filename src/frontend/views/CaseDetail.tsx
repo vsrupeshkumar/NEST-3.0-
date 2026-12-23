@@ -1,13 +1,10 @@
 /**
  * Case detail: stored case record + its persisted findings with evidence ids.
- * Live mode reads via the `getCase` resolver; sandbox mode reads the
- * in-browser engine's in-memory store. Findings that justify remediation can
+ * Reads the local engine's in-memory store. Findings that justify remediation can
  * prepare a proposal directly (agent-independent path into the Review queue).
  */
 import { useCallback, useEffect, useState } from 'react';
-import { invoke } from '../bridge';
 import { StatusPill, SeverityPill } from '../components/Pills';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { getSandboxCase, getSandboxCaseTimeline, prepareSandboxProposal } from '../sandbox/sandboxEngine';
 import { FindingLabeler } from './labs/Labels';
 
@@ -77,7 +74,6 @@ export function CaseDetail(props: {
   onBack: () => void;
   onHandoff?: (issueKey: string) => void;
 }) {
-  const { sandbox } = useSandbox();
   const [data, setData] = useState<{ case: CaseRecordView; findings: FindingView[] } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busyFinding, setBusyFinding] = useState<string | null>(null);
@@ -90,22 +86,9 @@ export function CaseDetail(props: {
 
   const loadTimeline = useCallback(async () => {
     if (!props.caseId) return;
-    if (sandbox) {
-      const t = getSandboxCaseTimeline(props.caseId);
-      setTimeline({ events: t.events, proposals: t.proposals });
-      return;
-    }
-    try {
-      const res = (await invoke('getCaseTimeline', { caseId: props.caseId })) as {
-        status: string;
-        events: TimelineEvent[];
-        proposals: TimelineProposal[];
-      };
-      setTimeline(res.status === 'OK' ? { events: res.events, proposals: res.proposals } : null);
-    } catch {
-      setTimeline(null);
-    }
-  }, [props.caseId, sandbox]);
+    const t = getSandboxCaseTimeline(props.caseId);
+    setTimeline({ events: t.events, proposals: t.proposals });
+  }, [props.caseId]);
 
   useEffect(() => {
     loadTimeline();
@@ -113,34 +96,15 @@ export function CaseDetail(props: {
 
   const load = useCallback(async () => {
     if (!props.caseId) return;
-    if (sandbox) {
-      const stored = getSandboxCase(props.caseId);
-      if (!stored) {
-        setData(null);
-        setError('No sandbox case with this id — run an analysis from Overview first.');
-        return;
-      }
-      setError(null);
-      setData(stored);
+    const stored = getSandboxCase(props.caseId);
+    if (!stored) {
+      setData(null);
+      setError('No case with this id. Run an analysis from the Courtroom first.');
       return;
     }
-    try {
-      const res = (await invoke('getCase', { caseId: props.caseId })) as {
-        status: string;
-        case: CaseRecordView | null;
-        findings: FindingView[];
-      };
-      if (res.status !== 'OK' || !res.case) {
-        setData(null);
-        setError('Case not found (it may belong to another site or was not stored).');
-        return;
-      }
-      setError(null);
-      setData({ case: res.case, findings: res.findings ?? [] });
-    } catch (e) {
-      setError(String(e));
-    }
-  }, [props.caseId, sandbox]);
+    setError(null);
+    setData(stored);
+  }, [props.caseId]);
 
   useEffect(() => {
     load();
@@ -161,31 +125,15 @@ export function CaseDetail(props: {
     setBusyFinding(finding.findingId);
     setFeedback(null);
     try {
-      if (sandbox) {
-        const res = await prepareSandboxProposal(data.case.caseId, finding.findingId);
-        setFeedback(
-          res.status === 'OK'
-            ? { text: 'Fix drafted. See Review.', ok: true }
-            : {
-                text: `Could not draft a fix (${res.status}). It may be below the severity gate.`,
-                ok: false,
-              },
-        );
-        return;
-      }
-      const res = (await invoke('prepareProposal', {
-        caseId: data.case.caseId,
-        findingId: finding.findingId,
-        operation: 'add_decision_reference',
-      })) as { status: string; proposalId?: string; error?: string };
-      if (res.status === 'OK') {
-        setFeedback({
-          text: `Proposal ${res.proposalId} prepared — it now waits in the Review queue.`,
-          ok: true,
-        });
-      } else {
-        setFeedback({ text: `Could not prepare a proposal: ${res.error ?? res.status}`, ok: false });
-      }
+      const res = await prepareSandboxProposal(data.case.caseId, finding.findingId);
+      setFeedback(
+        res.status === 'OK'
+          ? { text: 'Fix drafted. See Review.', ok: true }
+          : {
+              text: `Could not draft a fix (${res.status}). It may be below the severity gate.`,
+              ok: false,
+            },
+      );
     } catch (e) {
       setFeedback({ text: `Could not prepare a proposal: ${String(e)}`, ok: false });
     } finally {
