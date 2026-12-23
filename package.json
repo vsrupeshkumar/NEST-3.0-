@@ -29,6 +29,7 @@
     "bench:plan": "vite-node benchmarks/plan-check-cli.ts",
     "bench:resolution": "vite-node benchmarks/resolution-cli.ts",
     "bench:scale": "vite-node benchmarks/scale-cli.ts",
+    "bench:meko": "vite-node benchmarks/meko-tokens.ts",
     "meko": "vite-node scripts/meko-court.ts",
     "meko:check": "vite-node scripts/meko-check.ts",
     "meko:science": "vite-node scripts/meko-science.ts",
