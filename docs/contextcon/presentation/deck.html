@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContextCourt on Meko · Show Your Work</title>
+<style>
+  :root {
+    --paper: #f6f4ef;
+    --card: #ffffff;
+    --ink: #15171c;
+    --ink-2: #4a4f5a;
+    --ink-3: #8a8f99;
+    --line: #e3e0d8;
+    --night: #0f1420;
+    --night-2: #182033;
+    --accent: #4f46e5;
+    --accent-soft: #eceafd;
+    --gold: #c9a24a;
+    --stop: #d1434b;
+    --stop-soft: #fbe9ea;
+    --review: #c98a12;
+    --review-soft: #fbf1dc;
+    --clear: #23905f;
+    --clear-soft: #e2f4ea;
+    --unchecked: #7b818c;
+    --unchecked-soft: #eceef1;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #1b1e24; font-family: var(--sans); color: var(--ink); -webkit-font-smoothing: antialiased; }
+  body { overflow: hidden; }
+
+  /* Stage: every slide is drawn at 1280x720 and scaled to the window. */
+  #deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+  .slide {
+    position: absolute; inset: 0; width: 1280px; height: 720px; overflow: hidden;
+    background: var(--paper); padding: 64px 80px 56px; display: none; flex-direction: column;
+  }
+  .slide.active { display: flex; }
+  .slide.center { justify-content: center; padding-bottom: 80px; }
+  body.export #hint, body.export #progress { display: none; }
+  .slide.dark { background: radial-gradient(1200px 600px at 85% -10%, #26304d 0%, var(--night) 55%); color: #eef1f7; }
+
+  /* Chrome */
+  .kicker { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+  .dark .kicker { color: var(--gold); }
+  h1 { font-size: 60px; line-height: 1.04; letter-spacing: -.025em; font-weight: 800; }
+  h2 { font-size: 40px; line-height: 1.12; letter-spacing: -.02em; font-weight: 750; max-width: 1040px; }
+  h3 { font-size: 19px; font-weight: 700; letter-spacing: -.005em; }
+  p.lead { font-size: 21px; line-height: 1.5; color: var(--ink-2); max-width: 980px; margin-top: 18px; }
+  .dark p.lead { color: #b9c0d0; }
+  .foot {
+    position: absolute; left: 80px; right: 80px; bottom: 26px; display: flex; justify-content: space-between;
+    font-size: 12px; color: var(--ink-3); letter-spacing: .02em;
+  }
+  .dark .foot { color: #6f7890; }
+  .foot b { font-weight: 600; color: var(--ink-2); }
+  .dark .foot b { color: #aab3c7; }
+  code, .mono { font-family: var(--mono); font-size: .92em; }
+  .grow { flex: 1; }
+
+  /* Chips */
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .06em;
+          padding: 4px 10px; border-radius: 999px; line-height: 1.3; white-space: nowrap; }
+  .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .chip.stop { color: var(--stop); background: var(--stop-soft); }
+  .chip.review { color: var(--review); background: var(--review-soft); }
+  .chip.clear { color: var(--clear); background: var(--clear-soft); }
+  .chip.unchecked { color: var(--unchecked); background: var(--unchecked-soft); }
+  .chip.big { font-size: 15px; padding: 8px 16px; }
+
+  /* Cards */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px 26px; box-shadow: 0 1px 2px rgba(20,22,28,.04), 0 8px 24px -12px rgba(20,22,28,.10); }
+  .grid { display: grid; gap: 20px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: repeat(3, 1fr); }
+  .g4 { grid-template-columns: repeat(4, 1fr); }
+  .card p { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin-top: 8px; }
+  .num { font-size: 12px; font-weight: 700; color: var(--ink-3); font-family: var(--mono); letter-spacing: .08em; }
+
+  /* Slide 1 */
+  .title-wrap { margin-top: auto; margin-bottom: auto; }
+  .title-wrap h1 { font-size: 78px; }
+  .title-wrap h1 em { font-style: normal; color: var(--gold); }
+  .title-wrap .sub { font-size: 24px; line-height: 1.45; color: #c3cad9; margin-top: 22px; max-width: 720px; }
+  .title-meta { display: flex; gap: 12px; margin-top: 36px; flex-wrap: wrap; }
+  .pill { border: 1px solid #34405e; color: #c9d1e3; border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 500; }
+  .pill b { color: #fff; font-weight: 700; }
+  .scale { position: absolute; right: 90px; top: 150px; width: 340px; height: 340px; opacity: .95; }
+
+  /* Problem */
+  .agents { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 34px; }
+  .agent { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .agent .who { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .agent .said { font-size: 18px; line-height: 1.45; margin-top: 8px; }
+  .vs { margin-top: 22px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: stretch; }
+  .quote { border-radius: 14px; padding: 18px 22px; font-size: 18px; line-height: 1.45; }
+  .quote small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .quote.plan { background: var(--stop-soft); color: #6d1e23; }
+  .quote.rec { background: #e9ecf8; color: #222a52; }
+  .vs .x { align-self: center; font-weight: 800; color: var(--stop); font-size: 22px; }
+
+  /* Solution verdicts */
+  .verdicts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 36px; }
+  .verdict { border-radius: 16px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-top: 5px solid; }
+  .verdict.stop { border-top-color: var(--stop); }
+  .verdict.review { border-top-color: var(--review); }
+  .verdict.clear { border-top-color: var(--clear); }
+  .verdict.unchecked { border-top-color: var(--unchecked); }
+  .verdict p { font-size: 16px; line-height: 1.5; color: var(--ink-2); margin-top: 14px; }
+  .invariant { margin-top: 30px; display: flex; align-items: center; gap: 16px; background: var(--night); color: #eef1f7; border-radius: 14px; padding: 18px 24px; font-size: 18px; }
+  .invariant b { color: var(--gold); font-family: var(--mono); letter-spacing: .02em; }
+
+  /* Architecture */
+  .arch { position: relative; margin-top: 26px; height: 470px; }
+  .arch svg { position: absolute; inset: 0; }
+  .node { position: absolute; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; width: 250px;
+          box-shadow: 0 8px 22px -14px rgba(20,22,28,.25); }
+  .node .role { font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--accent); }
+  .node .what { font-size: 14.5px; line-height: 1.42; color: var(--ink-2); margin-top: 6px; }
+  .node .calls { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 5px; }
+  .tool { font-family: var(--mono); font-size: 11.5px; background: var(--accent-soft); color: #3730a3; padding: 2px 7px; border-radius: 6px; }
+  .meko { position: absolute; left: 430px; top: 104px; width: 340px; height: 250px; border-radius: 22px; color: #eef1f7;
+          background: linear-gradient(160deg, #1d2742, #0f1420); padding: 22px 24px; box-shadow: 0 22px 50px -20px rgba(15,20,32,.6); }
+  .meko .t { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .meko h3 { font-size: 24px; margin-top: 6px; }
+  .meko ul { list-style: none; margin-top: 14px; display: grid; gap: 8px; }
+  .meko li { font-size: 14.5px; color: #c3cad9; display: flex; gap: 10px; align-items: baseline; }
+  .meko li span { font-family: var(--mono); font-size: 12px; color: #8ea0c8; min-width: 84px; }
+  .engine { position: absolute; left: 430px; top: 392px; width: 340px; border-radius: 14px; padding: 12px 18px; background: #fff7e6; border: 1px solid #f0dcb0; }
+  .engine b { font-size: 15px; }
+  .engine div { font-size: 13.5px; color: #6b5420; margin-top: 3px; line-height: 1.4; }
+
+  /* Meko usage table */
+  table { border-collapse: collapse; width: 100%; }
+  .tbl { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .tbl th { text-align: left; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); font-weight: 700; padding: 14px 20px; background: #faf9f6; border-bottom: 1px solid var(--line); }
+  .tbl td { padding: 13px 20px; font-size: 16px; line-height: 1.4; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td:first-child { color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .tbl td .tool { font-size: 12.5px; margin-right: 4px; }
+
+  /* Demo flow */
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 34px; }
+  .step { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; position: relative; }
+  .step .t { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 700; }
+  .step h3 { margin-top: 8px; font-size: 17px; }
+  .step p { font-size: 14.5px; color: var(--ink-2); line-height: 1.45; margin-top: 6px; }
+  .term { margin-top: 24px; background: #0e121b; color: #cdd6e6; border-radius: 14px; padding: 18px 22px; font-family: var(--mono); font-size: 13.5px; line-height: 1.7; box-shadow: 0 16px 36px -22px rgba(0,0,0,.6); }
+  .term .p { color: #7ee0a6; }
+  .term .d { color: #6b768c; }
+  .term .s { color: #ff8a8f; font-weight: 700; }
+  .term .y { color: #ffd479; }
+
+  /* Numbers */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-top: 30px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 22px 22px 20px; }
+  .stat .v { font-size: 46px; font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+  .stat .v small { font-size: 22px; font-weight: 700; color: var(--ink-3); letter-spacing: -.01em; }
+  .stat .l { font-size: 15px; color: var(--ink-2); margin-top: 10px; line-height: 1.4; }
+  .stat.hl { background: var(--night); border-color: var(--night); color: #fff; }
+  .stat.hl .l { color: #b9c0d0; }
+  .stat.hl .v small { color: #8ea0c8; }
+  .bar { margin-top: 22px; display: grid; grid-template-columns: 170px 1fr; gap: 10px 18px; align-items: center; font-size: 14px; color: var(--ink-2); }
+  .bar .track { height: 16px; border-radius: 8px; background: #ebe8e0; position: relative; overflow: hidden; }
+  .bar .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; }
+  .bar .fill span { position: absolute; right: 8px; top: -1px; font-size: 11.5px; font-weight: 700; color: #fff; font-family: var(--mono); }
+  .note { font-size: 13px; color: var(--ink-3); margin-top: 16px; line-height: 1.5; }
+
+  /* Why panel */
+  .why { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; margin-top: 24px; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .panel .hd { display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; border-bottom: 1px solid var(--line); background: #faf9f6; }
+  .panel .hd b { font-family: var(--mono); font-size: 14px; }
+  .row { display: grid; grid-template-columns: 26px 1fr; gap: 12px; padding: 11px 20px; border-bottom: 1px solid #efede7; }
+  .row:last-child { border-bottom: 0; }
+  .row .n { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 12px; font-weight: 700; display: grid; place-items: center; margin-top: 1px; }
+  .row .a { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); }
+  .row .d { font-size: 14px; color: var(--ink-2); line-height: 1.42; margin-top: 2px; }
+  .plain { background: var(--stop-soft); border-radius: 16px; padding: 22px 24px; color: #5c1a1f; }
+  .plain small { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; }
+  .plain p { font-size: 20px; line-height: 1.45; margin-top: 8px; font-weight: 500; }
+  .kv { margin-top: 16px; display: grid; grid-template-columns: 120px 1fr; gap: 8px 14px; font-size: 14px; }
+  .kv dt { color: var(--ink-3); font-weight: 600; }
+  .kv dd { color: var(--ink); font-family: var(--mono); font-size: 13px; word-break: break-all; }
+
+  /* Timeline */
+  .tl { margin-top: 30px; position: relative; }
+  .tl-bar { display: flex; height: 64px; border-radius: 12px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+  .seg { display: flex; align-items: center; justify-content: center; font-family: var(--mono); font-size: 12px; font-weight: 700; color: #fff; border-right: 2px solid var(--paper); }
+  .seg:last-child { border-right: 0; }
+  .seg.stop { background: var(--stop); }
+  .seg.clear { background: var(--clear); }
+  .tl-years { position: relative; height: 16px; margin-top: 8px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .tl-years span { position: absolute; transform: translateX(-50%); }
+  .tl-years span:first-child { transform: none; }
+  .tl-years span:last-child { transform: translateX(-100%); }
+  .eras { margin-top: 20px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+  .era { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 12.5px; line-height: 1.4; color: var(--ink-2); }
+  .era .y { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .era .val { font-family: var(--mono); font-size: 12.5px; color: var(--ink); font-weight: 600; margin: 5px 0; }
+  .era.on { border-color: var(--clear); box-shadow: 0 0 0 2px var(--clear-soft); }
+  .era.now { border-color: var(--ink); }
+  .ask { display: flex; align-items: center; gap: 14px; margin-top: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; font-size: 17px; }
+  .ask .who { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+
+  /* Replay */
+  .chain { display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr; align-items: center; margin-top: 30px; }
+  .chain .arrow { text-align: center; color: var(--ink-3); font-size: 26px; }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-height: 150px; }
+  .box h3 { font-size: 16px; }
+  .box p { font-size: 14.5px; color: var(--ink-2); line-height: 1.45; margin-top: 6px; }
+  .box .mono { font-size: 13px; color: var(--ink); }
+  .match { margin-top: 22px; display: flex; align-items: center; gap: 18px; background: var(--clear-soft); border-radius: 14px; padding: 16px 22px; color: #145a3b; font-size: 17px; }
+  .match .big { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+
+  /* Judging map */
+  .jm td:nth-child(2) { font-family: var(--mono); font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .w { display: inline-block; height: 8px; border-radius: 4px; background: var(--accent); vertical-align: middle; margin-right: 8px; }
+
+  /* Links */
+  .links { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; margin-top: 30px; }
+  .links .card h3 { font-size: 15px; color: #c3cad9; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; }
+  .dark .card { background: var(--night-2); border-color: #2a3550; box-shadow: none; }
+  .dark .card p { color: #b9c0d0; }
+  .url { font-family: var(--mono); font-size: 20px; color: #fff; margin-top: 10px; word-break: break-all; }
+  .cmd { font-family: var(--mono); font-size: 15px; color: #cdd6e6; line-height: 1.9; margin-top: 10px; }
+  .cmd .c { color: #6b768c; }
+
+  /* Progress + hint (screen only) */
+  #progress { position: fixed; left: 0; bottom: 0; height: 3px; background: var(--gold); transition: width .25s ease; z-index: 5; }
+  #hint { position: fixed; right: 16px; top: 12px; opacity: .7; font: 12px var(--sans); color: #8a8f99; z-index: 5; user-select: none; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    html, body { background: #fff; overflow: visible; height: auto; }
+    #deck { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { position: relative; display: flex !important; page-break-after: always; break-after: page; break-inside: avoid; }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    #progress, #hint { display: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1. Title -->
+<section class="slide dark" data-n="1">
+  <svg class="scale" viewBox="0 0 200 200" aria-hidden="true">
+    <defs>
+      <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="20" y1="30" x2="180" y2="170"><stop offset="0" stop-color="#e7c977"/><stop offset="1" stop-color="#a77f2c"/></linearGradient>
+    </defs>
+    <circle cx="100" cy="100" r="96" fill="none" stroke="#2a3550" stroke-width="1"/>
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#222c45" stroke-width="1"/>
+    <line x1="100" y1="40" x2="100" y2="160" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="48" y1="62" x2="152" y2="62" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="100" cy="40" r="6" fill="url(#g1)"/>
+    <line x1="48" y1="62" x2="34" y2="104" stroke="#c9a24a" stroke-width="1.5"/>
+    <line x1="48" y1="62" x2="62" y2="104" stroke="#c9a24a" stroke-width="1.5"/>
+    <line x1="152" y1="62" x2="138" y2="104" stroke="#c9a24a" stroke-width="1.5"/>
+    <line x1="152" y1="62" x2="166" y2="104" stroke="#c9a24a" stroke-width="1.5"/>
+    <path d="M28 104 h40 a20 12 0 0 1 -40 0z" fill="url(#g1)"/>
+    <path d="M132 104 h40 a20 12 0 0 1 -40 0z" fill="url(#g1)"/>
+    <rect x="76" y="158" width="48" height="8" rx="4" fill="url(#g1)"/>
+  </svg>
+  <div class="title-wrap">
+    <div class="kicker">ContextCon 2026–27 · Theme 07 · Show Your Work</div>
+    <h1>ContextCourt<br><em>on Meko</em></h1>
+    <p class="sub">Coding agents ask the court before they build. The record, every ruling and every decision trace live in one shared Meko datapack, so anyone can explain any decision in two minutes.</p>
+    <div class="title-meta">
+      <span class="pill"><b>STOP</b> · REVIEW · CLEAR · UNCHECKED</span>
+      <span class="pill">Deterministic engine, <b>no model decides</b></span>
+      <span class="pill"><b>14 / 14</b> replayed to the same receipt</span>
+    </div>
+  </div>
+  <div class="foot"><span><b>ContextCourt</b> · github.com/vsrupeshkumar/context-con</span><span>01</span></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide center" data-n="2">
+  <div class="kicker">The problem</div>
+  <h2>Agents write plans fast. Nobody checks them against what the team already decided.</h2>
+  <div class="agents">
+    <div class="agent"><div class="who">claude-code</div><div class="said">“This merchant payout does not require additional approval.”</div></div>
+    <div class="agent"><div class="who">cursor</div><div class="said">“The approval threshold for refund is $25,000.”</div></div>
+    <div class="agent"><div class="who">codex</div><div class="said">“The ledger service is owned by @bob.”</div></div>
+  </div>
+  <div class="vs">
+    <div class="quote plan"><small>Plan · cursor</small>The approval threshold for refund is $25,000.</div>
+    <div class="x">≠</div>
+    <div class="quote rec"><small>On record · DEC-102</small>The approval threshold for refund is $5,000.</div>
+  </div>
+  <p class="lead">And when something does go wrong, “why did the agent do that?” has no answer: the context it read is gone, and a second agent repeats the same mistake tomorrow.</p>
+  <div class="foot"><span>Plans and decisions quoted verbatim from the Northwind run, <b>AUDIT_REPORT.md</b></span><span>02</span></div>
+</section>
+
+<!-- 3. Solution -->
+<section class="slide center" data-n="3">
+  <div class="kicker">The solution</div>
+  <h2>A court for agent plans: one question, four honest answers.</h2>
+  <p class="lead">Before it builds, an agent asks: <i>does this plan break something we decided?</i> The judge reads the relevant slice of the record from Meko and a deterministic engine rules, quoting both sides.</p>
+  <div class="verdicts">
+    <div class="verdict stop"><span class="chip stop big">STOP</span><p>The plan contradicts a recorded decision. Both sides are quoted word for word.</p></div>
+    <div class="verdict review"><span class="chip review big">REVIEW</span><p>A possible conflict a person should decide, such as overlapping scopes or a superseded rule.</p></div>
+    <div class="verdict clear"><span class="chip clear big">CLEAR</span><p>Every claim was checked against the record and nothing conflicts.</p></div>
+    <div class="verdict unchecked"><span class="chip unchecked big">UNCHECKED</span><p>Nothing on record speaks to the plan. That is not a pass.</p></div>
+  </div>
+  <div class="invariant"><b>NO EVIDENCE → NO VERIFIED CONTRADICTION</b><span>The verdict never comes from a retrieval score or a model.</span></div>
+  <div class="foot"><span>ContextCourt on Meko</span><span>03</span></div>
+</section>
+
+<!-- 4. Architecture -->
+<section class="slide" data-n="4">
+  <div class="kicker">Architecture</div>
+  <h2>Four agents, one Meko datapack.</h2>
+  <div class="arch">
+    <svg viewBox="0 0 1120 470" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" fill="#9aa0ab"/></marker>
+      </defs>
+      <g stroke="#b8bcc5" stroke-width="1.6" fill="none" stroke-dasharray="5 5">
+        <path d="M250 80 C340 80, 360 170, 428 180" marker-end="url(#ar)"/>
+        <path d="M250 330 C340 330, 360 280, 428 270" marker-end="url(#ar)"/>
+        <path d="M870 80 C780 80, 760 170, 772 180" marker-start="url(#ar)"/>
+        <path d="M870 330 C800 330, 790 290, 774 280" marker-end="url(#ar)"/>
+        <path d="M600 356 L600 388" marker-end="url(#ar)"/>
+      </g>
+    </svg>
+    <div class="node" style="left:0; top:20px">
+      <div class="role">contextcourt-clerk</div>
+      <div class="what">Puts each decision on record, verbatim, with its source and dates; files a manifest.</div>
+      <div class="calls"><span class="tool">memory_add</span><span class="tool">artifact_put</span></div>
+    </div>
+    <div class="node" style="left:0; top:262px">
+      <div class="role">claude-code · cursor · codex</div>
+      <div class="what">Any coding agent submits its plan as a turn before it writes code.</div>
+      <div class="calls"><span class="tool">conversation_add_message</span></div>
+    </div>
+    <div class="meko">
+      <div class="t">Meko datapack</div>
+      <h3>contextcourt-decisions</h3>
+      <ul>
+        <li><span>record</span>31 decisions as memories</li>
+        <li><span>rulings</span>each STOP and REVIEW</li>
+        <li><span>collective</span>promoted STOPs</li>
+        <li><span>artifacts</span>14 receipts + manifest</li>
+      </ul>
+    </div>
+    <div class="engine"><b>Deterministic plan check engine</b><div>Meko decides what the judge reads. The engine decides what it means.</div></div>
+    <div class="node" style="right:0; top:20px">
+      <div class="role">contextcourt-judge</div>
+      <div class="what">Asks Meko for the relevant slice, runs the plan check, records its turn with evidence ids.</div>
+      <div class="calls"><span class="tool">context_search</span><span class="tool">conversation_add_message</span></div>
+    </div>
+    <div class="node" style="right:0; top:262px">
+      <div class="role">contextcourt-auditor</div>
+      <div class="what">Remembers each STOP or REVIEW, promotes a STOP to shared memory, stores the receipt.</div>
+      <div class="calls"><span class="tool">memory_add</span><span class="tool">memory_promote</span><span class="tool">artifact_put</span></div>
+    </div>
+  </div>
+  <div class="foot"><span>src/meko/court.ts · each agent has its own Meko agent id</span><span>04</span></div>
+</section>
+
+<!-- 5. How it uses Meko -->
+<section class="slide" data-n="5">
+  <div class="kicker">How it uses Meko</div>
+  <h2>Meko is the court's memory, not a side store.</h2>
+  <div class="tbl">
+    <table>
+      <thead><tr><th>Meko capability</th><th>Calls</th><th>What ContextCourt does with it</th></tr></thead>
+      <tbody>
+        <tr><td>Datapacks</td><td><span class="tool">datapack_list</span><span class="tool">datapack_create</span></td><td>One shared datapack per record; found by name first, so a re-run adds nothing twice.</td></tr>
+        <tr><td>Memories</td><td><span class="tool">memory_add</span></td><td>The record (clerk) and the rulings (auditor). Only those two agents' memories count; anything else tagged like them is ignored and counted.</td></tr>
+        <tr><td>Hybrid search</td><td><span class="tool">context_search</span></td><td>The judge reads only the relevant slice of the record and earlier rulings, so a repeat plan is recognized.</td></tr>
+        <tr><td>Collective memory</td><td><span class="tool">memory_promote</span></td><td>A STOP becomes shared knowledge for every agent on the datapack, not only this account's.</td></tr>
+        <tr><td>Conversations</td><td><span class="tool">conversation_create</span><span class="tool">conversation_add_message</span></td><td>Every plan and every ruling is a turn with reasoning, plan and evidence ids: the trace.</td></tr>
+        <tr><td>Artifacts</td><td><span class="tool">artifact_put</span><span class="tool">artifact_get</span></td><td>Receipts and the record manifest, by content hash, for replay and tamper evidence.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span><b>npm run meko:check</b> compares every call with Meko's live tool schemas before anything is written</span><span>05</span></div>
+</section>
+
+<!-- 6. Live demo flow -->
+<section class="slide" data-n="6">
+  <div class="kicker">Live demo flow</div>
+  <h2>One command, one plan followed end to end.</h2>
+  <div class="flow">
+    <div class="step"><div class="t">01 · terminal</div><h3>npm run meko</h3><p>31 decisions on record, 14 plans from 3 agents judged.</p></div>
+    <div class="step"><div class="t">02 · Meko Court</div><h3>The plan table</h3><p>Every plan with its STOP, REVIEW or CLEAR chip.</p></div>
+    <div class="step"><div class="t">03 · why panel</div><h3>Explain plan_13</h3><p>Asked, read, ruled, remembered, in plain words.</p></div>
+    <div class="step"><div class="t">04 · replay</div><h3>Same receipt</h3><p>Re-run from the trace; the receipt must match.</p></div>
+    <div class="step"><div class="t">05 · science</div><h3>npm run meko:science</h3><p>The Planck constant, ruled era by era.</p></div>
+  </div>
+  <div class="term">
+    <div><span class="p">$</span> npm run meko</div>
+    <div class="d">Datapack contextcourt-decisions (made by this run): 31 decisions put on record.</div>
+    <div>plan_01  claude-code <span class="s">STOP</span>      read   46 of 471 tokens  2 decision(s)</div>
+    <div>plan_02  cursor      <span class="s">STOP</span>      read   95 of 468 tokens  6 decision(s)</div>
+    <div class="d">…</div>
+    <div>plan_13  codex       <span class="s">STOP</span>      read   46 of 471 tokens  2 decision(s)  <span class="y">repeat of pc_79dda1f36acdeaf3 (plan_01)</span></div>
+    <div class="p">85.7% fewer tokens; 14/14 same verdict as the whole record; 0 contradictions cleared; 9 rulings remembered (7 collective); 2 repeats recognized; 14/14 replayed.</div>
+  </div>
+  <div class="foot"><span>No account needed: runs on an in-memory stand-in that answers with Meko's reply shapes</span><span>06</span></div>
+</section>
+
+<!-- 7. Numbers -->
+<section class="slide" data-n="7">
+  <div class="kicker">The numbers</div>
+  <h2>Less context, same verdict, nothing broken let through.</h2>
+  <div class="stats">
+    <div class="stat hl"><div class="v">85.7<small>%</small></div><div class="l">fewer tokens read by the judge: 940 instead of 6,581</div></div>
+    <div class="stat"><div class="v">14<small> / 14</small></div><div class="l">same verdict as reading the whole record</div></div>
+    <div class="stat"><div class="v">0</div><div class="l">labelled contradictions let through as CLEAR</div></div>
+    <div class="stat"><div class="v">14<small> / 14</small></div><div class="l">decisions replayed from their trace to the same receipt</div></div>
+    <div class="stat"><div class="v">2<small> / 2</small></div><div class="l">repeats from a second agent recognized from the first agent's ruling</div></div>
+    <div class="stat"><div class="v">9</div><div class="l">rulings saved as shared memory, 7 promoted to collective memory</div></div>
+    <div class="stat"><div class="v">91.7<small>%</small></div><div class="l">fewer tokens on the science record: 389 instead of 4,668</div></div>
+    <div class="stat"><div class="v">2<small> ms</small></div><div class="l">median time per decision</div></div>
+  </div>
+  <div class="bar">
+    <div>Whole record stuffed in</div><div class="track"><div class="fill" style="width:100%; background:#9aa0ab"><span>6,581</span></div></div>
+    <div>Meko slice</div><div class="track"><div class="fill" style="width:14.3%; background:var(--accent)"><span>940</span></div></div>
+  </div>
+  <p class="note">Measured with <code>npm run meko</code> and <code>npm run meko:science</code> on the in-memory Meko stand-in (keyword retrieval, a floor for Meko's hybrid search). Tokens estimated at 4 characters each, same rule for both arms. A live datapack run reports its own numbers.</p>
+  <div class="foot"><span>Sources: <b>AUDIT_REPORT.md</b> · <b>science-run.json</b></span><span>07</span></div>
+</section>
+
+<!-- 8. Why did the agent do that? -->
+<section class="slide" data-n="8">
+  <div class="kicker">Show your work</div>
+  <h2>“Why did the agent do that?” Answered from the trace.</h2>
+  <div class="why">
+    <div class="panel">
+      <div class="hd"><b>plan_13 · codex</b><span class="chip stop">STOP · REPEAT</span></div>
+      <div class="row"><div class="n">1</div><div><div class="a">codex · submitted a plan</div><div class="d">This merchant payout does not require additional approval.</div></div></div>
+      <div class="row"><div class="n">2</div><div><div class="a">judge · context_search</div><div class="d">2 decisions: DEC-101, DEC-122; 3 earlier rulings.</div></div></div>
+      <div class="row"><div class="n">3</div><div><div class="a">judge · ruled STOP</div><div class="d">DEC-101 says “merchant payout must be additionally approved by the controller.” Opposing explicit claims from distinct sources.</div></div></div>
+      <div class="row"><div class="n">4</div><div><div class="a">judge · recognized a repeat</div><div class="d">Same ruling as pc_79dda1f36acdeaf3, made for plan_01 from claude-code, found in the datapack's shared knowledge.</div></div></div>
+      <div class="row"><div class="n">5</div><div><div class="a">auditor · artifact_put</div><div class="d">Stored receipt pc_79dda1f36acdeaf3.json</div></div></div>
+    </div>
+    <div>
+      <div class="plain"><small>In plain words</small><p>Stopped: the plan says no extra approval is needed, but the team decided a merchant payout must be approved by the controller. Another agent was already stopped on exactly this.</p></div>
+      <dl class="kv">
+        <dt>Read</dt><dd>46 tokens instead of 471</dd>
+        <dt>Whole record</dt><dd>STOP (same)</dd>
+        <dt>Receipt</dt><dd>pc_79dda1f36acdeaf3 · replay: same</dd>
+        <dt>Judge conv.</dt><dd>d739bff19e4e497d9d8c569658b1fd10</dd>
+        <dt>Auditor conv.</dt><dd>cfe0df986b454d5691e8ff91b4676f28</dd>
+      </dl>
+    </div>
+  </div>
+  <div class="foot"><span>Trace verbatim from <b>AUDIT_REPORT.md</b> § plan_13 · explained on camera in about 90 seconds</span><span>08</span></div>
+</section>
+
+<!-- 9. Science history -->
+<section class="slide center" data-n="9">
+  <div class="kicker">Answers that changed over time</div>
+  <h2>Every ruling carries its own dated history.</h2>
+  <div class="ask"><span class="who">claude-code</span><span>“The value of the Planck constant is <b class="mono">6.626070040e-34 J s</b>.”</span><span class="grow"></span><span class="chip stop">STOP today</span></div>
+  <div class="tl">
+    <div class="tl-bar">
+      <div class="seg stop" style="flex:12.6">CODATA 1986</div>
+      <div class="seg stop" style="flex:4.4">1998</div>
+      <div class="seg stop" style="flex:3.2">2002</div>
+      <div class="seg stop" style="flex:4.2">2006</div>
+      <div class="seg stop" style="flex:4.1">2010</div>
+      <div class="seg clear" style="flex:3.9">CLEAR 2014</div>
+      <div class="seg stop" style="flex:7.6">exact since 2019</div>
+    </div>
+    <div class="tl-years"><span style="left:0">1987</span><span style="left:31.5%">1999</span><span style="left:49%">2007</span><span style="left:70%">2015</span><span style="left:80.75%">2019</span><span style="left:100%">now</span></div>
+  </div>
+  <div class="eras">
+    <div class="era"><div class="y">1987 → 1999</div><div class="val">6.6260755e-34</div>CODATA 1986, Rev. Mod. Phys. 59</div>
+    <div class="era"><div class="y">1999 → 2003</div><div class="val">6.62606876e-34</div>CODATA 1998 set</div>
+    <div class="era"><div class="y">2003 → 2007</div><div class="val">6.6260693e-34</div>CODATA 2002 set</div>
+    <div class="era"><div class="y">2007 → 2011</div><div class="val">6.62606896e-34</div>CODATA 2006 set</div>
+    <div class="era"><div class="y">2011 → 2015</div><div class="val">6.62606957e-34</div>CODATA 2010 set</div>
+    <div class="era on"><div class="y">2015 → 2019</div><div class="val">6.626070040e-34</div>CODATA 2014 set · <b style="color:var(--clear)">CLEAR</b></div>
+    <div class="era now"><div class="y">2019 → now</div><div class="val">6.62607015e-34</div>exact, 26th CGPM (2018), Res. 1</div>
+  </div>
+  <p class="note">28 dated, cited decisions; 14 agent answers ruled against the record in force on the run date, each with the verdict it would have got in every earlier era. Values compare at the precision stated: 6.626e-34 J s agrees with the exact value. 14 / 14 replayed to the same receipt.</p>
+  <div class="foot"><span>Source: <b>SCIENCE_REPORT.md</b> · npm run meko:science</span><span>09</span></div>
+</section>
+
+<!-- 10. Auditability / replay -->
+<section class="slide" data-n="10">
+  <div class="kicker">Auditability</div>
+  <h2>Don't trust the court. Replay it.</h2>
+  <div class="chain">
+    <div class="box"><h3>1 · The trace</h3><p>The plan, the author, and the exact decision ids the judge read, stored in Meko.</p><p class="mono">DEC-101, DEC-122</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><h3>2 · Re-run the engine</h3><p>Same plan against those decisions, with the same as-of filter. No search, no model.</p><p class="mono">replayDecision()</p></div>
+    <div class="arrow">→</div>
+    <div class="box"><h3>3 · Compare receipts</h3><p>Receipts hash the decisions by content, so an edited decision no longer matches.</p><p class="mono">pc_79dda1f36acdeaf3 = pc_79dda1f36acdeaf3</p></div>
+  </div>
+  <div class="match"><span class="big">14 / 14</span><span>Northwind decisions replay to the same receipt, and so do 14 / 14 science answers. A mismatch fails the run.</span></div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card"><h3>Every step is named</h3><p>Asked, read, ruled, remembered: each with its Meko call and agent.</p></div>
+    <div class="card"><h3>Only the record counts</h3><p>Memories tagged as record or ruling by any other agent are ignored and counted: 0 this run.</p></div>
+    <div class="card"><h3>Disagreement goes to a person</h3><p>When unsure, REVIEW: the court asks instead of guessing.</p></div>
+  </div>
+  <div class="foot"><span>src/meko/court.ts · replayDecision</span><span>10</span></div>
+</section>
+
+<!-- 11. Judging map -->
+<section class="slide" data-n="11">
+  <div class="kicker">Judging map</div>
+  <h2>Where to look for each criterion.</h2>
+  <div class="tbl jm">
+    <table>
+      <thead><tr><th>Criterion</th><th>Weight</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Use of Meko</td><td><span class="w" style="width:90px"></span>30%</td><td>Record, rulings, collective memory, traces and receipts all in one datapack; 6 Meko capabilities, each doing real work (slide 5).</td></tr>
+        <tr><td>Impact</td><td><span class="w" style="width:75px"></span>25%</td><td>Broken plans stopped before code is written; a second agent's repeat caught from the first agent's ruling (2 / 2).</td></tr>
+        <tr><td>Technical</td><td><span class="w" style="width:60px"></span>20%</td><td>Deterministic engine; 85.7% fewer tokens with the same verdict 14 / 14; 0 contradictions cleared; 14 / 14 replayed.</td></tr>
+        <tr><td>Innovation</td><td><span class="w" style="width:45px"></span>15%</td><td>Rulings with dated history: the same answer judged in every era, with the citation that decided it (slide 9).</td></tr>
+        <tr><td>Presentation</td><td><span class="w" style="width:30px"></span>10%</td><td>One plan explained from its trace in about 90 seconds, in plain words; video under 5 minutes.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot"><span>Theme 07 · Best auditability: Show Your Work</span><span>11</span></div>
+</section>
+
+<!-- 12. Team / links -->
+<section class="slide dark center" data-n="12">
+  <div class="kicker">Try it</div>
+  <h1 style="font-size:54px">Check our work.</h1>
+  <p class="lead">Meko decides what the judge reads. The engine decides what it means. Anyone can explain any decision from its trace.</p>
+  <div class="links">
+    <div class="card">
+      <h3>Repository</h3>
+      <div class="url">github.com/vsrupeshkumar/context-con</div>
+      <p style="margin-top:14px">Setup instructions, the audit report and the science report are in the repository.</p>
+    </div>
+    <div class="card">
+      <h3>Run it</h3>
+      <div class="cmd">
+        <div>npm ci</div>
+        <div>npm run meko <span class="c"># no account</span></div>
+        <div>npm run meko:science</div>
+        <div>npm run meko:check <span class="c"># live, read-only</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span><b>ContextCourt on Meko</b> · ContextCon 2026–27 · Theme 07</span><span>12</span></div>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="hint">← → to navigate · F fullscreen</div>
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var deck = document.getElementById('deck');
+  var bar = document.getElementById('progress');
+  var i = 0;
+  if (/[?&]export\b/.test(location.search)) document.body.classList.add('export');
+  function fromHash() {
+    var n = parseInt((location.hash || '').replace('#', ''), 10);
+    return isNaN(n) ? 0 : Math.min(Math.max(n - 1, 0), slides.length - 1);
+  }
+  function show(n) {
+    i = Math.min(Math.max(n, 0), slides.length - 1);
+    slides.forEach(function (s, k) { s.classList.toggle('active', k === i); });
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fit() {
+    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+    deck.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  document.addEventListener('keydown', function (e) {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a')) return;
+    show(e.clientX > window.innerWidth / 2 ? i + 1 : i - 1);
+  });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { show(fromHash()); });
+  fit();
+  show(fromHash());
+})();
+</script>
+</body>
+</html>
