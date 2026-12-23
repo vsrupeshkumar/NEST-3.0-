@@ -9,7 +9,7 @@ export class FakeKvs {
   data = new Map<string, unknown>();
 
   async set(key: string, value: unknown, options?: { keyPolicy?: string }): Promise<unknown> {
-    // Same contract as @forge/kvs: create-if-absent fails when the key exists.
+    // Create-if-absent fails when the key exists.
     if (options?.keyPolicy === 'FAIL_IF_EXISTS' && this.data.has(key)) throw new Error('KEY_ALREADY_EXISTS');
     this.data.set(key, value);
     return value;
@@ -25,7 +25,7 @@ export class FakeKvs {
 
   query() {
     const snapshot = () => Array.from(this.data.entries()).map(([key, value]) => ({ key, value }));
-    // Mirrors the real @forge/kvs KvsQueryBuilder: chainable (where/cursor/
+    // A paged query builder: chainable (where/cursor/
     // limit) and NOT awaitable — results only come from getMany(). A previous
     // version added then(), which hid a production bug (B-01).
     const q = {

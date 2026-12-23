@@ -46,7 +46,7 @@ function tenantKey(tenantId: string, caseId: string): string {
   return `${PREFIX}${tenantId}:${caseId}`;
 }
 
-/** Structural subset of the real @forge/kvs query builder (verified against @forge/kvs types). */
+/** Structural subset of a paged key-value query builder (where / cursor / limit / getMany). */
 export interface KvsQueryLike {
   where(property: 'key', condition: { beginsWith?: string; equalTo?: string }): KvsQueryLike;
   cursor(cursor?: string): KvsQueryLike;

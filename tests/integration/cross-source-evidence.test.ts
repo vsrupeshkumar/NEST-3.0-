@@ -6,7 +6,7 @@
  * sources do not actually conflict.
  */
 import { describe, expect, it } from 'vitest';
-import { investigateIssueCore } from '../../src/resolvers';
+import { investigateIssueCore } from '../../src/service/cases';
 import { extractConfluencePageIds, storageToText } from '../../src/integrations/confluence';
 import { FakeJiraFetcher, FakeKvs } from '../helpers/fakeKvs';
 
@@ -229,7 +229,7 @@ describe('cross-source contradiction detection', () => {
 
 describe('health probes Confluence as the user', () => {
   it('reports Confluence as available, not installed, or restricted — never assumed', async () => {
-    const { healthCore } = await import('../../src/resolvers');
+    const { healthCore } = await import('../../src/service/cases');
     const jiraOk = new FakeJiraFetcher([{ match: /myself/, respond: ok({ accountId: 'u' }) }]);
     const cases: Array<[number, string]> = [
       [200, 'available'],
@@ -247,8 +247,9 @@ describe('health probes Confluence as the user', () => {
       const h = await healthCore(jiraOk.fetch.bind(jiraOk), conf.fetch.bind(conf));
       expect(h.integrations.confluence).toBe(expected);
       expect(h.integrations.jira).toBe('available');
-      // Platform-hosted modules are declared, never claimed live.
-      expect(h.integrations.rovoAgent).toBe('declared');
+      // No host-product agent is wired into the standalone app, and none is claimed.
+      expect(h.integrations.rovoAgent).toBe('not-wired');
+      expect(h.integrations.mcp).toBe('not-wired');
     }
   });
 });

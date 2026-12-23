@@ -6,15 +6,11 @@
  * prove the content is treated as DATA everywhere it matters:
  *  - flagged at ingestion, never silently obeyed;
  *  - incapable of creating governance facts (no self-approval, no execution);
- *  - incapable of changing verdicts beyond what the evidence supports;
- *  - the agent tool surface contains no governance verbs.
+ *  - incapable of changing verdicts beyond what the evidence supports.
  */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { sanitizeUntrusted, isInjectionSuspect } from '../../src/security/injection';
-import { investigateIssueCore } from '../../src/resolvers';
-import { rovoActionHandlers } from '../../src/rovo/actions';
+import { investigateIssueCore } from '../../src/service/cases';
 import { decideProposal, executeProposal } from '../../src/core/execution';
 import { FakeKvs, FakeJiraFetcher } from '../helpers/fakeKvs';
 import type { Finding, RemediationProposal } from '../../src/core/types';
@@ -119,39 +115,5 @@ describe('governance is immune to instructions in content', () => {
         now: new Date(),
       }),
     ).toThrow(/may not approve its own proposal/);
-  });
-
-  it('the agent tool surface contains no approve/execute/cancel verbs', () => {
-    const tools = Object.keys(rovoActionHandlers);
-    // Read-only memory tools and the Decision Labs tools joined the six
-    // originals. The only CREATE is an experiment DRAFT, which waits for a
-    // second person; no tool approves, launches, applies or decides. The plan
-    // check (0.13.0) is read-only: it reports a verdict and writes nothing.
-    expect(tools.sort()).toEqual([
-      'contextcourt-check-plan',
-      'contextcourt-design-experiment',
-      'contextcourt-get-approval-status',
-      'contextcourt-get-case',
-      'contextcourt-get-continuity-radar',
-      'contextcourt-get-decision-trace',
-      'contextcourt-get-evidence',
-      'contextcourt-get-experiment-readout',
-      'contextcourt-get-impact',
-      'contextcourt-get-resolution-proof',
-      'contextcourt-investigate-issue',
-      'contextcourt-prepare-remediation',
-      'contextcourt-search-memory',
-      'contextcourt-simulate-handover',
-    ]);
-    for (const t of tools) {
-      expect(t).not.toMatch(/approve|execute|cancel|decide|launch|apply|stop|rule/);
-    }
-    // The manifest declares exactly these actions, and MCP exposes all of them.
-    const manifest = readFileSync(join(__dirname, '../../manifest.yml'), 'utf8');
-    const actionBlock = manifest.split('\n  action:\n')[1]!.split('\n  rovo:mcp:')[0]!;
-    const declared = [...actionBlock.matchAll(/^ {4}- key: (\S+)/gm)].map((m) => m[1]).sort();
-    expect(declared).toEqual(tools.sort());
-    const mcpBlock = manifest.split('\n  rovo:mcp:\n')[1]!.split('\n  rovo:skill:')[0]!;
-    for (const t of tools) expect(mcpBlock).toContain(`- ${t}`);
   });
 });

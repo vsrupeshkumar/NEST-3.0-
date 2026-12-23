@@ -11,7 +11,7 @@ export default defineConfig({
         'src/core/**',
         'src/security/**',
         'src/os/**',
-        'src/resolvers/**',
+        'src/service/**',
         'src/integrations/**',
         'src/storage/**',
         'src/labs/**',

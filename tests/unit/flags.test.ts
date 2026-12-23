@@ -149,7 +149,7 @@ describe('Flagsmith through the labs service', () => {
   it('approval reads and seals a plan; only the approver can apply it', async () => {
     const { LabsService } = await import('../../src/labs/service');
     const { FakeKvs } = await import('../helpers/fakeKvs');
-    const { flagsmithFromEnv } = await import('../../src/resolvers/labs');
+    const { flagsmithFromEnv } = await import('../../src/integrations/flags');
     expect(flagsmithFromEnv({})).toBeNull();
     expect(flagsmithFromEnv({ FLAGSMITH_API_KEY: 'k', FLAGSMITH_PROJECT_ID: 'nope' })).toBeNull();
 

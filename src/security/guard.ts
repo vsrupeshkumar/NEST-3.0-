@@ -1,6 +1,6 @@
 /**
- * Request guard for every backend entry point: Custom UI resolvers, Rovo
- * actions and MCP tools, product-event triggers and the Engine API.
+ * Request guard for every backend entry point: app request handlers, agent
+ * tools and the Engine API.
  *
  * A resolver payload is written by whoever holds a browser session in the
  * tenant, so it is untrusted input even though the platform authenticated the
@@ -306,7 +306,7 @@ export function guardResolverFunction(entry: string, fn: ResolverFn, limits: Gua
 }
 
 interface Definable {
-  // Method syntax keeps the parameter bivariant, so @forge/resolver's typed define fits.
+  // Method syntax keeps the parameter bivariant, so any router's typed define fits.
   define(functionKey: string, cb: never): unknown;
 }
 

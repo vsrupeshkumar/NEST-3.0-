@@ -30,7 +30,7 @@ jobs:
       - name: Format check
         run: npm run format:check
 
-      # The Forge manifest check needs the built Custom UI (src/frontend/dist).
+      # The frontend must build (src/frontend/dist).
       - name: Frontend build
         run: npm run build:frontend
 

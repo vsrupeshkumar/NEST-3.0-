@@ -1,8 +1,8 @@
 /**
  * Transport-independent Decision Labs core: zod-validated inputs, rate
- * limits and LabsService calls. No Forge imports, so the Custom UI sandbox
- * runs this exact code in the browser over an in-memory store, and the
- * Forge resolvers (src/resolvers/labs.ts) wrap it with platform identity.
+ * limits and LabsService calls. No platform imports, so the browser sandbox
+ * runs this exact code over an in-memory store, and any host wraps it with
+ * its own identity.
  */
 import { z } from 'zod';
 import { LabsError, LabsService } from './service';

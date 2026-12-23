@@ -1,7 +1,7 @@
 /**
- * The operating loop's resolver surface (shared by Forge and the sandbox):
+ * The operating loop's service surface (shared by the app and the sandbox):
  * input validation, separation of duties, administrator gating, permission-
- * filtered graph reads, the isolated evaluation store, and the Forge deps'
+ * filtered graph reads, the isolated evaluation store, and the service deps'
  * mapping onto the product's existing analysis / proposal / audit functions.
  */
 import { osService } from '../../src/os/service';
@@ -9,7 +9,7 @@ import { memoryDeps } from '../../src/os/memoryDeps';
 import { fictionalCorpus } from '../../src/os/corpus';
 import { InMemoryOsKvs } from '../../src/os/memoryKvs';
 import { KvsAuditRepository } from '../../src/storage/auditStore';
-import { forgeOsDeps, withBackoff, type OsCore } from '../../src/resolvers/os';
+import { osDeps, withBackoff, type OsCore } from '../../src/service/os';
 import { scan } from '../../src/os/store';
 
 const T = 'tenant-s';
@@ -191,7 +191,7 @@ describe('InMemoryOsKvs', () => {
   });
 });
 
-describe('forgeOsDeps', () => {
+describe('osDeps', () => {
   it('maps the loop onto the product functions and checks readability per issue or page', async () => {
     const store = new InMemoryOsKvs();
     const calls: string[] = [];
@@ -214,7 +214,7 @@ describe('forgeOsDeps', () => {
       },
     };
     const readable = async (id: string) => id === 'PAY-142' || id === 'confluence:page:9';
-    const deps = forgeOsDeps(core, store as never, readable);
+    const deps = osDeps(core, store as never, readable);
     const a = await deps.analyzeIssue('t', 'u', 'PAY-142');
     expect(a).toMatchObject({
       status: 'CONSISTENT',
@@ -306,7 +306,7 @@ describe('permission checks are complete (finding 18)', () => {
       checked.push(id);
       return Number(id.split('-')[1]) % 2 === 0;
     };
-    const deps = forgeOsDeps({} as OsCore, new InMemoryOsKvs() as never, readable);
+    const deps = osDeps({} as OsCore, new InMemoryOsKvs() as never, readable);
     const ids = Array.from({ length: 100 }, (_, i) => `PAY-${i + 1}`);
     const ok = await deps.canRead('t', 'u', ids);
     expect(checked.length).toBe(100);
@@ -319,7 +319,7 @@ describe('permission checks are complete (finding 18)', () => {
 describe('tenant-wide limits and backoff (finding 25)', () => {
   it('fails closed when the shared tenant budget is spent', async () => {
     const store = new InMemoryOsKvs();
-    const deps = forgeOsDeps({} as OsCore, store as never, async () => true);
+    const deps = osDeps({} as OsCore, store as never, async () => true);
     const ids = Array.from({ length: 320 }, (_, i) => `OPS-${i + 1}`);
     const ok = await deps.canRead('t', 'u', ids);
     expect(ok.size).toBeLessThanOrEqual(305);

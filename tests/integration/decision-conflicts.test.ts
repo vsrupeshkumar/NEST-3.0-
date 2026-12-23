@@ -9,7 +9,7 @@
  * sequential conflict behavior that the store guarantees.
  */
 import { describe, expect, it } from 'vitest';
-import { decideProposalCore, investigateIssueCore } from '../../src/resolvers';
+import { decideProposalCore, investigateIssueCore } from '../../src/service/cases';
 import { KvsProposalRepository } from '../../src/storage/proposalStore';
 import { resetFindingIds } from '../../src/core/contradiction';
 import { resetPropositionIds } from '../../src/core/normalizer';

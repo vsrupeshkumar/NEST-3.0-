@@ -16,7 +16,7 @@ export interface AuditSinkLike {
     ): {
       cursor(cursor?: string): {
         limit(limit: number): {
-          // Real @forge/kvs: limit() returns the builder; results come from
+          // limit() returns the builder; results come from
           // getMany(). The builder itself is NOT awaitable.
           getMany<T = unknown>(): Promise<{
             results: Array<{ key: string; value: T }>;

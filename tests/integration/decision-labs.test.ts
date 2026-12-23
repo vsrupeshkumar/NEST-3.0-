@@ -8,8 +8,8 @@
  *    different person; the log verifies.
  */
 import { describe, expect, it } from 'vitest';
-import { investigateIssueCore } from '../../src/resolvers';
-import { labsCore } from '../../src/resolvers/labs';
+import { investigateIssueCore } from '../../src/service/cases';
+import { labsCore } from '../../src/labs/core';
 import { FakeJiraFetcher, FakeKvs } from '../helpers/fakeKvs';
 
 const T = 'cloud-labs';

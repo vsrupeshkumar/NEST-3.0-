@@ -1,42 +1,26 @@
 /**
- * Lazy Forge bridge.
+ * Host bridge stub.
  *
- * `@forge/bridge` 5.x calls `getCallBridge()` while its modules are being
- * IMPORTED, and that throws when the page is not hosted inside an Atlassian
- * product. A static `import { invoke } from '@forge/bridge'` therefore crashes
- * the standalone browser preview before React mounts (a blank page).
- *
- * Every frontend bridge call goes through this module instead: the real
- * bridge is loaded with a dynamic import only when it is actually present, so
- * the preview runs the in-browser sandbox and the Forge panel is unchanged.
+ * The app no longer runs inside a host product, so there is no bridge: every
+ * call rejects and `forgeBridgeAvailable()` is always false, which keeps the
+ * frontend on its in-browser sandbox. The exports are unchanged so callers
+ * compile until they stop using them.
  */
-type ForgeBridge = typeof import('@forge/bridge');
-type InvokePayload = Parameters<ForgeBridge['invoke']>[1];
+type InvokePayload = Record<string, unknown> | undefined;
 
-/** Is the Forge Custom UI bridge present? Mirrors @forge/bridge's own check. */
+/** Is a host bridge present? Never, in the standalone app. */
 export function forgeBridgeAvailable(): boolean {
-  if (typeof window === 'undefined') return false;
-  return Boolean((window as { __bridge?: { callBridge?: unknown } }).__bridge?.callBridge);
+  return false;
 }
 
-let loading: Promise<ForgeBridge> | null = null;
+const unavailable = () => new Error('Host bridge unavailable: ContextCourt runs standalone');
 
-function loadBridge(): Promise<ForgeBridge> {
-  if (!forgeBridgeAvailable()) {
-    return Promise.reject(new Error('Forge bridge unavailable: running outside an Atlassian product'));
-  }
-  loading ??= import('@forge/bridge');
-  return loading;
-}
-
-export async function invoke<T = unknown>(functionKey: string, payload?: InvokePayload): Promise<T> {
-  const bridge = await loadBridge();
-  return bridge.invoke<T>(functionKey, payload);
+export async function invoke<T = unknown>(_functionKey: string, _payload?: InvokePayload): Promise<T> {
+  throw unavailable();
 }
 
 export const view = {
   async getContext(): Promise<unknown> {
-    const bridge = await loadBridge();
-    return bridge.view.getContext();
+    throw unavailable();
   },
 };

@@ -1,26 +1,17 @@
 /**
- * Forge wiring for the operating loop.
+ * Wiring for the operating loop.
  *
  * The loop runs the product's existing pipeline: analysis, certificates and
- * proposals are the same functions the UI calls, and every Jira and
- * Confluence read goes through `asUser`, so the loop can never see more than
- * the person who asked. Governance controls need Jira's ADMINISTER
- * permission for the caller, checked on every call.
+ * proposals are the same functions the UI calls, and every source is
+ * re-checked with the caller's own `readable` check, so the loop can never
+ * see more than the person who asked.
  */
-import { kvs } from '@forge/kvs';
-import type Resolver from '@forge/resolver';
-import api, { assumeTrustedRoute } from '@forge/api';
 import type { EvidenceRecord, Finding, Proposition } from '../core/types';
 import { KvsAuditRepository, type AuditSinkLike } from '../storage/auditStore';
 import { LabsService } from '../labs/service';
-import { osService } from '../os/service';
 import type { OsDeps, AnalysisOutcome } from '../os/skills';
 import type { OsKvs } from '../os/store';
-import { InMemoryOsKvs } from '../os/memoryKvs';
 import { consumeRateLimitToken, type RateLimitStore } from '../core/rateLimit';
-import { publicMessage } from '../security/guard';
-
-type Ctx = { payload?: unknown; context?: { cloudId?: string; accountId?: string } };
 
 /** The product functions the loop reuses, passed in to avoid an import cycle. */
 export interface OsCore {
@@ -44,7 +35,6 @@ export interface OsCore {
   verifyAudit(cloudId: string): Promise<{ valid: boolean; eventCount: number }>;
 }
 
-/** Can the user read this Jira issue / Confluence page right now (asUser)? */
 /** GET with retries on 429/503: exponential backoff with full jitter, honoring Retry-After (max 2 retries). */
 export async function withBackoff(
   call: () => Promise<{ ok: boolean; status: number; headers?: { get(n: string): string | null } }>,
@@ -60,39 +50,6 @@ export async function withBackoff(
   }
 }
 
-export async function sourceReadable(id: string): Promise<boolean> {
-  try {
-    const page = /^confluence:page:(\d{1,20})$/.exec(id);
-    if (page) {
-      const r = await withBackoff(() =>
-        api.asUser().requestConfluence(assumeTrustedRoute(`/wiki/api/v2/pages/${page[1]}`)),
-      );
-      return r.ok;
-    }
-    const issue = /^([A-Z][A-Z0-9]{0,9}-\d{1,7})(?::|$)/.exec(id);
-    if (!issue) return false;
-    const r = await withBackoff(() =>
-      api.asUser().requestJira(assumeTrustedRoute(`/rest/api/3/issue/${issue[1]}?fields=summary`)),
-    );
-    return r.ok;
-  } catch {
-    return false;
-  }
-}
-
-export async function jiraAdmin(): Promise<boolean> {
-  try {
-    const r = await api
-      .asUser()
-      .requestJira(assumeTrustedRoute('/rest/api/3/mypermissions?permissions=ADMINISTER'));
-    if (!r.ok) return false;
-    const body = (await r.json()) as { permissions?: { ADMINISTER?: { havePermission?: boolean } } };
-    return body.permissions?.ADMINISTER?.havePermission === true;
-  } catch {
-    return false;
-  }
-}
-
 /**
  * Which source object ids the CURRENT user can read, checked as that user.
  * One check per underlying issue/page, not per comment. Every source is
@@ -105,7 +62,7 @@ export async function readableSourceIds(
   store: OsKvs,
   tenantId: string,
   ids: string[],
-  readable: (id: string) => Promise<boolean> = sourceReadable,
+  readable: (id: string) => Promise<boolean>,
 ): Promise<Set<string>> {
   const root = (id: string) => (/^confluence:page:\d+$/.test(id) ? id : id.split(':')[0]!);
   const roots = [...new Set(ids.map(root))];
@@ -128,8 +85,8 @@ export async function readableSourceIds(
   return new Set(ids.filter((id) => ok.has(root(id))));
 }
 
-/** Live deps: every read as the user, every write through the existing gated path. */
-export function forgeOsDeps(core: OsCore, store: OsKvs, readable = sourceReadable): OsDeps {
+/** Live deps: every read re-checked for the user, every write through the existing gated path. */
+export function osDeps(core: OsCore, store: OsKvs, readable: (id: string) => Promise<boolean>): OsDeps {
   const labs = new LabsService({
     kvs: store,
     audit: new KvsAuditRepository(store as unknown as AuditSinkLike),
@@ -169,56 +126,4 @@ export function forgeOsDeps(core: OsCore, store: OsKvs, readable = sourceReadabl
     flagDebt: (t) => labs.flagDebt(t),
     canRead: (tenantId, _u, ids) => readableSourceIds(store, tenantId, ids, readable),
   };
-}
-
-export function registerOsResolvers(resolver: Resolver, core: OsCore): void {
-  const store = kvs as unknown as OsKvs;
-  const svc = () =>
-    osService({
-      kvs: store,
-      audit: new KvsAuditRepository(store as unknown as AuditSinkLike),
-      deps: forgeOsDeps(core, store),
-      isAdmin: () => jiraAdmin(),
-      // The evaluation suite never touches tenant data: it runs on the fictional corpus in memory.
-      evalStore: () => {
-        const m = new InMemoryOsKvs();
-        return { kvs: m, audit: new KvsAuditRepository(m as unknown as AuditSinkLike) };
-      },
-    });
-  const on = (
-    name: string,
-    fn: (s: ReturnType<typeof svc>, t: string, u: string, p: unknown) => Promise<unknown>,
-  ) =>
-    resolver.define(name, async (ctx: unknown) => {
-      const c = ctx as Ctx;
-      const t = c.context?.cloudId;
-      const u = c.context?.accountId;
-      if (!t || !u) return { status: 'UNAUTHENTICATED', error: 'tenant context missing' };
-      try {
-        return await fn(svc(), t, u, c.payload);
-      } catch (e) {
-        return { status: 'FAILED', error: publicMessage(e, 'operating loop error', name, c.context) };
-      }
-    });
-  on('osParseIntent', (s, t, u, p) => s.parse(t, u, p));
-  on('osStart', (s, t, u, p) => s.start(t, u, p));
-  on('osAdvance', (s, t, u, p) => s.advance(t, u, p));
-  on('osApprove', (s, t, u, p) => s.approve(t, u, p));
-  on('osCancel', (s, t, u, p) => s.cancel(t, u, p));
-  on('osComment', (s, t, u, p) => s.comment(t, u, p));
-  on('osAssign', (s, t, u, p) => s.assign(t, u, p));
-  on('osGetRun', (s, t, u, p) => s.get(t, u, p));
-  on('osEvents', (s, t, u, p) => s.events(t, u, p));
-  on('osStorage', (s, t, u) => s.storage(t, u));
-  on('osPurge', (s, t, u, p) => s.purge(t, u, p));
-  on('osListRuns', (s, t) => s.list(t));
-  on('osMetrics', (s, t) => s.metrics(t));
-  on('osExportTrace', (s, t, u, p) => s.trace(t, u, p));
-  on('osGraph', (s, t, u, p) => s.graph(t, u, p));
-  on('osCorrectFact', (s, t, u, p) => s.correctFact(t, u, p));
-  on('osForgetSource', (s, t, u, p) => s.forget(t, u, p));
-  on('osGovernance', (s, t, u) => s.governance(t, u));
-  on('osKillSwitch', (s, t, u, p) => s.setKillSwitch(t, u, p));
-  on('osPutCapability', (s, t, u, p) => s.putCapability(t, u, p));
-  on('osEvaluateCapability', (s, t, u, p) => s.evaluateCapability(t, u, p));
 }

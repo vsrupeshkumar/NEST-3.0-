@@ -6,7 +6,7 @@
  * events, no events from other cases.
  */
 import { describe, expect, it } from 'vitest';
-import { getCaseTimelineCore, investigateIssueCore } from '../../src/resolvers';
+import { getCaseTimelineCore, investigateIssueCore } from '../../src/service/cases';
 import { KvsProposalRepository } from '../../src/storage/proposalStore';
 import { resetFindingIds } from '../../src/core/contradiction';
 import { resetPropositionIds } from '../../src/core/normalizer';

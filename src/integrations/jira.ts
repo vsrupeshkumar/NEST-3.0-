@@ -1,9 +1,8 @@
 /**
  * Jira integration adapter.
  *
- * In production, requests go through @forge/api asUser() so every call runs
- * with the current user's permissions. For contract tests, the fetcher is
- * injected — the adapter's logic (validation, pagination, error mapping) is
+ * The transport is injected: the caller decides where requests go and whose
+ * permissions they carry. For contract tests, the fetcher is a fake — the adapter's logic (validation, pagination, error mapping) is
  * testable without network access, and a passing mocked test is NOT proof of
  * live integration (see docs/atlassian-compatibility.md).
  */
@@ -46,7 +45,7 @@ export interface JiraSearchPage {
   nextPageToken: string | null;
 }
 
-/** The shape the adapter needs from @forge/api. Kept minimal for testing. */
+/** The transport shape the adapter needs. Kept minimal for testing. */
 export type JiraFetcher = (
   path: string,
   init?: { method?: string; body?: unknown },
