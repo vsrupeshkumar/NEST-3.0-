@@ -60,8 +60,8 @@ export const SOURCE_WEIGHTS = {
 export function weightFor(sourceSystem: string, sourceObjectId: string): { weight: number; reason: string } {
   if (sourceSystem === 'manual' && sourceObjectId.startsWith('experiment:'))
     return { weight: SOURCE_WEIGHTS.experiment, reason: 'recorded experiment decision' };
-  if (sourceSystem === 'confluence') return { weight: SOURCE_WEIGHTS.page, reason: 'Confluence page' };
-  if (/:comment:/.test(sourceObjectId)) return { weight: SOURCE_WEIGHTS.comment, reason: 'Jira comment' };
+  if (sourceSystem === 'confluence') return { weight: SOURCE_WEIGHTS.page, reason: 'design doc' };
+  if (/:comment:/.test(sourceObjectId)) return { weight: SOURCE_WEIGHTS.comment, reason: 'comment' };
   return { weight: SOURCE_WEIGHTS.issue, reason: 'issue description or field' };
 }
 

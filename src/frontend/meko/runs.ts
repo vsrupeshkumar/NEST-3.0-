@@ -1,11 +1,14 @@
 /**
  * The two recorded Meko court runs, read straight from the files the court
  * wrote (`npm run meko` and `npm run meko:science`). Nothing here is
- * re-computed or edited: the view shows what the run recorded, receipts and
- * all, so anyone can answer "why did the agent do that?" from the record.
+ * edited: the view shows what the run recorded, receipts and all. What the page
+ * works out itself (live.ts) is labelled as done in the browser.
  */
 import teamRun from '../../../docs/contextcon/run.json';
 import scienceRun from '../../../docs/contextcon/science-run.json';
+
+import type { DecisionOnRecord } from '../../meko/record';
+import type { ButFor } from '../../core/causation';
 
 export type Verdict = 'STOP' | 'REVIEW' | 'CLEAR' | 'UNCHECKED';
 
@@ -64,6 +67,7 @@ export interface Decision {
   repeatOfPlan: string | null;
   conflicts: Conflict[];
   followed: Followed[];
+  butFor: Pick<ButFor, 'set'> | null;
   tokensSent: number;
   tokensStuffed: number;
   mekoTokenSavings?: { tokens_sent: number; tokens_if_raw: number; tokens_saved: number };
@@ -96,6 +100,11 @@ export interface Totals {
   mekoTokensSaved: number;
 }
 export interface CourtRun {
+  /** When the run was made; `run.ranAt` is the day the record was read as of. */
+  madeAt: string;
+  vocabulary: 'team' | 'science';
+  /** The decisions on record, word for word. */
+  record: DecisionOnRecord[];
   run: {
     endpoint: string;
     datapackId: string;
@@ -185,4 +194,10 @@ export function longDate(iso: string): string {
 
 export function yearOf(iso: string): number {
   return Number(iso.slice(0, 4));
+}
+
+/** Where a run was made, said plainly: the stand-in and a local server are not Meko Cloud. */
+export function madeOn(endpoint: string): string {
+  if (endpoint === 'in-memory') return 'made on an in-memory stand-in, not Meko';
+  return /\/\/(127\.0\.0\.1|localhost)/.test(endpoint) ? 'made on a local Meko server' : 'made on Meko Cloud';
 }

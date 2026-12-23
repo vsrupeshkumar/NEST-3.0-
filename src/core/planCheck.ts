@@ -140,7 +140,7 @@ function summaryFor(
       return `Clear: ${plural(r.followed.length, 'claim')} checked against ${plural(r.decisions, 'recorded source')}; nothing conflicts.`;
     case 'UNCHECKED':
       return reason === 'no_decisions'
-        ? 'Not checked: nothing on record states a rule, owner, value or approval to check this plan against.'
+        ? 'Not checked: the engine found no rule, owner, value or approval it can read in the decisions it was given.'
         : reason === 'no_claims'
           ? 'Not checked: the plan states nothing checkable (a rule, an owner, a value or an approval).'
           : reason === 'partly_read'

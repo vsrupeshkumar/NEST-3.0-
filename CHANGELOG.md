@@ -7,6 +7,36 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.16.0] - 2026-12-23
+
+### Added
+
+- **Recall.** When a decision is added, reworded or withdrawn, `contextcourt preview` and `change` try every
+  past plan again on what it read plus what changed since, and list the rulings that flip, including plans let
+  through because nothing was on record. A promoted STOP that no longer stands gets a recall notice.
+- **A cold audit.** `npm run meko:audit` rebuilds every ruling from the datapack in a separate process, tries it
+  again and reports change, loss, forged-looking memories and plans never ruled on. It only reads.
+- **A gate for coding agents** (`docs/GATE.md`): `contextcourt check`, an MCP server with the
+  `contextcourt-check-plan` tool, and a Claude Code hook on `ExitPlanMode`.
+- The record has numbered versions, and a decision is ended, never edited.
+- Meko Court page: rule on your own plan, change a decision and see what flips, replay any ruling in the
+  browser. It opens without signing in.
+- `npm run bench:natural`: 228 naturally worded and adversarial cases, showing where the engine is weak.
+
+### Changed
+
+- CLEAR now needs every sentence of the plan to be read and to agree with the record. Before, one matching
+  sentence could clear a plan whose other sentences were never read.
+- Reports and the UI come from a run on a local Meko server and say so, with the day the run was made beside
+  the day the record was read as of.
+- Meko's own `token_savings` estimate is no longer shown as a headline: it assumes a 10,000-token floor.
+
+### Fixed
+
+- `contextcourt-check-plan` was described in the UI and the skill but did not exist.
+- Blocks of a view could stay invisible after going back to it.
+- Plans and decisions are redacted before anything is sent to Meko, not only before the check.
+
 ## [0.15.0] - 2026-12-23
 
 ### Added
@@ -297,6 +327,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.16.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.12.0...v0.13.0

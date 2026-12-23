@@ -44,6 +44,9 @@ export function parseHash(hash: string, views: readonly string[]): Route {
   return { stage: 'landing' };
 }
 
+/** Read-only views anyone may open. Everything that acts as someone needs a seat. */
+const PUBLIC_VIEWS: readonly string[] = ['meko'];
+
 export function toHash(route: Route): string {
   if (route.stage === 'landing') return '#/';
   if (route.stage === 'verify') return '#/verify';
@@ -52,9 +55,10 @@ export function toHash(route: Route): string {
   return `#/app/${route.view}`;
 }
 
-/** No seat, no dashboard: an app route without a seat goes to sign-in and remembers where it was headed. */
+/** No seat, no dashboard: except for the public views, an app route without a seat goes to sign-in and remembers where it was headed. */
 export function guard(route: Route, seated: boolean): Route {
-  if (route.stage === 'app' && !seated) return { stage: 'sign-in', next: route.view };
+  if (route.stage === 'app' && !seated && !PUBLIC_VIEWS.includes(route.view))
+    return { stage: 'sign-in', next: route.view };
   return route;
 }
 

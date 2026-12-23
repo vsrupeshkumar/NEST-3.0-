@@ -106,7 +106,18 @@ async function main() {
   writeFileSync(resolve(outDir, 'SCIENCE_REPORT.md'), renderScienceReport(run.decisions, replays));
   writeFileSync(
     resolve(outDir, 'science-run.json'),
-    JSON.stringify({ run, replays, totals: totals(run) }, null, 2) + '\n',
+    JSON.stringify(
+      {
+        madeAt: new Date().toISOString(),
+        vocabulary: 'science',
+        run,
+        record: SCIENCE_RECORD,
+        replays,
+        totals: totals(run),
+      },
+      null,
+      2,
+    ) + '\n',
   );
 
   for (const d of run.decisions) {

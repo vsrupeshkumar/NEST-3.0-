@@ -7,7 +7,7 @@
 import { expect, test } from '@playwright/test';
 import { enterApp } from './gate';
 
-test('the landing hero leads to the Meko Court', async ({ page }) => {
+test('the landing hero leads to the Meko Court, with no sign-in', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => {
     localStorage.clear();
@@ -16,8 +16,6 @@ test('the landing hero leads to the Meko Court', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('We show');
   await page.getByRole('button', { name: 'Ask why in the Meko Court' }).first().click();
-  await expect(page).toHaveURL(/#\/sign-in\?next=meko$/);
-  await page.getByRole('button', { name: /^Sit as Analyst/ }).click();
   await expect(page).toHaveURL(/#\/app\/meko$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Why did the agent');
 });
@@ -32,7 +30,7 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
 
   // Summary of the team run.
   const summary = page.getByRole('region', { name: 'Run summary' });
-  await expect(summary).toContainText(/\d+(\.\d)?k/);
+  await expect(summary).toContainText('less context read');
   await expect(summary).toContainText('same verdict as baseline');
   await expect(summary).toContainText('replays match');
   const team = page.getByRole('button', { name: /Northwind team decisions/ });
@@ -51,8 +49,10 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
   const sides = why.getByRole('region', { name: 'The conflict, both sides' });
   await expect(sides).toContainText('The plan says');
   await expect(sides).toContainText('DEC-109');
-  await expect(why.getByRole('region', { name: 'Receipt' })).toContainText('pc_77ac378e8a0f09d7');
+  await expect(why.getByRole('region', { name: 'Receipt' })).toContainText('pc_286334057d26f619');
   await expect(why.getByRole('status')).toContainText('Replayed from its trace');
+  await why.getByRole('button', { name: 'Replay it now' }).click();
+  await expect(why.getByRole('status')).toContainText('same receipt pc_286334057d26f619');
 
   // Filter the docket to the stops only.
   await page.getByRole('button', { name: /^Stop 9$/ }).click();
@@ -76,4 +76,37 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
   await history.getByRole('button', { name: '2015 to 2019: Clear' }).click();
   await expect(history).toContainText('which is what decision SCI-H-2014 says');
   expect(errors).toEqual([]);
+});
+
+test('a visitor rules on their own plan and sees what a changed decision flips', async ({ page }) => {
+  await page.goto('/#/app/meko');
+  const own = page.getByRole('status', { name: 'Your ruling' });
+  await page.getByRole('textbox', { name: 'Your plan' }).fill('The ledger service is owned by @zoe.');
+  await page.getByRole('button', { name: 'Rule on it' }).click();
+  await expect(own).toContainText('Stop');
+  await expect(own).toContainText('DEC-103');
+  await page.getByRole('button', { name: 'Loosely worded' }).click();
+  await expect(own).toContainText('That is not a pass');
+  await expect(own).toContainText('DEC-101');
+
+  // A decision that arrives late: the plan it breaks never read it.
+  const flips = page.getByRole('status', { name: 'What flips' });
+  await page.getByRole('button', { name: 'See what flips' }).click();
+  await expect(flips).toContainText('1 of 14 past rulings would flip');
+  await expect(flips).toContainText('finds 0 of them');
+  await expect(flips).toContainText('plan_12');
+  await page.getByRole('button', { name: 'Withdraw one' }).click();
+  await page.getByRole('button', { name: 'See what flips' }).click();
+  await expect(flips).toContainText('plan_01');
+});
+
+test('every block is visible after going back to a view', async ({ page }) => {
+  await enterApp(page, 'meko');
+  await page.getByRole('button', { name: 'Integrations', exact: true }).first().click();
+  await page.goBack();
+  const card = page.getByRole('heading', { name: 'Try your own plan' });
+  await expect(card).toBeVisible();
+  await expect
+    .poll(() => card.evaluate((el) => getComputedStyle(el.closest('.card')!).opacity))
+    .toBe('1');
 });

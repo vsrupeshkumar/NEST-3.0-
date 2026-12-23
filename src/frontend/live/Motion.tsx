@@ -69,7 +69,7 @@ export function useTravel(n: number, ms = 1500): number {
 
 /** The blocks that rise into place in every view. */
 const RISE =
-  '.view-header > *, .card, .stat, .metric, .detector, .loop li, .review-item, .finding, table tbody tr, .tile, .mem-tile';
+  '.view-header > *, .card, .stat, .metric, .detector, .loop li, .review-item, .finding, .tile, .mem-tile';
 
 /**
  * App-wide entrance: as blocks of the active view scroll into view they rise
@@ -93,10 +93,12 @@ export function useAutoRise(root: RefObject<HTMLElement | null>, key: string) {
       },
       { rootMargin: '0px 0px -4% 0px', threshold: 0.05 },
     );
+    // Per run, not on the element: after a view change the old observer is gone.
+    const seen = new WeakSet<Element>();
     const scan = () => {
       for (const el of host.querySelectorAll<HTMLElement>(RISE)) {
-        if (el.dataset.rise) continue;
-        el.dataset.rise = '1';
+        if (seen.has(el) || el.classList.contains('risen')) continue;
+        seen.add(el);
         // Home's own scroll reveal already animates these.
         if (el.closest('.reveal')) continue;
         el.classList.add('rise');

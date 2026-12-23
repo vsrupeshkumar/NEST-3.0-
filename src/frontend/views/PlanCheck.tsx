@@ -5,9 +5,8 @@
  * Paste a plan (a coding agent's plan, a pull request description, a new
  * ticket). The engine pairs its claims with the decisions on record for the
  * issue and answers STOP, REVIEW, CLEAR or UNCHECKED, quoting both sides.
- * The same check is an MCP tool (`contextcourt-check-plan`) and runs in the
- * Meko court (see the Meko Court view), so a coding agent can call it before
- * it writes code.
+ * Coding agents use the same engine through the MCP server and the Claude Code
+ * hook in scripts/contextcourt.ts, on a record kept in Meko.
  */
 import { useState } from 'react';
 import { sandboxCheckPlan, SANDBOX_DEMO_KEYS } from '../sandbox/sandboxEngine';
@@ -45,7 +44,7 @@ const EXAMPLES: Array<{ label: string; plan: string }> = [
   },
   {
     label: 'Follows the rule',
-    plan: 'Hold the payout for sign-off. Transfers above $10,000 must be additionally approved by the controller.',
+    plan: 'Transfers above $10,000 must be additionally approved by the controller.',
   },
   {
     label: 'Hedged',
@@ -251,12 +250,13 @@ export function PlanCheck() {
       <section className="card plan-agents" aria-label="For coding agents">
         <h3>For coding agents</h3>
         <p className="muted">
-          The same check is the <span className="mono">contextcourt-check-plan</span> MCP tool. Claude Code,
-          Cursor or Codex calls it before writing code and stops on STOP. The Meko Court view shows a whole
-          run of them, with receipts.
+          The same engine is an MCP server with a <span className="mono">contextcourt-check-plan</span> tool,
+          and a Claude Code hook that stops a plan before any code is written. Both read your record from
+          Meko. Setup is in <span className="mono">docs/GATE.md</span>.
         </p>
-        <pre className="mono plan-snippet">{`contextcourt-check-plan {
-  "issueKey": "${issueKey.trim().toUpperCase() || 'PAY-142'}",
+        <pre className="mono plan-snippet">{`claude mcp add contextcourt -- npm run -s contextcourt mcp
+
+contextcourt-check-plan {
   "plan": "<what the agent is about to do>"
 }`}</pre>
       </section>

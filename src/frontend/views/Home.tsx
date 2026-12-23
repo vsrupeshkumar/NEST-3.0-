@@ -17,7 +17,7 @@ import { CountUp, RotatingWord, useTravel } from '../live/Motion';
 import { FieldAnnotations, LiveField, LiveTicker } from '../live/LiveField';
 import { heroAnnotations, heroTicker, type LiveStats } from '../live/field';
 import { version } from '../../../package.json';
-import { compact, RUNS } from '../meko/runs';
+import { madeOn, RUNS } from '../meko/runs';
 import { VerdictChip } from '../components/VerdictChip';
 import {
   listSandboxProposals,
@@ -196,8 +196,8 @@ export function Home(props: {
             you why.
           </h1>
           <p className="hero-lede reveal d2">
-            Every plan is held against what your team already decided. Both sides quoted, a receipt for each
-            ruling, replayable from its trace.
+            ContextCourt stops a coding agent whose plan breaks something your team already decided. When a
+            decision changes, it finds the past plans that no longer hold.
           </p>
           <div className="hero-actions reveal d3">
             <button className="button primary cta" onClick={props.onOpenMeko}>
@@ -219,7 +219,7 @@ export function Home(props: {
             </a>
           </div>
           <div className="hero-note reveal d3">
-            No password · real engine in this tab · answer in 2 minutes
+            No sign-in for the court · real engine in this tab · answer in 2 minutes
           </div>
         </div>
         <div className="hero-art reveal d2" aria-hidden="true">
@@ -547,7 +547,7 @@ function MekoTeaser({ onOpen }: { onOpen: () => void }) {
         <h2 id="meko-h" className="reveal">
           Why did the agent <em>do that?</em>
         </h2>
-        <span className="eyebrow">Meko Court · recorded run</span>
+        <span className="eyebrow">Meko Court · recorded run, {madeOn(run.run.endpoint)}</span>
       </div>
       <div className="teaser-grid reveal d1">
         <ul className="teaser-docket" aria-label="Rulings from the recorded run">
@@ -562,8 +562,8 @@ function MekoTeaser({ onOpen }: { onOpen: () => void }) {
         </ul>
         <div className="teaser-side">
           <div className="teaser-num">
-            <b>{compact(run.totals.mekoTokensSaved)}</b>
-            <span>tokens saved by Meko</span>
+            <b>{run.totals.reductionPct}%</b>
+            <span>less context read than the whole record</span>
           </div>
           <div className="teaser-num">
             <b>
@@ -573,7 +573,7 @@ function MekoTeaser({ onOpen }: { onOpen: () => void }) {
           </div>
           <div className="teaser-num">
             <b>{run.totals.contradictionsCleared}</b>
-            <span>contradictions waved through</span>
+            <span>labelled contradictions waved through, on our own test plans</span>
           </div>
           <button className="button primary" onClick={onOpen}>
             <Icon name="meko" size={16} /> See every ruling and why

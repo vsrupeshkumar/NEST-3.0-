@@ -13,6 +13,7 @@ test('a case shows its findings grouped into conflicts', async ({ page }) => {
   await page.getByRole('button', { name: 'Analyze', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Analyze', exact: true })).toBeEnabled({ timeout: 20_000 });
 
+  await page.getByRole('button', { name: 'Engine labs' }).click();
   await page.getByRole('button', { name: 'Cases', exact: true }).first().click();
   await page.getByRole('button', { name: 'Open case case-pay-142' }).click();
 

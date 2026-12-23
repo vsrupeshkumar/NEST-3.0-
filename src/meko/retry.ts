@@ -38,8 +38,13 @@ export interface Retried {
   because: string[];
 }
 
+/** What a retrial needs from a past case. */
+export type PastRuling = Pick<CaseFile, 'author' | 'plan' | 'verdict' | 'vocabulary' | 'but_for'> & {
+  record: ReadonlyArray<{ id: string }>;
+};
+
 export async function retryCase(
-  file: CaseFile,
+  file: PastRuling,
   changed: ReadonlySet<string>,
   record: readonly DecisionOnRecord[],
   now: Date,

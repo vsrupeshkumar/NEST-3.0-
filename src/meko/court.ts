@@ -64,6 +64,7 @@ import {
   type DecisionOnRecord,
 } from './record';
 
+export { replayDecision } from './caseFile';
 export { AGENTS, SERVICE_CONVERSATION, findDatapack, openDatapack } from './desk';
 export { decisionMemoryText, inForce, type DecisionOnRecord } from './record';
 
@@ -732,36 +733,4 @@ async function rulingHistory(a: {
     });
   }
   return eras;
-}
-
-/**
- * Replay a decision from its trace: the same plan against the same decisions
- * (by the ids the trace recorded, in id order as the court read them) must give
- * the same receipt. A different receipt means the record or the engine changed
- * since the decision was made.
- */
-export async function replayDecision(
-  trace: Pick<CourtDecision, 'planText' | 'author' | 'receipt'> & { decisionIds: string[] },
-  decisions: DecisionOnRecord[],
-  now: Date,
-  opts: CheckOpts = {},
-): Promise<{ receipt: string; matches: boolean; verdict: PlanVerdict; missing: string[] }> {
-  const byId = new Map(decisions.map((d) => [d.id, d]));
-  const traced = [...trace.decisionIds].sort(byCodePoint);
-  const missing = traced.filter((id) => !byId.has(id));
-  const at = now.toISOString();
-  // The same as-of filter the judge applied: a decision not in force then was not read then.
-  const record = traced
-    .filter((id) => byId.has(id) && inForce(byId.get(id)!, at))
-    .map((id) => decisionEvidence(byId.get(id)!, TENANT));
-  const { evidence: plan } = await buildPlanEvidence(TENANT, trace.author, trace.planText, now.toISOString());
-  resetPropositionIds();
-  const result = checkPlan({ tenantId: TENANT, plan, record, now, ...checkOpts(opts) });
-  const receipt = await planCheckReceipt(plan, record, result);
-  return {
-    receipt,
-    matches: receipt === trace.receipt && missing.length === 0,
-    verdict: result.verdict,
-    missing,
-  };
 }

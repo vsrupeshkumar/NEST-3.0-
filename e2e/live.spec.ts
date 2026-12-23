@@ -51,6 +51,7 @@ test('every view gets its own field behind the header; the rail names the view',
   await enterApp(page, 'overview');
   await expect(page.locator('canvas.view-field')).toHaveCount(1);
   await expect(page.getByRole('region', { name: 'Status ticker' })).toContainText('View Courtroom');
+  await page.getByRole('button', { name: 'Engine labs' }).click();
   await page.getByRole('button', { name: 'Audit', exact: true }).first().click();
   await expect(page.getByRole('region', { name: 'Status ticker' })).toContainText('View Audit');
   // Decorative layers never take clicks.

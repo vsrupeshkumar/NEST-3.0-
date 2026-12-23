@@ -4,6 +4,8 @@ import { Icon, VIEW_ICON } from './Icon';
 export interface NavItem {
   id: string;
   label: string;
+  /** Shown under "Engine labs". */
+  lab?: boolean;
 }
 
 /** ContextCourt mark: a balance inside a docket seal. Pure SVG, no assets. */
@@ -57,8 +59,15 @@ export function Masthead(props: {
   version: string;
   /** The signed-in seat. */
   seat?: { name: string; onSwitch: () => void; onSignOut: () => void };
+  onSignIn?: () => void;
 }) {
   const clock = useClock();
+  const inLabs = props.items.some((i) => i.lab && i.id === props.active);
+  const [labsOpen, setLabsOpen] = useState(inLabs);
+  useEffect(() => {
+    if (inLabs) setLabsOpen(true);
+  }, [inLabs]);
+  const shown = props.items.filter((i) => !i.lab || labsOpen);
   return (
     <div className="masthead-wrap">
       <header className="masthead">
@@ -74,7 +83,7 @@ export function Masthead(props: {
 
         <nav aria-label="ContextCourt sections">
           <ul className="tabs">
-            {props.items.map((item) => (
+            {shown.map((item) => (
               <li key={item.id}>
                 <button
                   className={`tab${props.active === item.id ? ' active' : ''}`}
@@ -91,6 +100,15 @@ export function Masthead(props: {
                 </button>
               </li>
             ))}
+            <li>
+              <button
+                className="tab labs-toggle"
+                aria-expanded={labsOpen}
+                onClick={() => setLabsOpen(!labsOpen)}
+              >
+                {labsOpen ? 'Fewer' : 'Engine labs'}
+              </button>
+            </li>
           </ul>
         </nav>
 
@@ -110,6 +128,11 @@ export function Masthead(props: {
           <span className="clock" aria-hidden="true">
             {clock}
           </span>
+          {!props.seat && props.onSignIn && (
+            <button className="button primary masthead-signin" onClick={props.onSignIn}>
+              <Icon name="signin" size={14} /> Sign in
+            </button>
+          )}
           {props.seat && (
             <span className="seat-chip">
               <button

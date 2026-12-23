@@ -111,7 +111,7 @@ export function sourceLabel(c: Pick<ClaimRef, 'sourceKind' | 'sourceObjectId' | 
   switch (c.sourceKind) {
     case 'decision_record':
       return id.startsWith('confluence:page:')
-        ? `decision record (Confluence page ${id.slice('confluence:page:'.length)})`
+        ? `decision record (page ${id.slice('confluence:page:'.length)})`
         : `decision record (${id})`;
     case 'requirement':
       return `requirement (${id} description)`;

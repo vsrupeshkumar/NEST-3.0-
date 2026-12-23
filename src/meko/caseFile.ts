@@ -18,6 +18,7 @@
 import { z } from 'zod';
 import { butForTest, type ButFor } from '../core/causation';
 import {
+  buildPlanEvidence,
   checkPlan,
   planCheckReceipt,
   planEvidenceFrom,
@@ -26,7 +27,7 @@ import {
 } from '../core/planCheck';
 import { resetPropositionIds } from '../core/normalizer';
 import type { EvidenceRecord, Vocabulary } from '../core/types';
-import { TENANT, byCodePoint, evidenceOf, type DecisionOnRecord } from './record';
+import { TENANT, byCodePoint, evidenceOf, inForce, type DecisionOnRecord } from './record';
 
 export const CASE_FILE_VERSION = 2;
 
@@ -239,4 +240,38 @@ export async function tryAgain(f: CaseFile): Promise<Retry> {
   if (receipt !== f.receipt)
     problems.push(`the receipt on file is ${f.receipt}, but the case comes to ${receipt}`);
   return { ok: problems.length === 0, verdict: result.verdict, receipt, problems };
+}
+
+/**
+ * Replay a decision from its trace: the same plan against the same decisions
+ * (by the ids the trace recorded) must give the same receipt. A different
+ * receipt means the record or the engine changed since the decision was made.
+ */
+export async function replayDecision(
+  trace: { planText: string; author: string; receipt: string; decisionIds: string[] },
+  decisions: readonly DecisionOnRecord[],
+  now: Date,
+  opts: { vocabulary?: Vocabulary } = {},
+): Promise<{ receipt: string; matches: boolean; verdict: PlanVerdict; missing: string[] }> {
+  const byId = new Map(decisions.map((d) => [d.id, d]));
+  const missing = trace.decisionIds.filter((id) => !byId.has(id)).sort(byCodePoint);
+  const at = now.toISOString();
+  // The same as-of filter the judge applied: a decision not in force then was not read then.
+  const read = trace.decisionIds.flatMap((id) => {
+    const d = byId.get(id);
+    return d && inForce(d, at) ? [d] : [];
+  });
+  const { evidence: plan } = await buildPlanEvidence(TENANT, trace.author, trace.planText, at);
+  const { result, receipt } = await tryPlan({
+    plan,
+    record: await Promise.all(read.map(evidenceOf)),
+    now,
+    ...opts,
+  });
+  return {
+    receipt,
+    matches: receipt === trace.receipt && missing.length === 0,
+    verdict: result.verdict,
+    missing,
+  };
 }
