@@ -54,6 +54,13 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
   await why.getByRole('button', { name: 'Replay it now' }).click();
   await expect(why.getByRole('status')).toContainText('same receipt pc_286334057d26f619');
 
+  // A stop says what would change it, and the way through was checked on this page.
+  await page.getByRole('button', { name: 'Why plan_02: Stop' }).click();
+  const change = why.getByRole('region', { name: 'What would change it' });
+  await expect(change).toContainText('Without DEC-102');
+  await expect(change).toContainText('The approval threshold for refund is $5,000.');
+  await expect(change).toContainText('comes to Clear');
+
   // Filter the docket to the stops only.
   await page.getByRole('button', { name: /^Stop 9$/ }).click();
   await expect(docket.locator('tbody tr')).toHaveCount(9);
@@ -85,6 +92,10 @@ test('a visitor rules on their own plan and sees what a changed decision flips',
   await page.getByRole('button', { name: 'Rule on it' }).click();
   await expect(own).toContainText('Stop');
   await expect(own).toContainText('DEC-103');
+  // The way through it is offered goes back through the same check.
+  await own.getByRole('button', { name: 'Rule on this plan' }).click();
+  await expect(own).toContainText('Clear');
+  await expect(own).toContainText('Agrees with DEC-103');
   await page.getByRole('button', { name: 'Loosely worded' }).click();
   await expect(own).toContainText('That is not a pass');
   await expect(own).toContainText('DEC-101');
@@ -106,7 +117,5 @@ test('every block is visible after going back to a view', async ({ page }) => {
   await page.goBack();
   const card = page.getByRole('heading', { name: 'Try your own plan' });
   await expect(card).toBeVisible();
-  await expect
-    .poll(() => card.evaluate((el) => getComputedStyle(el.closest('.card')!).opacity))
-    .toBe('1');
+  await expect.poll(() => card.evaluate((el) => getComputedStyle(el.closest('.card')!).opacity)).toBe('1');
 });

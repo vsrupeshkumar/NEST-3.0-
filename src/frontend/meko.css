@@ -1158,6 +1158,17 @@ i.v-unchecked {
 .bench-error {
   color: var(--red);
 }
+.way-through {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 10px;
+}
+
+.way-through p {
+  margin: 0;
+}
+
 .bench-line {
   padding-left: 12px;
   margin-bottom: 8px;

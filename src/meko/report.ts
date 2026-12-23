@@ -7,6 +7,7 @@
  */
 import type { PlanVerdict } from '../core/planCheck';
 import type { Json } from './client';
+import type { DocketTotals } from './docket';
 import type { CourtDecision, CourtRun } from './court';
 
 export interface Replay {
@@ -127,7 +128,26 @@ function explain(d: CourtDecision, replay: Replay | undefined): string {
   return lines.join('\n');
 }
 
-export function renderAuditReport(run: CourtRun, replays: Replay[] = [], madeAt = new Date()): string {
+/** What the trace alone says the run cost, read back from Meko after it. */
+function traceRows(t: DocketTotals): string[] {
+  const rows = [
+    `| Rulings with every handoff on file (agent, judge, auditor) | ${t.complete} / ${t.rulings} |`,
+    `| Tokens spent on models | 0: no model is called |`,
+  ];
+  if (t.medianMs !== null)
+    rows.push(
+      `| Time from the plan's turn to the filed case, by Meko's clock | ${t.medianMs} ms median, ${t.slowestMs} ms slowest |`,
+    );
+  if (t.resumed) rows.push(`| Checks that died and were finished from the trace | ${t.resumed} |`);
+  return rows;
+}
+
+export function renderAuditReport(
+  run: CourtRun,
+  replays: Replay[] = [],
+  madeAt = new Date(),
+  trace: DocketTotals | null = null,
+): string {
   const t = totals(run);
   const byPlan = new Map(replays.map((r) => [r.planId, r]));
   const offline = run.endpoint === 'in-memory';
@@ -191,6 +211,7 @@ export function renderAuditReport(run: CourtRun, replays: Replay[] = [], madeAt 
     out.push(
       `| Decisions replayed from their trace to the same receipt | ${replays.filter((r) => r.matches).length} / ${replays.length} |`,
     );
+  if (trace) out.push(...traceRows(trace));
   out.push('');
   out.push(
     'Tokens are estimated at 4 characters each, the same rule for both arms. The verdict is never taken from a retrieval score: Meko chooses what the judge reads, and the deterministic engine decides what it means.',

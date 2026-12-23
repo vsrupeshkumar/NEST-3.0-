@@ -4,6 +4,8 @@
  *
  *   record <file.json>          put decisions on file: [{ "id", "text", "source" }]
  *   check [file] [--author x]   check a plan from a file or stdin; exit 2 on STOP, 3 on REVIEW, 4 on UNCHECKED
+ *   why [plan|receipt|last]     why it was ruled that way, in plain words, from Meko alone
+ *   resume [--now]              finish the checks that died partway, from the trace in Meko
  *   audit                       rebuild every ruling from Meko and try it again; exit 1 if any does not add up
  *   preview add|amend <id> <text>, preview withdraw <id>    which rulings would flip
  *   change  add|amend <id> <text>, change  withdraw <id>    make the change and file the retrials
@@ -17,10 +19,12 @@ import { z } from 'zod';
 import { mekoFromEnv } from '../src/meko/client';
 import { putOnRecord } from '../src/meko/clerk';
 import { openDatapack } from '../src/meko/desk';
-import { OUTCOME_WORDS, auditDocket } from '../src/meko/docket';
+import { OUTCOME_WORDS, auditDocket, docketTotals, readCourtTurns } from '../src/meko/docket';
 import { checkOnePlan, hookReply, openRecord, type GateOptions } from '../src/meko/gate';
 import { answerMcp, overdueWords, retrialWords, toAmendment } from '../src/meko/mcpServer';
+import { resumeChecks, unfinished } from '../src/meko/resume';
 import { changeRecord } from '../src/meko/retrial';
+import { whyCase } from '../src/meko/why';
 
 const say = (s: string) => process.stdout.write(`${s}\n`);
 const EXIT = { CLEAR: 0, STOP: 2, REVIEW: 3, UNCHECKED: 4 } as const;
@@ -79,12 +83,48 @@ async function main(): Promise<number> {
         for (const f of c.findings) say(`    ${f}`);
       }
       for (const p of a.problems) say(`! ${p}`);
+      if (unfinished(await readCourtTurns(meko, datapackId)).length)
+        say('Some checks died before they were done. To finish them: contextcourt resume');
       for (const line of overdueWords(await changeRecord(meko, datapackId, null, { record: false })))
         say(line);
       const bad = a.cases.filter((c) => c.outcome === 'does-not-add-up').length;
       const same = a.cases.filter((c) => c.outcome === 'reproduced' || c.outcome === 'record-changed').length;
       say(`${same} of ${a.cases.length} rulings reproduced from Meko alone; ${bad} do not add up.`);
+      const t = docketTotals(a);
+      say(
+        `${t.complete} of ${t.rulings} have every handoff on file; ${t.resumed} were finished after the check died.`,
+      );
+      say(
+        `About ${t.tokensRead} tokens read, ${t.tokensWhole} for the whole record each time; no model was called` +
+          (t.medianMs === null
+            ? '.'
+            : `; from plan to filed case ${t.medianMs} ms median, ${t.slowestMs} ms slowest.`),
+      );
       return bad || a.problems.length ? 1 : 0;
+    }
+    case 'why': {
+      const { datapackId } = await openRecord(o);
+      say(await whyCase(await auditDocket(meko, datapackId), args[0] ?? 'last'));
+      return 0;
+    }
+    case 'resume': {
+      let young = 0;
+      const done = await resumeChecks(o, {
+        ...(args.includes('--now') ? { idleMs: 0 } : {}),
+        waiting: (n) => (young = n),
+      });
+      for (const d of done)
+        say(
+          `${d.planId} (${d.author}), ${d.from} when it died: ` +
+            (d.problem ? `not finished, ${d.problem}` : `${d.verdict}. ${d.sentence}`),
+        );
+      const failed = done.filter((d) => d.problem).length;
+      say(`${done.length - failed} finished${failed ? `; ${failed} could not be` : ''}.`);
+      if (young)
+        say(
+          `${young} began less than two minutes ago and may still be running. To finish them anyway: contextcourt resume --now`,
+        );
+      return failed ? 1 : 0;
     }
     case 'preview':
     case 'change': {
@@ -131,7 +171,7 @@ async function main(): Promise<number> {
     }
     default:
       process.stderr.write(
-        'Commands: record, check, audit, preview, change, recall, hook, mcp. See docs/GATE.md.\n',
+        'Commands: record, check, why, resume, audit, preview, change, recall, hook, mcp. See docs/GATE.md.\n',
       );
       return 1;
   }

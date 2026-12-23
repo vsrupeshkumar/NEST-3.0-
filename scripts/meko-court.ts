@@ -24,6 +24,7 @@ import { resolve } from 'node:path';
 import { mekoFromEnv } from '../src/meko/client';
 import { InMemoryMeko } from '../src/meko/inMemory';
 import { replayDecision, runMekoCourt } from '../src/meko/court';
+import { auditDocket, docketTotals } from '../src/meko/docket';
 import { renderAuditReport, totals, type Replay } from '../src/meko/report';
 import { NORTHWIND_PLANS, NORTHWIND_RECORD } from '../benchmarks/meko-set';
 
@@ -56,9 +57,11 @@ async function main() {
     replays.push({ planId: d.planId, matches: r.matches, receipt: r.receipt });
   }
 
+  const trace = docketTotals(await auditDocket(meko, run.datapackId));
+
   const outDir = resolve(ROOT, 'docs/contextcon');
   mkdirSync(outDir, { recursive: true });
-  writeFileSync(resolve(outDir, 'AUDIT_REPORT.md'), renderAuditReport(run, replays));
+  writeFileSync(resolve(outDir, 'AUDIT_REPORT.md'), renderAuditReport(run, replays, new Date(), trace));
   writeFileSync(
     resolve(outDir, 'run.json'),
     JSON.stringify(
@@ -69,6 +72,7 @@ async function main() {
         record: decisions,
         replays,
         totals: totals(run),
+        trace,
       },
       null,
       2,
