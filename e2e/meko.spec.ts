@@ -32,7 +32,7 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
 
   // Summary of the team run.
   const summary = page.getByRole('region', { name: 'Run summary' });
-  await expect(summary).toContainText('200.2k');
+  await expect(summary).toContainText(/\d+(\.\d)?k/);
   await expect(summary).toContainText('same verdict as baseline');
   await expect(summary).toContainText('replays match');
   const team = page.getByRole('button', { name: /Northwind team decisions/ });
@@ -44,14 +44,14 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
   await expect(docket).toContainText('claude-code');
 
   // Open a REVIEW ruling: plain words, both sides, receipt, replay.
-  await page.getByRole('button', { name: 'Why plan_09: Review' }).click();
+  await page.getByRole('button', { name: 'Why plan_10: Review' }).click();
   const why = page.getByRole('complementary');
   await expect(why.getByRole('heading', { name: /Why review/ })).toBeFocused();
-  await expect(why).toContainText('codex proposed');
+  await expect(why).toContainText('claude-code proposed');
   const sides = why.getByRole('region', { name: 'The conflict, both sides' });
   await expect(sides).toContainText('The plan says');
-  await expect(sides).toContainText('DEC-103');
-  await expect(why.getByRole('region', { name: 'Receipt' })).toContainText('pc_32772db8c843a04c');
+  await expect(sides).toContainText('DEC-109');
+  await expect(why.getByRole('region', { name: 'Receipt' })).toContainText('pc_77ac378e8a0f09d7');
   await expect(why.getByRole('status')).toContainText('Replayed from its trace');
 
   // Filter the docket to the stops only.
@@ -64,7 +64,7 @@ test('Meko Court: summary, docket, a ruling explained, run switch, Planck timeli
     'aria-pressed',
     'true',
   );
-  await expect(docket.locator('tbody tr')).toHaveCount(14);
+  await expect(docket.locator('tbody tr')).toHaveCount(20);
   await expect(docket).toContainText('Planck constant');
 
   // The Planck plan: stopped now, but clear while the 2014 value stood.

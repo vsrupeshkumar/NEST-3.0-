@@ -60,21 +60,21 @@ contradiction.
 ### Metrics
 
 From `npm run meko` on the in-memory stand-in (31 decisions, 14 plans), as written to
-[AUDIT_REPORT.md](AUDIT_REPORT.md), and `npm run meko:science` (28 dated decisions, 14 answers), from
+[AUDIT_REPORT.md](AUDIT_REPORT.md), and `npm run meko:science` (36 dated decisions, 20 answers), from
 [SCIENCE_REPORT.md](SCIENCE_REPORT.md) and `science-run.json`:
 
-| Measure                                            | Court run                                 | Science run                               |
-| -------------------------------------------------- | ----------------------------------------- | ----------------------------------------- |
-| Verdicts                                           | STOP 9 · REVIEW 2 · CLEAR 2 · UNCHECKED 1 | STOP 7 · REVIEW 1 · CLEAR 6 · UNCHECKED 0 |
-| Tokens the judge read vs stuffing the whole record | 940 vs 6,581 (85.7% fewer)                | 389 vs 4,668 (91.7% fewer)                |
-| Same verdict as reading the whole record           | 14 / 14                                   | 14 / 14                                   |
-| Matches the reviewer's answer                      | 12 / 14 (both misses are REVIEW)          | 13 / 14 (the miss is a REVIEW)            |
-| Labelled contradictions let through as CLEAR       | 0                                         | 0                                         |
-| Rulings remembered / promoted                      | 9 / 7                                     | 8 / 7                                     |
-| Repeats recognized from another agent's ruling     | 2 / 2                                     | none in this set                          |
-| Receipts stored as artifacts                       | 14                                        | 14                                        |
-| Decisions replayed to the same receipt             | 14 / 14                                   | 14 / 14                                   |
-| Median time per decision                           | 2 ms                                      | 2 ms                                      |
+| Measure                                            | Court run                                 | Science run                                |
+| -------------------------------------------------- | ----------------------------------------- | ------------------------------------------ |
+| Verdicts                                           | STOP 9 · REVIEW 1 · CLEAR 3 · UNCHECKED 1 | STOP 10 · REVIEW 1 · CLEAR 9 · UNCHECKED 0 |
+| Tokens the judge read vs stuffing the whole record | 940 vs 6,581 (85.7% fewer)                | 694 vs 9,123 (92.4% fewer)                 |
+| Same verdict as reading the whole record           | 14 / 14                                   | 20 / 20                                    |
+| Matches the reviewer's answer                      | 13 / 14 (the miss is a REVIEW)            | 19 / 20 (the miss is a REVIEW)             |
+| Labelled contradictions let through as CLEAR       | 0                                         | 0                                          |
+| Rulings remembered / promoted                      | 8 / 7                                     | 11 / 10                                    |
+| Repeats recognized from another agent's ruling     | 2 / 2                                     | none in this set                           |
+| Receipts stored as artifacts                       | 14                                        | 20                                         |
+| Decisions replayed to the same receipt             | 14 / 14                                   | 20 / 20                                    |
+| Median time per decision                           | 2 ms                                      | 3 ms                                       |
 
 Tokens are estimated at 4 characters each for both arms. These are stand-in numbers: the stand-in answers
 with Meko's reply shapes but searches by keyword overlap, a floor for Meko's hybrid search. A live run

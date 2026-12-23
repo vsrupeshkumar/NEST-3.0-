@@ -14,7 +14,7 @@ _"why did the agent do that?"_ from the trace in two minutes.
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`873 / 873 tests` · `86% fewer tokens, same verdict 14 / 14` · `0 labelled contradictions cleared` · `14 / 14 decisions replayed to the same receipt` · `2 / 2 repeats recognized across agents` · `0 broken plans cleared in 284 plan checks` · `benchmark precision 1.000`
+`792 / 792 tests` · `86% fewer tokens, same verdict 14 / 14` · `0 labelled contradictions cleared` · `14 / 14 decisions replayed to the same receipt` · `2 / 2 repeats recognized across agents` · `0 broken plans cleared in 284 plan checks` · `benchmark precision 1.000`
 
 Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 _Show Your Work_.
 Repository: [github.com/vsrupeshkumar/context-con](https://github.com/vsrupeshkumar/context-con) ·
@@ -209,34 +209,33 @@ From `npm run meko` on the **in-memory stand-in** with the fictional Northwind r
 
 | Measure                                                 | Value                                     |
 | ------------------------------------------------------- | ----------------------------------------- |
-| Verdicts                                                | STOP 9 · REVIEW 2 · CLEAR 2 · UNCHECKED 1 |
+| Verdicts                                                | STOP 9 · REVIEW 1 · CLEAR 3 · UNCHECKED 1 |
 | Tokens the judge read vs stuffing the whole record      | 940 vs 6,581 (85.7% fewer)                |
 | Same verdict as reading the whole record                | 14 / 14                                   |
-| Matches the reviewer's answer                           | 12 / 14 (both misses are REVIEW)          |
+| Matches the reviewer's answer                           | 13 / 14 (the miss is a REVIEW)            |
 | Labelled contradictions let through as CLEAR            | 0                                         |
-| Rulings saved as shared memory                          | 9 (7 promoted to collective memory)       |
+| Rulings saved as shared memory                          | 8 (7 promoted to collective memory)       |
 | Repeats recognized from another agent's ruling          | 2 / 2                                     |
 | Tagged memories from other agents, ignored              | 0                                         |
 | Receipts stored as artifacts                            | 14                                        |
 | Decisions replayed from their trace to the same receipt | 14 / 14                                   |
 | Median time per decision                                | 2 ms                                      |
 
-From `npm run meko:science` (28 dated decisions, 14 answers), from
+From `npm run meko:science` (36 dated decisions, 20 answers), from
 [docs/contextcon/SCIENCE_REPORT.md](docs/contextcon/SCIENCE_REPORT.md) and `science-run.json`:
 
 | Measure                                            | Value                                               |
 | -------------------------------------------------- | --------------------------------------------------- |
-| Verdicts                                           | STOP 7 · REVIEW 1 · CLEAR 6 · UNCHECKED 0           |
-| Tokens the judge read vs stuffing the whole record | 389 vs 4,668 (91.7% fewer)                          |
-| Same verdict as reading the whole record           | 14 / 14                                             |
-| Matches the reviewer's answer                      | 13 / 14 (the miss, the abc conjecture, is a REVIEW) |
+| Verdicts                                           | STOP 10 · REVIEW 1 · CLEAR 9 · UNCHECKED 0          |
+| Tokens the judge read vs stuffing the whole record | 694 vs 9,123 (92.4% fewer)                          |
+| Same verdict as reading the whole record           | 20 / 20                                             |
+| Matches the reviewer's answer                      | 19 / 20 (the miss, the abc conjecture, is a REVIEW) |
 | Labelled contradictions let through as CLEAR       | 0                                                   |
-| Answers replayed to the same receipt               | 14 / 14                                             |
+| Answers replayed to the same receipt               | 20 / 20                                             |
 
-Tokens are estimated at 4 characters each, the same rule for both arms. The records are small, so the
-reduction should grow with a larger record; that is not yet measured. The misses are REVIEWs, never
-wrong clearances: "checkout service" and "ledger service" share the word "service", so the engine asks
-a person; a decision marked superseded is held for a person; and the record itself disagrees on abc.
+Tokens are estimated at 4 characters each, the same rule for both arms. `npm run bench:meko` measures it at scale: 405x fewer tokens at 2,031 decisions, same verdicts
+([MEKO_TOKEN_RESULTS.md](benchmarks/MEKO_TOKEN_RESULTS.md)). The misses are REVIEWs, never
+wrong clearances: a decision marked superseded is held for a person; and the record itself disagrees on abc.
 **A live run reads what Meko's own hybrid search returns, so its numbers are its own**, and the report
 header names the endpoint it ran on. The figures above are from the stand-in until a live run is
 committed.
@@ -376,7 +375,7 @@ results as JSON. Tests: `self-check.test.ts`, `e2e/verify.spec.ts`.
 | ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, replay; six agents share one datapack ([how](#how-contextcourt-uses-meko)) |
 | Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling ([pitch](#the-pitch))                                                                |
-| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 873 / 873 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                          |
+| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 792 / 792 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                          |
 | Innovation (15%)          | Shared memory as a court record: rulings are memories, so a decision is made once and recognized everywhere; dated history shows how the same answer was ruled in every era ([science](#answers-that-changed-over-time-the-science-history))    |
 | Presentation (10%)        | This README, the [audit report](docs/contextcon/AUDIT_REPORT.md), the [science report](docs/contextcon/SCIENCE_REPORT.md), the Meko Court view, the [submission](docs/contextcon/SUBMISSION.md) with the demo script                            |
 
@@ -404,14 +403,14 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Unit tests            | **873 / 873** (88 files) · coverage thresholds in CI                                                        |
+| Unit tests            | **792 / 792** (84 files) · coverage thresholds in CI                                                        |
 | Browser               | 22 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |
 
 **Five-minute judge check:** `npm ci && npm test && npm run meko && npm run preview` gives
-873 / 873 tests including the benchmark gates, a fresh audit report, and the clickable UI.
+792 / 792 tests including the benchmark gates, a fresh audit report, and the clickable UI.
 
 ## Status: what is real and what is not yet
 
