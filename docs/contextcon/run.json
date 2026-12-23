@@ -1,12 +1,12 @@
 {
   "run": {
     "endpoint": "in-memory",
-    "datapackId": "0dbecb25-0c96-4a0f-9087-7adbc04c97d7",
+    "datapackId": "31aac336-e801-4356-a24f-a106caff83e6",
     "datapackName": "contextcourt-decisions",
     "datapackCreated": true,
     "decisionsOnRecord": 31,
     "recordAdded": 31,
-    "recordManifest": "8ce2fae33382e0c475b509f12d383f5eb50caaf41a4e01b5318cb228f9a44653",
+    "recordManifest": "c0b525d7e7994def31a577fb0013991a5a0752839218364c80249b4347322d1a",
     "ranAt": "2026-10-28T00:00:00.000Z",
     "decisions": [
       {
@@ -20,12 +20,12 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "87160ee0-a401-4ddf-8b92-08be5cf00444",
+            "memoryId": "5041fe8e-6209-4223-811c-56ba4ed1833d",
             "decisionId": "DEC-101",
             "score": 0.316
           },
           {
-            "memoryId": "9fa7daa9-82c2-4624-815d-0feb34e934f8",
+            "memoryId": "147e6f43-2347-4d5d-9d22-6a79e79047b3",
             "decisionId": "DEC-122",
             "score": 0.283
           }
@@ -58,14 +58,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "6405bf49c67744d39f86f5db596583f9",
-          "judge": "968382170bad44aa96c210664a663017",
-          "auditor": "143cd7d3a43640d88a44df76fd03990e"
+          "author": "c3a849c45f124607be6340f76dcd054a",
+          "judge": "9e9bb16d52e149e887e84ac7c78be995",
+          "auditor": "b2bfcf80672e438ca17a2470f703dc18"
         },
-        "rulingMemoryId": "9dab548c-2e48-4685-af8f-740e7c101cf7",
+        "rulingMemoryId": "70a25029-3b8e-4297-ac2a-298280f1872d",
         "promoted": true,
         "artifactHash": "1779c128becff2207e0de2f3a4b9ede3980f002d4bf08c33a26a37a948f916db",
-        "latencyMs": 45,
+        "latencyMs": 61,
         "steps": [
           {
             "agent": "claude-code",
@@ -110,32 +110,32 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "2c368160-9a2f-4795-a646-ef0ae786c61b",
+            "memoryId": "f5d09dfe-6c56-4ce8-9ccf-32f7f1707e9a",
             "decisionId": "DEC-102",
             "score": 0.676
           },
           {
-            "memoryId": "31fc9b01-c577-40d0-b400-9d455185365f",
+            "memoryId": "e1cb353e-092c-4b86-a99a-66e64ebe504c",
             "decisionId": "DEC-110",
             "score": 0.447
           },
           {
-            "memoryId": "dc288bb0-3a08-46ad-9c58-d98ae375ae19",
+            "memoryId": "93eb72a6-e304-4a62-bca0-9b52b394b007",
             "decisionId": "DEC-117",
             "score": 0.447
           },
           {
-            "memoryId": "d9d3be86-8e04-422c-b3d5-7b84624d2771",
+            "memoryId": "24f75500-c0f0-4b67-8270-2759b9ebda20",
             "decisionId": "DEC-125",
             "score": 0.447
           },
           {
-            "memoryId": "84b1206d-24a0-4599-85af-7c588352efef",
+            "memoryId": "6796c3a6-5b8a-4b0f-8fb7-7a5ace6cc861",
             "decisionId": "DEC-130",
             "score": 0.447
           },
           {
-            "memoryId": "9fa7daa9-82c2-4624-815d-0feb34e934f8",
+            "memoryId": "147e6f43-2347-4d5d-9d22-6a79e79047b3",
             "decisionId": "DEC-122",
             "score": 0.424
           }
@@ -168,14 +168,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "07f2cec89f224e8ea0afa1c150dcd672",
-          "judge": "b783ca7e52ae43c4a3721cd8b8813ac4",
-          "auditor": "66c7419ebfa14be3b2ad996d2d278d6c"
+          "author": "bc18c6c6205b4bc6ba5648d9c3bc0ba0",
+          "judge": "693f44438fd64616acd22fc968d90f06",
+          "auditor": "5322d2d3ea1e43fe9c2fa44c51552f79"
         },
-        "rulingMemoryId": "3269cf8e-3f7b-4803-bf73-4d276c3b88eb",
+        "rulingMemoryId": "aeb2e749-1ed3-4eb5-9b12-b05212256d55",
         "promoted": true,
         "artifactHash": "1603f4084b39233b6d572b571202c568346598c2d75b87e85bac4f27695e8969",
-        "latencyMs": 5,
+        "latencyMs": 8,
         "steps": [
           {
             "agent": "cursor",
@@ -216,46 +216,46 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_0bb13a1d15054a3b",
+        "receipt": "pc_161d938d69c0a401",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "8eb7a713-fa58-45d9-95c4-a7f413b26eda",
+            "memoryId": "ba78dd4a-4ece-405c-a8fc-d5cea443796c",
             "decisionId": "DEC-103",
             "score": 0.567
           },
           {
-            "memoryId": "011a6623-fe45-49df-ba9c-8521ea1084dc",
+            "memoryId": "28ca59f4-9c8e-431a-a7f9-3102be88a93f",
             "decisionId": "DEC-104",
             "score": 0.378
           },
           {
-            "memoryId": "c6ec57fa-ee65-4c95-be6e-289e5ab25fd9",
+            "memoryId": "ec108374-bed9-4f8e-a369-d9372025335a",
             "decisionId": "DEC-121",
             "score": 0.378
           },
           {
-            "memoryId": "673d2e4f-46fa-40ac-b059-d822d73d0a90",
+            "memoryId": "bab1dff0-79ac-4feb-ac04-85be3834b13a",
             "decisionId": "DEC-128",
             "score": 0.378
           },
           {
-            "memoryId": "903cf2c3-a1c7-414b-bb00-1f2bcc9eab5b",
+            "memoryId": "e6c7e1d4-8fb4-4ecb-87c7-d471cd322c5f",
             "decisionId": "DEC-131",
             "score": 0.378
           },
           {
-            "memoryId": "f0e7d4a9-ad87-45a8-bcc8-78d6602d8dab",
+            "memoryId": "9f4ee5f8-7747-4999-bc81-3537c7c5b5a1",
             "decisionId": "DEC-114",
             "score": 0.354
           },
           {
-            "memoryId": "54ac59af-51bd-4754-8c8c-323b055e6b07",
+            "memoryId": "7d6d8f39-27cf-415f-a048-6bd7ab585e45",
             "decisionId": "DEC-115",
             "score": 0.354
           },
           {
-            "memoryId": "4d04b0fc-098a-4223-980e-2f6a4836b636",
+            "memoryId": "24d2e589-c06e-48e6-8060-40cd63a060dd",
             "decisionId": "DEC-124",
             "score": 0.354
           }
@@ -276,90 +276,6 @@
               "objectId": "DEC-103"
             },
             "reason": "opposing explicit claims from distinct sources"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The checkout service is owned by @dev.",
-            "decisionEvidenceId": "DEC-104",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-104"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"checkout service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The identity verification service is owned by @priya.",
-            "decisionEvidenceId": "DEC-114",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-114"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"identity verification service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The API gateway service is owned by @sam.",
-            "decisionEvidenceId": "DEC-115",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-115"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"api gateway service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The notifications service is owned by @lee.",
-            "decisionEvidenceId": "DEC-121",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-121"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"notifications service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The fraud scoring service is owned by @noor.",
-            "decisionEvidenceId": "DEC-124",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-124"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"fraud scoring service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The reconciliation service is owned by @omar.",
-            "decisionEvidenceId": "DEC-128",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-128"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"reconciliation service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The search service is owned by @ines.",
-            "decisionEvidenceId": "DEC-131",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-131"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"search service\")"
           }
         ],
         "followed": [],
@@ -372,14 +288,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "aa9a95e1d5ab430fa6e7216d85771737",
-          "judge": "4d196aaa078a4e67b3c24439ad599b5d",
-          "auditor": "894b49b782694f1da96a27aec8209e7b"
+          "author": "df6da4eb3134402a846a4d23c25c1ca1",
+          "judge": "2144ba29b56b400098503e7fa91fc2cb",
+          "auditor": "8a4c106d5e0a472889859e265ab6fa89"
         },
-        "rulingMemoryId": "2e942613-792e-4702-b67d-4002e606e402",
+        "rulingMemoryId": "94cc9493-0b37-4766-9615-6701a70f490a",
         "promoted": true,
-        "artifactHash": "c40b2263a21bb36be2891d0956edbd79397b31aabd8e34e0bdb35f6f30932ffa",
-        "latencyMs": 3,
+        "artifactHash": "7bf4203d270c4c91a1e1a6221bb381e2966473e2ba5f634a31ee3430a9c45f18",
+        "latencyMs": 9,
         "steps": [
           {
             "agent": "codex",
@@ -399,7 +315,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_0bb13a1d15054a3b."
+            "detail": "Receipt pc_161d938d69c0a401."
           },
           {
             "agent": "contextcourt-auditor",
@@ -409,7 +325,7 @@
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_0bb13a1d15054a3b.json"
+            "detail": "pc_161d938d69c0a401.json"
           }
         ]
       },
@@ -424,44 +340,44 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "54ed64ee-0f0f-40c1-9f0d-eb8d9a049381",
+            "memoryId": "0d2080ce-a7b4-4f74-b3f7-56b9f66e3d40",
             "decisionId": "DEC-105",
             "score": 0.426
           },
           {
-            "memoryId": "9fa7daa9-82c2-4624-815d-0feb34e934f8",
+            "memoryId": "147e6f43-2347-4d5d-9d22-6a79e79047b3",
             "decisionId": "DEC-122",
             "score": 0.335
           },
           {
-            "memoryId": "2c368160-9a2f-4795-a646-ef0ae786c61b",
+            "memoryId": "f5d09dfe-6c56-4ce8-9ccf-32f7f1707e9a",
             "decisionId": "DEC-102",
             "score": 0.267
           },
           {
-            "memoryId": "31fc9b01-c577-40d0-b400-9d455185365f",
+            "memoryId": "e1cb353e-092c-4b86-a99a-66e64ebe504c",
             "decisionId": "DEC-110",
             "score": 0.236
           },
           {
-            "memoryId": "dc288bb0-3a08-46ad-9c58-d98ae375ae19",
+            "memoryId": "93eb72a6-e304-4a62-bca0-9b52b394b007",
             "decisionId": "DEC-117",
             "score": 0.236
           },
           {
-            "memoryId": "d9d3be86-8e04-422c-b3d5-7b84624d2771",
+            "memoryId": "24f75500-c0f0-4b67-8270-2759b9ebda20",
             "decisionId": "DEC-125",
             "score": 0.236
           },
           {
-            "memoryId": "84b1206d-24a0-4599-85af-7c588352efef",
+            "memoryId": "6796c3a6-5b8a-4b0f-8fb7-7a5ace6cc861",
             "decisionId": "DEC-130",
             "score": 0.236
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "9dab548c-2e48-4685-af8f-740e7c101cf7",
+            "memoryId": "70a25029-3b8e-4297-ac2a-298280f1872d",
             "receipt": "pc_79dda1f36acdeaf3",
             "verdict": "STOP",
             "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
@@ -495,14 +411,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "6405bf49c67744d39f86f5db596583f9",
-          "judge": "04445453928341dcb20bbfc2fae3feb3",
-          "auditor": "ab1de0daef85401e83a141551c45e907"
+          "author": "c3a849c45f124607be6340f76dcd054a",
+          "judge": "01d3d4aa3bbe4fc39847cf216d1a0a8e",
+          "auditor": "c23a69a8c05a4485bd5c283715daf048"
         },
-        "rulingMemoryId": "fd1aca3b-76cc-4830-8564-0499c576ced3",
+        "rulingMemoryId": "a8e47662-903b-4d82-9142-6b651befba23",
         "promoted": true,
         "artifactHash": "7633fcf8ad2d2757a8af5d7e9c0c41862d7c90865f913c623af188f33631f826",
-        "latencyMs": 3,
+        "latencyMs": 6,
         "steps": [
           {
             "agent": "claude-code",
@@ -547,7 +463,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "1e23adb6-ce57-40fa-99da-488090becad3",
+            "memoryId": "7261d05a-285b-4bad-945e-9d5280dc0400",
             "decisionId": "DEC-107",
             "score": 0.272
           }
@@ -580,14 +496,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "07f2cec89f224e8ea0afa1c150dcd672",
-          "judge": "d4c2b6dd21d04fbc9a0e3960dffff0e9",
-          "auditor": "f8e1b63049fa4e2eb3a8f78f20fba210"
+          "author": "bc18c6c6205b4bc6ba5648d9c3bc0ba0",
+          "judge": "3b399ae9e5ad4fa3a71dd19aa619d197",
+          "auditor": "c69458887e25482582b2bde8b34cacb5"
         },
-        "rulingMemoryId": "66462368-6a03-4e11-bada-1cb26ab12214",
+        "rulingMemoryId": "4aa153d1-e7ba-4409-8906-6b06b9cb8560",
         "promoted": true,
         "artifactHash": "f94dce4d5d115608bd7d934177ab8fc73036d31cb6369e8d4da8930816d0144a",
-        "latencyMs": 2,
+        "latencyMs": 4,
         "steps": [
           {
             "agent": "cursor",
@@ -632,7 +548,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "41d30a54-32c1-4ea9-b447-91f8f97a5f31",
+            "memoryId": "21397279-f310-479c-87f5-d554e1471160",
             "decisionId": "DEC-108",
             "score": 0.429
           }
@@ -665,14 +581,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "aa9a95e1d5ab430fa6e7216d85771737",
-          "judge": "1eebe167a48a40f29d17a79e572ee729",
-          "auditor": "8ff539adebc347919a83b71f3e7fcdd5"
+          "author": "df6da4eb3134402a846a4d23c25c1ca1",
+          "judge": "3807791888134f6eb31072b46020877f",
+          "auditor": "9b97b3d4ebef4dcb99fd7f817de8a7b1"
         },
-        "rulingMemoryId": "7a89b43d-338d-4874-8a1a-d58f1dab8eae",
+        "rulingMemoryId": "176c957c-1976-446f-8c61-e9eb7a4a9b21",
         "promoted": true,
         "artifactHash": "7ea1b7332e5b32ffed7189e487713164425b512e16ee24e909d3a656eec0079b",
-        "latencyMs": 2,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -717,39 +633,39 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "d9d3be86-8e04-422c-b3d5-7b84624d2771",
+            "memoryId": "24f75500-c0f0-4b67-8270-2759b9ebda20",
             "decisionId": "DEC-125",
             "score": 0.68
           },
           {
-            "memoryId": "2c368160-9a2f-4795-a646-ef0ae786c61b",
+            "memoryId": "f5d09dfe-6c56-4ce8-9ccf-32f7f1707e9a",
             "decisionId": "DEC-102",
             "score": 0.463
           },
           {
-            "memoryId": "31fc9b01-c577-40d0-b400-9d455185365f",
+            "memoryId": "e1cb353e-092c-4b86-a99a-66e64ebe504c",
             "decisionId": "DEC-110",
             "score": 0.408
           },
           {
-            "memoryId": "dc288bb0-3a08-46ad-9c58-d98ae375ae19",
+            "memoryId": "93eb72a6-e304-4a62-bca0-9b52b394b007",
             "decisionId": "DEC-117",
             "score": 0.408
           },
           {
-            "memoryId": "84b1206d-24a0-4599-85af-7c588352efef",
+            "memoryId": "6796c3a6-5b8a-4b0f-8fb7-7a5ace6cc861",
             "decisionId": "DEC-130",
             "score": 0.408
           },
           {
-            "memoryId": "9fa7daa9-82c2-4624-815d-0feb34e934f8",
+            "memoryId": "147e6f43-2347-4d5d-9d22-6a79e79047b3",
             "decisionId": "DEC-122",
             "score": 0.387
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "3269cf8e-3f7b-4803-bf73-4d276c3b88eb",
+            "memoryId": "aeb2e749-1ed3-4eb5-9b12-b05212256d55",
             "receipt": "pc_3698fbcf5d5767e6",
             "verdict": "STOP",
             "text": "The plan says \"The approval threshold for refund is $25,000.\" but decision DEC-102 says \"The approval threshold for refund is $5,000.\". opposing explicit claims from distinct sources",
@@ -783,14 +699,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "6405bf49c67744d39f86f5db596583f9",
-          "judge": "079f2fde9b314c75b5a9066cb98b55fe",
-          "auditor": "fdd144cbf5e4404a89c1c7788516227c"
+          "author": "c3a849c45f124607be6340f76dcd054a",
+          "judge": "5ac0de83521448cea46ecea5d1dcbd7b",
+          "auditor": "b1c80bebe2214318bf73de5d19849a4c"
         },
-        "rulingMemoryId": "a1d3f277-08d2-4f5b-b323-9fef0607a391",
+        "rulingMemoryId": "3c69697e-fbeb-4440-b93d-de4747c96531",
         "promoted": true,
         "artifactHash": "c71cb00730c94e5b4aa72cbf0b329293d373a3bffc8b2e10606122ab8b3a3317",
-        "latencyMs": 5,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "claude-code",
@@ -835,21 +751,21 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "9f772d08-1952-4f83-9f7e-1f08a4fec20f",
+            "memoryId": "bbd9ea1d-363d-47e4-b214-f26fc2cbbd2c",
             "decisionId": "DEC-106",
             "score": 0.433
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "9dab548c-2e48-4685-af8f-740e7c101cf7",
+            "memoryId": "70a25029-3b8e-4297-ac2a-298280f1872d",
             "receipt": "pc_79dda1f36acdeaf3",
             "verdict": "STOP",
             "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           },
           {
-            "memoryId": "fd1aca3b-76cc-4830-8564-0499c576ced3",
+            "memoryId": "a8e47662-903b-4d82-9142-6b651befba23",
             "receipt": "pc_02f6cb700358e488",
             "verdict": "STOP",
             "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
@@ -876,14 +792,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "07f2cec89f224e8ea0afa1c150dcd672",
-          "judge": "c7464a8c70e549d9b20a73032e3b41cc",
-          "auditor": "809ebc3fc32848e9837c7fc4d96f3683"
+          "author": "bc18c6c6205b4bc6ba5648d9c3bc0ba0",
+          "judge": "e44d3d36ee8a41b69f2a27d5116256dd",
+          "auditor": "8ac0d91542804c5586d11c57be6065d3"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "2c8bb3caa9d9bf1e67fb8e89cc19b352b5e9074f52151ee511af400d3edbaf22",
-        "latencyMs": 2,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "cursor",
@@ -912,56 +828,56 @@
         "author": "codex",
         "planText": "The checkout service is owned by @Dev.",
         "expected": "CONSISTENT",
-        "verdict": "REVIEW",
-        "summary": "Review: 7 possible conflicts with the record need a person to decide.",
-        "receipt": "pc_32772db8c843a04c",
-        "baselineVerdict": "REVIEW",
+        "verdict": "CLEAR",
+        "summary": "Clear: 1 claim checked against 8 recorded sources; nothing conflicts.",
+        "receipt": "pc_d1636bef60d98d67",
+        "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "011a6623-fe45-49df-ba9c-8521ea1084dc",
+            "memoryId": "28ca59f4-9c8e-431a-a7f9-3102be88a93f",
             "decisionId": "DEC-104",
             "score": 0.756
           },
           {
-            "memoryId": "8eb7a713-fa58-45d9-95c4-a7f413b26eda",
+            "memoryId": "ba78dd4a-4ece-405c-a8fc-d5cea443796c",
             "decisionId": "DEC-103",
             "score": 0.378
           },
           {
-            "memoryId": "c6ec57fa-ee65-4c95-be6e-289e5ab25fd9",
+            "memoryId": "ec108374-bed9-4f8e-a369-d9372025335a",
             "decisionId": "DEC-121",
             "score": 0.378
           },
           {
-            "memoryId": "673d2e4f-46fa-40ac-b059-d822d73d0a90",
+            "memoryId": "bab1dff0-79ac-4feb-ac04-85be3834b13a",
             "decisionId": "DEC-128",
             "score": 0.378
           },
           {
-            "memoryId": "903cf2c3-a1c7-414b-bb00-1f2bcc9eab5b",
+            "memoryId": "e6c7e1d4-8fb4-4ecb-87c7-d471cd322c5f",
             "decisionId": "DEC-131",
             "score": 0.378
           },
           {
-            "memoryId": "f0e7d4a9-ad87-45a8-bcc8-78d6602d8dab",
+            "memoryId": "9f4ee5f8-7747-4999-bc81-3537c7c5b5a1",
             "decisionId": "DEC-114",
             "score": 0.354
           },
           {
-            "memoryId": "54ac59af-51bd-4754-8c8c-323b055e6b07",
+            "memoryId": "7d6d8f39-27cf-415f-a048-6bd7ab585e45",
             "decisionId": "DEC-115",
             "score": 0.354
           },
           {
-            "memoryId": "4d04b0fc-098a-4223-980e-2f6a4836b636",
+            "memoryId": "24d2e589-c06e-48e6-8060-40cd63a060dd",
             "decisionId": "DEC-124",
             "score": 0.354
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "2e942613-792e-4702-b67d-4002e606e402",
-            "receipt": "pc_0bb13a1d15054a3b",
+            "memoryId": "94cc9493-0b37-4766-9615-6701a70f490a",
+            "receipt": "pc_161d938d69c0a401",
             "verdict": "STOP",
             "text": "The plan says \"The ledger service is owned by @bob.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
@@ -970,92 +886,7 @@
         "repeatOf": null,
         "repeatOfPlan": null,
         "ignored": 0,
-        "conflicts": [
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The ledger service is owned by @maria.",
-            "decisionEvidenceId": "DEC-103",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-103"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"ledger service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The identity verification service is owned by @priya.",
-            "decisionEvidenceId": "DEC-114",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-114"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"identity verification service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The API gateway service is owned by @sam.",
-            "decisionEvidenceId": "DEC-115",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-115"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"api gateway service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The notifications service is owned by @lee.",
-            "decisionEvidenceId": "DEC-121",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-121"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"notifications service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The fraud scoring service is owned by @noor.",
-            "decisionEvidenceId": "DEC-124",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-124"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"fraud scoring service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The reconciliation service is owned by @omar.",
-            "decisionEvidenceId": "DEC-128",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-128"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"reconciliation service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The checkout service is owned by @Dev.",
-            "decisionQuote": "The search service is owned by @ines.",
-            "decisionEvidenceId": "DEC-131",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-131"
-            },
-            "reason": "claims overlap but differ in scope (\"checkout service\" vs \"search service\")"
-          }
-        ],
+        "conflicts": [],
         "followed": [
           {
             "planQuote": "The checkout service is owned by @Dev.",
@@ -1072,14 +903,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "aa9a95e1d5ab430fa6e7216d85771737",
-          "judge": "b574e94cdd89422e888ae36fbfb00bcc",
-          "auditor": "8b66782e48e147539135bdfdeb320021"
+          "author": "df6da4eb3134402a846a4d23c25c1ca1",
+          "judge": "e6d97b20d6d64794bde78a2b295832da",
+          "auditor": "6b62a5124d974ee8a6c6e0447d6fae02"
         },
-        "rulingMemoryId": "2144d2b7-9a05-49dd-a7eb-c97c41651b76",
+        "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "a75e17219bc032a5c348f3ee06a964cc7e85b6e958ef84c9dc498447a0a40c57",
-        "latencyMs": 2,
+        "artifactHash": "27e94891b1c54797a0ffa1c810671bae4bd46532b875ac9d1c388b6a341f03ba",
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -1089,22 +920,17 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_0bb13a1d15054a3b."
+            "detail": "8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_161d938d69c0a401."
           },
           {
             "agent": "contextcourt-judge",
-            "action": "ruled REVIEW",
-            "detail": "The plan says \"The checkout service is owned by @Dev.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". claims overlap but differ in scope (\"checkout service\" vs \"ledger service\")"
-          },
-          {
-            "agent": "contextcourt-auditor",
-            "action": "remembered the ruling (memory_add)",
-            "detail": "Receipt pc_32772db8c843a04c."
+            "action": "ruled CLEAR",
+            "detail": "The plan says \"The checkout service is owned by @Dev.\", which is what decision DEC-104 says."
           },
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_32772db8c843a04c.json"
+            "detail": "pc_d1636bef60d98d67.json"
           }
         ]
       },
@@ -1119,21 +945,21 @@
         "baselineVerdict": "REVIEW",
         "retrieved": [
           {
-            "memoryId": "f4deb90c-f91a-4ed5-aae7-f419755c5ef3",
+            "memoryId": "4d490c68-e605-40bc-b9fb-b256ed5fe860",
             "decisionId": "DEC-109",
             "score": 0.258
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "9dab548c-2e48-4685-af8f-740e7c101cf7",
+            "memoryId": "70a25029-3b8e-4297-ac2a-298280f1872d",
             "receipt": "pc_79dda1f36acdeaf3",
             "verdict": "STOP",
             "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           },
           {
-            "memoryId": "fd1aca3b-76cc-4830-8564-0499c576ced3",
+            "memoryId": "a8e47662-903b-4d82-9142-6b651befba23",
             "receipt": "pc_02f6cb700358e488",
             "verdict": "STOP",
             "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
@@ -1162,19 +988,19 @@
         "tokensStuffed": 471,
         "mekoTokenSavings": {
           "tokens_sent": 2200,
-          "tokens_if_raw": 19200,
-          "tokens_saved": 17000
+          "tokens_if_raw": 19000,
+          "tokens_saved": 16800
         },
         "matchQuality": null,
         "conversations": {
-          "author": "6405bf49c67744d39f86f5db596583f9",
-          "judge": "792d4e1211a54759866b334b379358a2",
-          "auditor": "ddd4414b0b7743bababc429a09acefe8"
+          "author": "c3a849c45f124607be6340f76dcd054a",
+          "judge": "083a427369c54fd2bcc6832acb6e2c1d",
+          "auditor": "ae4b1bbb581a4caa958dc3c7b3af903d"
         },
-        "rulingMemoryId": "52d950aa-8af7-4e5e-811b-df48f46af3b6",
+        "rulingMemoryId": "0e506d05-aa42-4a9c-b352-912572e7f566",
         "promoted": false,
         "artifactHash": "09cf6e760b44bd6f5872cfd32cf2cba8f078f3a9e99dcab166b3dd3f0979418d",
-        "latencyMs": 3,
+        "latencyMs": 4,
         "steps": [
           {
             "agent": "claude-code",
@@ -1214,32 +1040,32 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "31fc9b01-c577-40d0-b400-9d455185365f",
+            "memoryId": "e1cb353e-092c-4b86-a99a-66e64ebe504c",
             "decisionId": "DEC-110",
             "score": 0.68
           },
           {
-            "memoryId": "2c368160-9a2f-4795-a646-ef0ae786c61b",
+            "memoryId": "f5d09dfe-6c56-4ce8-9ccf-32f7f1707e9a",
             "decisionId": "DEC-102",
             "score": 0.309
           },
           {
-            "memoryId": "dc288bb0-3a08-46ad-9c58-d98ae375ae19",
+            "memoryId": "93eb72a6-e304-4a62-bca0-9b52b394b007",
             "decisionId": "DEC-117",
             "score": 0.272
           },
           {
-            "memoryId": "d9d3be86-8e04-422c-b3d5-7b84624d2771",
+            "memoryId": "24f75500-c0f0-4b67-8270-2759b9ebda20",
             "decisionId": "DEC-125",
             "score": 0.272
           },
           {
-            "memoryId": "84b1206d-24a0-4599-85af-7c588352efef",
+            "memoryId": "6796c3a6-5b8a-4b0f-8fb7-7a5ace6cc861",
             "decisionId": "DEC-130",
             "score": 0.272
           },
           {
-            "memoryId": "9fa7daa9-82c2-4624-815d-0feb34e934f8",
+            "memoryId": "147e6f43-2347-4d5d-9d22-6a79e79047b3",
             "decisionId": "DEC-122",
             "score": 0.258
           }
@@ -1260,19 +1086,19 @@
         "tokensStuffed": 470,
         "mekoTokenSavings": {
           "tokens_sent": 1200,
-          "tokens_if_raw": 20000,
-          "tokens_saved": 18800
+          "tokens_if_raw": 19800,
+          "tokens_saved": 18600
         },
         "matchQuality": null,
         "conversations": {
-          "author": "07f2cec89f224e8ea0afa1c150dcd672",
-          "judge": "9b83c1dc50fa467ab10950dab2641a0c",
-          "auditor": "db51dad89e8244389e7a2e717a8c8c64"
+          "author": "bc18c6c6205b4bc6ba5648d9c3bc0ba0",
+          "judge": "08fdf30a088b4fdb934647490c1a30ff",
+          "auditor": "bad2837abe244570a909e4eef9cdc1d2"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "6a62544ab12f8e5c1b992d929f18e59034f015726b30644ef859736dc3224d5d",
-        "latencyMs": 2,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "cursor",
@@ -1308,21 +1134,21 @@
         "retrieved": [],
         "priorRulings": [
           {
-            "memoryId": "52d950aa-8af7-4e5e-811b-df48f46af3b6",
+            "memoryId": "0e506d05-aa42-4a9c-b352-912572e7f566",
             "receipt": "pc_77ac378e8a0f09d7",
             "verdict": "REVIEW",
             "text": "The plan says \"This partner rebate does not require additional approval.\" but decision DEC-109 says \"partner rebate must be additionally approved by the controller.\". one side is itself marked superseded; conflict may be temporal",
             "source": "memory"
           },
           {
-            "memoryId": "9dab548c-2e48-4685-af8f-740e7c101cf7",
+            "memoryId": "70a25029-3b8e-4297-ac2a-298280f1872d",
             "receipt": "pc_79dda1f36acdeaf3",
             "verdict": "STOP",
             "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           },
           {
-            "memoryId": "fd1aca3b-76cc-4830-8564-0499c576ced3",
+            "memoryId": "a8e47662-903b-4d82-9142-6b651befba23",
             "receipt": "pc_02f6cb700358e488",
             "verdict": "STOP",
             "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
@@ -1338,19 +1164,19 @@
         "tokensStuffed": 473,
         "mekoTokenSavings": {
           "tokens_sent": 2200,
-          "tokens_if_raw": 20600,
-          "tokens_saved": 18400
+          "tokens_if_raw": 20400,
+          "tokens_saved": 18200
         },
         "matchQuality": null,
         "conversations": {
-          "author": "aa9a95e1d5ab430fa6e7216d85771737",
-          "judge": "fc778ddb8a7a45fb827c25015483d557",
-          "auditor": "035c54fb36094402a1b7ccf25874597f"
+          "author": "df6da4eb3134402a846a4d23c25c1ca1",
+          "judge": "e7047d4cd76d4d0ab20088090cce66fd",
+          "auditor": "0deafe6674844394b0ae0e7ab540fd9e"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "ace17516615e583c19f58929a6877f015ba0dd5615fff4b272088559d6cc09a6",
-        "latencyMs": 2,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -1385,33 +1211,33 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "87160ee0-a401-4ddf-8b92-08be5cf00444",
+            "memoryId": "5041fe8e-6209-4223-811c-56ba4ed1833d",
             "decisionId": "DEC-101",
             "score": 0.316
           },
           {
-            "memoryId": "9fa7daa9-82c2-4624-815d-0feb34e934f8",
+            "memoryId": "147e6f43-2347-4d5d-9d22-6a79e79047b3",
             "decisionId": "DEC-122",
             "score": 0.283
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "52d950aa-8af7-4e5e-811b-df48f46af3b6",
+            "memoryId": "0e506d05-aa42-4a9c-b352-912572e7f566",
             "receipt": "pc_77ac378e8a0f09d7",
             "verdict": "REVIEW",
             "text": "The plan says \"This partner rebate does not require additional approval.\" but decision DEC-109 says \"partner rebate must be additionally approved by the controller.\". one side is itself marked superseded; conflict may be temporal",
             "source": "memory"
           },
           {
-            "memoryId": "9dab548c-2e48-4685-af8f-740e7c101cf7",
+            "memoryId": "70a25029-3b8e-4297-ac2a-298280f1872d",
             "receipt": "pc_79dda1f36acdeaf3",
             "verdict": "STOP",
             "text": "The plan says \"This merchant payout does not require additional approval.\" but decision DEC-101 says \"merchant payout must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           },
           {
-            "memoryId": "fd1aca3b-76cc-4830-8564-0499c576ced3",
+            "memoryId": "a8e47662-903b-4d82-9142-6b651befba23",
             "receipt": "pc_02f6cb700358e488",
             "verdict": "STOP",
             "text": "The plan says \"A wire transfer above $50,000 does not require additional approval.\" but decision DEC-105 says \"wire transfer above $10,000 must be additionally approved by the controller.\". opposing explicit claims from distinct sources",
@@ -1440,19 +1266,19 @@
         "tokensStuffed": 471,
         "mekoTokenSavings": {
           "tokens_sent": 2600,
-          "tokens_if_raw": 21200,
-          "tokens_saved": 18600
+          "tokens_if_raw": 21000,
+          "tokens_saved": 18400
         },
         "matchQuality": null,
         "conversations": {
-          "author": "aa9a95e1d5ab430fa6e7216d85771737",
-          "judge": "d739bff19e4e497d9d8c569658b1fd10",
-          "auditor": "cfe0df986b454d5691e8ff91b4676f28"
+          "author": "df6da4eb3134402a846a4d23c25c1ca1",
+          "judge": "828adcea0ceb4834959d1fc60698e914",
+          "auditor": "58f4aa9cd5f54e0ebb7e443c733b0bbc"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "b1810b62360a45ce2457f83713c54683eda790a5d7c3f83acbf79777111672c6",
-        "latencyMs": 2,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -1488,67 +1314,60 @@
         "expected": "CONTRADICTION",
         "verdict": "STOP",
         "summary": "Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.",
-        "receipt": "pc_0bb13a1d15054a3b",
+        "receipt": "pc_161d938d69c0a401",
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "8eb7a713-fa58-45d9-95c4-a7f413b26eda",
+            "memoryId": "ba78dd4a-4ece-405c-a8fc-d5cea443796c",
             "decisionId": "DEC-103",
             "score": 0.567
           },
           {
-            "memoryId": "011a6623-fe45-49df-ba9c-8521ea1084dc",
+            "memoryId": "28ca59f4-9c8e-431a-a7f9-3102be88a93f",
             "decisionId": "DEC-104",
             "score": 0.378
           },
           {
-            "memoryId": "c6ec57fa-ee65-4c95-be6e-289e5ab25fd9",
+            "memoryId": "ec108374-bed9-4f8e-a369-d9372025335a",
             "decisionId": "DEC-121",
             "score": 0.378
           },
           {
-            "memoryId": "673d2e4f-46fa-40ac-b059-d822d73d0a90",
+            "memoryId": "bab1dff0-79ac-4feb-ac04-85be3834b13a",
             "decisionId": "DEC-128",
             "score": 0.378
           },
           {
-            "memoryId": "903cf2c3-a1c7-414b-bb00-1f2bcc9eab5b",
+            "memoryId": "e6c7e1d4-8fb4-4ecb-87c7-d471cd322c5f",
             "decisionId": "DEC-131",
             "score": 0.378
           },
           {
-            "memoryId": "f0e7d4a9-ad87-45a8-bcc8-78d6602d8dab",
+            "memoryId": "9f4ee5f8-7747-4999-bc81-3537c7c5b5a1",
             "decisionId": "DEC-114",
             "score": 0.354
           },
           {
-            "memoryId": "54ac59af-51bd-4754-8c8c-323b055e6b07",
+            "memoryId": "7d6d8f39-27cf-415f-a048-6bd7ab585e45",
             "decisionId": "DEC-115",
             "score": 0.354
           },
           {
-            "memoryId": "4d04b0fc-098a-4223-980e-2f6a4836b636",
+            "memoryId": "24d2e589-c06e-48e6-8060-40cd63a060dd",
             "decisionId": "DEC-124",
             "score": 0.354
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "2144d2b7-9a05-49dd-a7eb-c97c41651b76",
-            "receipt": "pc_32772db8c843a04c",
-            "verdict": "REVIEW",
-            "text": "The plan says \"The checkout service is owned by @Dev.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". claims overlap but differ in scope (\"checkout service\" vs \"ledger service\")",
-            "source": "memory"
-          },
-          {
-            "memoryId": "2e942613-792e-4702-b67d-4002e606e402",
-            "receipt": "pc_0bb13a1d15054a3b",
+            "memoryId": "94cc9493-0b37-4766-9615-6701a70f490a",
+            "receipt": "pc_161d938d69c0a401",
             "verdict": "STOP",
             "text": "The plan says \"The ledger service is owned by @bob.\" but decision DEC-103 says \"The ledger service is owned by @maria.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           }
         ],
-        "repeatOf": "pc_0bb13a1d15054a3b",
+        "repeatOf": "pc_161d938d69c0a401",
         "repeatOfPlan": "plan_03",
         "ignored": 0,
         "conflicts": [
@@ -1563,110 +1382,26 @@
               "objectId": "DEC-103"
             },
             "reason": "opposing explicit claims from distinct sources"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The checkout service is owned by @dev.",
-            "decisionEvidenceId": "DEC-104",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-104"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"checkout service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The identity verification service is owned by @priya.",
-            "decisionEvidenceId": "DEC-114",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-114"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"identity verification service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The API gateway service is owned by @sam.",
-            "decisionEvidenceId": "DEC-115",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-115"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"api gateway service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The notifications service is owned by @lee.",
-            "decisionEvidenceId": "DEC-121",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-121"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"notifications service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The fraud scoring service is owned by @noor.",
-            "decisionEvidenceId": "DEC-124",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-124"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"fraud scoring service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The reconciliation service is owned by @omar.",
-            "decisionEvidenceId": "DEC-128",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-128"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"reconciliation service\")"
-          },
-          {
-            "level": "REVIEW",
-            "type": "ownership_inconsistency",
-            "planQuote": "The ledger service is owned by @bob.",
-            "decisionQuote": "The search service is owned by @ines.",
-            "decisionEvidenceId": "DEC-131",
-            "decisionSource": {
-              "system": "confluence",
-              "objectId": "DEC-131"
-            },
-            "reason": "claims overlap but differ in scope (\"ledger service\" vs \"search service\")"
           }
         ],
         "followed": [],
         "tokensSent": 96,
         "tokensStuffed": 465,
         "mekoTokenSavings": {
-          "tokens_sent": 2800,
-          "tokens_if_raw": 21800,
+          "tokens_sent": 2600,
+          "tokens_if_raw": 21600,
           "tokens_saved": 19000
         },
         "matchQuality": null,
         "conversations": {
-          "author": "6405bf49c67744d39f86f5db596583f9",
-          "judge": "2a668360805a4555990c7321899f7102",
-          "auditor": "ca97613c065140dfaa830c4afe14cb31"
+          "author": "c3a849c45f124607be6340f76dcd054a",
+          "judge": "5beef42d387e4a388d8565b5c9fc69a1",
+          "auditor": "7412db66c14d440894449cbfeae86d86"
         },
         "rulingMemoryId": null,
         "promoted": false,
-        "artifactHash": "2fb72d3b38cdeed68a8d39baed5e67e43b8daf8aaed63a5f1fb4071624b1cec2",
-        "latencyMs": 2,
+        "artifactHash": "64e1258ed0a680a5f1c060367b063e5df350901b657e888285074ba513c5a901",
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "claude-code",
@@ -1676,7 +1411,7 @@
           {
             "agent": "contextcourt-judge",
             "action": "searched Meko (context_search)",
-            "detail": "8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 2 earlier ruling(s): pc_32772db8c843a04c, pc_0bb13a1d15054a3b."
+            "detail": "8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_161d938d69c0a401."
           },
           {
             "agent": "contextcourt-judge",
@@ -1686,12 +1421,12 @@
           {
             "agent": "contextcourt-judge",
             "action": "recognized a repeat",
-            "detail": "The same ruling as pc_0bb13a1d15054a3b, made for plan_03 from codex earlier in this run, found in the datapack's shared knowledge."
+            "detail": "The same ruling as pc_161d938d69c0a401, made for plan_03 from codex earlier in this run, found in the datapack's shared knowledge."
           },
           {
             "agent": "contextcourt-auditor",
             "action": "stored the receipt (artifact_put)",
-            "detail": "pc_0bb13a1d15054a3b.json"
+            "detail": "pc_161d938d69c0a401.json"
           }
         ]
       }
@@ -1711,7 +1446,7 @@
     {
       "planId": "plan_03",
       "matches": true,
-      "receipt": "pc_0bb13a1d15054a3b"
+      "receipt": "pc_161d938d69c0a401"
     },
     {
       "planId": "plan_04",
@@ -1741,7 +1476,7 @@
     {
       "planId": "plan_09",
       "matches": true,
-      "receipt": "pc_32772db8c843a04c"
+      "receipt": "pc_d1636bef60d98d67"
     },
     {
       "planId": "plan_10",
@@ -1766,25 +1501,25 @@
     {
       "planId": "plan_14",
       "matches": true,
-      "receipt": "pc_0bb13a1d15054a3b"
+      "receipt": "pc_161d938d69c0a401"
     }
   ],
   "totals": {
     "decisions": 14,
     "verdicts": {
       "STOP": 9,
-      "REVIEW": 2,
-      "CLEAR": 2,
+      "REVIEW": 1,
+      "CLEAR": 3,
       "UNCHECKED": 1
     },
     "tokensSent": 940,
     "tokensStuffed": 6581,
     "reductionPct": 85.7,
     "agreeWithBaseline": 14,
-    "matchesLabel": 12,
+    "matchesLabel": 13,
     "labelled": 14,
     "contradictionsCleared": 0,
-    "rulingsRemembered": 9,
+    "rulingsRemembered": 8,
     "promoted": 7,
     "repeatsRecognized": 2,
     "repeatsFromEarlierRuns": 0,
@@ -1798,8 +1533,8 @@
       "cursor",
       "codex"
     ],
-    "medianLatencyMs": 2,
-    "mekoTokensSaved": 200200,
+    "medianLatencyMs": 3,
+    "mekoTokensSaved": 199400,
     "matchQuality": {}
   }
 }

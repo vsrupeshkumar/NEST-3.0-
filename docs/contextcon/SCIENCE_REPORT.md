@@ -148,7 +148,6 @@ STOP: Stop: this plan contradicts 1 recorded decision. Both sides are quoted bel
 
 | From | Until | Verdict | On record |
 | --- | --- | --- | --- |
-| 1859-01-01 | 1878-01-01 | CLEAR | The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
 | 1878-01-01 | 1963-01-01 | CLEAR | The continuum hypothesis is open. (G. Cantor, 1878); The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
 | 1963-01-01 | now | STOP | The continuum hypothesis is independent of ZFC. (K. Gödel (1940) consistency; P. J. Cohen, PNAS 50(6), 1143-1148 (1963)); The Riemann hypothesis is open. (B. Riemann, Monatsberichte der Berliner Akademie (1859)) |
 

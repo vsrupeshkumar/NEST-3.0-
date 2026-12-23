@@ -1,4 +1,4 @@
-import { analyze } from '../../src/core/contradiction';
+import { analyze, subjectsCompatible } from '../../src/core/contradiction';
 import { normalizeAll, resetPropositionIds } from '../../src/core/normalizer';
 import type { EvidenceRecord } from '../../src/core/types';
 
@@ -221,5 +221,61 @@ describe('fake implementation claims', () => {
     // With only a title and no implementation evidence, no verified finding.
     expect(result.findings.every((f) => f.status !== 'VERIFIED_CONTRADICTION')).toBe(true);
     expect(result.findings.every((f) => f.type !== 'implementation_requirement_mismatch')).toBe(true);
+  });
+});
+
+describe('subject compatibility ignores generic head nouns', () => {
+  it('two subjects sharing only a generic head noun are unrelated', () => {
+    expect(subjectsCompatible('ledger service', 'api gateway service')).toBe(false);
+    expect(subjectsCompatible('payments team', 'mobile team')).toBe(false);
+    expect(subjectsCompatible('refund policy', 'retention policy')).toBe(false);
+    expect(subjectsCompatible('q3 pricing change', 'high-value transfer change')).toBe(false);
+    expect(subjectsCompatible('riemann hypothesis', 'continuum hypothesis')).toBe(false);
+    expect(subjectsCompatible('checkout services', 'search service')).toBe(false);
+  });
+
+  it('a shared distinctive token still makes subjects compatible', () => {
+    expect(subjectsCompatible('ledger service', 'ledger')).toBe(true);
+    expect(subjectsCompatible('ledger service', 'ledger reconciliation service')).toBe(true);
+    expect(subjectsCompatible('refund policy', 'refunds')).toBe(true);
+    expect(subjectsCompatible('high-value transfers', 'high-value transfer change')).toBe(true);
+  });
+
+  it('a bare generic reference stays compatible with a subject it names', () => {
+    expect(subjectsCompatible('the service', 'ledger service')).toBe(true);
+    expect(subjectsCompatible('services', 'ledger service')).toBe(true);
+    expect(subjectsCompatible('team', 'payments team')).toBe(true);
+    // ...but not when the generic words themselves differ.
+    expect(subjectsCompatible('platform team', 'payments team')).toBe(false);
+  });
+
+  it('does not report an ownership conflict between two different services', () => {
+    resetPropositionIds();
+    const ev = [
+      evidence({ id: 'e1', extractedText: 'The ledger service is owned by @maria.' }),
+      evidence({ id: 'e2', extractedText: 'The API gateway service is owned by @sam.' }),
+    ];
+    const result = analyze({
+      tenantId: 'tenant-a',
+      evidence: ev,
+      propositions: normalizeAll(ev),
+      affectedWork: [],
+    });
+    expect(result.findings.filter((f) => f.type === 'ownership_inconsistency')).toHaveLength(0);
+  });
+
+  it('still reports an ownership conflict on the same service', () => {
+    resetPropositionIds();
+    const ev = [
+      evidence({ id: 'e1', extractedText: 'The ledger service is owned by @maria.' }),
+      evidence({ id: 'e2', extractedText: 'The ledger service is owned by @sam.' }),
+    ];
+    const result = analyze({
+      tenantId: 'tenant-a',
+      evidence: ev,
+      propositions: normalizeAll(ev),
+      affectedWork: [],
+    });
+    expect(result.findings.some((f) => f.type === 'ownership_inconsistency')).toBe(true);
   });
 });

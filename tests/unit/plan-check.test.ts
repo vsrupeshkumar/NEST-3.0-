@@ -199,4 +199,31 @@ describe('plan check', () => {
     expect(r.verdict).toBe('UNCHECKED');
     expect(r.uncheckedReason).toBe('no_decisions');
   });
+
+  describe('subjects that share only a generic head noun', () => {
+    const LEDGER = ev('ev_owner', 'The ledger service is owned by @maria.');
+
+    it('a different service with a different owner is not a conflict', () => {
+      const r = checkPlan({
+        tenantId: 't1',
+        plan: plan('The API gateway service is owned by @sam.'),
+        record: [LEDGER],
+        now: NOW,
+      });
+      expect(r.conflicts).toEqual([]);
+      expect(r.verdict).toBe('UNCHECKED');
+      expect(r.uncheckedReason).toBe('no_overlap');
+    });
+
+    it('the same service with a different owner is still a STOP', () => {
+      const r = checkPlan({
+        tenantId: 't1',
+        plan: plan('The ledger service is owned by @sam.'),
+        record: [LEDGER],
+        now: NOW,
+      });
+      expect(r.verdict).toBe('STOP');
+      expect(r.conflicts[0]!.decisionEvidenceId).toBe('ev_owner');
+    });
+  });
 });
