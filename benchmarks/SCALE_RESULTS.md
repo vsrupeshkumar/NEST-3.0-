@@ -39,6 +39,11 @@ Same machine, same inputs, median of timed runs after a warm-up. "Before" is the
   set, so supersession, exceptions, hedging, environments, conditions, stale and restricted evidence
   all meet each other.
 
+Finding counts above are as recorded for 0.11.0. Subjects that share only a generic head noun
+("search service" and "refund policy service") are no longer paired, so the mixed pool now yields
+5,194 findings at 568 records and 20,188 at 1,136. Every finding removed was a POTENTIAL pairing of
+two different scenarios' subjects; no VERIFIED finding changed, and the thread workload is unaffected.
+
 The gain grows with size because the old cost was quadratic in findings as well as in claims. Small
 issues were already fast and stay fast.
 

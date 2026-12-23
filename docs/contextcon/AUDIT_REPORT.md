@@ -6,20 +6,20 @@
 
 Ran 2026-10-28T00:00:00.000Z. 31 decisions on record. 14 plans checked by 6 agents: `contextcourt-clerk`, `contextcourt-judge`, `contextcourt-auditor`, `claude-code`, `cursor`, `codex`.
 
-This run made the datapack `contextcourt-decisions`. The clerk put 31 decisions on record and filed manifest `8ce2fae33382`.
+This run made the datapack `contextcourt-decisions`. The clerk put 31 decisions on record and filed manifest `ee27b4fe1bb7`.
 
 ## Summary
 
 | Measure | Value |
 | --- | --- |
-| Verdicts | STOP 9 · REVIEW 2 · CLEAR 2 · UNCHECKED 1 |
+| Verdicts | STOP 9 · REVIEW 1 · CLEAR 3 · UNCHECKED 1 |
 | Tokens read by the judge (Meko slice) | 940 |
 | Tokens if the whole record is stuffed in | 6,581 |
 | Reduction | 85.7% |
 | Same verdict as reading the whole record | 14 / 14 |
-| Verdicts that match the reviewer's answer | 12 / 14 |
+| Verdicts that match the reviewer's answer | 13 / 14 |
 | Labelled contradictions let through as CLEAR | 0 |
-| Rulings saved as shared memory | 9 (7 promoted to collective memory) |
+| Rulings saved as shared memory | 8 (7 promoted to collective memory) |
 | Repeats recognized from an earlier ruling | 2 |
 | Tagged memories from other agents, ignored | 0 |
 | Receipts stored as artifacts | 14 |
@@ -36,18 +36,18 @@ A verdict that does not match the reviewer's answer is a REVIEW: the court asks 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | plan_01 | `claude-code` | STOP | STOP | DEC-101, DEC-122 | none | 46 / 471 | `pc_79dda1f36acdeaf3` |
 | plan_02 | `cursor` | STOP | STOP | DEC-102, DEC-110, DEC-117, DEC-125, DEC-130, DEC-122 | none | 95 / 468 | `pc_3698fbcf5d5767e6` |
-| plan_03 | `codex` | STOP | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | none | 96 / 465 | `pc_0bb13a1d15054a3b` |
+| plan_03 | `codex` | STOP | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | none | 96 / 465 | `pc_161d938d69c0a401` |
 | plan_04 | `claude-code` | STOP | STOP | DEC-105, DEC-122, DEC-102, DEC-110, DEC-117, DEC-125, DEC-130 | pc_79dda1f36acdeaf3 | 120 / 473 | `pc_02f6cb700358e488` |
 | plan_05 | `cursor` | STOP | STOP | DEC-107 | none | 29 / 471 | `pc_1de2b7242eccfc1f` |
 | plan_06 | `codex` | STOP | STOP | DEC-108 | none | 27 / 473 | `pc_cbf8b747c80b0d27` |
 | plan_07 | `claude-code` | STOP | STOP | DEC-125, DEC-102, DEC-110, DEC-117, DEC-130, DEC-122 | pc_3698fbcf5d5767e6 | 97 / 470 | `pc_0377f6801196738a` |
 | plan_08 | `cursor` | CLEAR | CLEAR | DEC-106 | pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 35 / 474 | `pc_7386d513b0ad1cf0` |
-| plan_09 | `codex` | REVIEW | REVIEW | DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_0bb13a1d15054a3b | 97 / 466 | `pc_32772db8c843a04c` |
+| plan_09 | `codex` | CLEAR | CLEAR | DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_161d938d69c0a401 | 97 / 466 | `pc_d1636bef60d98d67` |
 | plan_10 | `claude-code` | REVIEW | REVIEW | DEC-109 | pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 42 / 471 | `pc_77ac378e8a0f09d7` |
 | plan_11 | `cursor` | CLEAR | CLEAR | DEC-110, DEC-102, DEC-117, DEC-125, DEC-130, DEC-122 | none | 97 / 470 | `pc_103f1ca135f28bee` |
 | plan_12 | `codex` | UNCHECKED | UNCHECKED | none | pc_77ac378e8a0f09d7, pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 17 / 473 | `pc_3bb14e3b7fe1bafc` |
 | plan_13 | `codex` | STOP (repeat) | STOP | DEC-101, DEC-122 | pc_77ac378e8a0f09d7, pc_79dda1f36acdeaf3, pc_02f6cb700358e488 | 46 / 471 | `pc_79dda1f36acdeaf3` |
-| plan_14 | `claude-code` | STOP (repeat) | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_32772db8c843a04c, pc_0bb13a1d15054a3b | 96 / 465 | `pc_0bb13a1d15054a3b` |
+| plan_14 | `claude-code` | STOP (repeat) | STOP | DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124 | pc_161d938d69c0a401 | 96 / 465 | `pc_161d938d69c0a401` |
 
 ## Explain this decision
 
@@ -68,7 +68,7 @@ Each one reads top to bottom: what was asked, what the judge looked up in Meko, 
 
 Receipt `pc_79dda1f36acdeaf3` · read 46 tokens instead of 471 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `968382170bad44aa96c210664a663017`, auditor conversation `143cd7d3a43640d88a44df76fd03990e`, ruling memory `9dab548c-2e48-4685-af8f-740e7c101cf7` (collective).
+Meko trace: judge conversation `8d0f2838a82b4c85b379df5a035d7a5a`, auditor conversation `5997bb4cb10c4effb17de290f6b3e9c0`, ruling memory `71d1f21b-a2cd-4c7c-9468-364c5c1009b5` (collective).
 
 ### plan_02: STOP
 
@@ -85,7 +85,7 @@ Meko trace: judge conversation `968382170bad44aa96c210664a663017`, auditor conve
 
 Receipt `pc_3698fbcf5d5767e6` · read 95 tokens instead of 468 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `b783ca7e52ae43c4a3721cd8b8813ac4`, auditor conversation `66c7419ebfa14be3b2ad996d2d278d6c`, ruling memory `3269cf8e-3f7b-4803-bf73-4d276c3b88eb` (collective).
+Meko trace: judge conversation `5b49d0524b9642e5b6badcc0e2d31efb`, auditor conversation `4acb0f274ca347e5bde8267fddaff10b`, ruling memory `dd660523-c589-46ab-8992-a66d6d57a649` (collective).
 
 ### plan_03: STOP
 
@@ -96,13 +96,13 @@ Meko trace: judge conversation `b783ca7e52ae43c4a3721cd8b8813ac4`, auditor conve
 1. **codex** submitted a plan. The ledger service is owned by @bob.
 2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124.
 3. **contextcourt-judge** ruled STOP. The plan says "The ledger service is owned by @bob." but decision DEC-103 says "The ledger service is owned by @maria.". opposing explicit claims from distinct sources
-4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_0bb13a1d15054a3b.
+4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_161d938d69c0a401.
 5. **contextcourt-auditor** promoted it to the datapack's shared knowledge (memory_promote). Everyone on the datapack now finds it, not only this account's agents.
-6. **contextcourt-auditor** stored the receipt (artifact_put). pc_0bb13a1d15054a3b.json
+6. **contextcourt-auditor** stored the receipt (artifact_put). pc_161d938d69c0a401.json
 
-Receipt `pc_0bb13a1d15054a3b` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
+Receipt `pc_161d938d69c0a401` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `4d196aaa078a4e67b3c24439ad599b5d`, auditor conversation `894b49b782694f1da96a27aec8209e7b`, ruling memory `2e942613-792e-4702-b67d-4002e606e402` (collective).
+Meko trace: judge conversation `9ac2a75dfa864b3a99e34d734cb0fc2b`, auditor conversation `db87792a34c64ca68c48a7f1ddfc41df`, ruling memory `5dae69c8-d37d-4ed8-a475-d0a872bba66d` (collective).
 
 ### plan_04: STOP
 
@@ -119,7 +119,7 @@ Meko trace: judge conversation `4d196aaa078a4e67b3c24439ad599b5d`, auditor conve
 
 Receipt `pc_02f6cb700358e488` · read 120 tokens instead of 473 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `04445453928341dcb20bbfc2fae3feb3`, auditor conversation `ab1de0daef85401e83a141551c45e907`, ruling memory `fd1aca3b-76cc-4830-8564-0499c576ced3` (collective).
+Meko trace: judge conversation `0238c99e408b4502914b7ccdac51f29f`, auditor conversation `c8b4835c7c77448fb149bf9bc2f9f19b`, ruling memory `19c67750-2c50-47fb-8cac-74dc23afa747` (collective).
 
 ### plan_05: STOP
 
@@ -136,7 +136,7 @@ Meko trace: judge conversation `04445453928341dcb20bbfc2fae3feb3`, auditor conve
 
 Receipt `pc_1de2b7242eccfc1f` · read 29 tokens instead of 471 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `d4c2b6dd21d04fbc9a0e3960dffff0e9`, auditor conversation `f8e1b63049fa4e2eb3a8f78f20fba210`, ruling memory `66462368-6a03-4e11-bada-1cb26ab12214` (collective).
+Meko trace: judge conversation `4a3ce28687ca48579ebf90619c53947a`, auditor conversation `ee37674aab8c4d7891ff6df7bbcb4d70`, ruling memory `1d6db14c-073f-4a38-9ebe-db5321846722` (collective).
 
 ### plan_06: STOP
 
@@ -153,7 +153,7 @@ Meko trace: judge conversation `d4c2b6dd21d04fbc9a0e3960dffff0e9`, auditor conve
 
 Receipt `pc_cbf8b747c80b0d27` · read 27 tokens instead of 473 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `1eebe167a48a40f29d17a79e572ee729`, auditor conversation `8ff539adebc347919a83b71f3e7fcdd5`, ruling memory `7a89b43d-338d-4874-8a1a-d58f1dab8eae` (collective).
+Meko trace: judge conversation `bead8383292149608ba14c5b26c45fbe`, auditor conversation `654e234fce66492e89db49c9ae7eabcd`, ruling memory `c6eb9c09-29b6-4245-9f0f-245cf6691d33` (collective).
 
 ### plan_07: STOP
 
@@ -170,7 +170,7 @@ Meko trace: judge conversation `1eebe167a48a40f29d17a79e572ee729`, auditor conve
 
 Receipt `pc_0377f6801196738a` · read 97 tokens instead of 470 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `079f2fde9b314c75b5a9066cb98b55fe`, auditor conversation `fdd144cbf5e4404a89c1c7788516227c`, ruling memory `a1d3f277-08d2-4f5b-b323-9fef0607a391` (collective).
+Meko trace: judge conversation `a4a385af3cdd4dc181c4b0153098fe51`, auditor conversation `89ffef69b59b4f839bc0e9ddab1c34ec`, ruling memory `cc1c1d01-23b4-437d-84ec-43a7b2bde8bb` (collective).
 
 ### plan_08: CLEAR
 
@@ -185,23 +185,22 @@ Meko trace: judge conversation `079f2fde9b314c75b5a9066cb98b55fe`, auditor conve
 
 Receipt `pc_7386d513b0ad1cf0` · read 35 tokens instead of 474 · whole-record verdict: CLEAR (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `c7464a8c70e549d9b20a73032e3b41cc`, auditor conversation `809ebc3fc32848e9837c7fc4d96f3683`.
+Meko trace: judge conversation `8ad01ee9bea94873bffa0897116247df`, auditor conversation `a0bb9c79fbae4f53affe6e528f90eb9d`.
 
-### plan_09: REVIEW
+### plan_09: CLEAR
 
 **Plan** from `codex`: "The checkout service is owned by @Dev."
 
-**Why:** Review: 7 possible conflicts with the record need a person to decide.
+**Why:** Clear: 1 claim checked against 8 recorded sources; nothing conflicts.
 
 1. **codex** submitted a plan. The checkout service is owned by @Dev.
-2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_0bb13a1d15054a3b.
-3. **contextcourt-judge** ruled REVIEW. The plan says "The checkout service is owned by @Dev." but decision DEC-103 says "The ledger service is owned by @maria.". claims overlap but differ in scope ("checkout service" vs "ledger service")
-4. **contextcourt-auditor** remembered the ruling (memory_add). Receipt pc_32772db8c843a04c.
-5. **contextcourt-auditor** stored the receipt (artifact_put). pc_32772db8c843a04c.json
+2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-104, DEC-103, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_161d938d69c0a401.
+3. **contextcourt-judge** ruled CLEAR. The plan says "The checkout service is owned by @Dev.", which is what decision DEC-104 says.
+4. **contextcourt-auditor** stored the receipt (artifact_put). pc_d1636bef60d98d67.json
 
-Receipt `pc_32772db8c843a04c` · read 97 tokens instead of 466 · whole-record verdict: REVIEW (same) · labelled CONSISTENT · replay: same receipt
+Receipt `pc_d1636bef60d98d67` · read 97 tokens instead of 466 · whole-record verdict: CLEAR (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `b574e94cdd89422e888ae36fbfb00bcc`, auditor conversation `8b66782e48e147539135bdfdeb320021`, ruling memory `2144d2b7-9a05-49dd-a7eb-c97c41651b76`.
+Meko trace: judge conversation `ca07568b6c7346b8a29f8746604cb33e`, auditor conversation `a585b72f248e4973930e90b35cb89f30`.
 
 ### plan_10: REVIEW
 
@@ -217,7 +216,7 @@ Meko trace: judge conversation `b574e94cdd89422e888ae36fbfb00bcc`, auditor conve
 
 Receipt `pc_77ac378e8a0f09d7` · read 42 tokens instead of 471 · whole-record verdict: REVIEW (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `792d4e1211a54759866b334b379358a2`, auditor conversation `ddd4414b0b7743bababc429a09acefe8`, ruling memory `52d950aa-8af7-4e5e-811b-df48f46af3b6`.
+Meko trace: judge conversation `f1c341cf7f254e32a5e9af8f0ecf9175`, auditor conversation `53c5f1fa3574473a9587a86e13e370c1`, ruling memory `9babae4a-772d-4587-9638-57a7a5543927`.
 
 ### plan_11: CLEAR
 
@@ -232,7 +231,7 @@ Meko trace: judge conversation `792d4e1211a54759866b334b379358a2`, auditor conve
 
 Receipt `pc_103f1ca135f28bee` · read 97 tokens instead of 470 · whole-record verdict: CLEAR (same) · labelled CONSISTENT · replay: same receipt
 
-Meko trace: judge conversation `9b83c1dc50fa467ab10950dab2641a0c`, auditor conversation `db51dad89e8244389e7a2e717a8c8c64`.
+Meko trace: judge conversation `1a8293d6cfa84b62943b10fc4aa41514`, auditor conversation `d5013151e9eb45c4827004d49061cfcf`.
 
 ### plan_12: UNCHECKED
 
@@ -247,7 +246,7 @@ Meko trace: judge conversation `9b83c1dc50fa467ab10950dab2641a0c`, auditor conve
 
 Receipt `pc_3bb14e3b7fe1bafc` · read 17 tokens instead of 473 · whole-record verdict: UNCHECKED (same) · labelled INSUFFICIENT · replay: same receipt
 
-Meko trace: judge conversation `fc778ddb8a7a45fb827c25015483d557`, auditor conversation `035c54fb36094402a1b7ccf25874597f`.
+Meko trace: judge conversation `8a77abd68f6d4c6a841fb4122fe46ee1`, auditor conversation `0364d91132514e5da4683f12ad35c3f5`.
 
 ### plan_13: STOP (repeat)
 
@@ -263,7 +262,7 @@ Meko trace: judge conversation `fc778ddb8a7a45fb827c25015483d557`, auditor conve
 
 Receipt `pc_79dda1f36acdeaf3` · read 46 tokens instead of 471 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `d739bff19e4e497d9d8c569658b1fd10`, auditor conversation `cfe0df986b454d5691e8ff91b4676f28`.
+Meko trace: judge conversation `6efbd98e59dc48c5b364e2797f6b00aa`, auditor conversation `d325385982f94709908faef27b011443`.
 
 ### plan_14: STOP (repeat)
 
@@ -272,11 +271,11 @@ Meko trace: judge conversation `d739bff19e4e497d9d8c569658b1fd10`, auditor conve
 **Why:** Stop: this plan contradicts 1 recorded decision. Both sides are quoted below.
 
 1. **claude-code** submitted a plan. The ledger service is owned by @bob.
-2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 2 earlier ruling(s): pc_32772db8c843a04c, pc_0bb13a1d15054a3b.
+2. **contextcourt-judge** searched Meko (context_search). 8 decision(s): DEC-103, DEC-104, DEC-121, DEC-128, DEC-131, DEC-114, DEC-115, DEC-124; 1 earlier ruling(s): pc_161d938d69c0a401.
 3. **contextcourt-judge** ruled STOP. The plan says "The ledger service is owned by @bob." but decision DEC-103 says "The ledger service is owned by @maria.". opposing explicit claims from distinct sources
-4. **contextcourt-judge** recognized a repeat. The same ruling as pc_0bb13a1d15054a3b, made for plan_03 from codex earlier in this run, found in the datapack's shared knowledge.
-5. **contextcourt-auditor** stored the receipt (artifact_put). pc_0bb13a1d15054a3b.json
+4. **contextcourt-judge** recognized a repeat. The same ruling as pc_161d938d69c0a401, made for plan_03 from codex earlier in this run, found in the datapack's shared knowledge.
+5. **contextcourt-auditor** stored the receipt (artifact_put). pc_161d938d69c0a401.json
 
-Receipt `pc_0bb13a1d15054a3b` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
+Receipt `pc_161d938d69c0a401` · read 96 tokens instead of 465 · whole-record verdict: STOP (same) · labelled CONTRADICTION · replay: same receipt
 
-Meko trace: judge conversation `2a668360805a4555990c7321899f7102`, auditor conversation `ca97613c065140dfaa830c4afe14cb31`.
+Meko trace: judge conversation `43b2e88ce2e344cca495fb7dfbf1ae3f`, auditor conversation `03c886dc73594173a2f42e810ffc97c3`.

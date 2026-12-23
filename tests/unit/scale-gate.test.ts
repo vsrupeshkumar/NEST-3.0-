@@ -8,6 +8,14 @@
  *     engine before the change (SHA-256 of the JSON result, recorded from
  *     0.10.0). If you change engine output on purpose, re-record the digests
  *     and say why in the CHANGELOG.
+ *
+ *     Re-recorded on purpose for mixed/568 (5,694 → 5,194 findings) and
+ *     mixed/1,136 (22,188 → 20,188): subjects that share only a generic head
+ *     noun ("search service" / "refund policy service", "Q3 pricing change" /
+ *     "data retention change") are no longer compatible. Every finding that
+ *     went away was a POTENTIAL pairing of two different scenarios' subjects;
+ *     no VERIFIED finding changed. mixed/284 and the thread digests are
+ *     unchanged.
  *  2. Speed. A 2,000-comment thread took about 24 s before the change; the
  *     budget below fails CI if it regresses anywhere near that again.
  */
@@ -71,7 +79,7 @@ describe('scale gate — same answers', () => {
 
   it.each([
     ['mixed', 284, 1916, '6af900ba50860a6ef2e2c1b4719d30ebfb5469317e0e467fe8717b5bc54e6cd5'],
-    ['mixed', 568, 5694, '209eea7102d88bd3c9f3e8b433213535c2904aab2d52229dd4862907739526d4'],
+    ['mixed', 568, 5194, '7e8e16fe6d6f549bc30ca996a65b5d4284cb6aa9a395bce33a0c73e62a3b99b2'],
     ['thread', 400, 1982, 'aea0f59f7faa44498d21ef8dc5410ba3c07ccb47a8eb86fe95216b990162afd4'],
   ] as const)(
     'analyze() output is byte-identical to the 0.10.0 engine (%s, %i records)',
@@ -105,7 +113,7 @@ describe('scale gate — speed', () => {
 
   it('1,136 pooled benchmark records are analyzed in under 2.5 s', () => {
     const run = timeWorkload('mixed', 1136, 1);
-    expect(run.findings).toBe(22188);
+    expect(run.findings).toBe(20188);
     expect(run.analyzeMs).toBeLessThan(2500);
   }, 60_000);
 });

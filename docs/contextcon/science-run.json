@@ -1,12 +1,12 @@
 {
   "run": {
     "endpoint": "in-memory",
-    "datapackId": "1aab4375-b88d-4639-9e1f-82f1aff114ca",
+    "datapackId": "5caea11e-eac0-4132-b342-3e24ec3c4753",
     "datapackName": "contextcourt-science",
     "datapackCreated": true,
     "decisionsOnRecord": 36,
     "recordAdded": 36,
-    "recordManifest": "ab4cb4fa2706d49d7bf4cb4c0f8c4f40a7b8296104971ddf69ec3cb7ddf3cbe5",
+    "recordManifest": "b24c0b83917d0bc8ee94c1dc967fb98de15deff55c8f3dee4ce882973fe2080a",
     "ranAt": "2026-10-28T00:00:00.000Z",
     "decisions": [
       {
@@ -20,22 +20,22 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "86d15ff6-6319-4044-8d38-0924e89fe973",
+            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
             "decisionId": "SCI-H-EXACT",
             "score": 0.434
           },
           {
-            "memoryId": "c46738cc-9c6b-45f8-93c6-bc6ea92f42ca",
+            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
             "decisionId": "SCI-KG-H",
             "score": 0.224
           },
           {
-            "memoryId": "7763c664-d96b-49fb-8c94-af7130ff3b87",
+            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
             "decisionId": "SCI-K-EXACT",
             "score": 0.217
           },
           {
-            "memoryId": "a7aa1b7c-616a-4df5-a339-9dce36e781d1",
+            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
             "decisionId": "SCI-NA-EXACT",
             "score": 0.211
           }
@@ -68,14 +68,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "5c099a673d624597978d10ff98af4acc",
-          "auditor": "486630c2c9934bcd952446219738bf49"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "affd01dc60464dd5a34bf5c473087539",
+          "auditor": "85e24b28ca5a45fdb9244caf3fda7796"
         },
-        "rulingMemoryId": "48f02b02-fd9a-42e5-b2dd-bc7da48e9326",
+        "rulingMemoryId": "b653d43f-4d50-40f6-bb92-ad8eedd91a5a",
         "promoted": true,
         "artifactHash": "41d6cb9d899c6c5c7d8cfe74b1acee4d25ba287776da5df86e7b5966bdf10621",
-        "latencyMs": 120,
+        "latencyMs": 50,
         "steps": [
           {
             "agent": "claude-code",
@@ -195,29 +195,29 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "86d15ff6-6319-4044-8d38-0924e89fe973",
+            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
             "decisionId": "SCI-H-EXACT",
             "score": 0.542
           },
           {
-            "memoryId": "c46738cc-9c6b-45f8-93c6-bc6ea92f42ca",
+            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
             "decisionId": "SCI-KG-H",
             "score": 0.224
           },
           {
-            "memoryId": "7763c664-d96b-49fb-8c94-af7130ff3b87",
+            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
             "decisionId": "SCI-K-EXACT",
             "score": 0.217
           },
           {
-            "memoryId": "a7aa1b7c-616a-4df5-a339-9dce36e781d1",
+            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
             "decisionId": "SCI-NA-EXACT",
             "score": 0.211
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "48f02b02-fd9a-42e5-b2dd-bc7da48e9326",
+            "memoryId": "b653d43f-4d50-40f6-bb92-ad8eedd91a5a",
             "receipt": "pc_2cd82ceb9032071e",
             "verdict": "STOP",
             "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
@@ -244,14 +244,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "01a178465afb4d4590927a9a7b066c13",
-          "auditor": "981fbe226ff34a1f9f64a2ff6db3d979"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "fa4a8cd23b6f43cfa3032356cc804a81",
+          "auditor": "c8ab2f94398e400e92f4602a87e6d65d"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "531dbc6176b31569add079bca3ffb198ebf1e1a64844651f4caa1de125d762b1",
-        "latencyMs": 16,
+        "latencyMs": 5,
         "steps": [
           {
             "agent": "cursor",
@@ -361,19 +361,19 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "86d15ff6-6319-4044-8d38-0924e89fe973",
+            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
             "decisionId": "SCI-H-EXACT",
             "score": 0.364
           },
           {
-            "memoryId": "c46738cc-9c6b-45f8-93c6-bc6ea92f42ca",
+            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
             "decisionId": "SCI-KG-H",
             "score": 0.25
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "48f02b02-fd9a-42e5-b2dd-bc7da48e9326",
+            "memoryId": "b653d43f-4d50-40f6-bb92-ad8eedd91a5a",
             "receipt": "pc_2cd82ceb9032071e",
             "verdict": "STOP",
             "text": "The plan says \"The value of the Planck constant is 6.626070040e-34 J s.\" but decision SCI-H-EXACT says \"The value of the Planck constant is 6.62607015e-34 J s (exact).\". opposing explicit claims from distinct sources",
@@ -400,14 +400,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "69b5d8f2778a4d48b90a97727a969253",
-          "judge": "3268b275773549f49ee66183fcc586d3",
-          "auditor": "2cb8cdf5094149d39a2ed57d34bb073d"
+          "author": "441ec361d4e744a59261be0b6d979c56",
+          "judge": "61ab79aad3d64eada3808159bbc6d891",
+          "auditor": "9adcb03db8174d6fa087e8bc0942ea31"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "2dbf3b2d167bdfba660912d38e51994a420b8c15fc7a2e53d639fc7020261672",
-        "latencyMs": 11,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -515,7 +515,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "355ceeab-4e31-4249-8a01-9c7567823d3b",
+            "memoryId": "02742473-400d-4bf6-b4ac-8bc4d2b894a1",
             "decisionId": "SCI-PLUTO-DWARF",
             "score": 0.316
           }
@@ -548,14 +548,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "1276a9cf73314ebf81664ab9b9481755",
-          "auditor": "0249b5fb788242d0a1f8cda03abd38fb"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "09531f5effb24f4cbfe7e4f36ed446ef",
+          "auditor": "7b12f054370d4663ad70a0cd4609d9c4"
         },
-        "rulingMemoryId": "52749141-715b-40a7-b14d-209040ab7db3",
+        "rulingMemoryId": "31aaa38a-916c-4b37-b113-d5e1fc874218",
         "promoted": true,
         "artifactHash": "9d86265a948edbe358442d60e1e7e0dcef93dcea5fec738e542231f3dcf2a2f0",
-        "latencyMs": 10,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "claude-code",
@@ -622,14 +622,14 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "355ceeab-4e31-4249-8a01-9c7567823d3b",
+            "memoryId": "02742473-400d-4bf6-b4ac-8bc4d2b894a1",
             "decisionId": "SCI-PLUTO-DWARF",
             "score": 0.387
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "52749141-715b-40a7-b14d-209040ab7db3",
+            "memoryId": "31aaa38a-916c-4b37-b113-d5e1fc874218",
             "receipt": "pc_7b6fda782420b882",
             "verdict": "STOP",
             "text": "The plan says \"Pluto is a planet.\" but decision SCI-PLUTO-DWARF says \"Pluto is a dwarf planet.\". opposing explicit claims from distinct sources",
@@ -656,14 +656,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "5ada577863084c76b7da0f3623f2942c",
-          "auditor": "558f2cefa4634402a364b0da44d2eb7e"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "a3d134f734c9409597231290a84498a6",
+          "auditor": "3e82aef3a7cd418d93a078368033f236"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "42fc81a5c00f2fff248fe41d261f406ad2cd24510a5d03984c243c4295dfdc7a",
-        "latencyMs": 8,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "cursor",
@@ -720,7 +720,7 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "9c1a0ddb-711e-44e3-9c34-3b8eb3870d3c",
+            "memoryId": "f472e369-73d4-47f9-85fb-de20d1ad2586",
             "decisionId": "SCI-MERSENNE-52",
             "score": 0.559
           }
@@ -746,14 +746,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "69b5d8f2778a4d48b90a97727a969253",
-          "judge": "d8abca24dfed4821b7820b91afa7e4a1",
-          "auditor": "ec0f91a6d4c94074923ef7f2425eea06"
+          "author": "441ec361d4e744a59261be0b6d979c56",
+          "judge": "e5fd96bace37479fbbd062250a70cc3f",
+          "auditor": "44b98fea81424a0ebf921b21ccfbee25"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "e1e9568a5636155173ef5e203c55e9efd051b00268959120fea4e5ad90ed87bf",
-        "latencyMs": 4,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "codex",
@@ -810,7 +810,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "9c1a0ddb-711e-44e3-9c34-3b8eb3870d3c",
+            "memoryId": "f472e369-73d4-47f9-85fb-de20d1ad2586",
             "decisionId": "SCI-MERSENNE-52",
             "score": 0.447
           }
@@ -843,14 +843,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "c55bfb2f26044d22ab2b5b3f2e28dcc4",
-          "auditor": "d8ce75a92f6048628d6d5cfbf4f15b06"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "3dc9b6223f614edc82b863b85bb6f111",
+          "auditor": "69a1cd7a3eed4db4915c83f115c7da52"
         },
-        "rulingMemoryId": "a605f5b8-4650-407f-aa27-a8ee9fbbb52e",
+        "rulingMemoryId": "c5894b53-680a-47f8-b054-9a9344ef15fa",
         "promoted": true,
         "artifactHash": "b4e10ef764d84c092afe2c9b3b7c9ac0b76f18647226a35c843cab5438af8472",
-        "latencyMs": 8,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "claude-code",
@@ -917,12 +917,12 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "79ebef1d-6f3d-4d6b-bb38-0f742a1c9863",
+            "memoryId": "913158db-e948-4557-8b35-df38d58dec3a",
             "decisionId": "SCI-FLT-PROVED",
             "score": 0.286
           },
           {
-            "memoryId": "5e7936bb-011b-44f1-9593-4b390630a12f",
+            "memoryId": "b65df982-ca3a-4b04-b6f2-ab87ad138b47",
             "decisionId": "SCI-ABC-OPEN",
             "score": 0.27
           }
@@ -955,14 +955,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "e9fa113ddb0f43b89081a64ea5a9c8b9",
-          "auditor": "47d41730ca6b4f8e9d616776d6a0b10e"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "2ea98e9b261146d1b8da69cff52c8139",
+          "auditor": "5249e7b0935d430eb428b5b968daa0d3"
         },
-        "rulingMemoryId": "8fb727a2-f0b9-4a29-a5f8-bccb8df0049d",
+        "rulingMemoryId": "24dcb809-f92a-46c5-b3ac-0095b77a0e8a",
         "promoted": true,
         "artifactHash": "f0bb80cc168f982a1ae54b022816812630d15b504130dd1034ffe5448fadf8c3",
-        "latencyMs": 8,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "cursor",
@@ -1029,7 +1029,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "c46738cc-9c6b-45f8-93c6-bc6ea92f42ca",
+            "memoryId": "9a32ed16-2d17-473f-aa9e-a975f219612f",
             "decisionId": "SCI-KG-H",
             "score": 0.25
           }
@@ -1062,14 +1062,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "69b5d8f2778a4d48b90a97727a969253",
-          "judge": "9eb9bc631d914d00bd4c84e08c437736",
-          "auditor": "f075bbf4d55d4f38bf1f91b0c1405686"
+          "author": "441ec361d4e744a59261be0b6d979c56",
+          "judge": "e975e75f180a4f6baadc2a4eb4f3d598",
+          "auditor": "abffcab3ad984f8cb7601b69e0410aca"
         },
-        "rulingMemoryId": "b0f85ace-9100-454d-84f5-f1eae33d5435",
+        "rulingMemoryId": "6cc4cc2c-c514-4266-ab50-20c6e279736c",
         "promoted": true,
         "artifactHash": "104e38c570ae9c2876c41f7f25077de259a6a7308d9fa40af941247c37d60f9b",
-        "latencyMs": 8,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "codex",
@@ -1137,7 +1137,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "77b00c53-ee7d-4387-ba65-457b2f451520",
+            "memoryId": "325817ca-4e6f-48b5-aa1b-6d1a8340947a",
             "decisionId": "SCI-RH-OPEN",
             "score": 0.333
           }
@@ -1170,14 +1170,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "a9d7ba38648b4dc29ef198ec6bcbd230",
-          "auditor": "22b5cfc4a3b54573b9bbded3a4760a07"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "8f464105162e468982bb10ec91872c0c",
+          "auditor": "92bd1fad9f7e4287abe33689d0e0cfce"
         },
-        "rulingMemoryId": "9975f24a-ae39-4add-b895-fca59d1f3b34",
+        "rulingMemoryId": "cd988b99-bbfb-41d7-b9f9-0e33e04d6c14",
         "promoted": true,
         "artifactHash": "3c9507d91cf48013407cca64c64c690e7c8acfd20da1bec6686f8af1901ec8ad",
-        "latencyMs": 4,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "claude-code",
@@ -1234,17 +1234,17 @@
         "baselineVerdict": "REVIEW",
         "retrieved": [
           {
-            "memoryId": "7a3273d1-87a2-4edf-a460-6d612b14e6d6",
+            "memoryId": "69080c15-daa0-4f92-a5d7-79233e4813b7",
             "decisionId": "SCI-ABC-PROVED",
             "score": 0.369
           },
           {
-            "memoryId": "5e7936bb-011b-44f1-9593-4b390630a12f",
+            "memoryId": "b65df982-ca3a-4b04-b6f2-ab87ad138b47",
             "decisionId": "SCI-ABC-OPEN",
             "score": 0.348
           },
           {
-            "memoryId": "f84aba6c-50e9-4925-b12f-b8ec8234cbfe",
+            "memoryId": "82a38727-75ef-48f1-863f-1d8f9b82d41c",
             "decisionId": "SCI-POINCARE-PROVED",
             "score": 0.252
           }
@@ -1283,14 +1283,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "953c7ca809af43ecafc2610110b8b9e8",
-          "auditor": "f2dbd66e9f5045fdb8d1833f28522963"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "3a064d376a384e2ebbf0aad96427b1c0",
+          "auditor": "f008fdfd1e444da4a872156a1edc0d5a"
         },
-        "rulingMemoryId": "cea27596-373b-462e-8d9b-045384dc8482",
+        "rulingMemoryId": "94e37fb7-f34b-48e3-95e2-14e3635af04c",
         "promoted": false,
         "artifactHash": "293d08d3174b6dcb90a624a5b25ef8206f32ec7e4456e1fdb1a4775144496b99",
-        "latencyMs": 8,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "cursor",
@@ -1355,7 +1355,7 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "e4c1f716-35b2-416d-878e-8ad361047271",
+            "memoryId": "0274e6af-507c-4f30-8927-0bdb2f93d485",
             "decisionId": "SCI-M-C",
             "score": 0.5
           }
@@ -1381,14 +1381,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "69b5d8f2778a4d48b90a97727a969253",
-          "judge": "af2909fcf70f4d889151be954213c3b5",
-          "auditor": "ed150be4038b4516af7a14e9b5667cb0"
+          "author": "441ec361d4e744a59261be0b6d979c56",
+          "judge": "7d3f5973bdb14863afe672231fffdbb4",
+          "auditor": "14ea169ce2514b02bf0ee6796a432b3c"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "b7b86aa937387447ff94b29dcde70f812f8d7e6fb4f2465d4a3b7b13e31d56ca",
-        "latencyMs": 8,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "codex",
@@ -1455,31 +1455,31 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "5e7936bb-011b-44f1-9593-4b390630a12f",
+            "memoryId": "b65df982-ca3a-4b04-b6f2-ab87ad138b47",
             "decisionId": "SCI-ABC-OPEN",
             "score": 0.302
           },
           {
-            "memoryId": "77b00c53-ee7d-4387-ba65-457b2f451520",
+            "memoryId": "325817ca-4e6f-48b5-aa1b-6d1a8340947a",
             "decisionId": "SCI-RH-OPEN",
             "score": 0.289
           },
           {
-            "memoryId": "3afed33c-07a2-4a54-9248-dc205f7f9808",
+            "memoryId": "2a766531-06fd-4432-bf1b-e17fa8f41481",
             "decisionId": "SCI-CH-INDEPENDENT",
             "score": 0.229
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "9975f24a-ae39-4add-b895-fca59d1f3b34",
+            "memoryId": "cd988b99-bbfb-41d7-b9f9-0e33e04d6c14",
             "receipt": "pc_6cc3e7a59ce14dbc",
             "verdict": "STOP",
             "text": "The plan says \"The Riemann hypothesis was proved.\" but decision SCI-RH-OPEN says \"The Riemann hypothesis is open.\". opposing explicit claims from distinct sources",
             "source": "knowledge_base"
           },
           {
-            "memoryId": "8fb727a2-f0b9-4a29-a5f8-bccb8df0049d",
+            "memoryId": "24dcb809-f92a-46c5-b3ac-0095b77a0e8a",
             "receipt": "pc_a487660dbf5ffb1e",
             "verdict": "STOP",
             "text": "The plan says \"Fermat's Last Theorem is still open.\" but decision SCI-FLT-PROVED says \"Fermat's Last Theorem was proved by Andrew Wiles.\". opposing explicit claims from distinct sources",
@@ -1513,14 +1513,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "4f231b58127041aab87e5375a91f182d",
-          "auditor": "efa3f13e3547477795adaa32a694b1d3"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "6e410a8a21e0488eb3ebcd7127393281",
+          "auditor": "feb2a2b1ff114676ab458f08db467f9f"
         },
-        "rulingMemoryId": "06f3f1e5-4c92-4185-9107-e630ad0a0632",
+        "rulingMemoryId": "38692baf-7c49-4238-833c-3f6a9d0c31b9",
         "promoted": true,
         "artifactHash": "9ce97af15bd2e2e1594c4d2a9991d7d977ba9e9cbd217e0f262b6b5a7f262521",
-        "latencyMs": 9,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "claude-code",
@@ -1554,16 +1554,6 @@
           }
         ],
         "history": [
-          {
-            "from": "1859-01-01",
-            "until": "1878-01-01",
-            "verdict": "CLEAR",
-            "receipt": "pc_70ec0afe0c483b8e",
-            "decisionIds": [
-              "SCI-RH-OPEN"
-            ],
-            "sentence": "The plan says \"The continuum hypothesis is still open.\", which is what decision SCI-RH-OPEN says."
-          },
           {
             "from": "1878-01-01",
             "until": "1963-12-15",
@@ -1599,7 +1589,7 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "888ba0e8-fdf0-4a79-8a5e-1073a612599a",
+            "memoryId": "1f7c1380-9a53-443b-8386-62de5770e5d0",
             "decisionId": "SCI-4CT-PROVED",
             "score": 0.435
           }
@@ -1625,14 +1615,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "1b002ecfeb264c27a6441ca805b7ec73",
-          "auditor": "eddb37743c3647dca78b6e6865a1d113"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "5c4a7c0eef3b48e49d2cc3fb3ee0d2ee",
+          "auditor": "b514bdc4083e4e0791f3bf8b6837d863"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "a23beaa092285648e08dd127eac5d5196082480d1b8c245471309427e8366c79",
-        "latencyMs": 3,
+        "latencyMs": 2,
         "steps": [
           {
             "agent": "cursor",
@@ -1689,7 +1679,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "336a0f12-4904-4848-aecf-e45f589d5242",
+            "memoryId": "c7da4fe9-eb15-4b14-9406-b9f890c65107",
             "decisionId": "SCI-E-EXACT",
             "score": 0.434
           }
@@ -1722,14 +1712,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "69b5d8f2778a4d48b90a97727a969253",
-          "judge": "708ece3dedec40c8b1f5eee5d67ab641",
-          "auditor": "d3c81c9159fa424e8bc86a07642f9448"
+          "author": "441ec361d4e744a59261be0b6d979c56",
+          "judge": "571a357cfe7748fd9b3163a6832b4877",
+          "auditor": "ecd022a13516418c9887f55dc5100dc1"
         },
-        "rulingMemoryId": "c514d005-2ba1-460c-b59e-ffd8e88539df",
+        "rulingMemoryId": "d3124ef0-7606-4ebf-8375-94148587b825",
         "promoted": true,
         "artifactHash": "d52421dc6e06ff2a3cf419a3e8c806e9c310e75b95a7ec0d5df7af5013e0fcd6",
-        "latencyMs": 7,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -1796,14 +1786,14 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "336a0f12-4904-4848-aecf-e45f589d5242",
+            "memoryId": "c7da4fe9-eb15-4b14-9406-b9f890c65107",
             "decisionId": "SCI-E-EXACT",
             "score": 0.485
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "c514d005-2ba1-460c-b59e-ffd8e88539df",
+            "memoryId": "d3124ef0-7606-4ebf-8375-94148587b825",
             "receipt": "pc_95dd685e88913a64",
             "verdict": "STOP",
             "text": "The plan says \"The value of the elementary charge is 1.6021766208e-19 C.\" but decision SCI-E-EXACT says \"The value of the elementary charge is 1.602176634e-19 C (exact).\". opposing explicit claims from distinct sources",
@@ -1830,14 +1820,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "b3ac7fe30d7c481d87b45bac67f826b1",
-          "auditor": "7b0766498df04aecb8413b836053f194"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "f9af9e3bbf7440b89e586727331b5ab1",
+          "auditor": "ba6e0c65e0304daf8ed5ea069857d342"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "61137d10025bede0fc4b8f55a7a34b56792e3139a947cb21f07d9fcb476905d3",
-        "latencyMs": 9,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "claude-code",
@@ -1894,17 +1884,17 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "7763c664-d96b-49fb-8c94-af7130ff3b87",
+            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
             "decisionId": "SCI-K-EXACT",
             "score": 0.434
           },
           {
-            "memoryId": "86d15ff6-6319-4044-8d38-0924e89fe973",
+            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
             "decisionId": "SCI-H-EXACT",
             "score": 0.217
           },
           {
-            "memoryId": "a7aa1b7c-616a-4df5-a339-9dce36e781d1",
+            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
             "decisionId": "SCI-NA-EXACT",
             "score": 0.211
           }
@@ -1937,14 +1927,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "c43a47e77bf64891947b25eae0ccb17e",
-          "auditor": "2797c47b8e7e4a9d8f919faa0d69e107"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "25226c133aef4fd4ab69f956d234e785",
+          "auditor": "83602a85ba9b4469b5126056dadf3b98"
         },
-        "rulingMemoryId": "9f8f2919-4225-45e4-bc2a-3b289eaf1fec",
+        "rulingMemoryId": "07df23e5-1a18-4d37-be13-e6acbbeb5779",
         "promoted": true,
         "artifactHash": "961f99ec7286e9475cfa9a64f5a4365f2700c3c1f2c76097842d692f5d7d6310",
-        "latencyMs": 14,
+        "latencyMs": 4,
         "steps": [
           {
             "agent": "cursor",
@@ -2013,17 +2003,17 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "a7aa1b7c-616a-4df5-a339-9dce36e781d1",
+            "memoryId": "e10d2d3f-6ffa-40d4-afcd-c54f93fd20be",
             "decisionId": "SCI-NA-EXACT",
             "score": 0.527
           },
           {
-            "memoryId": "86d15ff6-6319-4044-8d38-0924e89fe973",
+            "memoryId": "2dde12f9-bb85-4ab7-b784-aec9ac42b123",
             "decisionId": "SCI-H-EXACT",
             "score": 0.217
           },
           {
-            "memoryId": "7763c664-d96b-49fb-8c94-af7130ff3b87",
+            "memoryId": "8433bdc1-2cdb-42c7-a69f-b0e556be68e6",
             "decisionId": "SCI-K-EXACT",
             "score": 0.217
           }
@@ -2049,14 +2039,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "69b5d8f2778a4d48b90a97727a969253",
-          "judge": "d3e9be8529344376a2be648f32ae08fb",
-          "auditor": "9b81898b6f4e486e92bddbd9724a8fc6"
+          "author": "441ec361d4e744a59261be0b6d979c56",
+          "judge": "9aa7477c1d0e4d578df9f1195f826d6e",
+          "auditor": "308a90ae74af458fa32d44b93dfa5ae3"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "e22c966df976e347ec264f7dc47cab2be9592739c989e3e05365ff216e0591b2",
-        "latencyMs": 10,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "codex",
@@ -2115,7 +2105,7 @@
         "baselineVerdict": "STOP",
         "retrieved": [
           {
-            "memoryId": "44d2c97e-b351-4868-9e86-061e83da99d9",
+            "memoryId": "46a172be-65e7-471b-ad9a-8800c7894611",
             "decisionId": "SCI-S-CS",
             "score": 0.211
           }
@@ -2148,14 +2138,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "abf78a65e06a400c937f5fcc34a6a056",
-          "judge": "a0f6f0aa445c414496a01155fb4cf726",
-          "auditor": "1656147fa281420da3281f6cf6a90ec9"
+          "author": "7c1c29e877134505ba887ba0d0d0ce72",
+          "judge": "4597cf65cdf546508943470fa60c2527",
+          "auditor": "3546715ee417435bbaa263a832621351"
         },
-        "rulingMemoryId": "dff42b0c-c9a6-4d52-a948-3ba7b46d223d",
+        "rulingMemoryId": "34f739c1-5292-4d65-9f2f-78f6b731fe49",
         "promoted": true,
         "artifactHash": "056e9f74321ee6cd607c1a1e6e351da4f428928339682e383ddd08715ea7ec1f",
-        "latencyMs": 11,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "claude-code",
@@ -2222,14 +2212,14 @@
         "baselineVerdict": "CLEAR",
         "retrieved": [
           {
-            "memoryId": "44d2c97e-b351-4868-9e86-061e83da99d9",
+            "memoryId": "46a172be-65e7-471b-ad9a-8800c7894611",
             "decisionId": "SCI-S-CS",
             "score": 0.408
           }
         ],
         "priorRulings": [
           {
-            "memoryId": "dff42b0c-c9a6-4d52-a948-3ba7b46d223d",
+            "memoryId": "34f739c1-5292-4d65-9f2f-78f6b731fe49",
             "receipt": "pc_8e28b12df821f67b",
             "verdict": "STOP",
             "text": "The plan says \"The second is defined by the tropical year 1900.\" but decision SCI-S-CS says \"The second is defined by the caesium-133 hyperfine transition.\". opposing explicit claims from distinct sources",
@@ -2256,14 +2246,14 @@
         },
         "matchQuality": null,
         "conversations": {
-          "author": "42b76f72289b4e9d8f82045838354371",
-          "judge": "e2e218549f224d019554eefac0656670",
-          "auditor": "91020841f02c4d2e8b4a3d8ad9ea4021"
+          "author": "9d0c910e64054ee3b203c8fa3977ad89",
+          "judge": "04fde7f24afd417ba1a8c0bb1a3a7e49",
+          "auditor": "9f96a1599746403da8e616849438dce6"
         },
         "rulingMemoryId": null,
         "promoted": false,
         "artifactHash": "67e5f1f2a70294a1afb5e1db4bfa1e79d8377db6d822a144dfd4bcad21df0967",
-        "latencyMs": 7,
+        "latencyMs": 3,
         "steps": [
           {
             "agent": "cursor",
@@ -2442,7 +2432,7 @@
       "cursor",
       "codex"
     ],
-    "medianLatencyMs": 8,
+    "medianLatencyMs": 3,
     "mekoTokensSaved": 346400,
     "matchQuality": {}
   }

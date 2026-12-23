@@ -489,24 +489,80 @@ function subjectTokens(subject: string): Set<string> {
   return tokens;
 }
 
+const singular = (w: string) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+
 function tokenizeSubject(subject: string): Set<string> {
   return new Set(
     subject
       .toLowerCase()
       .split(/[^a-z0-9]+/)
       .filter((w) => w.length > 2 && !STOPWORDS.has(w))
-      .map((w) => (w.length > 3 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w)),
+      .map(singular),
   );
 }
 
+/**
+ * Head nouns that name a KIND of thing, not WHICH thing. "ledger service" and
+ * "API gateway service" are two services; the word they share says nothing
+ * about whether they are the same one. Only category labels belong here:
+ * a word that can on its own identify a subject in the record ("refund",
+ * "release", "retention", "access", "data", "deploy", an environment) is
+ * distinctive and stays out, so no labelled pair loses its only link.
+ * Stored in tokenized form, plurals included ("policies" tokenizes to
+ * "policie").
+ */
+const GENERIC_HEAD_NOUNS: ReadonlySet<string> = new Set(
+  [
+    // organizational units and software artefacts
+    'service',
+    'team',
+    'squad',
+    'system',
+    'api',
+    'app',
+    'application',
+    'platform',
+    'project',
+    'component',
+    'module',
+    'tool',
+    // governance artefacts
+    'process',
+    'policy',
+    'program',
+    'programme',
+    'change',
+    // science-vocabulary heads ("Riemann hypothesis" vs "continuum hypothesis")
+    'hypothesis',
+    'hypotheses',
+    'conjecture',
+    'theorem',
+  ].flatMap((w) =>
+    [w, `${w}s`, `${w}es`, ...(w.endsWith('y') ? [`${w.slice(0, -1)}ies`] : [])].map(singular),
+  ),
+);
+
+/**
+ * Do two subjects name the same thing, or overlapping things? They do when
+ * they share a distinctive token. A shared generic head noun alone links
+ * them only when one side is nothing BUT generic words that the other also
+ * uses: "the service" may refer to "ledger service", while "platform team"
+ * and "payments team" are two teams.
+ */
 export function subjectsCompatible(a: string, b: string): boolean {
   if (a === UNSPECIFIED_SUBJECT || b === UNSPECIFIED_SUBJECT) return true;
   const ta = subjectTokens(a);
   const tb = subjectTokens(b);
+  let sharedGeneric = false;
   for (const t of ta) {
-    if (tb.has(t)) return true;
+    if (!tb.has(t)) continue;
+    if (!GENERIC_HEAD_NOUNS.has(t)) return true;
+    sharedGeneric = true;
   }
-  return false;
+  if (!sharedGeneric) return false;
+  const onlyGenericWithin = (x: Set<string>, y: Set<string>) =>
+    [...x].every((t) => GENERIC_HEAD_NOUNS.has(t) && y.has(t));
+  return onlyGenericWithin(ta, tb) || onlyGenericWithin(tb, ta);
 }
 
 /**
