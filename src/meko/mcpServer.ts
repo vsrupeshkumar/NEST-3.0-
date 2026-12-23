@@ -10,6 +10,7 @@ import { auditDocket, OUTCOME_WORDS } from './docket';
 import { checkOnePlan, openRecord, type GateOptions } from './gate';
 import { changeRecord, type Retrial } from './retrial';
 import { WITHHELD, readsLikeOrders, type Amendment } from './record';
+import { whyCase } from './why';
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -43,6 +44,16 @@ const TOOLS = [
     },
   },
   {
+    name: 'contextcourt-why',
+    description:
+      'Explain a past ruling in plain words, from the trace in Meko: the plan, what was read, the rule, the outcome and what would change it. Reads only.',
+    inputSchema: {
+      type: 'object',
+      properties: { ruling: text('A plan id, a receipt, or "last".') },
+      required: ['ruling'],
+    },
+  },
+  {
     name: 'contextcourt-audit',
     description: 'Rebuild every past ruling from Meko and try it again. Reads only.',
     inputSchema: { type: 'object', properties: {} },
@@ -50,6 +61,7 @@ const TOOLS = [
 ];
 
 const checkArgs = z.object({ plan: z.string().min(1), author: z.string().min(1).max(80).optional() });
+const whyArgs = z.object({ ruling: z.string().min(1).max(100) });
 const changeArgs = z.object({
   kind: z.enum(['add', 'withdraw', 'amend']),
   id: z.string().min(1),
@@ -117,12 +129,21 @@ async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{
     });
     return { text: retrialWords(r), data: { ...r } };
   }
+  if (name === 'contextcourt-why') {
+    const { ruling } = whyArgs.parse(args);
+    const { datapackId } = await openRecord(o);
+    const words = await whyCase(await auditDocket(o.meko, datapackId), ruling);
+    return { text: words, data: { ruling, why: words } };
+  }
   if (name === 'contextcourt-audit') {
     const { datapackId } = await openRecord(o);
     const r = await auditDocket(o.meko, datapackId);
     const lines = r.cases.map((c) => `${c.planId} ${c.verdict}: ${OUTCOME_WORDS[c.outcome]}`);
     const due = overdueWords(await changeRecord(o.meko, datapackId, null, { record: false }));
-    return { text: [...lines, ...r.problems, ...due].join('\n'), data: { ...r } };
+    return {
+      text: [...lines, ...r.problems, ...due].join('\n'),
+      data: { ...r, cases: r.cases.map(({ file: _, ...c }) => c) },
+    };
   }
   throw new Error(`There is no tool called ${String(name)}.`);
 }
@@ -146,7 +167,7 @@ export async function answerMcp(o: GateOptions, message: unknown): Promise<Json 
           ? params.protocolVersion
           : VERSIONS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: 'contextcourt', version: '0.16.0' },
+        serverInfo: { name: 'contextcourt', version: '0.17.0' },
       });
     case 'ping':
       return reply({});

@@ -13,7 +13,7 @@
  * with the key.
  */
 import { MekoError, type Json, type MekoTools } from './client';
-import { parseCaseFile, tryAgain, decisionOf } from './caseFile';
+import { parseCaseFile, tryAgain, decisionOf, type CaseFile } from './caseFile';
 import { isOffTheRecord, recordVersions, type RecordOnFile } from './clerk';
 import {
   AGENTS,
@@ -46,6 +46,21 @@ export interface CaseAudit {
   ruledAt: string;
   outcome: Outcome;
   findings: string[];
+  /** The case file, when it could be read. */
+  file: CaseFile | null;
+  /** The turns behind this ruling, in the order they were saved: who handed what to whom. */
+  handoffs: Array<{ agent: string; at: string; did: string }>;
+  /** Whether every handoff left its turn: the plan, the ruling and the filed case. */
+  complete: boolean;
+  /** Set when the check died and was finished later from the trace. */
+  resumedFrom: string | null;
+  /** From the plan's turn to the filed case. Null when the plan was checked before, or the check was resumed. */
+  tookMs: number | null;
+  /** Estimated tokens of record and plan the judge read, and of the whole record and plan. */
+  tokensRead: number | null;
+  tokensWhole: number | null;
+  /** For a retrial: the verdict it replaced and the decisions that changed. */
+  was: { verdict: string; because: string[] } | null;
 }
 
 export interface DocketAudit {
@@ -118,7 +133,7 @@ export async function readCourtTurns(meko: MekoTools, datapackId: string): Promi
 }
 
 /** Whether an auditor's turn and a judge's are about one ruling. Turns from before 0.16 name no record version. */
-const sameCase = (audited: SavedTurn, judged: SavedTurn): boolean =>
+export const sameCase = (audited: SavedTurn, judged: SavedTurn): boolean =>
   audited.metadata.plan_id === judged.metadata.plan_id &&
   audited.metadata.receipt === judged.metadata.receipt &&
   (audited.metadata.record_version === undefined ||
@@ -176,8 +191,15 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
 
   const lost = new Set<string>();
   const unfinished = new Set<string>();
+  const firstRuling = new Map<string, SavedTurn>();
+  for (const t of turns.judged) {
+    const plan = String(t.metadata.plan_id);
+    if (t.createdAt < (firstRuling.get(plan)?.createdAt ?? '~')) firstRuling.set(plan, t);
+  }
   const cases = await each(turns.judged, async (t): Promise<CaseAudit> => {
     const j = t.metadata;
+    const retrial = j.kind === 'retrial';
+    const planTurn = turns.plans.find((p) => p.metadata.plan_id === j.plan_id && p.agent === j.author);
     const base = {
       planId: String(j.plan_id ?? ''),
       author: String(j.author ?? ''),
@@ -185,11 +207,36 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
       receipt: String(j.receipt ?? ''),
       ruledAt: t.createdAt,
     };
-    const end = (outcome: Outcome, findings: string[]): CaseAudit => ({ ...base, outcome, findings });
     // A retrial is tried and filed in one turn, so it is its own audit.
     const signed = turns.audited.filter((x) => sameCase(x, t)).map((x) => x.metadata);
-    const a =
-      j.kind === 'retrial' ? j : (signed.filter((x) => nonEmpty(x.artifact_hash)).at(-1) ?? signed[0]);
+    const a = retrial ? j : (signed.filter((x) => nonEmpty(x.artifact_hash)).at(-1) ?? signed[0]);
+    const filedAt = turns.audited.find((x) => x.metadata === a)?.createdAt;
+    const resumedFrom = nonEmpty(a?.resumed_from);
+    const tokens = (v: unknown) => (typeof v === 'number' ? v : null);
+    const trace = {
+      handoffs: [
+        ...(planTurn ? [{ agent: planTurn.agent, at: planTurn.createdAt, did: 'submitted the plan' }] : []),
+        { agent: t.agent, at: t.createdAt, did: retrial ? 'tried it again' : `ruled ${base.verdict}` },
+        ...(filedAt ? [{ agent: AGENTS.auditor, at: filedAt, did: 'filed the case' }] : []),
+      ],
+      complete: !!planTurn && !!nonEmpty(a?.artifact_hash),
+      resumedFrom,
+      tookMs:
+        planTurn && filedAt && !resumedFrom && firstRuling.get(base.planId) === t
+          ? Date.parse(filedAt) - Date.parse(planTurn.createdAt)
+          : null,
+      tokensRead: tokens(j.tokens_sent),
+      tokensWhole: tokens(j.tokens_if_stuffed),
+      was: retrial ? { verdict: String(j.was ?? ''), because: strings(j.because) } : null,
+    };
+    let filed: CaseFile | null = null;
+    const end = (outcome: Outcome, findings: string[]): CaseAudit => ({
+      ...base,
+      ...trace,
+      outcome,
+      findings,
+      file: filed,
+    });
     if (!a) return end('cannot-check', ['the auditor left no turn for this ruling']);
     const hash = nonEmpty(a.artifact_hash);
     if (!hash) return end('cannot-check', ['the auditor could not store its case file']);
@@ -203,6 +250,7 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
       return end(got.gone ? 'cannot-check' : 'does-not-add-up', [`its case file: ${got.problem}`]);
     const { file, problem } = parseCaseFile(got.text);
     if (!file) return end('cannot-check', [`its case file: ${problem}`]);
+    filed = file;
 
     const wrong: string[] = [];
     const moved: string[] = [];
@@ -294,5 +342,31 @@ export async function auditDocket(meko: MekoTools, datapackId: string): Promise<
     record: head && { hash: head.hash, number: head.number, decisions: head.decisions.length },
     cases,
     problems,
+  };
+}
+
+export interface DocketTotals {
+  rulings: number;
+  /** Rulings whose every handoff left its turn. */
+  complete: number;
+  resumed: number;
+  tokensRead: number;
+  tokensWhole: number;
+  medianMs: number | null;
+  slowestMs: number | null;
+}
+
+/** What the rulings on a datapack cost, from their trace alone. No model is called, so there is no model bill to add. */
+export function docketTotals(a: Pick<DocketAudit, 'cases'>): DocketTotals {
+  const took = a.cases.flatMap((c) => (c.tookMs === null ? [] : [c.tookMs])).sort((x, y) => x - y);
+  const sum = (f: (c: CaseAudit) => number | null) => a.cases.reduce((n, c) => n + (f(c) ?? 0), 0);
+  return {
+    rulings: a.cases.length,
+    complete: a.cases.filter((c) => c.complete).length,
+    resumed: a.cases.filter((c) => c.resumedFrom).length,
+    tokensRead: sum((c) => c.tokensRead),
+    tokensWhole: sum((c) => c.tokensWhole),
+    medianMs: took[Math.floor(took.length / 2)] ?? null,
+    slowestMs: took.at(-1) ?? null,
   };
 }

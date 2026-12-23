@@ -32,7 +32,8 @@ See [the weak spot](../README.md#the-weak-spot).
 ## 2. Check a plan
 
 ```bash
-npm run -s contextcourt check plan.md          # or pipe it in
+npm run -s contextcourt check plan.md                          # or pipe it in
+npm run -s contextcourt -- check plan.md --author cursor       # npm needs the -- before an option
 ```
 
 | Verdict   | Exit code | What the agent is told                                                            |
@@ -41,6 +42,10 @@ npm run -s contextcourt check plan.md          # or pipe it in
 | STOP      |         2 | Do not build this. Both sides are quoted.                                         |
 | REVIEW    |         3 | Ask a person.                                                                     |
 | UNCHECKED |         4 | Not a pass. The decisions Meko thought relevant are listed, word for word.        |
+
+With a STOP comes a way through when there is one: the decision's own words in place of the sentence that broke it.
+The changed plan has been checked before it is offered, and the message says what it comes to. It is advice about the
+plan's words; the agent still has to do what they say.
 
 An error, such as Meko being out of reach, exits 1. `--author` names the agent: letters, digits, `-`, `_` and `.`.
 
@@ -60,6 +65,7 @@ claude mcp add contextcourt -- npm run -s --prefix /path/to/context-con contextc
 | ----------------------------- | -------------------------------------------------------------------------------- |
 | `contextcourt-check-plan`     | Checks a plan. Files the ruling in Meko.                                         |
 | `contextcourt-preview-change` | Shows which past rulings a new, reworded or withdrawn decision would flip. Reads only. |
+| `contextcourt-why`            | Explains one past ruling in plain words. Reads only.                             |
 | `contextcourt-audit`          | Rebuilds every past ruling from Meko and tries it again. Reads only.             |
 
 No tool changes a decision. That takes a person at the command line (`contextcourt change`).
@@ -94,6 +100,25 @@ fails open, so an outage does not stop work, and it says so.
 
 The hook only covers plans made in plan mode. It is tested with the hook's documented input and output
 (`tests/unit/meko-gate.test.ts`), not yet inside a live Claude Code session.
+
+## When a check dies
+
+A hook that runs out of time, or a killed process, can leave a plan in Meko with no ruling, or a ruling nobody filed.
+The audit lists them. Any process can finish them, without the plan or the agent:
+
+```bash
+npm run -s contextcourt resume
+```
+
+It goes on from the last step that was done and prints each verdict: a late STOP means an agent may already be building
+that plan. Checks younger than two minutes are left alone, since they may still be running; `-- resume --now` takes them
+too. Nothing runs this for you.
+
+## Why was it ruled that way?
+
+```bash
+npm run -s contextcourt why last               # or a plan id, or a receipt
+```
 
 ## When a decision changes
 

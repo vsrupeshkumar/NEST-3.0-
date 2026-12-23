@@ -101,6 +101,7 @@ describe('the MCP server', () => {
     expect(list.result.tools.map((t) => t.name)).toEqual([
       'contextcourt-check-plan',
       'contextcourt-preview-change',
+      'contextcourt-why',
       'contextcourt-audit',
     ]);
     const r = (await ask('tools/call', { name: 'contextcourt-check-plan', arguments: { plan: BAD } })) as {

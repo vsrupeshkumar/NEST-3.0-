@@ -70,7 +70,7 @@ run yet. All plans and decisions were written by us.
 | Measure                                              | Court run                                 | Science run                                |
 | ---------------------------------------------------- | ----------------------------------------- | ------------------------------------------ |
 | Verdicts                                             | STOP 9 · REVIEW 1 · CLEAR 3 · UNCHECKED 1 | STOP 10 · REVIEW 1 · CLEAR 9 · UNCHECKED 0 |
-| Tokens the judge read vs stuffing the whole record   | 1,760 vs 6,581 (73.3% fewer)              | 2,957 vs 9,123 (67.6% fewer)               |
+| Tokens the judge read vs stuffing the whole record   | 1,768 vs 6,581 (73.1% fewer)              | 2,957 vs 9,123 (67.6% fewer)               |
 | Same verdict as reading the whole record             | 14 / 14                                   | 20 / 20                                    |
 | Matches the reviewer's answer                        | 13 / 14 (the miss is a REVIEW)            | 19 / 20 (the miss is a REVIEW)             |
 | Labelled contradictions let through as CLEAR         | 0                                         | 0                                          |
@@ -119,12 +119,26 @@ Theme 07's expected outcomes:
   reads top to bottom; the Meko Court view shows the same in plain words.
 - _An audit report generated from trace data_: `AUDIT_REPORT.md` and `SCIENCE_REPORT.md`, rewritten by
   every run.
-- _Replaying or resuming from a trace_: `npm run meko:audit` rebuilds every ruling from Meko; a second run resumes from what Meko
-  already holds and stores nothing twice.
+  Handoffs on file, time per decision and tokens are read back from Meko, not from the run.
+- _Replaying from a trace_: `npm run meko:audit` rebuilds every ruling from Meko in a new process.
+- _Resuming a failed workflow from its trace_: a check was killed at every call it makes to a live local Meko, 113
+  deaths in all. 57 left a check unfinished, and `contextcourt resume` finished 57 of 57 with nothing stored twice
+  (`npm run bench:recovery -- --live`). The in-memory run is 62 of 62
+  ([RECOVERY_RESULTS.md](../../benchmarks/RECOVERY_RESULTS.md)).
+- _A new reader explains a decision in under 2 minutes_: **not measured yet**. The test is ready in
+  [READER_TEST.md](READER_TEST.md); it needs people who have not seen the project.
+
+Two things the guide suggests are done differently, on purpose:
+
+- **One conversation per case.** Meko lets only a conversation's owner write to it, and the audit relies on that: each
+  agent's turns are in its own conversations, tied together by the plan id. `contextcourt why` and the audit put the
+  case back together and count the handoffs.
+- **`track_token_usage`.** It logs what a model used. The court calls no model, so there is nothing to log; its own
+  reading is estimated on each judge turn.
 
 ## Demo video script
 
-Shot by shot, 4:20: [presentation/DEMO_SCRIPT.md](presentation/DEMO_SCRIPT.md).
+Shot by shot, 4:45: [presentation/DEMO_SCRIPT.md](presentation/DEMO_SCRIPT.md).
 
 ## Presentation
 

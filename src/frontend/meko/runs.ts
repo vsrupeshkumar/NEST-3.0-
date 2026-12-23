@@ -67,7 +67,7 @@ export interface Decision {
   repeatOfPlan: string | null;
   conflicts: Conflict[];
   followed: Followed[];
-  butFor: Pick<ButFor, 'set'> | null;
+  butFor: Pick<ButFor, 'set' | 'without'> | null;
   tokensSent: number;
   tokensStuffed: number;
   mekoTokenSavings?: { tokens_sent: number; tokens_if_raw: number; tokens_saved: number };

@@ -4,6 +4,7 @@
  * There is no Meko search here: a typed plan is held against the whole record.
  */
 import { buildPlanEvidence, type PlanCheckResult } from '../../core/planCheck';
+import { wayThrough, type WayThrough } from '../../core/wayThrough';
 import { replayDecision, tryPlan } from '../../meko/caseFile';
 import {
   TENANT,
@@ -27,8 +28,21 @@ export async function replayNow(run: CourtRun, d: Decision): Promise<{ matches: 
   return { matches, receipt };
 }
 
+/** The plan with the record's words in it, checked here against every decision in force. Null unless it was stopped. */
+export async function wayFor(run: CourtRun, author: string, text: string): Promise<WayThrough | null> {
+  const record = run.record.filter((d) => inForce(d, run.run.ranAt));
+  return wayThrough({
+    tenantId: TENANT,
+    plan: (await buildPlanEvidence(TENANT, author, text, run.run.ranAt)).evidence,
+    record: await Promise.all(record.map(evidenceOf)),
+    now: new Date(run.run.ranAt),
+    vocabulary: run.vocabulary,
+  });
+}
+
 export interface LiveRuling extends PlanCheckResult {
   receipt: string;
+  way: WayThrough | null;
   /** For a plan that could not be checked: decisions that share its words, closest first. */
   near: DecisionOnRecord[];
 }
@@ -56,7 +70,7 @@ export async function ruleOn(run: CourtRun, text: string): Promise<LiveRuling> {
           .slice(0, 3)
           .map((x) => x.d)
       : [];
-  return { ...result, receipt, near };
+  return { ...result, receipt, near, way: await wayFor(run, 'you', text) };
 }
 
 export interface LiveFlip {

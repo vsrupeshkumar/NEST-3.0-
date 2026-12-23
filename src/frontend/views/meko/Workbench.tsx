@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { Icon } from '../../components/Icon';
 import { VerdictChip } from '../../components/VerdictChip';
 import { inForce, type Amendment } from '../../../meko/record';
+import type { WayThrough } from '../../../core/wayThrough';
 import { flipsFor, ruleOn, type LiveFlip, type LiveRuling } from '../../meko/live';
 import { VERDICT_MEANING, type CourtRun } from '../../meko/runs';
 
@@ -88,6 +89,7 @@ function OwnPlan({ run }: { run: CourtRun }) {
                 says <q>{c.decisionQuote}</q>
               </p>
             ))}
+            {ruling.way && <Way way={ruling.way} onTry={(plan) => void check(plan)} />}
             {ruling.verdict === 'CLEAR' &&
               ruling.followed.map((f, i) => (
                 <p key={i} className="bench-line">
@@ -114,6 +116,29 @@ function OwnPlan({ run }: { run: CourtRun }) {
         )}
       </div>
     </section>
+  );
+}
+
+/** A changed plan that was checked before it is shown. */
+export function Way({ way, onTry }: { way: WayThrough; onTry?: (plan: string) => void }) {
+  return (
+    <div className="way-through">
+      <p>
+        <b>A way through, already checked.</b> Do what{' '}
+        <span className="mono">
+          {[...new Set(way.swaps.flatMap((s) => s.decisions.map((d) => d.id)))].join(', ')}
+        </span>{' '}
+        says, and the plan comes to <VerdictChip verdict={way.verdict} size="sm" />
+      </p>
+      <blockquote className="why-quote record agrees">
+        <p>{way.plan}</p>
+      </blockquote>
+      {onTry && (
+        <button className="button subtle" onClick={() => onTry(way.plan)}>
+          <Icon name="plan" size={14} /> Rule on this plan
+        </button>
+      )}
+    </div>
   );
 }
 

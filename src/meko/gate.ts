@@ -10,11 +10,13 @@
  */
 import type { PlanVerdict } from '../core/planCheck';
 import { buildPlanEvidence } from '../core/planCheck';
+import { wayThrough } from '../core/wayThrough';
 import { readRecord } from './clerk';
 import { MekoError, type Json, type MekoTools } from './client';
 import { assertAgentName, runMekoCourt, type CourtDecision } from './court';
 import { asJson, findDatapack, sha256 } from './desk';
-import { TENANT, quoted, type DecisionOnRecord } from './record';
+import { TENANT, evidenceOf, inForce, quoted, type DecisionOnRecord } from './record';
+import { wayThroughWords } from './why';
 
 export interface GateOptions {
   meko: MekoTools;
@@ -43,12 +45,17 @@ const NEXT: Record<PlanVerdict, string> = {
 /** Shown beside an unchecked plan: enough to be useful, few enough to read. */
 const SHOWN = 5;
 
-export function gateMessage(d: CourtDecision, record: readonly DecisionOnRecord[]): string {
+export function gateMessage(
+  d: CourtDecision,
+  record: readonly DecisionOnRecord[],
+  way: string | null = null,
+): string {
   const lines = [`ContextCourt: ${d.verdict}. ${NEXT[d.verdict]}`];
   for (const c of d.conflicts)
     lines.push(
       `- The plan says ${quoted(c.planQuote)} but decision ${c.decisionEvidenceId} says ${quoted(c.decisionQuote)}.`,
     );
+  if (way) lines.push(way);
   if (d.verdict === 'UNCHECKED') {
     lines.push(d.summary);
     const near = d.retrieved
@@ -98,11 +105,23 @@ export async function checkOnePlan(
     onFile: record,
   });
   const decision = run.decisions[0]!;
+  // Tried on the whole record, so that following it does not run into a decision the judge never read.
+  const way =
+    decision.verdict === 'STOP'
+      ? wayThrough({
+          tenantId: TENANT,
+          plan: evidence,
+          record: await Promise.all(
+            record.decisions.filter((x) => inForce(x, now.toISOString())).map(evidenceOf),
+          ),
+          now,
+        })
+      : null;
   return {
     verdict: decision.verdict,
     receipt: decision.receipt,
     planId,
-    message: gateMessage(decision, record.decisions),
+    message: gateMessage(decision, record.decisions, wayThroughWords(way)),
     decision,
   };
 }
@@ -138,7 +157,7 @@ export async function hookReply(o: GateOptions, event: unknown): Promise<Json | 
     };
   } catch (err) {
     return {
-      systemMessage: `ContextCourt: plan NOT CHECKED. ${err instanceof Error ? err.message : String(err)}`,
+      systemMessage: `ContextCourt: plan NOT CHECKED. ${err instanceof Error ? err.message : String(err)} If the plan reached Meko, "contextcourt resume" finishes the check.`,
     };
   }
 }

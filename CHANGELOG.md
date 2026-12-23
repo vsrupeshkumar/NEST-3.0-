@@ -7,6 +7,30 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.17.0] - 2026-12-23
+
+### Added
+
+- **Resume.** `contextcourt resume` finishes the checks that died partway, from what Meko holds, starting at the last
+  step that was done. Before, a check whose hook ran out of time stayed unfinished unless the agent asked again.
+- **Why.** `contextcourt why <plan|receipt|last>` and the MCP tool `contextcourt-why` explain one ruling in plain
+  words from the trace alone, and say first if it does not add up.
+- **A way through.** A STOP now comes with the plan changed to follow the decision, checked before it is offered. In the
+  gate's message, in `why`, and on the Meko Court page, which also shows what the verdict rests on.
+- The audit and the audit report say how many rulings have every handoff on file, and the time and tokens per
+  decision, read back from Meko.
+- `npm run bench:recovery`: a check killed at every call it makes, and resumed.
+- `docs/contextcon/READER_TEST.md`: the two-minute reader test, ready to run. Nobody has taken it yet.
+
+### Changed
+
+- A judge's turn now names the day it ruled for, and a plan's turn its digest, so that either can be picked up later.
+
+### Fixed
+
+- A past case is now ordered by when it was ruled, not when it was filed.
+- `docs/GATE.md` left out the `--` that npm needs before `--author`.
+
 ## [0.16.0] - 2026-12-23
 
 ### Added
@@ -340,6 +364,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.17.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.13.0...v0.14.0

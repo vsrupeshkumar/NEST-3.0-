@@ -7,7 +7,7 @@ engine decides what the record means. This page shows how a plan flows through t
 decision is traced and replayed afterwards.
 
 Code: `src/meko/court.ts` (the court), `src/meko/client.ts` (MCP client), `src/meko/inMemory.ts` (the
-stand-in), `src/meko/preflight.ts` (`npm run meko:check`), `src/meko/report.ts` (the reports),
+stand-in), `src/meko/preflight.ts` (`npm run meko:check`), `src/meko/report.ts` (the reports), `src/meko/auditor.ts` (filing a ruling),
 `src/core/planCheck.ts` (the engine and receipts). Entry points: `scripts/meko-court.ts` (`npm run meko`),
 `scripts/meko-science.ts` (`npm run meko:science`), `scripts/meko-check.ts` (`npm run meko:check`), `scripts/contextcourt.ts` (the
 gate, audit and recall; see [GATE.md](../GATE.md)).
@@ -113,7 +113,16 @@ flowchart TB
 - **Replay** (`replayDecision`): the same plan against the same decisions, read by the ids the trace
   recorded, in code-point order, with the same as-of filter, must give the same receipt. An edited
   decision gives a different receipt (tested), so a changed record cannot silently change an answer.
-- **Resume**: a second run on the same datapack finds it by name, finds the record by its manifest
+- **Resume** (`contextcourt resume`, `src/meko/resume.ts`): a check that died is finished from its trace by any
+  process. A plan nobody ruled on is ruled on now, on today's record. A ruling the auditor never filed is not made
+  again: it is put together from the plan's turn and the version of the record the judge named, must come to the
+  judge's receipt, and is then filed. If the record has moved on since, it is filed but not shared, and recall says
+  whether it still holds. Checks younger than two minutes are left alone.
+- **Why** (`contextcourt why`, `src/meko/why.ts`): one ruling in plain words, from the audit of the datapack: plan,
+  evidence, rule, outcome, handoffs, time and tokens, and whether it still adds up. What would change it is found by
+  trying: the plan without a decision (`src/core/causation.ts`), and the plan with the decision's words in place of
+  the sentence that broke it (`src/core/wayThrough.ts`).
+- **Running again**: a second run on the same datapack finds it by name, finds the record by its manifest
   artifact and adds no memory, reconnects conversations by `session_id`, and recognizes every earlier
   STOP or REVIEW as a repeat. Every turn carries a `seed`.
 - **History** (science run): when the decisions a plan touches carry dates, the check is re-run once per

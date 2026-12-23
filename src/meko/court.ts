@@ -37,21 +37,18 @@ import {
 } from '../core/planCheck';
 import { resetPropositionIds } from '../core/normalizer';
 import type { EvidenceRecord, Vocabulary } from '../core/types';
-import { buildCaseFile, missedDecisions, tryPlan, type CaseFile } from './caseFile';
+import { fileRuling } from './auditor';
+import { missedDecisions, tryPlan, type CaseFile } from './caseFile';
 import { putOnRecord, type Filed, type RecordOnFile } from './clerk';
-import { MekoError, type Json, type MekoTools } from './client';
+import type { Json, MekoTools } from './client';
 import {
   AGENTS,
-  firstId,
   nonEmpty,
   openConversation,
   openDatapack,
-  putArtifact,
   readTurns,
   saveTurn,
   sha256,
-  strings,
-  turnHash,
   type Turn,
 } from './desk';
 import {
@@ -90,6 +87,8 @@ export interface PlanSubmission {
   text: string;
   /** The submitting agent's Meko agent_id, e.g. `claude-code` or `cursor`. */
   author: string;
+  /** What was found hidden in the plan before it was made safe, when `text` is already the safe text. */
+  injectionFlags?: string[];
   /** The labelled answer, when the plan comes from the benchmark. Never shown to the judge. */
   expected?: 'CONTRADICTION' | 'CONSISTENT' | 'INSUFFICIENT';
 }
@@ -199,12 +198,16 @@ export interface CourtOptions {
    * `decisions`, which would undo a change made since they were read.
    */
   onFile?: RecordOnFile;
+  /** Set when these plans were submitted by a run that died before the judge ruled. */
+  resumed?: boolean;
 }
 
 const AGENT_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 /** An agent's name is stored on every turn it makes, so it can hold no personal data and no court role. */
+export const isAgentName = (name: string): boolean =>
+  AGENT_NAME.test(name) && !(Object.values(AGENTS) as string[]).includes(name);
 export function assertAgentName(name: string): void {
-  if (!AGENT_NAME.test(name) || (Object.values(AGENTS) as string[]).includes(name))
+  if (!isAgentName(name))
     throw new Error(
       `"${name.slice(0, 64)}" cannot be an agent name: use letters, digits, "-", "_" or ".", and not a name of the court's own agents.`,
     );
@@ -331,6 +334,16 @@ function matchBand(reply: Json | null): string | null {
   return null;
 }
 
+/** How an author's turn gives its plan, and the plan read back from one. */
+export const proposed = (plan: string): string =>
+  `Proposed, not yet checked: "${plan}" Sent to ${AGENTS.judge}.`;
+export const planIn = (output: string): string | null => {
+  const [before, after] = proposed('\0').split('\0') as [string, string];
+  return output.startsWith(before) && output.endsWith(after)
+    ? output.slice(before.length, -after.length)
+    : null;
+};
+
 /** The words a non-engineer reads: one line per step, in order. */
 export function rulingSentence(d: Pick<CourtDecision, 'verdict' | 'conflicts' | 'followed'>): string {
   const stop = d.conflicts.find((c) => c.level === 'STOP') ?? d.conflicts[0];
@@ -384,22 +397,30 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
     const started = clock();
     const steps: TraceStep[] = [];
     // From here on only the safe text: what reaches Meko is what the judge rules on, never the raw submission.
-    const { evidence: plan, injectionFlags } = await buildPlanEvidence(
+    const { evidence: plan, injectionFlags: found } = await buildPlanEvidence(
       TENANT,
       p.author,
       p.text,
       now.toISOString(),
     );
     const planText = plan.extractedText;
+    const injectionFlags = [...new Set([...found, ...(p.injectionFlags ?? [])])].sort(byCodePoint);
     const authorConv = await conversation(p.author, `plans-${p.author}`, `${p.author} plans`);
     // The plan is the agent's answer, never the user's words. Meko extracts facts from each saved
     // user turn, and a plan that may be stopped must not become a fact in the shared datapack.
     await turn(p.author, authorConv, {
       input: `Plan ${p.id}, and have it checked before writing any code.`,
-      output: `Proposed, not yet checked: "${planText}" Sent to ${AGENTS.judge}.`,
+      output: proposed(planText),
       reasoning: 'A plan is checked against what the team decided before any work starts.',
       plan: [`ask ${AGENTS.judge} for a verdict before writing code`],
-      metadata: { kind: 'plan', plan_id: p.id },
+      // What it takes to finish this check from the trace, if this process dies.
+      metadata: {
+        kind: 'plan',
+        plan_id: p.id,
+        digest: plan.contentDigest,
+        injection_flags: injectionFlags,
+        vocabulary: opts.vocabulary ?? 'team',
+      },
       seed: `plan:${p.id}:${plan.contentDigest.slice(0, 16)}`,
     });
     steps.push({ agent: p.author, action: 'submitted a plan', detail: planText });
@@ -504,6 +525,9 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
       metadata: {
         kind: 'plan_check',
         record_version: filed.hash,
+        as_of: at,
+        vocabulary: opts.vocabulary ?? 'team',
+        injection_flags: injectionFlags,
         plan_id: p.id,
         author: p.author,
         verdict: result.verdict,
@@ -526,64 +550,11 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
       .at(-1);
 
     // 3. The auditor makes the ruling shared memory and keeps the receipt.
-    const auditorConv = await conversation(AGENTS.auditor, `audit-${p.id}`, `Audit ${p.id}`);
-    const newRuling = rules && !prior;
-    let rulingMemoryId: string | null = null;
-    let promoted = false;
-    if (newRuling) {
-      const reply = await meko.call('memory_add', {
-        text: `[ruling ${receipt} ${result.verdict}] ${sentence}`,
-        datapack_id: datapackId,
-        agent_id: AGENTS.auditor,
-        conversation_id: auditorConv,
-        metadata: JSON.stringify({ kind: 'ruling', receipt, plan_id: p.id, verdict: result.verdict }),
-      });
-      rulingMemoryId = firstId(reply);
-      ruledThisRun.set(receipt, { planId: p.id, author: p.author });
-      steps.push({
-        agent: AGENTS.auditor,
-        action: 'remembered the ruling (memory_add)',
-        detail: `Receipt ${receipt}.`,
-      });
-    }
-    // A STOP nobody else can find yet: one just saved, or one an earlier run could not share.
-    const toShare = rulingMemoryId ?? (prior?.source === 'memory' ? prior.memoryId : null);
-    if (result.verdict === 'STOP' && toShare) {
-      try {
-        const pr = (await meko.call('memory_promote', {
-          memory_ids: [toShare],
-          datapack_id: datapackId,
-          agent_id: AGENTS.auditor,
-          conversation_id: auditorConv,
-        })) as Json | null;
-        promoted = [...strings(pr?.inserted_ids), ...strings(pr?.updated_ids)].includes(toShare);
-        steps.push(
-          promoted
-            ? {
-                agent: AGENTS.auditor,
-                action: "promoted it to the datapack's shared knowledge (memory_promote)",
-                detail: "Everyone on the datapack now finds it, not only this account's agents.",
-              }
-            : {
-                agent: AGENTS.auditor,
-                action: 'asked Meko to promote it (memory_promote)',
-                detail: `Meko did not promote it (not found: ${strings(pr?.not_found_ids).join(', ') || 'none'}). It stays a memory this account's agents find.`,
-              },
-        );
-      } catch (e) {
-        if (!(e instanceof MekoError)) throw e;
-        steps.push({
-          agent: AGENTS.auditor,
-          action: 'could not promote it (memory_promote)',
-          detail: `Meko answered ${e.code}. It stays a memory this account's agents find.`,
-        });
-      }
-    }
-    const caseFile = await buildCaseFile({
+    const kept = await fileRuling(meko, datapackId, {
       planId: p.id,
       author: p.author,
       plan,
-      injectionFlags: [...new Set(injectionFlags)].sort(byCodePoint),
+      injectionFlags,
       read: retrieved.map((r) => ({
         decision: decisionsById.get(r.decisionId)!,
         memoryId: r.memoryId || null,
@@ -593,63 +564,13 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
       recordVersion: filed.hash,
       now,
       ...extra,
+      judgeTurn: said ?? null,
+      prior,
+      remember: true,
+      ...(opts.resumed ? { resumedFrom: 'submitted' as const } : {}),
     });
-    const receiptFile = JSON.stringify(caseFile, null, 2);
-    let artifactHash: string | null = null;
-    try {
-      artifactHash = await putArtifact(meko, {
-        datapackId,
-        agent: AGENTS.auditor,
-        conversation: auditorConv,
-        filename: `${receipt}.json`,
-        text: receiptFile,
-      });
-      steps.push({
-        agent: AGENTS.auditor,
-        action: 'stored the receipt (artifact_put)',
-        detail: `${receipt}.json`,
-      });
-    } catch (e) {
-      if (!(e instanceof MekoError)) throw e;
-      steps.push({
-        agent: AGENTS.auditor,
-        action: 'could not store the receipt (artifact_put)',
-        detail: `Meko answered ${e.code}.`,
-      });
-    }
-    const shared = promoted || (prior?.receipt === receipt && prior.source === 'knowledge_base');
-    await turn(AGENTS.auditor, auditorConv, {
-      input: `Verdict ${result.verdict} on plan ${p.id}, receipt ${receipt}.`,
-      output: prior
-        ? 'Already ruled; receipt stored for this plan.'
-        : rulingMemoryId
-          ? promoted
-            ? "Ruling saved and promoted to the datapack's shared knowledge."
-            : 'Ruling saved as a memory.'
-          : newRuling
-            ? 'Ruling sent, but Meko returned no memory id.'
-            : 'Nothing to remember: no conflict.',
-      reasoning:
-        'Only STOP and REVIEW become rulings; a CLEAR or UNCHECKED plan teaches the next agent nothing. A STOP is promoted so everyone on the datapack finds it.',
-      plan: newRuling
-        ? result.verdict === 'STOP'
-          ? ['memory_add the ruling', 'memory_promote it to shared knowledge', 'artifact_put the receipt']
-          : ['memory_add the ruling', 'artifact_put the receipt']
-        : ['artifact_put the receipt'],
-      metadata: {
-        kind: 'audit',
-        plan_id: p.id,
-        receipt,
-        record_version: filed.hash,
-        judge_turn: said ? turnHash(said) : null,
-        // A ruling the same receipt already has, saved for this plan or another, or by a run that died.
-        ruling_memory_id: rulingMemoryId ?? (prior?.receipt === receipt ? prior.memoryId : null),
-        promoted: shared,
-        artifact_hash: artifactHash,
-      },
-      // A run that could not store the case file, or share the ruling, may be followed by one that can.
-      seed: `audit:${p.id}:${receipt}:${filed.hash.slice(0, 16)}:${artifactHash ? 'filed' : 'unfiled'}:${shared ? 'shared' : 'own'}`,
-    });
+    if (kept.remembered) ruledThisRun.set(receipt, { planId: p.id, author: p.author });
+    steps.push(...kept.steps);
 
     out.push({
       planId: p.id,
@@ -667,15 +588,15 @@ export async function runMekoCourt(options: CourtOptions): Promise<CourtRun> {
       ignored: sorted.ignored,
       conflicts: result.conflicts,
       followed: result.followed,
-      butFor: caseFile.but_for,
+      butFor: kept.butFor,
       tokensSent,
       tokensStuffed,
       mekoTokenSavings: savings && typeof savings === 'object' ? (savings as Json) : null,
       matchQuality: quality,
-      conversations: { author: authorConv, judge: judgeConv, auditor: auditorConv },
-      rulingMemoryId,
-      promoted,
-      artifactHash,
+      conversations: { author: authorConv, judge: judgeConv, auditor: kept.conversation },
+      rulingMemoryId: kept.rulingMemoryId,
+      promoted: kept.promoted,
+      artifactHash: kept.artifactHash,
       latencyMs: Math.round(clock() - started),
       steps,
       ...(history ? { history } : {}),

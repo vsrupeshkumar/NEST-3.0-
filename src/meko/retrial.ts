@@ -28,7 +28,7 @@ import {
   writtenBy,
   type Memories,
 } from './desk';
-import { each, readCourtTurns } from './docket';
+import { each, readCourtTurns, sameCase } from './docket';
 import {
   TENANT,
   amendRecord,
@@ -65,12 +65,17 @@ async function readDocketCases(meko: MekoTools, datapackId: string) {
     const plan = nonEmpty(t.metadata.plan_id);
     const hash = nonEmpty(t.metadata.artifact_hash);
     if (!plan) continue;
-    if ((latest.get(plan)?.at ?? '') <= t.createdAt)
+    // By when it was ruled, not filed: a check that died can be filed after a newer ruling.
+    const ruling =
+      t.metadata.kind === 'audit' &&
+      turns.judged.find((j) => j.metadata.kind === 'plan_check' && sameCase(t, j));
+    const at = ruling ? ruling.createdAt : t.createdAt;
+    if ((latest.get(plan)?.at ?? '') <= at)
       latest.set(plan, {
         hash,
         promoted: promotedReceipts.has(String(t.metadata.receipt)),
         conversation: t.conversationId,
-        at: t.createdAt,
+        at,
       });
   }
   const read = await each([...latest.values()], async (l): Promise<PastCase | null> => {

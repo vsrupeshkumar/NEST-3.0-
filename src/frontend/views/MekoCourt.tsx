@@ -13,8 +13,9 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { Icon } from '../components/Icon';
 import { VerdictChip } from '../components/VerdictChip';
-import { replayNow } from '../meko/live';
-import { Workbench } from './meko/Workbench';
+import type { WayThrough } from '../../core/wayThrough';
+import { replayNow, wayFor } from '../meko/live';
+import { Way, Workbench } from './meko/Workbench';
 import {
   agentName,
   COURT_AGENT,
@@ -436,6 +437,8 @@ function WhyPanel({
         </section>
       )}
 
+      <WhatWouldChangeIt run={run} d={d} />
+
       {d.followed.length > 0 && (
         <section className="why-section" aria-label="Agrees with the record">
           <h3>
@@ -523,6 +526,33 @@ function WhyPanel({
         </button>
       </section>
     </aside>
+  );
+}
+
+/** The two ways to a different answer, both found by trying: without a decision, and with its words followed. */
+function WhatWouldChangeIt({ run, d }: { run: CourtRun; d: Decision }) {
+  const [way, setWay] = useState<WayThrough | null>(null);
+  useEffect(() => {
+    let here = true;
+    void wayFor(run, d.author, d.planText).then((w) => here && setWay(w));
+    return () => {
+      here = false;
+    };
+  }, [run, d]);
+  if (!d.butFor && !way) return null;
+  return (
+    <section className="why-section" aria-label="What would change it">
+      <h3>
+        <Icon name="replay" size={15} /> What would change it
+      </h3>
+      {d.butFor && (
+        <p>
+          Without <b className="mono">{d.butFor.set.join(' and ')}</b>, the same plan comes to{' '}
+          <VerdictChip verdict={d.butFor.without} size="sm" />
+        </p>
+      )}
+      {way && <Way way={way} />}
+    </section>
   );
 }
 
