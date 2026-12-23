@@ -1,6 +1,6 @@
 /**
  * 3D renders (three.js, rendered offline; see scripts/render-3d). Bundled as
- * local assets so they load inside the Forge iframe with no external fetch.
+ * local assets so they load offline with no external fetch.
  */
 import scale from './assets/3d/scale.webp';
 import balanced from './assets/3d/balanced.webp';

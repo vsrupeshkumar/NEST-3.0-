@@ -1,8 +1,7 @@
 /**
- * Collective-memory calls for the UI: the Forge resolvers when live, the
- * in-browser MemoryService when in sandbox. Same shapes either way.
+ * Collective-memory calls for the UI: the MemoryService of the local engine,
+ * running in this tab.
  */
-import { invoke } from './bridge';
 import {
   sandboxDecisionTrace,
   sandboxMemoryOverview,
@@ -38,32 +37,24 @@ export interface ReplayView {
   status: string;
 }
 
-export async function searchMemory(sandbox: boolean, query: string): Promise<MemorySearchView> {
-  if (sandbox) return (await sandboxSearchMemory(query)) as unknown as MemorySearchView;
-  return invoke<MemorySearchView>('searchMemory', { query });
+export async function searchMemory(query: string): Promise<MemorySearchView> {
+  return (await sandboxSearchMemory(query)) as unknown as MemorySearchView;
 }
 
-export async function memoryOverview(sandbox: boolean): Promise<MemoryOverviewView> {
-  if (sandbox) return (await sandboxMemoryOverview()) as unknown as MemoryOverviewView;
-  return invoke<MemoryOverviewView>('memoryOverview');
+export async function memoryOverview(): Promise<MemoryOverviewView> {
+  return (await sandboxMemoryOverview()) as unknown as MemoryOverviewView;
 }
 
-export async function decisionTrace(sandbox: boolean, issueKey: string): Promise<TraceView | null> {
-  if (sandbox) return ((await sandboxDecisionTrace(issueKey)) as unknown as TraceView) ?? null;
-  const r = await invoke<TraceView & { status: string }>('getDecisionTrace', { issueKey });
-  return r.status === 'OK' ? r : null;
+export async function decisionTrace(issueKey: string): Promise<TraceView | null> {
+  return ((await sandboxDecisionTrace(issueKey)) as unknown as TraceView) ?? null;
 }
 
-export async function replayTrace(sandbox: boolean, issueKey: string): Promise<ReplayView | null> {
-  if (sandbox) {
-    const r = await sandboxReplayTrace(issueKey);
-    return r ? { ...r, replayStatus: r.status, status: 'OK' } : null;
-  }
-  const r = await invoke<ReplayView>('replayDecisionTrace', { issueKey });
-  return r.status === 'OK' ? r : null;
+export async function replayTrace(issueKey: string): Promise<ReplayView | null> {
+  const r = await sandboxReplayTrace(issueKey);
+  return r ? { ...r, replayStatus: r.status, status: 'OK' } : null;
 }
 
-/** Sandbox only: what the Jira comment trigger does on a live site. */
+/** What a new comment on a case does: the drift watch re-weighs it. */
 export async function simulateComment(issueKey: string): Promise<void> {
   await sandboxSimulateComment(issueKey);
 }

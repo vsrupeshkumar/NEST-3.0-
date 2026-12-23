@@ -1,15 +1,17 @@
 export type IntegrationState =
-  'available' | 'degraded' | 'not-wired' | 'unavailable' | 'declared' | 'not-installed';
+  'available' | 'recorded' | 'degraded' | 'not-wired' | 'unavailable' | 'declared' | 'not-installed';
 
 export interface HealthStatus {
   app: string;
   version: string;
   integrations: {
-    jira: IntegrationState;
-    /** Optional: older backends did not report Confluence. */
-    confluence?: IntegrationState;
-    teamworkGraph: IntegrationState;
-    rovoAgent: IntegrationState;
+    /** The court engine, running in this tab. */
+    engine: IntegrationState;
+    /** The Meko datapack the decision records and agent plans live in. */
+    datapack: IntegrationState;
+    contextSearch: IntegrationState;
+    memory: IntegrationState;
+    traces: IntegrationState;
     mcp: IntegrationState;
   };
   checkedAt: string;
@@ -31,8 +33,8 @@ export interface FindingView {
 /** Where the evidence came from beyond the issue itself. */
 export interface EvidenceSourcesView {
   linkedIssues: Array<{ key: string; summary: string; relation: string }>;
-  confluencePages: Array<{ id: string; title: string; webPath: string | null }>;
-  skipped: Array<{ source: 'jira' | 'confluence'; id: string; reason: string }>;
+  designDocs: Array<{ id: string; title: string; webPath: string | null }>;
+  skipped: Array<{ source: 'ticket' | 'design doc'; id: string; reason: string }>;
 }
 
 /** Collective memory returned with an analysis (src/memory/service.ts). */

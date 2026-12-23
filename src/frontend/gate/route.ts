@@ -13,8 +13,7 @@
  * URL; never an issue key, a case id or anything a person typed.
  *
  * The guard is the only place that decides whether the dashboard opens: every
- * route the app renders passes through `guard`. Inside Jira there is no gate;
- * Atlassian signs the user in and the app opens on the dashboard.
+ * route the app renders passes through `guard`.
  */
 import type { PersonaId } from '../sandbox/personas';
 
@@ -24,7 +23,8 @@ export type Route =
   | { stage: 'sign-in'; next: string | null }
   | { stage: 'app'; view: string };
 
-export const DEFAULT_VIEW = 'overview';
+/** The Meko Court: "why did the agent do that?" answered first. */
+export const DEFAULT_VIEW = 'meko';
 
 /** Read a hash. Unknown or malformed hashes land on the landing page, unknown views on the default view. */
 export function parseHash(hash: string, views: readonly string[]): Route {

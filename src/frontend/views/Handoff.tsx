@@ -36,7 +36,6 @@ import { downloadFile } from '../download';
 import { draftPassportApi, handoffCandidates, sealPassportApi, signingKeyApi } from '../passportApi';
 import { formatFingerprint } from '../../core/passportSignature';
 import { isPinned, pinKey } from '../pinnedKeys';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { runSandboxAnalysis, SANDBOX_DEMO_KEYS } from '../sandbox/sandboxEngine';
 import { StatusPill } from '../components/Pills';
 import { Icon } from '../components/Icon';
@@ -92,7 +91,6 @@ export function Handoff({ issueKey: initialKey }: { issueKey: string | null }) {
 // ---------------------------------------------------------------------------
 
 function Sender({ initialKey }: { initialKey: string | null }) {
-  const { sandbox } = useSandbox();
   const [candidates, setCandidates] = useState<string[] | null>(null);
   const [issueKey, setIssueKey] = useState(initialKey?.toUpperCase() ?? '');
   const [draft, setDraft] = useState<PassportDraft | null>(null);
@@ -117,12 +115,12 @@ function Sender({ initialKey }: { initialKey: string | null }) {
   }, [passport]);
 
   const refreshCandidates = () =>
-    handoffCandidates(sandbox, initialKey)
+    handoffCandidates()
       .then(setCandidates)
       .catch(() => setCandidates([]));
   useEffect(() => {
     void refreshCandidates();
-  }, [sandbox]);
+  }, []);
 
   useEffect(() => {
     if (initialKey) void load(initialKey);
@@ -139,7 +137,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
     setExcluded(new Set());
     setConfirmed(false);
     try {
-      const r = await draftPassportApi(sandbox, k);
+      const r = await draftPassportApi(k);
       if (r.status === 'OK' && r.draft) setDraft(r.draft);
       else setError(r.error ?? 'could not build the draft');
     } catch (e) {
@@ -166,7 +164,7 @@ function Sender({ initialKey }: { initialKey: string | null }) {
     setBusy('seal');
     setError(null);
     try {
-      const r = await sealPassportApi(sandbox, {
+      const r = await sealPassportApi({
         issueKey,
         audience,
         excludeEvidenceIds: [...excluded],
@@ -218,22 +216,18 @@ function Sender({ initialKey }: { initialKey: string | null }) {
         {candidates && candidates.length === 0 && (
           <div className="empty-state">
             <p>No issue has been analyzed here yet.</p>
-            {sandbox ? (
-              <div className="row">
-                {SANDBOX_DEMO_KEYS.filter((d) => ['DOC-7', 'PAY-142', 'PAY-150'].includes(d.key)).map((d) => (
-                  <button
-                    key={d.key}
-                    className="button"
-                    disabled={!!busy}
-                    onClick={() => void analyzeDemo(d.key)}
-                  >
-                    Analyze {d.key}
-                  </button>
-                ))}
-              </div>
-            ) : (
-              <p className="muted">Analyze one in the Courtroom first.</p>
-            )}
+            <div className="row">
+              {SANDBOX_DEMO_KEYS.filter((d) => ['DOC-7', 'PAY-142', 'PAY-150'].includes(d.key)).map((d) => (
+                <button
+                  key={d.key}
+                  className="button"
+                  disabled={!!busy}
+                  onClick={() => void analyzeDemo(d.key)}
+                >
+                  Analyze {d.key}
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {candidates && candidates.length > 0 && (
@@ -250,26 +244,6 @@ function Sender({ initialKey }: { initialKey: string | null }) {
               </button>
             ))}
           </div>
-        )}
-        {!sandbox && (
-          <form
-            className="row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void load(issueKey);
-            }}
-          >
-            <input
-              className="input"
-              aria-label="Issue key"
-              placeholder="Issue key, e.g. PAY-142"
-              value={issueKey}
-              onChange={(e) => setIssueKey(e.target.value)}
-            />
-            <button className="button" disabled={!!busy || !issueKey.trim()}>
-              Build draft
-            </button>
-          </form>
         )}
         {busy === 'draft' && <p className="muted">Building draft…</p>}
       </section>
@@ -494,7 +468,7 @@ function ExportBar({ passport }: { passport: Passport }) {
       await navigator.clipboard.writeText(text);
       setCopied(label);
     } catch {
-      // Clipboard can be blocked inside the Jira iframe: fall back to a file.
+      // Clipboard can be blocked inside an iframe: fall back to a file.
       downloadFile(`${base}-${label.toLowerCase().replace(/\s+/g, '-')}.txt`, text, 'text/plain');
       setCopied(`${label} (downloaded: clipboard blocked)`);
     }
@@ -646,7 +620,7 @@ function Receiver() {
     <>
       <section className="card" aria-labelledby="open-h">
         <h2 id="open-h">Open a passport</h2>
-        <p className="muted">Read in your browser. No Jira access needed.</p>
+        <p className="muted">Read in your browser. No account needed.</p>
         <label className="field">
           <span>Choose a passport file (.json or .ccpass.json)</span>
           <input
@@ -795,15 +769,14 @@ function SealBadge({ passport, own = false }: { passport: Passport; own?: boolea
 
 /** The sender's own key, to read out to a recipient once. */
 function SigningKeyNote() {
-  const { sandbox } = useSandbox();
   const [info, setInfo] = useState<{ label: string; display: string } | null>(null);
   useEffect(() => {
-    void signingKeyApi(sandbox)
+    void signingKeyApi()
       .then((r) =>
         r.status === 'OK' && r.display && r.label ? setInfo({ label: r.label, display: r.display }) : null,
       )
       .catch(() => undefined);
-  }, [sandbox]);
+  }, []);
   if (!info) return null;
   return (
     <p className="muted signing-key-note">

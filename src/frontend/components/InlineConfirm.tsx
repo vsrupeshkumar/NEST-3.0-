@@ -1,6 +1,6 @@
 /**
  * Inline confirmation, replacing window.confirm / window.prompt, which are
- * blocked inside the Forge Custom UI iframe (no allow-modals). The trigger
+ * blocked inside sandboxed iframes (no allow-modals). The trigger
  * opens a labeled form in place; focus moves into it and returns to the
  * trigger on cancel; Escape cancels. The server still decides: this only
  * collects the person's explicit confirmation and an optional note.

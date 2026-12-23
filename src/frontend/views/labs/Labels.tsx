@@ -1,7 +1,7 @@
 /**
  * The team's own precision measurement: label a finding correct or a false
  * alarm, and see labeled precision per detection type with a 95 % Wilson
- * interval. Live → `labelFinding` / `getLabelStats`; sandbox → same core.
+ * interval, computed by the local engine.
  */
 import { useCallback, useEffect, useState } from 'react';
 import type { FindingLabel, LabelStats } from '../../../core/labels';
@@ -59,7 +59,7 @@ export function FindingLabeler({ findingId }: { findingId: string }) {
 }
 
 export function LabelStatsCard() {
-  const { call, sandbox } = useLabs();
+  const { call } = useLabs();
   const [stats, setStats] = useState<Stats | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -73,7 +73,7 @@ export function LabelStatsCard() {
 
   useEffect(() => {
     void load();
-  }, [load, sandbox]);
+  }, [load]);
 
   return (
     <section className="card" aria-label="Measured precision on your data">

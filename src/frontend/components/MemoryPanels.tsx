@@ -4,7 +4,6 @@
  * missing (gaps), and the full decision trace with replay.
  */
 import { useState } from 'react';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { decisionTrace, replayTrace, simulateComment, type ReplayView } from '../memoryApi';
 import type { AnalysisMemoryView, RecallView, TraceView } from '../types';
 
@@ -112,7 +111,7 @@ function ContextPackPanel({
         <ul className="pack-list">
           {context.items.map((it) => (
             <li key={it.evidenceId} className={it.decision}>
-              <span className={`source-chip ${it.decision === 'sent' ? 'confluence' : 'skipped'}`}>
+              <span className={`source-chip ${it.decision === 'sent' ? 'doc' : 'skipped'}`}>
                 {it.decision}
               </span>
               <span className="mono">{it.sourceObjectId}</span>
@@ -138,7 +137,6 @@ const ACTOR_LABEL: Record<string, string> = {
 };
 
 export function TracePanel({ issueKey, why }: { issueKey: string; why?: string }) {
-  const { sandbox } = useSandbox();
   const [trace, setTrace] = useState<TraceView | null>(null);
   const [replay, setReplay] = useState<ReplayView | null>(null);
   const [busy, setBusy] = useState(false);
@@ -146,7 +144,7 @@ export function TracePanel({ issueKey, why }: { issueKey: string; why?: string }
   const load = async () => {
     setBusy(true);
     try {
-      setTrace(await decisionTrace(sandbox, issueKey));
+      setTrace(await decisionTrace(issueKey));
     } finally {
       setBusy(false);
     }
@@ -154,15 +152,15 @@ export function TracePanel({ issueKey, why }: { issueKey: string; why?: string }
   const doReplay = async () => {
     setBusy(true);
     try {
-      setReplay(await replayTrace(sandbox, issueKey));
-      setTrace(await decisionTrace(sandbox, issueKey));
+      setReplay(await replayTrace(issueKey));
+      setTrace(await decisionTrace(issueKey));
     } finally {
       setBusy(false);
     }
   };
   const doComment = async () => {
     await simulateComment(issueKey);
-    setTrace(await decisionTrace(sandbox, issueKey));
+    setTrace(await decisionTrace(issueKey));
   };
 
   return (
@@ -180,9 +178,9 @@ export function TracePanel({ issueKey, why }: { issueKey: string; why?: string }
             Replay on the stored snapshot
           </button>
         )}
-        {trace && sandbox && (
+        {trace && (
           <button className="button subtle small" onClick={doComment} disabled={busy}>
-            Simulate a new Jira comment
+            Simulate a new comment
           </button>
         )}
       </div>

@@ -88,7 +88,7 @@ function SurvivalChart({ curves }: { curves: Array<{ label: string; curve: KmCur
 }
 
 export function Proofs() {
-  const { sandbox, call } = useLabs();
+  const { call } = useLabs();
   const [data, setData] = useState<ProofsResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [checks, setChecks] = useState<Record<string, CertificateVerification>>({});
@@ -156,11 +156,9 @@ export function Proofs() {
         </h1>
         <p className="muted">Certificates, cheapest fix, decision lifespan.</p>
       </header>
-      {sandbox && (
-        <div className="alert labs-purpose" role="note">
-          Sandbox: fictional org, real engine, your browser.
-        </div>
-      )}
+      <div className="alert labs-purpose" role="note">
+        Local engine: fictional org, real engine, your browser.
+      </div>
       <ErrorNote error={error} />
       {!data && !error && <p className="muted">Computing…</p>}
 

@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { invoke } from '../bridge';
 import type { AnalysisView, HealthStatus } from '../types';
+import { localHealth } from '../localHealth';
 import { StatusPill, SeverityPill } from '../components/Pills';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { MemoryPanels } from '../components/MemoryPanels';
 import { Icon } from '../components/Icon';
 import { CountUp } from '../live/Motion';
@@ -23,18 +22,15 @@ interface CaseSummary {
 }
 
 export function Overview(props: {
-  issueKey: string | null;
-  onHealth: (h: HealthStatus) => void;
   /** Open the Handoff view for an analyzed issue. */
   onHandoff?: (issueKey: string) => void;
   /** Analyze this key on arrival (from the command palette); `n` re-runs the same key. */
   autoRun?: { key: string; n: number } | null;
 }) {
-  const { sandbox } = useSandbox();
   const [health, setHealth] = useState<HealthStatus | null>(null);
   const [analysis, setAnalysis] = useState<AnalysisView | null>(null);
   const [busy, setBusy] = useState(false);
-  const [inputKey, setInputKey] = useState(props.issueKey ?? '');
+  const [inputKey, setInputKey] = useState('');
   const [recentCases, setRecentCases] = useState<CaseSummary[] | null>(null);
   const [stats, setStats] = useState<{
     cases: number;
@@ -43,80 +39,30 @@ export function Overview(props: {
     verified: number;
   } | null>(null);
 
-  const loadStats = async () => {
-    if (sandbox) {
-      const proposals = listSandboxProposals();
-      setStats({
-        cases: sandboxStoreCounts().cases,
-        pending: proposals.filter((p) => p.state === 'PENDING_APPROVAL').length,
-        executed: proposals.filter((p) => p.state === 'EXECUTED').length,
-        verified: proposals.filter((p) => p.verification?.outcome === 'VERIFIED').length,
-      });
-      return;
-    }
-    try {
-      const [caseRes, proposalRes] = (await Promise.all([invoke('listCases'), invoke('listProposals')])) as [
-        { cases: unknown[] },
-        { proposals: { state: string; verification?: { outcome: string } }[] },
-      ];
-      setStats({
-        cases: caseRes.cases.length,
-        pending: proposalRes.proposals.filter((p) => p.state === 'PENDING_APPROVAL').length,
-        executed: proposalRes.proposals.filter((p) => p.state === 'EXECUTED').length,
-        verified: proposalRes.proposals.filter((p) => p.verification?.outcome === 'VERIFIED').length,
-      });
-    } catch {
-      setStats(null);
-    }
+  const loadStats = () => {
+    const proposals = listSandboxProposals();
+    setStats({
+      cases: sandboxStoreCounts().cases,
+      pending: proposals.filter((p) => p.state === 'PENDING_APPROVAL').length,
+      executed: proposals.filter((p) => p.state === 'EXECUTED').length,
+      verified: proposals.filter((p) => p.verification?.outcome === 'VERIFIED').length,
+    });
   };
 
-  const loadCases = async () => {
-    if (sandbox) {
-      setRecentCases(listSandboxCases().slice(0, 5));
-      return;
-    }
-    try {
-      const res = (await invoke('listCases')) as { cases: CaseSummary[] };
-      setRecentCases(res.cases.slice(0, 5));
-    } catch {
-      setRecentCases([]);
-    }
-  };
+  const loadCases = () => setRecentCases(listSandboxCases().slice(0, 5));
 
-  const refresh = async () => {
-    if (sandbox) {
-      // Sandbox health is honest: nothing is wired to live Jira; the engine
-      // itself runs in-browser. Integration states say so explicitly.
-      const h: HealthStatus = {
-        app: 'contextcourt-ai (sandbox)',
-        version: 'sandbox',
-        integrations: {
-          jira: 'not-wired',
-          confluence: 'not-wired',
-          teamworkGraph: 'not-wired',
-          rovoAgent: 'not-wired',
-          mcp: 'not-wired',
-        },
-        checkedAt: new Date().toISOString(),
-      };
-      setHealth(h);
-      props.onHealth(h);
-      return;
-    }
-    try {
-      const h = (await invoke('health')) as HealthStatus;
-      setHealth(h);
-      props.onHealth(h);
-    } catch {
-      /* surfaced via health state */
-    }
+  const refresh = () => {
+    // Health is honest: the engine runs in this tab; the Meko datapack,
+    // context_search, memory and traces are shown from recorded court runs.
+    const h = localHealth();
+    setHealth(h);
   };
 
   useEffect(() => {
     refresh();
     loadCases();
     loadStats();
-  }, [sandbox]);
+  }, []);
 
   useEffect(() => {
     if (!props.autoRun) return;
@@ -125,21 +71,14 @@ export function Overview(props: {
   }, [props.autoRun?.n]);
 
   const runAnalysis = async (overrideKey?: string) => {
-    const rawKey = overrideKey || inputKey || props.issueKey || '';
+    const rawKey = overrideKey || inputKey || '';
     if (!rawKey.trim()) return;
     const key = rawKey.toUpperCase();
     setBusy(true);
     try {
-      if (sandbox) {
-        // The REAL engine runs in-browser over the deterministic fixture for
-        // this key — the displayed result is computed, never hardcoded.
-        const res = (await runSandboxAnalysis(key)) as AnalysisView;
-        setAnalysis(res);
-        loadCases();
-        loadStats();
-        return;
-      }
-      const res = (await invoke('analyzeIssue', { issueKey: key })) as AnalysisView;
+      // The REAL engine runs in-browser over the deterministic fixture for
+      // this key: the displayed result is computed, never hardcoded.
+      const res = (await runSandboxAnalysis(key)) as AnalysisView;
       setAnalysis(res);
       loadCases();
       loadStats();
@@ -168,35 +107,33 @@ export function Overview(props: {
         <div className="row">
           <input
             className="input"
-            placeholder="Issue key, e.g. PAY-142"
+            placeholder="Case id, e.g. PAY-142"
             value={inputKey}
             onChange={(e) => setInputKey(e.target.value)}
-            aria-label="Jira issue key"
+            aria-label="Case id"
           />
           <button className="button primary" onClick={() => runAnalysis()} disabled={busy}>
             <Icon name="evidence" size={16} />
             {busy ? 'Analyzing…' : 'Analyze'}
           </button>
         </div>
-        {sandbox && (
-          <div className="demo-keys" role="group" aria-label="Sandbox demo issues">
-            <span className="muted">Try:</span>
-            {SANDBOX_DEMO_KEYS.map((d) => (
-              <button
-                key={d.key}
-                className="button subtle demo-key"
-                disabled={busy}
-                title={d.label}
-                onClick={() => {
-                  setInputKey(d.key);
-                  void runAnalysis(d.key);
-                }}
-              >
-                <span className="mono">{d.key}</span> {d.label.replace(/\s*\(.*\)$/, '')}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="demo-keys" role="group" aria-label="Demo cases">
+          <span className="muted">Try:</span>
+          {SANDBOX_DEMO_KEYS.map((d) => (
+            <button
+              key={d.key}
+              className="button subtle demo-key"
+              disabled={busy}
+              title={d.label}
+              onClick={() => {
+                setInputKey(d.key);
+                void runAnalysis(d.key);
+              }}
+            >
+              <span className="mono">{d.key}</span> {d.label.replace(/\s*\(.*\)$/, '')}
+            </button>
+          ))}
+        </div>
         {analysis && <AnalysisResult result={analysis} />}
         {analysis?.issue && analysis.status !== 'ANALYSIS_FAILED' && props.onHandoff && (
           <div className="row handoff-cta">
@@ -213,21 +150,19 @@ export function Overview(props: {
         {health ? (
           <ul className="health-list">
             <li>
-              Jira: <StatusPill state={health.integrations.jira} />
-            </li>
-            {health.integrations.confluence && (
-              <li>
-                Confluence: <StatusPill state={health.integrations.confluence} />
-              </li>
-            )}
-            <li>
-              Teamwork Graph: <StatusPill state={health.integrations.teamworkGraph} />
+              Local engine: <StatusPill state={health.integrations.engine} />
             </li>
             <li>
-              Rovo agent: <StatusPill state={health.integrations.rovoAgent} />
+              Meko datapack: <StatusPill state={health.integrations.datapack} />
             </li>
             <li>
-              MCP tools: <StatusPill state={health.integrations.mcp} />
+              context_search: <StatusPill state={health.integrations.contextSearch} />
+            </li>
+            <li>
+              Memory: <StatusPill state={health.integrations.memory} />
+            </li>
+            <li>
+              Traces and replay: <StatusPill state={health.integrations.traces} />
             </li>
           </ul>
         ) : (
@@ -281,12 +216,10 @@ export function Overview(props: {
             </tbody>
           </table>
         )}
-        {sandbox && (
-          <p className="muted">
-            Sandbox · {sandboxStoreCounts().cases} cases · {sandboxStoreCounts().findings} findings ·{' '}
-            {sandboxStoreCounts().auditEvents} audit events · in memory
-          </p>
-        )}
+        <p className="muted">
+          Local engine · {sandboxStoreCounts().cases} cases · {sandboxStoreCounts().findings} findings ·{' '}
+          {sandboxStoreCounts().auditEvents} audit events · in memory
+        </p>
       </section>
     </div>
   );
@@ -365,11 +298,11 @@ function crossSource(f: AnalysisView['findings'] extends Array<infer F> | undefi
 }
 
 function EvidenceSources({ sources }: { sources: NonNullable<AnalysisView['sources']> }) {
-  const { linkedIssues, confluencePages, skipped } = sources;
-  if (!linkedIssues.length && !confluencePages.length && !skipped.length) {
+  const { linkedIssues, designDocs, skipped } = sources;
+  if (!linkedIssues.length && !designDocs.length && !skipped.length) {
     return (
       <p className="muted sources-note">
-        Weighed this issue only. Link a parent, a related issue or a Confluence page to weigh more.
+        Weighed this case only. Link a parent, a related ticket or a design doc to weigh more.
       </p>
     );
   }
@@ -379,14 +312,14 @@ function EvidenceSources({ sources }: { sources: NonNullable<AnalysisView['sourc
       <ul>
         {linkedIssues.map((l) => (
           <li key={`j-${l.key}`}>
-            <span className="source-chip jira">Jira</span> <b className="mono">{l.key}</b> {l.summary}{' '}
+            <span className="source-chip ticket">ticket</span> <b className="mono">{l.key}</b> {l.summary}{' '}
             <span className="muted">({l.relation})</span>
           </li>
         ))}
-        {confluencePages.map((pg) => (
+        {designDocs.map((pg) => (
           <li key={`c-${pg.id}`}>
-            <span className="source-chip confluence">Confluence</span> <b>{pg.title}</b>{' '}
-            <span className="muted mono">page {pg.id}</span>
+            <span className="source-chip doc">design doc</span> <b>{pg.title}</b>{' '}
+            <span className="muted mono">doc {pg.id}</span>
           </li>
         ))}
         {skipped.map((sk) => (

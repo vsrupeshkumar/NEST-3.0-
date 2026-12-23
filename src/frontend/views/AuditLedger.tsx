@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Icon } from '../components/Icon';
-import { invoke } from '../bridge';
 import { downloadFile, downloadJson, toCsv } from '../download';
-import { useSandbox } from '../sandbox/SandboxContext';
 import { listSandboxAuditEvents, verifySandboxChainAsync } from '../sandbox/sandboxEngine';
 
 interface AuditEventView {
@@ -15,9 +13,7 @@ interface AuditEventView {
 }
 
 function LedgerBody() {
-  const { sandbox } = useSandbox();
   const [events, setEvents] = useState<AuditEventView[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [chain, setChain] = useState<{ valid: boolean; eventCount: number } | null>(null);
   const [chainBusy, setChainBusy] = useState(false);
@@ -25,16 +21,7 @@ function LedgerBody() {
   const verifyChain = async () => {
     setChainBusy(true);
     try {
-      if (sandbox) {
-        setChain(await verifySandboxChainAsync());
-      } else {
-        const res = (await invoke('verifyAuditChain')) as {
-          status: string;
-          valid: boolean;
-          eventCount: number;
-        };
-        setChain(res.status === 'OK' ? { valid: res.valid, eventCount: res.eventCount } : null);
-      }
+      setChain(await verifySandboxChainAsync());
     } catch {
       setChain(null);
     } finally {
@@ -43,15 +30,9 @@ function LedgerBody() {
   };
 
   useEffect(() => {
-    if (sandbox) {
-      // Events written by the in-browser engine this session — real chain.
-      setEvents(listSandboxAuditEvents());
-      return;
-    }
-    invoke('listAuditEvents')
-      .then((res) => setEvents((res as { events: AuditEventView[] }).events))
-      .catch((e) => setError(String(e)));
-  }, [sandbox]);
+    // Events written by the local engine this session: a real chain.
+    setEvents(listSandboxAuditEvents());
+  }, []);
 
   const q = query.trim().toLowerCase();
   const filtered =
@@ -67,13 +48,6 @@ function LedgerBody() {
           )
         : events;
 
-  if (error) {
-    return (
-      <div className="alert error" role="alert">
-        Could not load the audit ledger: {error}
-      </div>
-    );
-  }
   if (events === null) {
     return <p className="muted">Loading…</p>;
   }

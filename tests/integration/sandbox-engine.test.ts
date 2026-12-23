@@ -172,7 +172,7 @@ describe('sandbox demo issues (one per detector)', () => {
     const doc = await runSandboxAnalysis('DOC-7');
     const systems = new Set(doc.findings[0]!.provenance.map((p) => p.sourceSystem));
     expect(systems).toEqual(new Set(['jira', 'confluence']));
-    expect(doc.sources.confluencePages.map((p) => p.id)).toEqual(['98765']);
+    expect(doc.sources.designDocs.map((p) => p.id)).toEqual(['98765']);
 
     const epic = await runSandboxAnalysis('EPIC-3');
     expect(epic.findings[0]!.provenance.map((p) => p.sourceObjectId)).toContain('EPIC-1');

@@ -1,7 +1,7 @@
 /**
  * Sandbox persistence: the in-browser engine's stores survive a reload
  * (localStorage), so a judge can analyze, approve, execute and come back.
- * Storage can be unavailable (privacy mode, Forge iframe policy); then the
+ * Storage can be unavailable (privacy mode, iframe policy); then the
  * sandbox simply stays in memory and says so in the console.
  */
 import { restoreSandboxEngine, snapshotSandboxEngine, type SandboxEngineSnapshot } from './sandboxEngine';

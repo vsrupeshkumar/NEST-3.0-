@@ -1,7 +1,7 @@
 /**
  * "Don't trust us. Check." Every claim, run by the real engine in this tab,
  * with the reader as the human who approves. Public: no seat needed, nothing
- * to install, no live Jira touched.
+ * to install, nothing outside this tab touched.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BrandMark } from '../components/Masthead';
@@ -157,7 +157,7 @@ export function Verify(props: {
               </div>
             )}
             <p className="verify-note muted">
-              Sandbox: real engine, fictional issues. Nothing is sent anywhere.
+              Local engine: real engine, fictional cases. Nothing is sent anywhere.
             </p>
           </aside>
 

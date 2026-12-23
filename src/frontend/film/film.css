@@ -1,7 +1,7 @@
 /* The film — kinetic product demo. Colours are fixed (not theme variables) so
    the film looks identical in light and dark mode. They are taken from the
-   Atlassian Design System palette (Blue, Neutral, Lime, Red, Orange ramps);
-   type uses the ADS product font stack. */
+   product palette (blue, neutral, lime, red, orange ramps); type uses the
+   product font stack. */
 
 .film {
   --ease: cubic-bezier(0.2, 0.75, 0.15, 1);
@@ -11,7 +11,6 @@
   overflow: hidden;
   color: #fff;
   font-family:
-    'Atlassian Sans',
     'Inter Variable',
     ui-sans-serif,
     -apple-system,
@@ -79,7 +78,7 @@
 /* Typography --------------------------------------------------------------- */
 .w {
   display: inline-block;
-  font-weight: 653; /* ads: font.heading.* */
+  font-weight: 653;
   letter-spacing: -0.03em;
   line-height: 1.02;
   text-shadow: 0 2px 30px rgba(18, 50, 99, 0.3);

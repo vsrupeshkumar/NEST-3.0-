@@ -29,7 +29,7 @@ test('investigate, refuse self-approval, approve as a second person', async ({ p
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByRole('alert').first()).toContainText('Permission denied');
 
-  await page.getByLabel('Sandbox persona').selectOption('sandbox-reviewer');
+  await page.getByLabel('Acting as').selectOption('sandbox-reviewer');
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.locator('[aria-label="Run monitor"]')).toContainText('succeeded', { timeout: 15_000 });
   await expect(page.locator('[aria-label="Repair plan"]')).toContainText('proven minimal');

@@ -1,11 +1,8 @@
 /**
- * One call surface for the Decision Labs views. Live mode invokes the Forge
- * resolvers (identity comes from the platform); sandbox mode runs the same
- * validated core in the browser as one of three sandbox personas.
+ * One call surface for the Decision Labs views: the same validated core,
+ * run by the local engine in the browser as the signed-in seat.
  */
 import { useCallback } from 'react';
-import { invoke } from '../../bridge';
-import { useSandbox } from '../../sandbox/SandboxContext';
 import { sandboxLabsCall } from '../../sandbox/labsSandbox';
 import { isPersonaId, LABS_PERSONAS } from '../../sandbox/personas';
 import { seatStore, useSeat } from '../../gate/seat';
@@ -13,7 +10,6 @@ import { seatStore, useSeat } from '../../gate/seat';
 export type LabsResult<T = Record<string, unknown>> = { status: string; error?: string } & Partial<T>;
 
 export function useLabs() {
-  const { sandbox } = useSandbox();
   // The signed-in seat is who acts; switching here switches the seat everywhere.
   const persona: string = useSeat() ?? LABS_PERSONAS[0].id;
   const setPersona = useCallback((p: string) => {
@@ -25,25 +21,22 @@ export function useLabs() {
       payload?: Record<string, unknown>,
     ): Promise<LabsResult<T>> => {
       try {
-        const res = sandbox
-          ? name.startsWith('os')
-            ? // Sandbox-only engine, loaded on demand so production never downloads it.
-              await (await import('../../sandbox/osSandbox')).sandboxOsCall(name, persona, payload ?? {})
-            : await sandboxLabsCall(name, persona, payload ?? {})
-          : await invoke(name, payload ?? {});
+        const res = name.startsWith('os')
+          ? // The operating-loop engine, loaded on demand.
+            await (await import('../../sandbox/osSandbox')).sandboxOsCall(name, persona, payload ?? {})
+          : await sandboxLabsCall(name, persona, payload ?? {});
         return (res ?? { status: 'FAILED', error: 'empty response' }) as LabsResult<T>;
       } catch (e) {
         return { status: 'FAILED', error: e instanceof Error ? e.message : String(e) } as LabsResult<T>;
       }
     },
-    [sandbox, persona],
+    [persona],
   );
-  return { sandbox, persona, setPersona, call };
+  return { persona, setPersona, call };
 }
 
-/** Sandbox-only "acting as" switch: separation of duties is enforced by the engine, not the UI. */
-export function PersonaPicker(props: { sandbox: boolean; persona: string; onChange: (p: string) => void }) {
-  if (!props.sandbox) return null;
+/** The "acting as" switch: separation of duties is enforced by the engine, not the UI. */
+export function PersonaPicker(props: { persona: string; onChange: (p: string) => void }) {
   return (
     <label className="labs-persona">
       <span className="muted">Acting as</span>
@@ -51,7 +44,7 @@ export function PersonaPicker(props: { sandbox: boolean; persona: string; onChan
         className="input labs-select"
         value={props.persona}
         onChange={(e) => props.onChange(e.target.value)}
-        aria-label="Sandbox persona"
+        aria-label="Acting as"
       >
         {LABS_PERSONAS.map((p) => (
           <option key={p.id} value={p.id}>

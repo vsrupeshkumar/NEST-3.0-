@@ -405,7 +405,7 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Unit tests            | **873 / 873** (88 files) · coverage thresholds in CI                                                        |
-| Browser               | 20 Playwright tests in CI, 0 page errors                                                                    |
+| Browser               | 22 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |

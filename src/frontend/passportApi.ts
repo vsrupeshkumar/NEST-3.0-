@@ -1,9 +1,7 @@
 /**
- * Context Passport calls for the UI: the Forge resolvers when live, the
- * in-browser service when in sandbox. Same shapes either way. Sealing always
- * happens where the stored state lives (the server when live).
+ * Context Passport calls for the UI: the passport service of the local
+ * engine, running in this tab. Sealing happens where the stored state lives.
  */
-import { invoke } from './bridge';
 import {
   sandboxAnalyzedIssues,
   sandboxPassportDraft,
@@ -32,18 +30,12 @@ export interface SealRequest {
   confirmed: boolean;
 }
 
-export async function draftPassportApi(sandbox: boolean, issueKey: string): Promise<DraftResponse> {
-  if (sandbox) {
-    return (await sandboxPassportDraft(issueKey)) as DraftResponse;
-  }
-  return invoke<DraftResponse>('draftPassport', { issueKey });
+export async function draftPassportApi(issueKey: string): Promise<DraftResponse> {
+  return (await sandboxPassportDraft(issueKey)) as DraftResponse;
 }
 
-export async function sealPassportApi(sandbox: boolean, req: SealRequest): Promise<SealResponse> {
-  if (sandbox) {
-    return (await sandboxSealPassport({ ...req })) as SealResponse;
-  }
-  return invoke<SealResponse>('sealPassport', { ...req });
+export async function sealPassportApi(req: SealRequest): Promise<SealResponse> {
+  return (await sandboxSealPassport({ ...req })) as SealResponse;
 }
 
 export interface SigningKeyResponse {
@@ -56,24 +48,12 @@ export interface SigningKeyResponse {
   error?: string;
 }
 
-/** The public half of the key this installation (or this sandbox tab) signs with. */
-export async function signingKeyApi(sandbox: boolean): Promise<SigningKeyResponse> {
-  if (sandbox) return sandboxSigningKeyInfo();
-  return invoke<SigningKeyResponse>('passportSigningKey');
+/** The public half of the key this tab's engine signs with. */
+export async function signingKeyApi(): Promise<SigningKeyResponse> {
+  return sandboxSigningKeyInfo();
 }
 
-/** Issues a passport can be built for (each needs a stored analysis). */
-export async function handoffCandidates(sandbox: boolean, panelIssue: string | null): Promise<string[]> {
-  if (sandbox) {
-    return sandboxAnalyzedIssues();
-  }
-  const keys = new Set<string>();
-  if (panelIssue) keys.add(panelIssue.toUpperCase());
-  try {
-    const r = await invoke<{ cases: Array<{ caseId: string }> }>('listCases');
-    for (const c of r.cases ?? []) keys.add(c.caseId.replace(/^case-/, '').toUpperCase());
-  } catch {
-    // The case list is a convenience; a key can still be typed.
-  }
-  return [...keys].sort();
+/** Cases a passport can be built for (each needs a stored analysis). */
+export async function handoffCandidates(): Promise<string[]> {
+  return sandboxAnalyzedIssues();
 }

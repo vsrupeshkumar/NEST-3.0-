@@ -2,7 +2,7 @@
  * Operating-loop sandbox: the production loop (engine, policy, graph,
  * skills, evaluation) running in the browser over the fictional corpus.
  * Every analysis is the real pipeline on that corpus text; only the transport
- * is in memory. The Lead persona stands in for a Jira administrator.
+ * is in memory. The Lead persona stands in for an administrator.
  */
 import { osService } from '../../os/service';
 import { memoryDeps } from '../../os/memoryDeps';

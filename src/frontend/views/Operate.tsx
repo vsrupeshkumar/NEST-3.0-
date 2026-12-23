@@ -811,7 +811,7 @@ function Operations({ call, act, busy, version }: { call: Call; act: Act; busy: 
             <div className="row labs-actions">
               <input
                 className="input"
-                placeholder="PAY-142:comment:3 or confluence:page:881"
+                placeholder="PAY-142:comment:3 or doc:881"
                 value={forget.id}
                 onChange={(e) => setForget({ ...forget, id: e.target.value })}
                 aria-label="Source id"
@@ -926,7 +926,7 @@ const EXAMPLES_SANDBOX = [
 ];
 
 export function Operate() {
-  const { sandbox, persona, setPersona, call } = useLabs();
+  const { persona, setPersona, call } = useLabs();
   const [text, setText] = useState('');
   const [interp, setInterp] = useState<{ interpretation: string; ok: boolean; suggestions: string[] } | null>(
     null,
@@ -1000,10 +1000,10 @@ export function Operate() {
             <h1>Operate</h1>
             <p className="muted">
               Say it. We plan, check, run, ask a second person, then verify.
-              {sandbox ? ' Sandbox org, in this tab.' : ''}
+              {' Fictional org, local engine, in this tab.'}
             </p>
           </div>
-          <PersonaPicker sandbox={sandbox} persona={persona} onChange={setPersona} />
+          <PersonaPicker persona={persona} onChange={setPersona} />
         </div>
       </header>
       <Notice res={notice} />
@@ -1033,12 +1033,7 @@ export function Operate() {
         {interp && <p className={interp.ok ? '' : 'muted'}>{interp.interpretation}</p>}
         <div className="row">
           <span className="muted">Try:</span>
-          {(interp?.suggestions.length
-            ? interp.suggestions
-            : sandbox
-              ? EXAMPLES_SANDBOX
-              : EXAMPLES_SANDBOX.slice(2)
-          ).map((s) => (
+          {(interp?.suggestions.length ? interp.suggestions : EXAMPLES_SANDBOX).map((s) => (
             <button
               key={s}
               className="button subtle"
@@ -1051,11 +1046,7 @@ export function Operate() {
             </button>
           ))}
         </div>
-        {sandbox && (
-          <p className="muted">
-            You can't approve your own run. Switch to Reviewer to approve; Lead is admin.
-          </p>
-        )}
+        <p className="muted">You can't approve your own run. Switch to Reviewer to approve; Lead is admin.</p>
       </section>
 
       <section className="card" aria-label="Runs">
