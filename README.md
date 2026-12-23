@@ -16,7 +16,7 @@ finished from its trace, and one command answers _"why did the agent do that?"_ 
 
 **Fundamental invariant: NO EVIDENCE → NO VERIFIED CONTRADICTION.**
 
-`913 / 913 tests` · `73% less context read, same verdict 14 / 14` · `34 / 34 rulings rebuilt from Meko by a separate process` · `0 labelled contradictions cleared`
+`914 / 914 tests` · `73% less context read, same verdict 14 / 14` · `34 / 34 rulings rebuilt from Meko by a separate process` · `0 labelled contradictions cleared`
 
 _Measured on a local Meko server, on plans and decisions we wrote ourselves. On loosely worded plans the engine
 mostly answers UNCHECKED: see [the weak spot](#the-weak-spot)._
@@ -435,7 +435,7 @@ results as JSON. Tests: `self-check.test.ts`, `e2e/verify.spec.ts`.
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, an audit rebuilt from the datapack alone; six agents share one datapack ([how](#how-contextcourt-uses-meko)) |
 | Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling ([pitch](#the-pitch))                                                                                                  |
-| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 913 / 913 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                            |
+| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 914 / 914 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                            |
 | Innovation (15%)          | Absence-aware [recall](#recall-when-a-decision-changes): a changed decision finds the plans it breaks even when their rulings never read it; dated history shows how the same answer was ruled in every era ([science](#answers-that-changed-over-time-the-science-history))      |
 | Presentation (10%)        | This README, the [audit report](docs/contextcon/AUDIT_REPORT.md), the [science report](docs/contextcon/SCIENCE_REPORT.md), the Meko Court view, the [submission](docs/contextcon/SUBMISSION.md) with the demo script                                                              |
 
@@ -464,14 +464,14 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Unit tests            | **913 / 913** (97 files) · coverage thresholds in CI                                                        |
+| Unit tests            | **914 / 914** (97 files) · coverage thresholds in CI                                                        |
 | Browser               | 27 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |
 
 **Five-minute judge check:** `npm ci && npm test && npm run meko && npm run preview` gives
-913 / 913 tests including the benchmark gates, a fresh audit report, and the clickable UI.
+914 / 914 tests including the benchmark gates, a fresh audit report, and the clickable UI.
 
 ## Status: what is real and what is not yet
 

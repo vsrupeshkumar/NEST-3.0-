@@ -19,7 +19,7 @@ import { isAgentName, planIn, runMekoCourt, rulingSentence } from './court';
 import { AGENTS, memoriesOn, nonEmpty, strings, writtenBy, type Memories, type SavedTurn } from './desk';
 import { readCourtTurns, sameCase, type CourtTurns } from './docket';
 import { openRecord, type GateOptions } from './gate';
-import { TENANT, evidenceOf } from './record';
+import { TENANT, byCodePoint, evidenceOf } from './record';
 
 export interface Resumed {
   planId: string;
@@ -39,6 +39,8 @@ const IDLE_MS = 120_000;
 /** The checks whose trace stops before the auditor filed the case, oldest first. */
 export function unfinished(turns: CourtTurns): Array<{ from: LastStep; turn: SavedTurn }> {
   const planOf = (t: SavedTurn) => String(t.metadata.plan_id ?? '');
+  // By plan id within a millisecond, so that every process takes them in the same order.
+  const key = (t: SavedTurn) => `${t.createdAt} ${planOf(t)}`;
   const ruled = new Set(turns.judged.map(planOf));
   return [
     ...turns.plans.filter((t) => !ruled.has(planOf(t))).map((turn) => ({ from: 'submitted' as const, turn })),
@@ -49,7 +51,7 @@ export function unfinished(turns: CourtTurns): Array<{ from: LastStep; turn: Sav
           !turns.audited.some((a) => sameCase(a, t) && nonEmpty(a.metadata.artifact_hash)),
       )
       .map((turn) => ({ from: 'ruled' as const, turn })),
-  ].sort((a, b) => (a.turn.createdAt < b.turn.createdAt ? -1 : 1));
+  ].sort((a, b) => byCodePoint(key(a.turn), key(b.turn)));
 }
 
 /**
