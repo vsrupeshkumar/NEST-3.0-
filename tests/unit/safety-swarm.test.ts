@@ -201,7 +201,7 @@ describe('what a person gets', () => {
 
 it('the held-out cases are the ones that were frozen', () => {
   const frozen = JSON.parse(readFileSync('benchmarks/safety/frozen.json', 'utf8')) as Record<string, string>;
-  expect(Object.keys(frozen)).toHaveLength(6);
+  expect(Object.keys(frozen)).toHaveLength(8);
   for (const [path, hash] of Object.entries(frozen))
     expect(
       createHash('sha256')
@@ -214,6 +214,8 @@ it.each([
   ['published', ['real-3', 'real-4']],
   ['written', ['j', 'k']],
   ['firstRound', ['c', 'd']],
+  ['newPublished', ['real-5']],
+  ['newWritten', ['m']],
 ] as const)('the published figures for the held-out set "%s" are the ones the swarm gets', (name, sets) => {
   const { blind } = JSON.parse(readFileSync('benchmarks/safety/results.json', 'utf8')) as {
     blind: Record<string, { fullSwarm: object }>;

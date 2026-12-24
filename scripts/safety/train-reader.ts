@@ -3,14 +3,24 @@
  * The first is learned on the learning sets. The second is learned on C and D alone: the rules were tuned on the
  * learning sets and look better there than they are. C and D were the test of 0.22.0 and are not used as a test again.
  *
- *   npx vite-node scripts/safety/train-reader.ts
+ *   npx vite-node scripts/safety/train-reader.ts [large]
  */
 import { writeFileSync } from 'node:fs';
-import { fieldOf, weigh, type ReaderModel, type Signal } from '../../src/safety/reader';
+import {
+  askedOf,
+  fieldOf,
+  signalFor,
+  weigh,
+  type ReaderModel,
+  type ReaderName,
+  type Signal,
+} from '../../src/safety/reader';
+import type { Finding } from '../../src/safety/agents';
 import { runSwarm } from '../../src/safety/swarm';
 import { readSet } from './readings';
-import { hits } from './score';
+import { hits, type Labelled } from './score';
 
+const BY: ReaderName = process.argv[2] === 'large' ? 'large' : 'small';
 const LEARN = ['training-real-1', 'training-real-2', 'training-h', 'training-i'];
 const JOIN = ['heldout-c', 'heldout-d'];
 
@@ -21,16 +31,30 @@ interface Example {
   y: number;
   rule: number | null;
 }
+/** A question about one missing thing is right when the label quotes the same place in the narrative. */
+function isWrong(row: Labelled, s: Signal, filed: Finding[], asked: ReadonlySet<string>): boolean {
+  // A label on how often a dose was taken belongs to that question where it was asked, and to the dose where it was not.
+  if (!s.field.includes('+'))
+    return row.issues.some((i) => (asked.has(i.field) ? i.field : fieldOf(i.field)) === s.field);
+  const spots = filed.filter((f) => askedOf(f) === s.field && f.at).map((f) => f.at!);
+  return row.issues.some((i) => {
+    const start = row.case.narrative.indexOf(i.quote);
+    const like = s.kind === 'drug' ? i.kind === 'drug' : i.kind === 'missing-event' || i.kind === 'coding';
+    return like && start >= 0 && spots.some((a) => a.start < start + i.quote.length && a.end > start);
+  });
+}
 const examples = (sets: string[]): Example[] =>
   sets.flatMap((set) =>
-    readSet(set).flatMap(({ row, signals }) => {
-      const found = runSwarm(row.case).findings;
+    readSet(set, BY).flatMap(({ row, signals }) => {
+      const { findings: found, dismissed } = runSwarm(row.case);
+      const filed = [...found, ...dismissed];
+      const asked = new Set(signals.map((s) => s.field));
       return signals.map((s) => ({
         set,
         id: row.case.id,
         s,
-        y: row.issues.some((i) => fieldOf(i.field) === s.field) ? 1 : 0,
-        rule: found.find((f) => fieldOf(f.field) === s.field)?.chance ?? null,
+        y: isWrong(row, s, filed, asked) ? 1 : 0,
+        rule: found.find((f) => signalFor(f, signals)?.field === s.field)?.chance ?? null,
       }));
     }),
   );
@@ -113,7 +137,7 @@ for (const e of joined) chances.set(e, weigh(e.s, e.rule, own));
 
 const cuts = Array.from({ length: 13 }, (_, i) => Math.round((0.15 + i * 0.05) * 100) / 100);
 const table = (sets: string[], xs: Example[]) => {
-  const labelled = sets.flatMap((s) => readSet(s).map((r) => r.row));
+  const labelled = sets.flatMap((s) => readSet(s, BY).map((r) => r.row));
   return cuts.map((cut) => {
     let [caught, falseAlarms, findings, right] = [0, 0, 0, 0];
     for (const r of labelled) {
@@ -152,5 +176,8 @@ const model: ReaderModel = {
   stop: Math.round(stop * 100) / 100,
   review,
 };
-writeFileSync('src/safety/model/reader.json', `${JSON.stringify(model, null, 2)}\n`);
+writeFileSync(
+  `src/safety/model/reader${BY === 'large' ? '-large' : ''}.json`,
+  `${JSON.stringify(model, null, 2)}\n`,
+);
 console.log(model);

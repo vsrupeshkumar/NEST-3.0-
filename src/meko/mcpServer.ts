@@ -13,6 +13,7 @@ import { checkPullRequest } from './pullRequest';
 import { changeRecord, type Retrial } from './retrial';
 import { WITHHELD, readsLikeOrders, type Amendment } from './record';
 import { whyCase } from './why';
+import { checkFile, queryFor, reportWords } from '../safety/report';
 
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
 
@@ -76,6 +77,19 @@ const TOOLS = [
   },
 ];
 
+/** Needs no record and no account, so it is there even when the shared record is not set up. */
+const CASES_TOOL = {
+  name: 'contextcourt-check-safety-cases',
+  description:
+    'Check drug safety cases (ICSRs) before they are finalised: ten specialists hold the coded fields against the narrative and file what does not add up, with the quote, the chance that it is a real error and a draft question for the reporter. Runs on this machine and sends the cases nowhere. Reads only: it never changes a case, and a person decides.',
+  inputSchema: {
+    type: 'object',
+    properties: { cases: text('The cases as text: ICH E2B(R2) XML, or a JSON list of cases.') },
+    required: ['cases'],
+  },
+};
+
+const casesArgs = z.object({ cases: z.string().min(1).max(20_000_000) });
 const checkArgs = z.object({ plan: z.string().min(1), author: z.string().min(1).max(80).optional() });
 const prArgs = z.object({
   diff: z.string().min(1),
@@ -134,7 +148,43 @@ const safeImpact = ({ plan: _plan, ...i }: Impact) => {
   return { ...i, before: i.before.map(safe), after: i.after.map(safe) };
 };
 
-async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{ text: string; data: Json }> {
+function checkSafetyCases(args: unknown, now: Date): { text: string; data: Json } {
+  const r = checkFile(casesArgs.parse(args).cases, now.toISOString().slice(0, 10));
+  const safe = (t: string): string => (readsLikeOrders(t) ? WITHHELD : t);
+  // A claim can carry a drug or a term as it was typed, and a query quotes the report.
+  const lines = reportWords(r, (q) => `"${safe(q)}"`).split('\n').map(safe); // prettier-ignore
+  return {
+    text: lines.join('\n'),
+    data: {
+      verdict: r.verdict,
+      count: r.count,
+      cases: r.rows.map((row) => ({
+        id: safe(row.case.id),
+        verdict: row.result?.verdict ?? 'UNCHECKED',
+        due: row.due,
+        findings: (row.result?.findings ?? []).map((f) => ({
+          agent: f.agent, kind: f.kind, field: f.field, claim: safe(f.claim), quote: f.quote && safe(f.quote),
+          chance: Math.round(f.chance * 100) / 100,
+        })),
+        question: safe(queryFor(row) ?? ''),
+      })),
+      patterns: r.patterns.map((p) => ({
+        ...p,
+        cases: p.cases.map(safe),
+        shares: p.shares && safe(p.shares),
+      })),
+      problems: r.problems.map(safe),
+    },
+  }; // prettier-ignore
+}
+
+async function callTool(
+  o: GateOptions | null,
+  name: unknown,
+  args: unknown,
+): Promise<{ text: string; data: Json }> {
+  if (name === CASES_TOOL.name) return checkSafetyCases(args, o?.now ?? new Date());
+  if (!o) throw new Error('This needs a shared record. Set MEKO_MCP_URL and MEKO_TOKEN.');
   if (name === 'contextcourt-check-plan') {
     const a = checkArgs.parse(args);
     const r = await checkOnePlan(o, { text: a.plan, author: a.author ?? 'mcp-client' });
@@ -200,8 +250,8 @@ async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{
   throw new Error(`There is no tool called ${String(name)}.`);
 }
 
-/** The reply to one message, or null for a notification. */
-export async function answerMcp(o: GateOptions, message: unknown): Promise<Json | null> {
+/** The reply to one message, or null for a notification. Without a record, only the safety check is on offer. */
+export async function answerMcp(o: GateOptions | null, message: unknown): Promise<Json | null> {
   if (Array.isArray(message))
     return {
       jsonrpc: '2.0',
@@ -224,7 +274,7 @@ export async function answerMcp(o: GateOptions, message: unknown): Promise<Json 
     case 'ping':
       return reply({});
     case 'tools/list':
-      return reply({ tools: TOOLS });
+      return reply({ tools: o ? [...TOOLS, CASES_TOOL] : [CASES_TOOL] });
     case 'tools/call':
       try {
         const r = await callTool(o, params.name, params.arguments ?? {});

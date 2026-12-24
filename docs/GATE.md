@@ -178,6 +178,15 @@ claude mcp add contextcourt -- npm run -s --prefix /path/to/context-con contextc
 | `contextcourt-preview-change`     | Shows which past rulings a new, reworded or withdrawn decision would flip. Reads only. |
 | `contextcourt-why`                | Explains one past ruling in plain words. Reads only.                                   |
 | `contextcourt-audit`              | Rebuilds every past ruling from Meko and tries it again. Reads only.                   |
+| `contextcourt-check-safety-cases` | Checks drug safety cases before they are finalised. Reads only, keeps nothing.          |
+
+The last one needs no Meko and no key, so it is offered even when the two variables above are not set. It takes the cases as text (E2B(R2)
+XML or JSON) and gives back, for each case, the verdict, the findings with their quotes, and a question for the reporter. A sentence in a
+report that reads like an order to the agent is held back. The same check from the command line, with the same exit codes as for a plan:
+
+```bash
+npm run -s contextcourt cases src/safety/data/example-cases.xml
+```
 
 No tool changes a decision. That takes a person at the command line (`contextcourt change`).
 

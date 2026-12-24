@@ -60,7 +60,7 @@ describe('what its answers do', () => {
   });
   it('leaves its own limits to the fields it read', () => {
     const f = { kind: 'dose' as const, quote: null, chance: (READER.stop + JUDGE.stop) / 2 };
-    expect(stops({ ...f, read: true })).toBe(true);
+    expect(stops({ ...f, read: 'small' })).toBe(true);
     expect(stops(f)).toBe(false);
   });
   it('is not asked for: the swarm works without it', () => {
@@ -71,14 +71,14 @@ describe('what its answers do', () => {
 describe('how it is weighed', () => {
   it('grows surer the more a field goes against the report, and with a rule behind it', () => {
     const at = (against: number, rule: number | null) =>
-      weigh({ group: 'drugs.action', against }, rule, {
+      weigh({ group: 'drugs.action', against, by: 'small' }, rule, {
         ...READER,
         groups: { 'drugs.action': { bias: -2, slope: 1 } },
         rules: { bias: 0, reader: 1, found: 0, chance: 1.5 },
       });
     expect(at(4, null)).toBeGreaterThan(at(0, null));
     expect(at(0, 0.9)).toBeGreaterThan(at(0, null));
-    expect(weigh({ group: 'no such group', against: 9 }, 0.7)).toBe(0.7);
+    expect(weigh({ group: 'no such group', against: 9, by: 'small' }, 0.7)).toBe(0.7);
   });
   it('knows which fields are read alike', () => {
     expect(['drugs.1.start', 'reactions.0.onset'].map(groupOf)).toEqual(['date', 'date']);

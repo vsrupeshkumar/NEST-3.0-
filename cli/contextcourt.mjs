@@ -1027,7 +1027,7 @@ function datetime(args) {
 	return new RegExp(`^${dateSource}T(?:${timeRegex})$`);
 }
 var anyString = /^[\s\S]{0,}$/;
-var number$1 = /^-?\d+(?:\.\d+)?$/;
+var number$2 = /^-?\d+(?:\.\d+)?$/;
 var boolean$1 = /^(?:true|false)$/i;
 var lowercase = /^[^A-Z]*$/;
 var uppercase = /^[^a-z]*$/;
@@ -1806,7 +1806,7 @@ var $ZodJWT = /*@__PURE__*/ $constructor("$ZodJWT", (inst, def) => {
 });
 var $ZodNumber = /*@__PURE__*/ $constructor("$ZodNumber", (inst, def) => {
 	$ZodType.init(inst, def);
-	inst._zod.pattern = number$1;
+	inst._zod.pattern = number$2;
 	inst._zod.parse = (payload, _ctx) => {
 		if (def.coerce) try {
 			payload.value = Number(payload.value);
@@ -4378,7 +4378,7 @@ var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync(ZodRealError);
 var encode = /* @__PURE__ */ _encode(ZodRealError);
-var decode = /* @__PURE__ */ _decode(ZodRealError);
+var decode$1 = /* @__PURE__ */ _decode(ZodRealError);
 var encodeAsync = /* @__PURE__ */ _encodeAsync(ZodRealError);
 var decodeAsync = /* @__PURE__ */ _decodeAsync(ZodRealError);
 var safeEncode = /* @__PURE__ */ _safeEncode(ZodRealError);
@@ -4531,7 +4531,7 @@ var ZodType = /*@__PURE__*/ $constructor("ZodType", (inst, def) => {
 		return encode(this, data, params, { callee: _encode });
 	},
 	decode: function _decode(data, params) {
-		return decode(this, data, params, { callee: _decode });
+		return decode$1(this, data, params, { callee: _decode });
 	},
 	encodeAsync: async function _encodeAsync(data, params) {
 		return await encodeAsync(this, data, params, { callee: _encodeAsync });
@@ -4870,7 +4870,7 @@ var ZodNumber = /*@__PURE__*/ $constructor("ZodNumber", (inst, def) => {
 		return this;
 	}
 }));
-function number(params) {
+function number$1(params) {
 	return /* @__PURE__ */ _number(ZodNumber, params);
 }
 var ZodNumberFormat = /*@__PURE__*/ $constructor("ZodNumberFormat", (inst, def) => {
@@ -5059,7 +5059,7 @@ var ZodLiteral = /*@__PURE__*/ $constructor("ZodLiteral", (inst, def) => {
 		return def.values[0];
 	} });
 });
-function literal(value, params) {
+function literal$1(value, params) {
 	return new ZodLiteral({
 		type: "literal",
 		values: Array.isArray(value) ? value : [value],
@@ -5434,7 +5434,7 @@ function mekoFromEnv(env = process.env) {
 * fixed key, saving a seeded turn, and filing or fetching an artifact by the
 * hash of its bytes.
 */
-var AGENTS$1 = {
+var AGENTS$2 = {
 	clerk: "contextcourt-clerk",
 	judge: "contextcourt-judge",
 	auditor: "contextcourt-auditor"
@@ -6470,10 +6470,10 @@ function amendRecord(record, change, at) {
 */
 var MANIFEST_FORMAT = 2;
 var manifestSchema = object({
-	kind: literal("contextcourt-record"),
-	format: literal(MANIFEST_FORMAT),
+	kind: literal$1("contextcourt-record"),
+	format: literal$1(MANIFEST_FORMAT),
 	datapack_id: string(),
-	number: number().int().positive(),
+	number: number$1().int().positive(),
 	/** The hash of the version before this one. */
 	previous: string().nullable(),
 	filed_at: string(),
@@ -6494,7 +6494,7 @@ var manifestSchema = object({
 	}))
 });
 var RECORD_CONVERSATION = {
-	agent: AGENTS$1.clerk,
+	agent: AGENTS$2.clerk,
 	key: "record",
 	title: "ContextCourt record"
 };
@@ -6511,7 +6511,7 @@ var newest = (versions) => versions.reduce((best, v) => !best || v.number >= bes
 async function openManifest(meko, a) {
 	const file = await getArtifact(meko, {
 		...a,
-		agent: AGENTS$1.clerk
+		agent: AGENTS$2.clerk
 	});
 	if (file.text === null) return {
 		record: null,
@@ -6549,7 +6549,7 @@ async function readRecord(meko, datapackId, hash) {
 async function readFrom(meko, datapackId, conversation, hash) {
 	const wanted = hash ?? newest(versionsNamed(await readTurns(meko, {
 		datapackId,
-		agent: AGENTS$1.clerk,
+		agent: AGENTS$2.clerk,
 		conversation
 	})))?.hash;
 	if (!wanted) return null;
@@ -6570,7 +6570,7 @@ async function recordVersions(meko, datapackId, conversation) {
 	const conv = conversation ?? await openRecordConversation(meko, datapackId);
 	const named = versionsNamed(await readTurns(meko, {
 		datapackId,
-		agent: AGENTS$1.clerk,
+		agent: AGENTS$2.clerk,
 		conversation: conv
 	})).sort((a, b) => b.number - a.number);
 	const versions = [];
@@ -6609,7 +6609,7 @@ async function putOnRecord(meko, datapackId, decisions, now) {
 	const conversation = await openRecordConversation(meko, datapackId);
 	const where = {
 		datapackId,
-		agent: AGENTS$1.clerk,
+		agent: AGENTS$2.clerk,
 		conversation
 	};
 	const wanted = decisions.map(safeDecision).sort((a, b) => byCodePoint$1(a.id, b.id));
@@ -6640,7 +6640,7 @@ async function putOnRecord(meko, datapackId, decisions, now) {
 				memory_id: memoryId,
 				text,
 				datapack_id: datapackId,
-				agent_id: AGENTS$1.clerk,
+				agent_id: AGENTS$2.clerk,
 				conversation_id: conversation
 			});
 			return true;
@@ -6651,11 +6651,11 @@ async function putOnRecord(meko, datapackId, decisions, now) {
 	};
 	const already = added.length > 0 ? await memoriesOn(meko, datapackId, false) : null;
 	const add = async (d) => {
-		const kept = already && writtenBy(already, AGENTS$1.clerk, decisionMemoryText(d));
+		const kept = already && writtenBy(already, AGENTS$2.clerk, decisionMemoryText(d));
 		const id = (kept && already.texts.get(kept) === decisionMemoryText(d) ? kept : null) ?? firstId(await meko.call("memory_add", {
 			text: decisionMemoryText(d),
 			datapack_id: datapackId,
-			agent_id: AGENTS$1.clerk,
+			agent_id: AGENTS$2.clerk,
 			conversation_id: conversation,
 			metadata: JSON.stringify({
 				kind: "decision",
@@ -7079,7 +7079,7 @@ function parseUnit(raw) {
 	return factors.join("·");
 }
 /** Order-free key, so "J·K^-1" and "K^-1·J" are the same unit. */
-var unitKey = (unit) => unit.split("·").filter(Boolean).sort().join("·");
+var unitKey$1 = (unit) => unit.split("·").filter(Boolean).sort().join("·");
 var NUMBER_WORDS = {
 	zero: 0,
 	one: 1,
@@ -7232,7 +7232,7 @@ function toFigures(digits, exponent, n) {
 * measured values at the coarser of the two.
 */
 function compareQuantities(a, b) {
-	if (unitKey(a.unit) !== unitKey(b.unit)) return "incomparable";
+	if (unitKey$1(a.unit) !== unitKey$1(b.unit)) return "incomparable";
 	const zeroA = a.digits === "0";
 	const zeroB = b.digits === "0";
 	if (zeroA || zeroB) return zeroA && zeroB ? "same" : "different";
@@ -8410,11 +8410,11 @@ function compareOwners(a, b) {
 }
 /** Science values are canonical already and compare exactly. */
 var SCIENCE_VALUE = /^value:(?:value|number|status|definition|classification)$/;
-var MONTH = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/;
+var MONTH$1 = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/;
 /** A value as a number of one kind: a date, a duration, a size, an amount, or a count of something. */
 function typedValue(raw) {
 	const v = raw.replace(/^(?:currently|now|still|already|exactly)\s+/, "").trim();
-	if (/^\d{4}-\d{2}-\d{2}$/.test(v) || MONTH.test(v) && /\d/.test(v)) {
+	if (/^\d{4}-\d{2}-\d{2}$/.test(v) || MONTH$1.test(v) && /\d/.test(v)) {
 		const t = Date.parse(/^\d{4}-/.test(v) ? v : `${v} UTC`);
 		return Number.isNaN(t) ? null : {
 			kind: `date${/\d{4}/.test(v) ? "" : "-no-year"}`,
@@ -8671,13 +8671,13 @@ var STYLES = {
 	"kebab-case": /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 };
 var WEEKDAY = /\b(mon|tues|wednes|thurs|fri|satur|sun)days?\b/i;
-var MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
+var MONTHS$1 = "jan feb mar apr may jun jul aug sep oct nov dec".split(" ");
 var DAY = String.raw`(?:(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?|(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*)\b`;
 var dayOf = (m, at = 1) => {
 	if (!m) return void 0;
 	const month = (m[at] ?? m[at + 3])?.toLowerCase();
 	const day = m[at + 1] ?? m[at + 2];
-	return month && day ? `${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-${day.padStart(2, "0")}` : void 0;
+	return month && day ? `${String(MONTHS$1.indexOf(month) + 1).padStart(2, "0")}-${day.padStart(2, "0")}` : void 0;
 };
 function whenOf(s) {
 	const range = s.match(new RegExp(String.raw`\bfrom\s+${DAY}\s+(?:until|to|through|till)\s+${DAY}`, "i"));
@@ -8711,7 +8711,7 @@ var cut = (s) => {
 	const at = s.search(PREPOSITION);
 	return at < 0 ? [s, ""] : [s.slice(0, at), s.slice(at + 1)];
 };
-var placeOf = (rest) => {
+var placeOf$1 = (rest) => {
 	const m = rest.match(/^(?:in|into|to|on|onto|outside|inside|within|from|via|through|at)\s+(.+)$/i);
 	if (!m || WEEKDAY.test(m[1])) return /* @__PURE__ */ new Set();
 	return tokens(cut(m[1].replace(/[,;.].*$/, ""))[0]);
@@ -8808,7 +8808,7 @@ function ruleFrames(s) {
 			kind: "never",
 			verb: v,
 			object: v === "log" ? minus(things, LOG_WORDS) : things,
-			place: v === "log" ? /* @__PURE__ */ new Set() : placeOf(rest),
+			place: v === "log" ? /* @__PURE__ */ new Set() : placeOf$1(rest),
 			outside: /\boutside\b/i.test(rest),
 			prod: PROD.test(all),
 			when: whenOf(all),
@@ -8827,7 +8827,7 @@ function ruleFrames(s) {
 		else if (tokens(object).size <= 4) add({
 			kind: "avoid",
 			thing: usable(object),
-			scope: placeOf(rest),
+			scope: placeOf$1(rest),
 			onlyNew: onlyNew(object),
 			except
 		});
@@ -8848,7 +8848,7 @@ function ruleFrames(s) {
 		if (usable(object).size === 1) add({
 			kind: "avoid",
 			thing: usable(object),
-			scope: placeOf(rest),
+			scope: placeOf$1(rest),
 			onlyNew: false,
 			except
 		});
@@ -8859,7 +8859,7 @@ function ruleFrames(s) {
 			kind: "may",
 			verb: v,
 			object: v === "log" ? minus(tokens(m[1]), LOG_WORDS) : tokens(m[1]),
-			place: v === "log" ? /* @__PURE__ */ new Set() : placeOf(m[3]),
+			place: v === "log" ? /* @__PURE__ */ new Set() : placeOf$1(m[3]),
 			outside: /\boutside\b/i.test(m[3]),
 			prod: PROD.test(s),
 			when: whenOf(s)
@@ -9319,7 +9319,7 @@ var SAME_WORD = [
 ];
 var stem = (w) => w.replace(/our$/, "or").replace(/(?:ies|y)$/, "i").replace(/(?:ments?|ing|ed|es|s|e)$/, "");
 /** Every word, figure and symbol of a sentence, in any script. */
-var wordsOf = (s) => (s.toLowerCase().replace(/[’']s\b/g, "").replace(/n[’']t\b/g, " not").match(/\d[\d,.]*(?:e[-+]?\d+)?[kmb]?(?![\p{L}\p{N}])|[\p{L}\p{M}\p{N}]+|%|[^\s\p{P}\p{L}\p{N}^`+=~|]/gu) ?? []).filter((w) => !NEUTRAL.has(w)).map((w) => /^\d/.test(w) ? `#${parseAmount(w) ?? w}` : SAME_WORD.find(([re]) => re.test(w))?.[1] ?? stem(w));
+var wordsOf$2 = (s) => (s.toLowerCase().replace(/[’']s\b/g, "").replace(/n[’']t\b/g, " not").match(/\d[\d,.]*(?:e[-+]?\d+)?[kmb]?(?![\p{L}\p{N}])|[\p{L}\p{M}\p{N}]+|%|[^\s\p{P}\p{L}\p{N}^`+=~|]/gu) ?? []).filter((w) => !NEUTRAL.has(w)).map((w) => /^\d/.test(w) ? `#${parseAmount(w) ?? w}` : SAME_WORD.find(([re]) => re.test(w))?.[1] ?? stem(w));
 /** Ways to write a bound the engine compared as numbers: they add nothing to a sentence. */
 var BOUND_WORDS = /\b(?:at\s+least|no\s+less\s+than|(?:at\s+)?or\s+(?:more|above|over|higher|up)|and\s+(?:above|up|over)|above|over|exceeding|greater\s+than|more\s+than|at\s+most|up\s+to|no\s+more\s+than|(?:at\s+)?or\s+(?:less|below|under|lower)|below|under|less\s+than)\b/gi;
 /** The sentence without the bound the engine compared itself; every other figure still counts. */
@@ -9337,8 +9337,8 @@ var withoutBound = (p) => {
 */
 var addsWords = (plan, decision) => {
 	const left = /* @__PURE__ */ new Map();
-	for (const w of wordsOf(decision)) left.set(w, (left.get(w) ?? 0) + 1);
-	return wordsOf(plan).some((w) => {
+	for (const w of wordsOf$2(decision)) left.set(w, (left.get(w) ?? 0) + 1);
+	return wordsOf$2(plan).some((w) => {
 		const n = left.get(w) ?? 0;
 		left.set(w, n - 1);
 		return n < 1;
@@ -9822,8 +9822,8 @@ var decisionRead = object({
 	memory_id: string().nullable()
 });
 var caseFileSchema = object({
-	kind: literal("contextcourt-case"),
-	version: literal(2),
+	kind: literal$1("contextcourt-case"),
+	version: literal$1(2),
 	receipt: string().regex(/^pc_[0-9a-f]{16}$/),
 	plan_id: string(),
 	author: string(),
@@ -9852,7 +9852,7 @@ var caseFileSchema = object({
 		}),
 		reason: string(),
 		witness: object({
-			amount: number(),
+			amount: number$1(),
 			unit: string().optional(),
 			decisionApplies: boolean(),
 			planApplies: boolean()
@@ -10024,7 +10024,7 @@ async function tryAgain(f) {
 * whole consistent ruling. The audit catches change and loss, not a forger
 * with the key.
 */
-var OUTCOME_WORDS = {
+var OUTCOME_WORDS$1 = {
 	reproduced: "Reproduced",
 	"record-changed": "Reproduced, but the record has changed since",
 	"does-not-add-up": "Does not add up",
@@ -10071,13 +10071,13 @@ async function readCourtTurns(meko, datapackId) {
 	}), (c) => readTurns(meko, c))).flat();
 	turns.sort((a, b) => a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0);
 	const by = (kind, agent) => turns.filter((t) => t.metadata.kind === kind && (!agent || t.agent === agent));
-	const record = by("record", AGENTS$1.clerk);
+	const record = by("record", AGENTS$2.clerk);
 	return {
 		record,
 		recordConversation: record[0]?.conversationId ?? null,
 		plans: by("plan"),
-		judged: [...by("plan_check", AGENTS$1.judge), ...by("retrial", AGENTS$1.auditor)],
-		audited: by("audit", AGENTS$1.auditor)
+		judged: [...by("plan_check", AGENTS$2.judge), ...by("retrial", AGENTS$2.auditor)],
+		audited: by("audit", AGENTS$2.auditor)
 	};
 }
 /** Whether an auditor's turn and a judge's are about one ruling. Turns from before 0.16 name no record version. */
@@ -10158,7 +10158,7 @@ async function auditDocket(meko, datapackId) {
 					did: retrial ? "tried it again" : `ruled ${base.verdict}`
 				},
 				...filedAt ? [{
-					agent: AGENTS$1.auditor,
+					agent: AGENTS$2.auditor,
 					at: filedAt,
 					did: "filed the case"
 				}] : []
@@ -10186,7 +10186,7 @@ async function auditDocket(meko, datapackId) {
 		if (!hash) return end("cannot-check", ["the auditor could not store its case file"]);
 		const got = await getArtifact(meko, {
 			datapackId,
-			agent: AGENTS$1.auditor,
+			agent: AGENTS$2.auditor,
 			conversation: t.conversationId,
 			hash
 		});
@@ -10242,7 +10242,7 @@ async function auditDocket(meko, datapackId) {
 			if (!d.memory_id) continue;
 			const m = await memory(d.memory_id);
 			if (!m) wrong.push(`the memory of decision ${d.id} is gone`);
-			else if (m.agent_id !== AGENTS$1.clerk) wrong.push(`the memory of decision ${d.id} was written by ${String(m.agent_id)}, not the clerk`);
+			else if (m.agent_id !== AGENTS$2.clerk) wrong.push(`the memory of decision ${d.id} was written by ${String(m.agent_id)}, not the clerk`);
 			else {
 				const says = String(m.memory);
 				const current = d.memory_id === head?.memoryIds.get(d.id) ? today : null;
@@ -10373,7 +10373,7 @@ function wayThrough(input) {
 async function fileRuling(meko, datapackId, r) {
 	const { result, receipt } = r.trial;
 	const { prior } = r;
-	const agent = AGENTS$1.auditor;
+	const agent = AGENTS$2.auditor;
 	const steps = [];
 	const say = (action, detail) => steps.push({
 		agent,
@@ -10507,7 +10507,7 @@ async function fileRuling(meko, datapackId, r) {
 */
 var AGENT_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
 /** An agent's name is stored on every turn it makes, so it can hold no personal data and no court role. */
-var isAgentName = (name) => AGENT_NAME.test(name) && !Object.values(AGENTS$1).includes(name);
+var isAgentName = (name) => AGENT_NAME.test(name) && !Object.values(AGENTS$2).includes(name);
 function assertAgentName(name) {
 	if (!isAgentName(name)) throw new Error(`"${name.slice(0, 64)}" cannot be an agent name: use letters, digits, "-", "_" or ".", and not a name of the court's own agents.`);
 }
@@ -10574,7 +10574,7 @@ function sortHits(hits, decisionsById) {
 	for (const h of hits) {
 		const d = DECISION_TAG.exec(h.text);
 		if (d?.[1]) {
-			if (h.agentId && h.agentId !== AGENTS$1.clerk) {
+			if (h.agentId && h.agentId !== AGENTS$2.clerk) {
 				ignored++;
 				ignoredFrom.add(h.agentId);
 			} else if (decisionsById.has(d[1]) && !seenDecisions.has(d[1])) {
@@ -10589,7 +10589,7 @@ function sortHits(hits, decisionsById) {
 		}
 		const r = RULING_TAG.exec(h.text);
 		if (!r?.[1] || !r[2]) continue;
-		if (h.agentId && h.agentId !== AGENTS$1.auditor) {
+		if (h.agentId && h.agentId !== AGENTS$2.auditor) {
 			ignored++;
 			ignoredFrom.add(h.agentId);
 		} else if (!seenRulings.has(r[1])) {
@@ -10621,7 +10621,7 @@ function matchBand(reply) {
 	return null;
 }
 /** How an author's turn gives its plan, and the plan read back from one. */
-var proposed = (plan) => `Proposed, not yet checked: "${plan}" Sent to ${AGENTS$1.judge}.`;
+var proposed = (plan) => `Proposed, not yet checked: "${plan}" Sent to ${AGENTS$2.judge}.`;
 var planIn = (output) => {
 	const [before, after] = proposed("\0").split("\0");
 	return output.startsWith(before) && output.endsWith(after) ? output.slice(before.length, -after.length) : null;
@@ -10686,7 +10686,7 @@ async function runMekoCourt(options) {
 			input: `Plan ${p.id}, and have it checked before writing any code.`,
 			output: proposed(planText),
 			reasoning: "A plan is checked against what the team decided before any work starts.",
-			plan: [`ask ${AGENTS$1.judge} for a verdict before writing code`],
+			plan: [`ask ${AGENTS$2.judge} for a verdict before writing code`],
 			metadata: {
 				kind: "plan",
 				plan_id: p.id,
@@ -10701,11 +10701,11 @@ async function runMekoCourt(options) {
 			action: "submitted a plan",
 			detail: planText
 		});
-		const judgeConv = await conversation(AGENTS$1.judge, `judge-${p.id}`, `Plan check ${p.id}`);
+		const judgeConv = await conversation(AGENTS$2.judge, `judge-${p.id}`, `Plan check ${p.id}`);
 		const search = await meko.call("context_search", {
 			query: planText,
 			datapack_id: datapackId,
-			agent_id: AGENTS$1.judge,
+			agent_id: AGENTS$2.judge,
 			conversation_id: judgeConv,
 			limit: searchLimit
 		});
@@ -10716,7 +10716,7 @@ async function runMekoCourt(options) {
 		const quality = matchBand(search);
 		const savings = search?.token_savings;
 		steps.push({
-			agent: AGENTS$1.judge,
+			agent: AGENTS$2.judge,
 			action: "searched Meko (context_search)",
 			detail: `${retrieved.length} decision(s): ${retrieved.map((r) => r.decisionId).join(", ") || "none"}` + (rulings.length ? `; ${rulings.length} earlier ruling(s): ${rulings.map((r) => r.receipt).join(", ")}` : "") + (sorted.ignored ? `; ignored ${sorted.ignored} tagged memory(ies) written by ${sorted.ignoredFrom.join(", ")}, not by the clerk or auditor` : "") + (quality ? `; Meko rated the match ${quality}` : "") + "."
 		});
@@ -10752,7 +10752,7 @@ async function runMekoCourt(options) {
 				...extra
 			});
 			steps.push({
-				agent: AGENTS$1.judge,
+				agent: AGENTS$2.judge,
 				action: "read what the search missed",
 				detail: `The whole record gave ${baseline.verdict}, so it also read ${missed.join(", ")}.`
 			});
@@ -10776,16 +10776,16 @@ async function runMekoCourt(options) {
 		const prior = result.verdict === "STOP" || result.verdict === "REVIEW" ? rulings.find((r) => r.verdict === result.verdict && r.text === sentence) ?? null : null;
 		const first = prior ? ruledThisRun.get(prior.receipt) ?? null : null;
 		steps.push({
-			agent: AGENTS$1.judge,
+			agent: AGENTS$2.judge,
 			action: `ruled ${result.verdict}`,
 			detail: sentence
 		});
 		if (prior) steps.push({
-			agent: AGENTS$1.judge,
+			agent: AGENTS$2.judge,
 			action: "recognized a repeat",
 			detail: first ? `The same ruling as ${prior.receipt}, made for ${first.planId} from ${first.author} earlier in this run` + (prior.source === "knowledge_base" ? ", found in the datapack's shared knowledge." : ".") : `The same ruling as ${prior.receipt}, already in Meko from an earlier run.`
 		});
-		await turn(AGENTS$1.judge, judgeConv, {
+		await turn(AGENTS$2.judge, judgeConv, {
 			input: `Check plan ${p.id} from ${p.author} against the record.`,
 			output: result.summary,
 			reasoning: steps.map((s) => `${s.agent}: ${s.action}. ${s.detail}`).join("\n"),
@@ -10818,7 +10818,7 @@ async function runMekoCourt(options) {
 		});
 		const said = (await readTurns(meko, {
 			datapackId,
-			agent: AGENTS$1.judge,
+			agent: AGENTS$2.judge,
 			conversation: judgeConv
 		})).filter((t) => t.metadata.receipt === receipt && t.metadata.record_version === filed.hash).at(-1);
 		const kept = await fileRuling(meko, datapackId, {
@@ -11193,18 +11193,18 @@ function readRule(text, saidOn = null) {
 	}
 	return null;
 }
-var escape$1 = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+var escape$2 = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
 /** `yarn.lock` is that file in any folder; a path with a slash is that path, or one ending in it. */
 function matchesFile(path, target) {
 	if (target.endsWith("/")) return isInside(path, target.slice(0, -1));
-	const pattern = escape$1(target.replace(/^\.?\//, "")).replace(/\*+/g, "[^/]*");
+	const pattern = escape$2(target.replace(/^\.?\//, "")).replace(/\*+/g, "[^/]*");
 	return new RegExp(`(?:^|/)${pattern}$`, "i").test(path);
 }
 var isInside = (path, folder) => `/${path.toLowerCase()}`.includes(`/${folder.toLowerCase().replace(/^\.?\//, "")}/`);
 /** The name as a whole word, so `Lazy<T>` finds `Lazy<T>` and `useIntl` does not find `useIntlFoo`. */
 function uses(line, target) {
 	const name = target.replace(/\(\)$/, "");
-	return new RegExp(`(?<![\\w$])${escape$1(name)}(?![\\w$])`).test(line);
+	return new RegExp(`(?<![\\w$])${escape$2(name)}(?![\\w$])`).test(line);
 }
 /** Someone writing about a name is not using it. */
 var isComment = (line) => /^\s*(?:\/\/|\/?\*|#(?!\[|include|if|define)|<!--|--\s)/.test(line);
@@ -11324,13 +11324,13 @@ async function checkPullRequest(o, pr) {
 	const { datapackId, record } = await openRecord(o);
 	const conversation = await openConversation(o.meko, {
 		datapackId,
-		agent: AGENTS$1.judge,
+		agent: AGENTS$2.judge,
 		key: "pull-requests",
 		title: "Pull requests checked"
 	});
 	const desk = {
 		datapackId,
-		agent: AGENTS$1.judge,
+		agent: AGENTS$2.judge,
 		conversation
 	};
 	const past = (await readTurns(o.meko, desk)).filter((t) => t.metadata.kind === "pull_request");
@@ -11583,7 +11583,7 @@ async function readDocketCases(meko, datapackId) {
 		if (l.hash === null) return null;
 		const got = await getArtifact(meko, {
 			datapackId,
-			agent: AGENTS$1.auditor,
+			agent: AGENTS$2.auditor,
 			...l,
 			hash: l.hash
 		});
@@ -11688,13 +11688,13 @@ async function fileRetrial(meko, datapackId, { flip, retried, past }, record, no
 	const { file } = past;
 	const conversation = await openConversation(meko, {
 		datapackId,
-		agent: AGENTS$1.auditor,
+		agent: AGENTS$2.auditor,
 		key: `audit-${flip.planId}`,
 		title: `Audit ${flip.planId}`
 	});
 	const where = {
 		datapackId,
-		agent: AGENTS$1.auditor,
+		agent: AGENTS$2.auditor,
 		conversation
 	};
 	const caseFile = await buildCaseFile({
@@ -11723,16 +11723,16 @@ async function fileRetrial(meko, datapackId, { flip, retried, past }, record, no
 	const remember = async (text, metadata, share) => {
 		const base = {
 			datapack_id: datapackId,
-			agent_id: AGENTS$1.auditor,
+			agent_id: AGENTS$2.auditor,
 			conversation_id: conversation
 		};
 		const tag = text.startsWith("[ruling ") ? text : text.slice(0, text.indexOf("]") + 1);
-		const shared = writtenBy(saved.shared, AGENTS$1.auditor, tag);
+		const shared = writtenBy(saved.shared, AGENTS$2.auditor, tag);
 		if (shared) return {
 			id: shared,
 			promoted: true
 		};
-		const id = writtenBy(saved.own, AGENTS$1.auditor, tag) ?? firstId(await meko.call("memory_add", {
+		const id = writtenBy(saved.own, AGENTS$2.auditor, tag) ?? firstId(await meko.call("memory_add", {
 			...base,
 			text,
 			metadata: JSON.stringify(metadata)
@@ -11773,7 +11773,7 @@ async function fileRetrial(meko, datapackId, { flip, retried, past }, record, no
 		plan_id: flip.planId
 	}, past.promoted);
 	const gone = `[recall ${flip.receipt} `;
-	if ([saved.shared, saved.own].some((m) => writtenBy(m, AGENTS$1.auditor, gone))) await remember(`[reinstated ${flip.receipt} v${record.number}] The ${flip.to} ruling ${flip.receipt} stands again since ${now.toISOString().slice(0, 10)}.`, {
+	if ([saved.shared, saved.own].some((m) => writtenBy(m, AGENTS$2.auditor, gone))) await remember(`[reinstated ${flip.receipt} v${record.number}] The ${flip.to} ruling ${flip.receipt} stands again since ${now.toISOString().slice(0, 10)}.`, {
 		kind: "reinstated",
 		receipt: flip.receipt,
 		plan_id: flip.planId
@@ -11801,6 +11801,4896 @@ async function fileRetrial(meko, datapackId, { flip, retried, past }, record, no
 		seed: `retrial:${flip.planId}:${record.hash}:${flip.oldReceipt}:${flip.receipt}:${now.toISOString().slice(0, 10)}`
 	});
 }
+// src/safety/e2b.ts
+var ENTITY = {
+	amp: "&",
+	lt: "<",
+	gt: ">",
+	quot: "\"",
+	apos: "'"
+};
+var decode = (s) => s.replace(/&(?:#x([\da-f]{1,6})|#(\d{1,7})|(\w+));/gi, (all, hex, dec, name) => {
+	if (name) return ENTITY[name] ?? all;
+	const code = hex ? parseInt(hex, 16) : Number(dec);
+	return code > 0 && code <= 1114111 ? String.fromCodePoint(code) : all;
+});
+/** Elements and text only. Declared entities are never expanded, so a file cannot make it fetch or blow up. */
+function readXml(xml) {
+	const root = {
+		tag: "",
+		text: "",
+		kids: []
+	};
+	const open = [root];
+	const token = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!\[CDATA\[([\s\S]*?)\]\]>|<!DOCTYPE[^>[]*(?:\[[\s\S]*?\]\s*)?>|<(\/?)([\w:.-]+)((?:\s[^<>]*?)?)(\/?)>|([^<]+)/g;
+	let end = 0;
+	for (const m of xml.matchAll(token)) {
+		if (m.index !== end) break;
+		end = m.index + m[0].length;
+		const at = open.at(-1);
+		if (m[1] !== void 0) at.text += m[1];
+		else if (m[6] !== void 0) at.text += decode(m[6]);
+		else if (m[3]) {
+			const tag = m[3].toLowerCase().replace(/^.*:/, "");
+			if (m[2]) {
+				if (at.tag !== tag || open.length === 1) throw new Error(`</${m[3]}> closes nothing`);
+				open.pop();
+			} else {
+				const node = {
+					tag,
+					text: "",
+					kids: []
+				};
+				at.kids.push(node);
+				if (!m[5]) open.push(node);
+			}
+		}
+	}
+	if (end !== xml.length || open.length > 1) throw new Error("the file breaks off or is not XML");
+	return root;
+}
+var all$1 = (n, tag) => n ? n.kids.filter((k) => k.tag === tag) : [];
+var sub = (n, tag) => n?.kids.find((k) => k.tag === tag);
+var text$1 = (n, tag) => sub(n, tag)?.text.trim() || void 0;
+var number = (n, tag) => {
+	const t = text$1(n, tag);
+	const x = t === void 0 ? NaN : Number(t.replace(",", "."));
+	return Number.isFinite(x) ? x : void 0;
+};
+/** A whole day only. "June 2026" is not one, and is left out rather than turned into the 1st. */
+var day$2 = (n, tag) => {
+	const m = /^(\d{4})(\d{2})(\d{2})/.exec(text$1(n, tag) ?? "");
+	return m ? `${m[1]}-${m[2]}-${m[3]}` : void 0;
+};
+var code$1 = (table, value) => value === void 0 ? void 0 : table[value.replace(/^0+(?=\d)/, "")];
+/** Drops what was not told, so a missing field stays missing. */
+var told = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== void 0));
+var OUTCOMES$1 = {
+	1: "recovered",
+	2: "recovering",
+	3: "not-recovered",
+	4: "recovered-with-sequelae",
+	5: "fatal",
+	6: "unknown"
+};
+var ACTIONS$1 = {
+	1: "withdrawn",
+	2: "dose-reduced",
+	3: "dose-increased",
+	4: "not-changed",
+	5: "unknown",
+	6: "not-applicable"
+};
+var ROLES = {
+	1: "suspect",
+	2: "concomitant",
+	3: "interacting"
+};
+var UNITS = {
+	1: "kg",
+	2: "g",
+	3: "mg",
+	4: "mcg",
+	5: "ng",
+	7: "mg/kg",
+	12: "ml",
+	25: "IU"
+};
+var ROUTES$1 = {
+	30: "intramuscular",
+	40: "intravenous",
+	41: "intravenous",
+	42: "intravenous",
+	45: "nasal",
+	47: "ophthalmic",
+	48: "oral",
+	54: "rectal",
+	55: "inhalation",
+	58: "subcutaneous",
+	60: "sublingual",
+	61: "topical",
+	62: "transdermal"
+};
+var AGES = {
+	801: "year",
+	802: "month",
+	803: "week",
+	804: "day"
+};
+var REPORTERS = {
+	1: "physician",
+	2: "pharmacist",
+	3: "other-health-professional",
+	4: "lawyer",
+	5: "consumer"
+};
+var CRITERIA_TAGS = {
+	death: "seriousnessdeath",
+	lifeThreatening: "seriousnesslifethreatening",
+	hospitalisation: "seriousnesshospitalization",
+	disability: "seriousnessdisabling",
+	congenital: "seriousnesscongenitalanomali",
+	otherImportant: "seriousnessother"
+};
+/** "2 doses every 1 day" in the words a person would enter. */
+function rhythm(doses, every, unit) {
+	if (!doses || !every || !unit) return void 0;
+	const name = {
+		802: "month",
+		803: "week",
+		804: "day",
+		805: "hour"
+	}[unit];
+	if (!name) return void 0;
+	if (name === "hour") return doses === 1 ? `every ${every} hours` : void 0;
+	const times = doses === 1 ? "once" : doses === 2 ? "twice" : `${doses} times`;
+	if (every === 1) return `${times} ${name === "day" ? "daily" : `a ${name}`}`;
+	return doses === 1 ? `every ${every} ${name}s` : void 0;
+}
+function drugOf(n) {
+	const unit = code$1(UNITS, text$1(n, "drugstructuredosageunit"));
+	const dose = number(n, "drugstructuredosagenumb");
+	return told({
+		name: text$1(n, "medicinalproduct") ?? text$1(sub(n, "activesubstance"), "activesubstancename") ?? "",
+		role: code$1(ROLES, text$1(n, "drugcharacterization")) ?? "suspect",
+		indication: text$1(n, "drugindication"),
+		dose: unit ? dose : void 0,
+		unit: dose === void 0 ? void 0 : unit,
+		frequency: rhythm(number(n, "drugseparatedosagenumb"), number(n, "drugintervaldosageunitnumb"), text$1(n, "drugintervaldosagedefinition")),
+		route: code$1(ROUTES$1, text$1(n, "drugadministrationroute")),
+		start: day$2(n, "drugstartdate"),
+		stop: day$2(n, "drugenddate"),
+		action: code$1(ACTIONS$1, text$1(n, "actiondrug"))
+	});
+}
+function caseOf(n, i) {
+	const p = sub(n, "patient");
+	const ageUnit = AGES[text$1(p, "patientonsetageunit")];
+	const criteria = Object.fromEntries(Object.entries(CRITERIA_TAGS).filter(([, tag]) => text$1(n, tag) === "1").map(([k]) => [k, true]));
+	return told({
+		id: text$1(n, "safetyreportid") ?? `Case ${i + 1}`,
+		received: day$2(n, "receivedate") ?? day$2(n, "receiptdate") ?? "",
+		country: text$1(n, "occurcountry") ?? text$1(n, "primarysourcecountry"),
+		reporter: code$1(REPORTERS, text$1(sub(n, "primarysource"), "qualification")),
+		patient: told({
+			age: ageUnit && number(p, "patientonsetage"),
+			ageUnit,
+			sex: code$1({
+				1: "male",
+				2: "female"
+			}, text$1(p, "patientsex")),
+			weightKg: number(p, "patientweight")
+		}),
+		drugs: all$1(p, "drug").map(drugOf),
+		reactions: all$1(p, "reaction").map((r) => told({
+			term: text$1(r, "reactionmeddrapt") ?? text$1(r, "reactionmeddrallt") ?? text$1(r, "primarysourcereaction") ?? "",
+			verbatim: text$1(r, "primarysourcereaction"),
+			onset: day$2(r, "reactionstartdate"),
+			end: day$2(r, "reactionenddate"),
+			outcome: code$1(OUTCOMES$1, text$1(r, "reactionoutcome"))
+		})),
+		serious: text$1(n, "serious") === "1",
+		criteria,
+		tests: all$1(p, "test").flatMap((t) => {
+			const [name, value, unit] = [
+				text$1(t, "testname"),
+				number(t, "testresult"),
+				text$1(t, "testunit")
+			];
+			if (!name || value === void 0 || !unit) return [];
+			const [low, high] = [number(t, "lowtestrange"), number(t, "hightestrange")];
+			return [told({
+				name,
+				value,
+				unit,
+				low,
+				high,
+				date: day$2(t, "testdate")
+			})];
+		}),
+		narrative: text$1(sub(p, "summary"), "narrativeincludeclinical") ?? ""
+	});
+}
+/** What makes a case impossible to check, or nothing. */
+function unusable(c) {
+	const { drugs, reactions, tests } = c;
+	if (!Array.isArray(drugs) || !drugs.length || drugs.some((d) => typeof d?.name !== "string" || !d.name)) return "The case needs a list called drugs, and each drug needs a name.";
+	if (!Array.isArray(reactions) || !reactions.length || reactions.some((r) => typeof r?.term !== "string" || !r.term)) return "The case needs a list called reactions, and each reaction needs a term.";
+	if (tests !== void 0 && (!Array.isArray(tests) || tests.some((t) => typeof t?.name !== "string" || typeof t.value !== "number" || typeof t.unit !== "string"))) return "Each test needs a name, a number called value, and a unit.";
+}
+/** A case as typed or read from JSON, with what is missing filled in as missing. */
+function completed(c, id, today) {
+	return {
+		...c,
+		id: String(c.id ?? id),
+		received: typeof c.received === "string" ? c.received : today,
+		patient: c.patient ?? {},
+		criteria: c.criteria ?? {},
+		serious: Boolean(c.serious),
+		drugs: c.drugs,
+		reactions: c.reactions,
+		narrative: typeof c.narrative === "string" ? c.narrative : ""
+	};
+}
+function readCases(file, today) {
+	const body = file.replace(/^\uFEFF/, "").trim();
+	const problems = [];
+	let found;
+	if (body.startsWith("<")) {
+		if (/<(?:\w+:)?(?:MCCI_IN200100UV01|PORR_IN049016UV)\b/.test(body)) return {
+			cases: [],
+			problems: ["This is an E2B(R3) file. It reads E2B(R2) for now: export the cases as R2, or as JSON."]
+		};
+		let root;
+		try {
+			root = readXml(body);
+		} catch (e) {
+			return {
+				cases: [],
+				problems: [`It cannot read this file: ${e.message}.`]
+			};
+		}
+		found = all$1(sub(root, "ichicsr") ?? root, "safetyreport").map(caseOf);
+	} else try {
+		const json = JSON.parse(body);
+		found = Array.isArray(json) ? json : [json];
+	} catch {
+		return {
+			cases: [],
+			problems: ["This is neither E2B(R2) XML nor JSON."]
+		};
+	}
+	if (!found.length) problems.push("There is no case in this file.");
+	const cases = /* @__PURE__ */ new Map();
+	found.forEach((c, i) => {
+		const wrong = c && typeof c === "object" ? unusable(c) : "It is not a case.";
+		if (wrong) return void problems.push(`${c?.id ?? `Case ${i + 1}`} was left out. ${wrong}`);
+		const whole = completed(c, `Case ${i + 1}`, today);
+		if (cases.has(whole.id)) problems.push(`${whole.id} is in the file twice. The first one was kept.`);
+		else cases.set(whole.id, whole);
+	});
+	return {
+		cases: [...cases.values()],
+		problems
+	};
+}
+var reader_default = {
+	trainedOn: {
+		"cases": 220,
+		"fields": 3713
+	},
+	groups: {
+		"criteria.death": {
+			"bias": -1.789,
+			"slope": 1.134
+		},
+		"criteria.death held": {
+			"bias": -3.578,
+			"slope": .566
+		},
+		"criteria.harm": {
+			"bias": -3.262,
+			"slope": .325
+		},
+		"criteria.harm held": {
+			"bias": -4.038,
+			"slope": .24
+		},
+		"criteria.hospitalisation": {
+			"bias": -1.62,
+			"slope": .894
+		},
+		"criteria.hospitalisation held": {
+			"bias": -4.5,
+			"slope": .187
+		},
+		"date": {
+			"bias": -3.892,
+			"slope": 0
+		},
+		"drugs": {
+			"bias": -2.305,
+			"slope": .701
+		},
+		"drugs.action": {
+			"bias": -2.52,
+			"slope": 1.826
+		},
+		"drugs.dose": {
+			"bias": -4,
+			"slope": .775
+		},
+		"drugs.role": {
+			"bias": -.195,
+			"slope": 1.002
+		},
+		"drugs.role held": {
+			"bias": -5.217,
+			"slope": 0
+		},
+		"drugs.route": {
+			"bias": -5.475,
+			"slope": .955
+		},
+		"number": {
+			"bias": -3.905,
+			"slope": 1.079
+		},
+		"patient.sex": {
+			"bias": -3.543,
+			"slope": 1.264
+		},
+		"reactions": {
+			"bias": -2.483,
+			"slope": .121
+		},
+		"reactions.outcome": {
+			"bias": -3.563,
+			"slope": 1.875
+		},
+		"reactions.term": {
+			"bias": -4.711,
+			"slope": .901
+		}
+	},
+	rules: {
+		"bias": -.135,
+		"reader": 1.186,
+		"found": 0,
+		"chance": 4.201
+	},
+	stop: .45,
+	review: .2
+};
+// src/safety/lexicon.ts
+/**
+* Medical events in the words people use for them. One line is one event: the coded wording, then other ways to
+* say it, then after `>` the signs that event explains on its own, so they are not reported as left out.
+* A star stands for any ending. Coded wordings are ones that appear in the public FDA data.
+*/
+var EVENTS = `
+Nausea = nauseous | nauseated | felt sick | feeling sick | queasy | queasiness | sick to * stomach
+Vomiting = vomit* | threw up | throwing up | being sick | was sick | emesis
+Diarrhoea = diarrhea | loose stool* | loose motion* | watery stool* | the runs | loose bowel*
+Constipation = constipated | bowels blocked | bunged up | not been to the toilet | had not opened * bowels
+Abdominal pain = stomach pain* | belly pain | tummy pain | stomach ache | stomach cramp* | abdominal cramp* | tummy ache | pain in * abdomen | pain in * stomach | epigastric pain | abdominal discomfort | upper abdominal pain | Abdominal pain upper
+Dyspepsia = indigestion | heartburn | acid reflux
+Decreased appetite = loss of appetite | poor appetite | no appetite | off * food | anorexia | not eating
+Dry mouth = mouth was dry | dryness of the mouth
+Stomatitis = mouth ulcer* | mouth sore* | sore mouth | oral ulcer* | mucositis | Mouth ulceration | aphthous ulcer*
+Dysphagia = difficulty swallowing | trouble swallowing | could not swallow
+Dysgeusia = metallic taste | taste disturbance | altered taste | loss of taste | bad taste | Ageusia | could not taste
+Gastrointestinal haemorrhage = gastrointestinal bleed* | GI bleed* | gastric bleed* | stomach bleed* | upper GI haemorrhage | gastrointestinal hemorrhage | bleeding ulcer | Upper gastrointestinal haemorrhage | Gastric haemorrhage > Melaena, Haematemesis, Anaemia, Haemoglobin decreased, Abdominal pain, Dizziness, Fatigue, Shock, Syncope, Haemorrhage
+Melaena = melena | black stool* | tarry stool* | black tarry | black motions
+Gastric ulcer = gastric ulcer | stomach ulcer | peptic ulcer | Peptic ulcer | duodenal ulcer | Duodenal ulcer > Abdominal pain, Dyspepsia, Nausea
+Oesophageal ulcer = oesophageal ulcer* | esophageal ulcer* | Oesophagitis ulcerative > Dysphagia, Dyspepsia, Chest pain, Odynophagia
+Optic neuropathy = optic neuropathy | optic neuritis | Optic neuritis > Vision blurred, Visual impairment, Visual acuity reduced
+Haematemesis = hematemesis | vomit* blood | threw up blood | coffee-ground*
+Haematochezia = blood in * stool* | bloody stool* | rectal bleeding | Rectal haemorrhage | bloody diarrh*
+Pancreatitis = pancreatitis acute | Pancreatitis acute | acute pancreatitis > Abdominal pain, Vomiting, Nausea, Lipase increased, Amylase increased
+Colitis = colitis* | inflamed bowel > Diarrhoea, Abdominal pain, Haematochezia
+Hepatitis = liver inflammation | Drug-induced liver injury | drug-induced liver injury | drug induced liver injury | liver injury | Liver injury | Hepatotoxicity | hepatotoxic* | Hepatitis acute | toxic hepatitis | Hepatitis cholestatic | cholestatic hepatitis | Hepatocellular injury | hepatocellular injury | liver damage > Jaundice, Hepatic enzyme increased, Fatigue, Nausea, Chromaturia, Pruritus, Decreased appetite, Abdominal pain, Blood bilirubin increased, Vomiting
+Hepatic failure = liver failure | hepatic failure | Acute hepatic failure | fulminant hepat* > Jaundice, Hepatic enzyme increased, Hepatic encephalopathy, Confusional state, Coagulopathy, Hepatitis, Fatigue, Blood bilirubin increased
+Jaundice = jaundiced | yellow skin | yellow eyes | skin * yellow | eyes * yellow | icterus | icteric | turned yellow | gone yellow | went yellow | yellowing > Chromaturia, Blood bilirubin increased
+Chromaturia = dark urine | urine * dark | brown urine | tea-colou* urine | cola-colou* urine
+Hepatic enzyme increased = raised liver enzymes | elevated liver enzymes | liver enzymes * raised | liver enzymes * elevated | abnormal liver function* | deranged LFT* | raised LFT* | deranged liver function* | Alanine aminotransferase increased | Aspartate aminotransferase increased | Transaminases increased | transaminitis | raised transaminases | elevated transaminases | raised ALT | elevated ALT | Liver function test abnormal | Liver function test increased | liver tests * abnormal | liver function tests * abnormal
+Rash = skin eruption | red spots | came out in spots | exanthem* | eruption | Rash maculo-papular | maculopapular | maculo-papular | Rash erythematous | erythematous rash | Drug eruption | drug eruption | morbilliform | red blotches | blotchy skin | Rash pruritic | itchy rash | skin reaction
+Urticaria = hives | wheals | nettle rash | nettle-rash | urticarial | welts > Pruritus, Rash, Erythema
+Pruritus = itch* | pruritic
+Erythema = redness | reddening | red skin | erythematous
+Alopecia = hair loss | losing * hair | hair * falling out | hair fell out | lost * hair | thinning hair
+Photosensitivity reaction = photosensitiv* | sunburn* | burned in the sun > Erythema, Rash
+Stevens-Johnson syndrome = Stevens Johnson | SJS | Toxic epidermal necrolysis | toxic epidermal necrolysis | SJS/TEN > Rash, Blister, Stomatitis, Pyrexia, Skin exfoliation, Conjunctivitis, Erythema, Dysphagia, Malaise, Pain of skin
+Drug reaction with eosinophilia and systemic symptoms = drug-induced hypersensitivity syndrome | DIHS | DRESS | DRESS syndrome | drug reaction with eosinophilia > Rash, Pyrexia, Lymphadenopathy, Hepatic enzyme increased, Eosinophilia, Hepatitis, Swelling face, Pruritus
+Blister = blisters | blistering | blistered | a blister | bullae | bullous
+Skin exfoliation = skin peel* | peeling skin | peeling of the skin | skin was peeling | desquamation | skin came off
+Angioedema = angio-oedema | angioneurotic oedema | swelling of the lips | swollen lips | lip swelling | Lip swelling | lips * swollen | lips swelled | lips * swelled | tongue swelling | swollen tongue | tongue * swollen | swelling of the tongue | Swollen tongue | swelling of * tongue | swelling of * lips | throat swelling | tongue swelled > Swelling face, Dyspnoea, Dysphagia, Swelling, Dysphonia, Throat tightness, Urticaria, Oedema
+Swelling face = facial swelling | swollen face | face * swollen | face swelled | face * swelled | facial oedema | facial edema | puffy face | face * puffy | Face oedema
+Throat tightness = tightness in * throat | throat * tight | throat closing | throat was closing | tight throat
+Anaphylactic reaction = anaphyla* | Anaphylactic shock | Anaphylaxis | severe allergic reaction | anaphylactoid > Urticaria, Rash, Hypotension, Dyspnoea, Wheezing, Angioedema, Swelling face, Pruritus, Flushing, Throat tightness, Tachycardia, Loss of consciousness, Syncope, Vomiting, Bronchospasm, Dizziness, Erythema, Cardiac arrest, Shock, Nausea, Hypersensitivity, Chest discomfort, Abdominal pain, Heart rate increased, Feeling abnormal, Oxygen saturation decreased, Stridor, Hyperhidrosis, Swelling, Presyncope, Pallor
+Hypersensitivity = allergic reaction | allergy | hypersensitivity reaction | allergic response > Rash, Urticaria, Pruritus, Swelling face, Erythema, Dyspnoea, Flushing, Swelling, Angioedema
+Flushing = flushed | hot flush* | hot flash* | Hot flush
+Hyperhidrosis = sweating | sweats | profuse sweat* | perspir* | clammy | sweaty | sweated | Night sweats | drenched in sweat
+Dyspnoea = dyspnea | short of breath | shortness of breath | breathless* | difficulty breathing | trouble breathing | could not breathe | couldn't breathe | struggl* to breathe | difficulty in breathing | breathing difficult* | hard to breathe | difficulties breathing | respiratory distress | laboured breathing | Respiratory distress
+Wheezing = wheez*
+Bronchospasm = bronchospas* | Asthma | asthma attack > Wheezing, Dyspnoea, Cough, Chest discomfort, Oxygen saturation decreased
+Cough = cough* | tickly cough
+Oropharyngeal pain = sore throat | throat pain | painful throat
+Epistaxis = nosebleed* | nose bleed* | bleeding from the nose | nasal bleed*
+Dysphonia = hoarse* | lost * voice
+Interstitial lung disease = pneumonitis | Pneumonitis | interstitial pneumon* | interstitial lung > Cough, Dyspnoea, Hypoxia, Pyrexia, Oxygen saturation decreased
+Pneumonia = pneumonia | chest infection | lung infection | Lower respiratory tract infection | lower respiratory tract infection > Cough, Pyrexia, Dyspnoea, Hypoxia, Chills, Malaise, Oxygen saturation decreased
+Pulmonary embolism = lung clot | clot* on * lung* | clot* in * lung* | pulmonary embol* | blood clot in * lung* > Dyspnoea, Chest pain, Haemoptysis, Oxygen saturation decreased, Tachycardia
+Haemoptysis = hemoptysis | cough* up blood | cough* blood
+Hypoxia = hypoxi* | hypoxaem*
+Oxygen saturation decreased = low oxygen | oxygen saturation* fell | oxygen saturation* dropped | desaturat* | saturation* of 8* | oxygen levels * low
+Respiratory depression = respiratory depression | slow breathing | shallow breathing | breathing * shallow | breathing * slow
+Respiratory failure = respiratory failure | Acute respiratory failure > Dyspnoea, Hypoxia, Oxygen saturation decreased
+Chest pain = pain in * chest | chest pains | retrosternal pain | chest * hurt*
+Chest discomfort = chest tightness | tight chest | tightness in * chest | chest * tight | pressure in * chest | tightness of * chest
+Myocardial infarction = heart attack | Acute myocardial infarction | myocardial infarct* | STEMI | NSTEMI | MI > Chest pain, Chest discomfort, Dyspnoea, Hyperhidrosis, Troponin increased, Nausea, Pain in extremity
+Cardiac arrest = heart stopped | cardiorespiratory arrest | cardiac arrest | Cardio-respiratory arrest | asystole
+Cardiac failure = heart failure | cardiac failure | Cardiac failure congestive | decompensated heart failure > Dyspnoea, Oedema peripheral, Fatigue, Weight increased, Cough
+Myocarditis = myocarditis > Chest pain, Troponin increased, Dyspnoea, Palpitations
+Atrial fibrillation = atrial fibrillation | AFib | irregular heartbeat | irregular pulse > Palpitations, Tachycardia, Heart rate increased, Dyspnoea
+Electrocardiogram QT prolonged = QT prolong* | prolonged QT* | QTc prolong* | QTc of 5* | long QT | QTc interval
+Torsade de pointes = torsade* > Syncope, Electrocardiogram QT prolonged, Ventricular tachycardia, Loss of consciousness, Palpitations, Dizziness
+Ventricular tachycardia = ventricular tachycardia > Palpitations, Syncope
+Tachycardia = racing heart | heart racing | heart * racing | fast heart* | rapid heart* | rapid pulse | fast pulse | Heart rate increased
+Bradycardia = slow heart* | slow pulse | pulse * slow | Heart rate decreased | heart rate dropped | heart rate fell | slow pulse | slowing of the pulse | slow heart* | pulse * slow > Dizziness, Syncope, Fatigue, Presyncope
+Palpitations = palpitation* | heart fluttering | heart * pounding | pounding heart | heart * thumping | thumping heart | heart fluttered | racing heart | heart racing | heart * racing | pounding heart | heart * pounding
+Hypotension = low blood pressure | blood pressure dropped | blood pressure fell | blood pressure * low | hypotensive | Blood pressure decreased | drop in blood pressure | fall in blood pressure | Orthostatic hypotension | postural hypotension | orthostatic hypotension > Dizziness, Presyncope, Syncope
+Hypertension = high blood pressure | raised blood pressure | Blood pressure increased | elevated blood pressure | blood pressure * high | hypertensive | blood pressure * raised | Hypertensive crisis | hypertensive crisis > Headache
+Shock = circulatory shock | in shock | shocked state | haemorrhagic shock | septic shock
+Deep vein thrombosis = DVT | clot in * leg | clot in * calf | blood clot in * leg | deep venous thrombosis | leg clot | deep-vein thrombosis > Peripheral swelling, Pain in extremity, Oedema peripheral, Swelling
+Oedema peripheral = swollen ankle* | ankle* swollen | ankle* swelled | ankle swelling | ankle oedema | ankle edema | leg swelling | swollen legs | legs * swollen | swollen feet | feet * swollen | feet swelled | peripheral oedema | peripheral edema | pitting oedema | swelling of * ankles | swelling of * legs | swelling of * feet | swelling in * ankles | swelling in * legs | Peripheral swelling | Oedema | pedal oedema | fluid retention | Fluid retention | Joint swelling
+Cerebrovascular accident = stroke | Ischaemic stroke | ischaemic stroke | ischemic stroke | cerebral infarct* | Cerebral infarction > Hemiparesis, Dysarthria, Aphasia, Facial paralysis, Muscular weakness, Hypoaesthesia, Confusional state, Headache
+Cerebral haemorrhage = brain bleed* | bleed* on the brain | bleed* in the brain | intracranial h* | intracerebral h* | Haemorrhage intracranial | cerebral haemorrhage | subdural | Subdural haematoma | cerebral hemorrhage | haemorrhagic stroke | intracerebral bleed* | brain bleed* | intracranial bleed* | bleed* in * brain | intracranial haemorrhage | bleed on the brain > Headache, Confusional state, Hemiparesis, Loss of consciousness, Vomiting, Aphasia, Coma, Somnolence, Depressed level of consciousness, Haemorrhage, Syncope, Loss of consciousness, Headache, Cerebrovascular accident
+Hemiparesis = one-sided weakness | weakness * one side | weakness of the left | weakness of the right | hemipar* | hemipleg* | weakness on * left | weakness on * right
+Seizure = fit* on the floor | had a fit | had fits | convuls* | seizure* | Generalised tonic-clonic seizure | tonic-clonic | epileptic fit | Epilepsy | Status epilepticus > Loss of consciousness, Tongue biting, Postictal state, Confusional state, Tremor
+Headache = head ache* | headache* | pounding head | head * pounding
+Migraine = migraine* > Headache, Nausea, Photophobia
+Dizziness = dizzy | light-headed* | lightheaded* | light headed* | giddy | giddiness | woozy | head * spinning
+Vertigo = vertigo | room * spinning | spinning sensation > Gait disturbance, Balance disorder, Dizziness
+Syncope = fainted | fainting | faints | a faint | passed out | blacked out | blackout | collapsed | Loss of consciousness | lost consciousness | loss of consciousness | unconscious | syncop* > Dizziness, Presyncope
+Presyncope = near-faint* | nearly fainted | almost fainted | near faint* | presyncop* | felt faint
+Coma = comatose | coma
+Somnolence = drows* | sleepy | sleepiness | sedated | Sedation | sedation | sleeping all day | could not stay awake | Lethargy | letharg*
+Insomnia = could not sleep | couldn't sleep | unable to sleep | trouble sleeping | sleepless* | not sleeping | cannot sleep | poor sleep | awake all night | lies awake | lay awake | cannot sleep | could not sleep | awake until | not sleeping
+Fatigue = tired* | exhaust* | worn out | no energy | lack of energy | fatigued
+Asthenia = weakness | feeling weak | felt weak | very weak
+Malaise = unwell | generally unwell | felt ill | feeling ill | under the weather
+Confusional state = confus* | disorient* | muddled | Delirium | delirious | delirium | Disorientation | incoherent | confusion | confusedly | muddled
+Hallucination = who were not there | that were not there | who was not there | seeing things | hallucinat* | saw people * not there | seeing people * not there | people who were not there | seeing things | saw things | hearing voices | heard voices | Hallucination, visual
+Depression = depress* | low mood | mood * low | Depressed mood
+Anxiety = anxious | panic attack* | panicky | Panic attack
+Agitation = agitat* | restless* | Restlessness
+Suicidal ideation = suicidal | suicidal thoughts | thoughts of suicide | thoughts of ending | wanted to end * life | thoughts of self-harm | wanting to die
+Suicide attempt = suicide attempt | attempted suicide | tried to end * life | took an overdose deliberately | tried to take * own life > Overdose
+Tremor = trembl* | shaking hands | shaky hands | hands * shaking | hands * shake | tremul* | hands shook
+Akathisia = akathisia > Agitation
+Dystonia = dystoni* | oculogyric | neck twisted
+Paraesthesia = pins and needles | tingl* | paresthesia*
+Hypoaesthesia = numb | numbness | loss of sensation | hypoesthesia
+Neuropathy peripheral = peripheral neuropathy | neuropath* > Paraesthesia, Hypoaesthesia, Pain in extremity
+Memory impairment = memory loss | forgetful* | memory problems | poor memory | Amnesia | amnesia
+Serotonin syndrome = serotonin syndrome | serotonin toxicity > Agitation, Tremor, Hyperhidrosis, Pyrexia, Clonus, Tachycardia, Confusional state, Diarrhoea, Hyperreflexia, Muscle rigidity
+Neuroleptic malignant syndrome = neuroleptic malignant | NMS > Pyrexia, Muscle rigidity, Confusional state, Tachycardia, Blood creatine phosphokinase increased, Hyperhidrosis
+Tinnitus = high whine | whine * ear* | whistle * ear* | ringing in * ear* | ringing ear* | ears * ringing | buzzing in * ear* | ears * buzzing | whistling in * ear*
+Deafness = hearing loss | loss of hearing | hard of hearing | lost * hearing | Hypoacusis | hearing * reduced | reduced hearing | Hearing loss
+Ear pain = earache | sore ear | ear ache | pain in * ear*
+Vision blurred = blurred vision | blurry vision | vision * blurred | vision * blurry | blurring of vision | blurry | sight * blurry | blurred sight | hazy vision
+Visual impairment = visual disturbance* | trouble seeing | poor vision | visual changes | Visual acuity reduced
+Blindness = lost * sight | loss of vision | loss of sight | went blind | gone blind | Sudden visual loss | visual loss | lost * vision
+Dry eye = dry eyes | eyes * dry
+Conjunctivitis = conjunctivitis | red eye* | Ocular hyperaemia | pink eye
+Glaucoma = angle closure | angle-closure | Angle closure glaucoma > Eye pain, Vision blurred, Headache
+Eye pain = pain in * eye* | sore eyes | eyes hurt | painful eye*
+Myalgia = muscle pain* | muscle ache* | aching muscles | muscles ache* | sore muscles | muscular pain | muscle soreness | muscles * ach* | pain in * muscles | aching legs | thigh pain | muscular pain* | pain in the muscles of the legs | pain in his muscles | aching thighs | aching shoulders
+Muscle spasms = cramp* in * leg* | leg cramp* | calf cramp* | muscle cramp* | muscle spasm* | night cramps | cramps in * calves
+Muscular weakness = muscle weakness | weak muscles | weak legs | legs * weak | limb weakness | proximal weakness
+Rhabdomyolysis = rhabdo* | muscle breakdown > Myalgia, Muscular weakness, Chromaturia, Blood creatine phosphokinase increased, Fatigue, Renal impairment, Acute kidney injury, Pain
+Blood creatine phosphokinase increased = raised CK | elevated CK | CK * raised | creatine kinase * raised | creatine kinase * elevated | elevated creatine kinase | raised creatine kinase
+Arthralgia = joint pain* | painful joints | aching joints | joints ache* | sore joints | joint ache* | pain in * joints | knee pain
+Back pain = backache | sore back | pain in * back | lower back pain
+Pain in extremity = leg pain | arm pain | sore leg* | pain in * leg* | pain in * arm* | sore arm | foot pain | painful foot | calf pain
+Tendon rupture = ruptured * tendon | tendon * ruptur* | Achilles * rupture | snapped * tendon | torn tendon | tendon snapped | rupture of * Achilles | rupture of * tendon > Pain in extremity, Tendonitis, Peripheral swelling
+Tendonitis = tendinitis | tendon pain | tendinopathy | inflamed tendon | Tendon pain | tendon* painful | painful * tendon | sore * tendon | swollen * tendon
+Fall = fell over | fell down | had a fall | a fall | tripped | had falls | several falls | repeated falls | fell in | fell down | fell over | fell at | fell on | fell and | tripped | stumbled | had a fall > Gait disturbance
+Fracture = broke * wrist | broke * arm | broke * hip | broke * leg | broke * ankle | fractur* | broken hip | broke * hip | broken wrist | broke * wrist | broken arm | Hip fracture | Femur fracture | Wrist fracture > Fall, Pain
+Osteonecrosis of jaw = osteonecrosis | jaw necrosis | exposed jaw bone > Pain in jaw
+Gout = gout*
+Acute kidney injury = kidney failure | renal failure | acute renal failure | kidneys * fail* | acute kidney injury | AKI | Renal failure | kidney injury | kidneys * shut* | kidneys stopped > Blood creatinine increased, Oliguria, Renal impairment, Hyperkalaemia, Blood urea increased, Oedema peripheral
+Renal impairment = renal impairment | impaired kidney function | kidney function * worse* | kidney function * declin* | kidney function * dropped | worsening kidney function | impaired renal function | renal function * deteriorat* | renal function * worse* > Blood creatinine increased
+Blood creatinine increased = raised creatinine | creatinine * raised | creatinine * rose | creatinine * risen | elevated creatinine | creatinine * increased | rise in creatinine | creatinine * elevated
+Haematuria = hematuria | blood in * urine | bloody urine | red urine | passing blood in
+Urinary retention = could not pass urine | unable to pass urine | unable to urinate | could not urinate | urinary retention | cannot pass urine
+Dysuria = burning * urinat* | painful urination | pain on passing urine | burning when passing urine
+Urinary tract infection = UTI | urine infection | bladder infection | Cystitis | cystitis | water infection > Dysuria, Pollakiuria, Pyrexia
+Pollakiuria = frequent urination | passing urine often | urinary frequency
+Hypoglycaemia = low blood sugar | hypoglycemi* | hypoglycaemi* | blood sugar * low | blood glucose * low | hypo | hypos | Blood glucose decreased | sugar dropped | sugar crashed | sugar * low | low sugar | sugar fell > Hyperhidrosis, Tremor, Confusional state, Dizziness, Loss of consciousness, Syncope, Palpitations, Hunger, Somnolence, Feeling jittery, Seizure, Coma, Asthenia, Pallor, Agitation
+Hyperglycaemia = high blood sugar | hyperglycemi* | blood sugar * high | raised blood sugar | Blood glucose increased | raised glucose
+Diabetic ketoacidosis = ketoacidosis | DKA > Vomiting, Nausea, Abdominal pain, Hyperglycaemia, Dyspnoea, Malaise, Fatigue
+Lactic acidosis = lactic acid* | Metabolic acidosis | metabolic acidosis > Vomiting, Nausea, Malaise, Dyspnoea, Abdominal pain, Diarrhoea
+Hyponatraemia = low sodium | hyponatremi* | sodium * low | Blood sodium decreased | sodium dropped | sodium fell | SIADH | Inappropriate antidiuretic hormone secretion > Confusional state, Nausea, Headache, Seizure, Fatigue
+Hyperkalaemia = high potassium | hyperkalemi* | potassium * high | raised potassium | elevated potassium | Blood potassium increased | high potassium | raised potassium | potassium * high | hyperkalemia
+Hypokalaemia = low potassium | hypokalemi* | potassium * low | Blood potassium decreased > Muscular weakness, Muscle spasms
+Hypothyroidism = underactive thyroid | hypothyroid* > Fatigue, Weight increased
+Hyperthyroidism = Graves' disease | Graves disease | overactive thyroid | thyrotoxic* | hyperthyroid* > Palpitations, Weight decreased, Tremor, Tachycardia
+Weight increased = weight gain | put on weight | gained weight | gained * kg | putting on weight | put on * kg
+Weight decreased = weight loss | lost weight | losing weight | lost * kg
+Gynaecomastia = gynecomastia | breast enlargement | breast swelling | enlarged breasts
+Menorrhagia = heavy period* | heavy menstrual | heavy bleeding during * period | Heavy menstrual bleeding
+Vaginal haemorrhage = vaginal bleeding | vaginal hemorrhage
+Erectile dysfunction = impoten* | unable to get an erection | erection problems
+Abortion spontaneous = miscarr* | lost the baby | spontaneous abortion | pregnancy loss
+Pyrexia = fever* | high temperature | temperature of 3* | temperature of 4* | febrile | raised temperature | running a temperature | spiking temperature* | Body temperature increased
+Chills = shiver* | rigor* | chills
+Influenza like illness = flu-like | flu like | influenza-like
+Sepsis = septic* | blood poisoning | sepsis | Septic shock | bacteraemia > Pyrexia, Hypotension, Tachycardia, Chills, Confusional state, Shock, Malaise
+Infection = infected | infection
+Cellulitis = cellulitis > Erythema, Swelling, Pain, Pyrexia
+Clostridium difficile infection = Clostridium difficile | Clostridioides difficile | C. diff* | C diff | C. difficile | Clostridium difficile colitis > Diarrhoea, Colitis, Pyrexia, Abdominal pain
+Candida infection = thrush | candid* | Oral candidiasis | fungal infection | Genital infection fungal | Vulvovaginal candidiasis | Vulvovaginal mycotic infection
+Herpes zoster = shingles | herpes zoster > Rash, Blister, Pain
+Lymphadenopathy = swollen glands | enlarged lymph nodes | swollen lymph nodes
+Neutropenia = neutropeni* | low white cell* | low white blood | Febrile neutropenia | febrile neutropenia | Agranulocytosis | agranulocytosis | Leukopenia | leukopenia | Neutrophil count decreased | White blood cell count decreased | low neutrophil* | low white count | neutrophil* * low | neutrophil* * decreased | low neutrophil* | low white cell* | neutrophil* * fell > Pyrexia, Infection, Oropharyngeal pain, Chills, Malaise
+Thrombocytopenia = low platelet* | platelet* * low | thrombocytopeni* | Platelet count decreased | platelets dropped | platelets fell | platelet count * fallen > Contusion, Petechiae, Epistaxis, Gingival bleeding
+Pancytopenia = pancytopeni* > Neutropenia, Thrombocytopenia, Anaemia, Pyrexia, Fatigue, Infection
+Anaemia = anemi* | anaemi* | low haemoglobin | low hemoglobin | Haemoglobin decreased | haemoglobin * dropped | haemoglobin * fallen | low blood count > Fatigue, Pallor, Dyspnoea
+Contusion = bruis* | Increased tendency to bruise
+Petechiae = petechia* | Purpura | purpur*
+Gingival bleeding = bleeding gums | gums * bleed* | gums bled
+Haemorrhage = bled | haemorrhage | hemorrhage | bleeding heavily | heavy bleeding
+International normalised ratio increased = INR of * | raised INR | INR * raised | high INR | supratherapeutic INR | INR * high > Contusion
+Injection site reaction = injection site | site of the injection | where * injected | Injection site pain | Injection site erythema | Injection site swelling | Injection site bruising | injection-site > Erythema, Pain, Swelling, Pruritus, Induration, Contusion, Rash
+Infusion related reaction = infusion reaction | infusion-related reaction | reaction to the infusion > Chills, Pyrexia, Flushing, Dyspnoea, Hypotension, Rash, Nausea, Back pain, Chest discomfort, Urticaria, Pruritus, Hypertension, Headache, Tachycardia
+Extravasation = extravasat* | leaked into * tissue
+Overdose = overdos* | took too many | double the dose | took twice | Accidental overdose | accidental overdose | Intentional overdose
+Drug ineffective = did not work | didn't work | not working | no effect | lack of efficacy | not effective | ineffective | stopped working | Drug effect less than expected
+Medication error = wrong dose | wrong drug | dispensing error | medication error | Wrong product administered | Incorrect dose administered
+Drug withdrawal syndrome = withdrawal symptoms | withdrawal syndrome | discontinuation syndrome | withdrawal effects | discontinuation symptoms
+Gait disturbance = unsteady | difficulty walking | trouble walking | unsteadiness | unable to walk | Balance disorder | off balance | unsteady on * feet
+Dysarthria = slurred speech | speech * slurred | slurring | Speech disorder
+Facial paralysis = facial droop | face drooped | Bell's palsy | facial palsy | face * droop*
+Priapism = priapism | prolonged erection
+Nephrolithiasis = kidney stone* | renal stone* | renal colic
+Cholelithiasis = gallstone* | Cholecystitis | cholecystitis | gall stone*
+Cleft palate = cleft lip | cleft palate | Cleft lip
+Spina bifida = spina bifida | neural tube defect | Neural tube defect
+Encephalopathy = encephalopath* | leukoencephalopath* | leucoencephalopath* | encephalitis | PRES > Confusional state, Coma, Somnolence, Seizure, Agitation, Headache, Hallucination, Memory impairment, Gait disturbance, Dysarthria
+Meningitis aseptic = aseptic meningitis | drug-induced meningitis > Headache, Pyrexia, Vomiting, Nausea
+Cardiomyopathy = cardiomyopath* | cardiotoxicity | Cardiotoxicity | left ventricular dysfunction > Cardiac failure, Dyspnoea, Chest pain, Oedema peripheral, Fatigue
+Kounis syndrome = Kounis syndrome > Chest pain, Anaphylactic reaction, Hypotension, Syncope, Flushing, Myocardial infarction, Shock, Urticaria
+Atrioventricular block = AV block | heart block | atrioventricular block > Bradycardia, Syncope, Dizziness
+Methaemoglobinaemia = methemoglobin* | methaemoglobin* > Hypoxia, Cyanosis, Dyspnoea, Oxygen saturation decreased, Headache
+Haemophagocytic lymphohistiocytosis = hemophagocytic lymphohistiocytosis | HLH | macrophage activation syndrome > Pyrexia, Pancytopenia, Anaemia, Thrombocytopenia, Neutropenia, Hepatic enzyme increased
+Thrombotic microangiopathy = thrombotic microangiopath* | TMA | haemolytic uraemic syndrome | hemolytic uremic syndrome | thrombotic thrombocytopenic purpura | TTP > Anaemia, Thrombocytopenia, Acute kidney injury, Renal impairment, Petechiae, Blood creatinine increased, Haematuria
+Haemolytic anaemia = hemolytic anemia | haemolytic anaemia | haemolysis | hemolysis > Anaemia, Jaundice, Fatigue, Chromaturia
+Thrombocytosis = thrombocytosis
+Eosinophilia = eosinophilia
+Vasculitis = vasculiti* | Hypersensitivity vasculitis > Rash, Petechiae, Haematuria
+Psychotic disorder = psychosis | psychotic | mania | manic > Hallucination, Agitation, Insomnia, Confusional state
+Catatonia = catatoni*
+Parkinsonism = parkinsonism > Tremor, Gait disturbance
+Dyskinesia = dyskinesi* | choreoathetosis | chorea
+Myasthenia gravis = myasthenia* | myasthenic crisis > Muscular weakness, Dysphagia, Diplopia, Dyspnoea, Respiratory failure
+Myositis = myositis | myopath* | polymyositis > Myalgia, Muscular weakness, Blood creatine phosphokinase increased
+Hypophysitis = hypophysitis | hypopituitarism > Fatigue, Headache, Adrenal insufficiency, Hyponatraemia
+Adrenal insufficiency = adrenal insufficiency | adrenal crisis | adrenal suppression | hypoadrenalism > Fatigue, Hypotension, Hyponatraemia, Nausea, Vomiting
+Hyperprolactinaemia = hyperprolactin* | hyper-prolactin* | galactorrhea | galactorrhoea
+Hypocalcaemia = hypocalcemi* | hypocalcaemi* > Muscle spasms, Paraesthesia, Seizure
+Hypercalcaemia = hypercalcemi* | hypercalcaemi* > Confusional state, Fatigue
+Hypomagnesaemia = hypomagnesemi* | hypomagnesaemi*
+Hypermagnesaemia = hypermagnesemi* | hypermagnesaemi*
+Hypophosphataemia = hypophosphatemi* | hypophosphataemi*
+Hyperammonaemia = hyperammonemi* | hyperammonaemi* > Confusional state, Encephalopathy
+Hypertriglyceridaemia = hypertriglyceridemi* | hypertriglyceridaemi* > Pancreatitis
+Osteomalacia = osteomalaci* > Pain, Back pain, Fracture
+Nephrotic syndrome = nephrotic syndrome > Oedema peripheral, Proteinuria
+Tubulointerstitial nephritis = interstitial nephritis > Acute kidney injury, Renal impairment, Blood creatinine increased, Haematuria
+Fanconi syndrome = Fanconi* syndrome > Hypokalaemia
+Diabetes insipidus = diabetes insipidus > Pollakiuria
+Lupus-like syndrome = lupus-like | drug-induced lupus | lupus erythematosus > Arthralgia, Rash, Pyrexia, Fatigue, Photosensitivity reaction, Petechiae
+Psoriasis = psoria*
+Pemphigoid = pemphigoid | pemphigus > Blister, Pruritus
+Acute generalised exanthematous pustulosis = exanthematous pustulosis | AGEP > Rash, Pyrexia, Erythema
+Gingival hypertrophy = gingival enlargement | gingival overgrowth | gingival hyperplasia
+Raynaud's phenomenon = Raynaud*
+Serum sickness = serum sickness* > Rash, Arthralgia, Pyrexia
+Oesophagitis = esophagitis | oesophagitis > Dysphagia, Chest pain, Dyspepsia
+Gastritis = gastritis > Abdominal pain, Nausea, Vomiting
+Ileus = ileus | pseudo-obstruction | gastroparesis > Vomiting, Constipation, Abdominal pain
+Intestinal ischaemia = ischemic small intestine | intestinal ischemi* | bowel ischemi* | mesenteric ischemi* | ischemic bowel | intestinal ischaemi* > Abdominal pain
+Intestinal perforation = bowel perforation | intestinal perforation | perforated bowel > Abdominal pain
+Pleural effusion = pleural effusion* > Dyspnoea
+Thrombosis = thrombosis | thrombus | thrombotic event* | Arterial thrombosis | Aortic thrombosis
+Coagulopathy = coagulopath* | haemophilia | hemophilia > Haemorrhage, Contusion
+Capillary leak syndrome = capillary leak syndrome | SCLS > Oedema peripheral, Hypotension
+Cytokine release syndrome = cytokine release syndrome | CRS > Pyrexia, Hypotension
+Optic neuropathy = optic neuropath* | optic neuritis > Visual impairment, Vision blurred, Blindness
+Uveitis = uveitis | scleritis | iritis > Eye pain, Visual impairment
+Retinopathy = retinopath* | maculopath* > Visual impairment, Vision blurred
+Leukopenia = leukopeni* | leucopeni* | low white cell*
+Agranulocytosis = agranulocytosis > Neutropenia, Pyrexia, Sepsis
+Multiple organ dysfunction syndrome = multiorgan failure | multi-organ failure | multiple organ failure | multiple organ dysfunction*
+Oesophageal ulcer = esophageal ulcer* | oesophageal ulcer* | ulcer * oesophagus | ulcer * esophagus > Dysphagia, Chest pain, Dyspepsia, Oesophagitis
+Gambling disorder = gambling | betting | Pathological gambling | compulsive gambling
+Congenital anomaly = birth defect | congenital malformation | congenital anomaly | malformation
+`;
+var literal = (s) => s.trim().split(/\s+/).map((w) => w === "*" ? "(?:[\\w’'-]+\\s+){0,3}?[\\w’'-]*" : w.replace(/[.\\/()+?[\]{}^$|]/g, "\\$&").replace(/\*/g, "[\\w-]*")).join("\\s+").replace(/\\s\+(\(\?:\[\\w’'-\]\+\\s\+\)\{0,3\}\?\[\\w’'-\]\*)\\s\+/g, "\\s+(?:[\\w’'-]+\\s+){0,4}?");
+/** Short capital names (MI, SJS) must be capitals in the text too; everything else is read in any case. */
+var isAcronym = (s) => /^[A-Z][A-Z/.]{1,7}$/.test(s.trim());
+var anyCase = (src) => src.replace(/(?<![\\[])[a-z](?![\w-]*\])/g, (c) => `[${c}${c.toUpperCase()}]`);
+var CONCEPTS = EVENTS.trim().split("\n").map((line) => {
+	const [head, signs = ""] = line.split(" > ");
+	const [id, rest = ""] = head.split(" = ");
+	const words = [id, ...rest.split(" | ")].filter(Boolean);
+	const loose = words.filter((w) => !isAcronym(w)).map((w) => anyCase(literal(w.toLowerCase())));
+	const strict = words.filter(isAcronym).map(literal);
+	return {
+		id: id.trim(),
+		ways: new RegExp(`(?<![\\w-])(?:${[...loose, ...strict].sort((a, b) => b.length - a.length).join("|")})(?![\\w])`, "g"),
+		explains: new Set(signs.split(", ").map((s) => s.trim()).filter(Boolean))
+	};
+});
+var byId = new Map(CONCEPTS.map((c) => [c.id, c]));
+var conceptNamed = (id) => byId.get(id);
+/** Every event named in a text, longest match first where two overlap. */
+function eventsIn(text) {
+	const all = [];
+	for (const c of CONCEPTS) for (const m of text.matchAll(c.ways)) all.push({
+		id: c.id,
+		start: m.index,
+		end: m.index + m[0].length
+	});
+	all.sort((a, b) => b.end - b.start - (a.end - a.start) || a.start - b.start);
+	const kept = [];
+	for (const e of all) if (!kept.some((k) => e.start < k.end && k.start < e.end)) kept.push(e);
+	return kept.sort((a, b) => a.start - b.start);
+}
+/** The event a coded term stands for, if it is one on the list. */
+function conceptOf(term) {
+	const t = term.trim().toLowerCase();
+	const exact = CONCEPTS.find((c) => c.id.toLowerCase() === t);
+	if (exact) return exact.id;
+	return eventsIn(term).sort((a, b) => b.end - b.start - (a.end - a.start))[0]?.id;
+}
+// src/safety/read.ts
+/**
+* Reads a narrative into facts. Every fact keeps where it stands in the text, so whatever is made of it later can
+* be quoted word for word, and the circumstances it was said in: denied, long ago, about a relative, only planned.
+*/
+var SHORT = /(?:\b(?:Dr|Mr|Mrs|Ms|Prof|St|approx|vs|e\.g|i\.e|b\.i\.d|b\.d|o\.d|t\.d\.s|q\.d|p\.o|No|Hx|C|temp)|\b[A-Z])\.$/i;
+function sentencesOf(text) {
+	const out = [];
+	let from = 0;
+	const push = (to) => {
+		const raw = text.slice(from, to);
+		const lead = raw.length - raw.trimStart().length;
+		if (raw.trim()) out.push({
+			start: from + lead,
+			end: from + raw.trimEnd().length,
+			text: raw.trim()
+		});
+		from = to;
+	};
+	for (const m of text.matchAll(/[.!?]+['"’”)]*(?=\s+\S)|\n+/g)) {
+		const to = m.index + m[0].length;
+		if (m[0].startsWith(".") && SHORT.test(text.slice(from, m.index + 1))) continue;
+		push(to);
+	}
+	push(text.length);
+	return out;
+}
+var RELATIVE = "father|mother|brother|sister|uncle|aunt|cousin|grandfather|grandmother|granny|son|daughter|wife|husband|neighbour|friend|partner|dad|mum|mom|parents?";
+/** Is the patient themself a relative of whoever is reporting ("about her mother, 70")? */
+function patientIsRelative(text) {
+	const own = /* @__PURE__ */ new Set();
+	const re = new RegExp(`(?:about|for|regarding|behalf of)\\s+(?:his|her|their|my|the)\\s+(?:\\w+\\s+)?(${RELATIVE})|\\b(?:my|his|her|the)\\s+(${RELATIVE}),?\\s*(?:\\(|aged?|is|who is|\\d)|^\\W*(?:my)\\s+(${RELATIVE})`, "gi");
+	for (const m of text.matchAll(re)) own.add((m[1] ?? m[2] ?? m[3]).toLowerCase());
+	return own;
+}
+var STOPS = /\b(?:we|I)\s(?=\w)|\b(?:but|however|although|though|whereas|until|which|who)\b|;|:|,\s+(?:he|she|it|they|the|his|her|was|had|then|and\s+(?:he|she|it|was|the))\b|\band\s+(?:he|she|it|they|was|had|has|the|then|on)\b/gi;
+/** The part of the sentence that a word before the phrase can still reach. */
+function reach(sentence, at, end) {
+	let from = 0;
+	let to = sentence.length;
+	for (const m of sentence.matchAll(STOPS)) if (m.index + m[0].length <= at) from = m.index;
+	else if (m.index >= end) {
+		to = m.index;
+		break;
+	}
+	return {
+		before: sentence.slice(from, at),
+		after: sentence.slice(end, to)
+	};
+}
+var DENIED_BEFORE = /(?:\b(?:no|not(?! be (?:saved|revived|resuscitated))|never|without|den(?:y|ies|ied)|nor|neither|cannot|rul(?:ed|ing) out|exclud(?:ed|ing)|negative for|free of|absence of|(?:elimination|exclusion) of|alternative (?:causes|diagnoses)|none of|nothing|nobody|instead of|rather than|avoid(?:ed)?)\b|n[’']t\b)(?!\s+(?:only|yet\s+(?:recovered|resolved)))(?:\s+[^\s\d]+){0,9}\s*$/i;
+var DENIED_AFTER = /^\W*(?:\w+\W+){0,4}?(?:(?:ruled|counted) out|excluded|never came|did not (?:happen|occur|develop)|den(?:ied|ies) (?:both|all|this|it|these|any)|(?:not|never)\s+(?:\w+\s+)?(?:required|needed|necessary|found|seen|present|reported|considered|confirmed|occur\w*|happen\w*)|(?:was|were|is|are)\s+(?:absent|negative|denied|unlikely))/i;
+var PAST = /\b(?:history of|hx|pmh|past medical|medical history|previous(?:ly)?|years? (?:ago|earlier|before)|decades? ago|since childhood|as a child|in childhood|pre-?existing|long-?standing|known (?:case|to have)|background of|comorbid\w*|before (?:starting|he started|she started|the drug|treatment)|prior to (?:starting|treatment)|last year|back in|chronic|months before|(?:for|since) (?:\w+ ){0,2}(?:\w+ years|(?:his|her|my) (?:teens|twenties|thirties|forties|fifties|childhood))|had an? \w+ in (?:19|20)\d\d)\b/i;
+var PLANNED = /\b(?:planned|scheduled|booked|elective|pre-?arranged|routine|due (?:to|for)|advised to go|told to go|if\b|should|would|in case|may need|might need|warned|risk of|asked whether|asks? if|worried (?:about|that)|afraid|fear(?:s|ed)?|discuss(?:ed|ing)|consider(?:ed|ing)|suggest(?:ed|ing)|to prevent|prophylaxis|for prevention)\b/i;
+var PLANNED_AFTER = /^\W*(?:[^.;]{0,40}?\bfor (?:an? |the |his |her )?)?(?:planned|elective|pre-?arranged|pre-?booked|scheduled|routine)\b|^[^.;]{0,70}\b(?:had been|was|were|already) (?:booked|planned|scheduled|arranged)\b/i;
+var UNSURE = /\b(?:possibl[ey]|perhaps|suspected|may have|might have|probabl[ey]|unclear|thought to|query|\?)/i;
+/** Someone in particular: a sentence with one of these is about the case. */
+var SOMEONE = /\b(?:he|she|his|hers?|him|himself|herself|my|me|I|(?:the|this|our|a|male|female) (?:patient|child|infant|boy|girl|man|woman|lady|gentleman|consumer|caller)|patient[’']s|\d+[- ]?(?:year|month|week|day)s?[- ]old|we (?:present|report|describe|encountered|treated)|(?:is|was) (?:presented|reported|described) here)\b/i;
+/** What is known of a drug or a disease, the way an article says it. */
+var KNOWLEDGE = /\b(?:(?:is|are|remains?) (?:an? |the )?(?:\w+ly )?(?:\w+[- ])?(?:rare|uncommon|common|frequent|infrequent|known|well-\w+|recogni[sz]ed|serious|severe|potential(?:ly)?|life-threatening|condition|disorder|complication|disease|syndrome|used|associated|characteri[sz]ed|defined|treated|indicated|reported)|(?:can|may|could) (?:also |rarely |potentially |sometimes |occasionally |even )*(?:lead|progress|cause|be|result|occur|present|induce|develop|mimic|include|trigger|prevent|manifest|have)|widely|used (?:for|to|in)\b|includes|pathophysiology|(?:often|commonly|rarely|typically|usually|frequently|mainly|generally) \w+|(?:adverse|side|toxic) (?:drug )?(?:effects?|reactions?|events?) (?:of|include|includ\w+|such|profile|are|like|have|reported|associated)|side effect profile|safety concerns?|(?:patients|individuals|people|users|children|adults|women|men|cases) (?:with|who|receiving|taking|treated|undergoing|on|have|should|of|are|were reported)|incidence|prevalence|literature|clinicians?|physicians?|(?:early|timely|prompt) (?:detection|recognition|diagnosis|intervention|identification|discontinuation|management)|awareness|highlights?|underscores?|emphasi[sz]es?|further (?:research|studies)|pandemic|it (?:often )?presents|manifests? as|symptoms (?:include|manifest))\b/i;
+/** A sentence of general knowledge says nothing about this patient, however alarming it is. */
+var isGeneral = (sentence) => KNOWLEDGE.test(sentence) && !SOMEONE.test(sentence);
+/** The same inside a sentence that does speak of the patient: "a rare but potentially fatal complication". */
+var GENERAL_BEFORE = /\b(?:potentially|(?:can|may|could) (?:be|cause|lead to|result in|become|prove)(?: \w+){0,3}|rare(?:ly)?(?:,)? (?:but|yet|and)(?: \w+){0,2}|(?:side|adverse) (?:effects|reactions|events) (?:include|such as|like)[^.;]*|known to cause[^.;]*|to (?:prevent|avoid)(?: \w+){0,3})\s*$/i;
+var readNarrative = (c) => ({
+	text: c.narrative,
+	sentences: sentencesOf(c.narrative),
+	startYear: c.drugs.filter((d) => d.role !== "concomitant" && d.start).map((d) => Number(d.start.slice(0, 4))).sort((a, b) => a - b)[0],
+	ownRelative: patientIsRelative(c.narrative)
+});
+var sentenceAt = (n, at) => n.sentences.find((s) => at >= s.start && at < s.end) ?? {
+	start: 0,
+	end: n.text.length,
+	text: n.text
+};
+function doubtsAt(n, span) {
+	const s = sentenceAt(n, span.start);
+	const { before, after } = reach(s.text, span.start - s.start, Math.min(span.end, s.end) - s.start);
+	const around = before + n.text.slice(span.start, span.end) + after;
+	const doubts = [];
+	const died = /have (?:died|killed|lived|survived|made it|lost)|could not be|did not survive/i.test(n.text.slice(span.start, span.end));
+	if (/\b(?:not|never)\b|n[’']t\b/i.test(n.text.slice(span.start, span.end)) && !died || !died && DENIED_BEFORE.test(before) || DENIED_AFTER.test(after)) doubts.push("denied");
+	if ([...around.matchAll(/\b(?:19|20)\d\d\b/g)].some((m) => n.startYear !== void 0 && Number(m[0]) < n.startYear - 1) || PAST.test(before) || /^\W*(?:\w+\W+){0,6}?(?:years ago|in childhood|since childhood|as a child|(?:for|since) (?:\w+ ){0,2}(?:\w+ years\b|(?:his|her|my) (?:teens|twenties|thirties|forties|childhood)))/i.test(after)) doubts.push("past");
+	const kin = new RegExp(`\\b(?:his|her|my|their|patient[’']s|own|a|whose)\\s+(?:\\w+\\s+)?(${RELATIVE})\\b`, "i").exec(s.text.slice(0, Math.max(0, span.start - s.start)));
+	if (kin && !n.ownRelative.has(kin[1].toLowerCase()) || /family history/i.test(before)) doubts.push("relative");
+	if (PLANNED.test(before) || PLANNED_AFTER.test(after)) doubts.push("planned");
+	if (s.text.endsWith("?") && !/^\W*(?:\w+:\s*)?(?:yes|yeah|yep|correct|that.s right)\b/i.test(n.text.slice(s.end))) doubts.push("asked");
+	if (isGeneral(s.text) || GENERAL_BEFORE.test(s.text.slice(0, span.start - s.start))) doubts.push("general");
+	if (UNSURE.test(before)) doubts.push("unsure");
+	return doubts;
+}
+/** Every place a pattern is said, with its doubts. */
+function said(n, re) {
+	return [...n.text.matchAll(re)].map((m) => {
+		const span = {
+			start: m.index,
+			end: m.index + m[0].length
+		};
+		return {
+			...span,
+			doubts: doubtsAt(n, span),
+			match: m
+		};
+	});
+}
+/** The words to quote for a phrase: its sentence, or the part around it when that is long. */
+function quoteAt(n, span) {
+	const s = sentenceAt(n, span.start);
+	if (s.text.length <= 170) return s.text;
+	const cut = [...s.text.matchAll(/[,;:]\s|\s(?=(?:and|but)\s)/g)].map((m) => s.start + m.index + m[0].length);
+	const from = cut.filter((x) => x <= span.start - 25).at(-1) ?? s.start;
+	const to = cut.find((x) => x >= span.end + 25) ?? s.end;
+	return n.text.slice(from, to).replace(/[\s,;:]+$/, "");
+}
+var eventsSaid = (n) => eventsIn(n.text).map((e) => ({
+	...e,
+	doubts: doubtsAt(n, e)
+}));
+var NUMBERS = {
+	a: 1,
+	an: 1,
+	one: 1,
+	two: 2,
+	three: 3,
+	four: 4,
+	five: 5,
+	six: 6,
+	seven: 7,
+	eight: 8,
+	nine: 9,
+	ten: 10,
+	eleven: 11,
+	twelve: 12,
+	thirteen: 13,
+	fourteen: 14,
+	fifteen: 15,
+	sixteen: 16,
+	eighteen: 18,
+	twenty: 20,
+	"a couple of": 2
+};
+var NUM = "(?:\\d+(?:[.,]\\d+)?|a couple of|an?|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|eighteen|twenty)";
+var toNumber = (s) => {
+	const t = s.trim().toLowerCase();
+	if (t in NUMBERS) return NUMBERS[t];
+	return Number(/^\d{1,3},\d{3}$/.test(t) ? t.replace(",", "") : t.replace(",", "."));
+};
+var MONTHS = [
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec"
+];
+var MONTH = "(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)";
+var FIRST = [
+	"first",
+	"second",
+	"third",
+	"fourth",
+	"fifth",
+	"sixth",
+	"seventh",
+	"eighth",
+	"ninth"
+];
+var ORDINALS = [
+	...FIRST,
+	"tenth",
+	"eleventh",
+	"twelfth",
+	"thirteenth",
+	"fourteenth",
+	"fifteenth",
+	"sixteenth",
+	"seventeenth",
+	"eighteenth",
+	"nineteenth",
+	"twentieth",
+	...FIRST.map((x) => `twenty-${x}`),
+	"thirtieth",
+	"thirty-first"
+];
+var iso = (y, m, d) => {
+	const t = new Date(Date.UTC(y, m - 1, d));
+	return t.getUTCMonth() === m - 1 && t.getUTCDate() === d ? t.toISOString().slice(0, 10) : null;
+};
+var daysBetween = (a, b) => (Date.parse(b) - Date.parse(a)) / 864e5;
+function datesSaid(n, received) {
+	const out = [];
+	const add = (m, days, loose = false) => {
+		const span = {
+			start: m.index,
+			end: m.index + m[0].length
+		};
+		const ok = [...new Set(days.filter((d) => d !== null))];
+		if (!ok.length || out.some((o) => o.start < span.end && span.start < o.end)) return;
+		const near = /\b(?:about|around|approximately|approx\.?|circa|some time|early|mid|late|end of|roughly)\s*(?:the\s*)?$/i;
+		out.push({
+			...span,
+			days: ok,
+			doubts: [],
+			loose: loose || near.test(n.text.slice(Math.max(0, span.start - 24), span.start))
+		});
+	};
+	const year = Number(received.slice(0, 4));
+	/** No year given: the last such day before the report came in. */
+	const recent = (m, d) => {
+		const day = iso(year, m, d);
+		return day && day > received ? iso(year - 1, m, d) : day;
+	};
+	const month = (s) => MONTHS.indexOf(s.slice(0, 3).toLowerCase()) + 1;
+	const full = (y) => y.length === 2 ? 2e3 + Number(y) : Number(y);
+	const t = n.text;
+	for (const m of t.matchAll(/\b(20\d\d)-(\d\d)-(\d\d)\b/g)) add(m, [iso(+m[1], +m[2], +m[3])]);
+	for (const m of t.matchAll(/\b(\d{1,2})[./-](\d{1,2})[./-](\d{4}|\d{2})\b/g)) add(m, [iso(full(m[3]), +m[2], +m[1]), iso(full(m[3]), +m[1], +m[2])]);
+	for (const m of t.matchAll(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?:\\s+of)?[\\s-]*(${MONTH})\\b\\.?,?[\\s-]*(20\\d\\d|[’']?\\d\\d(?![\\d:.]|\\s*(?:mg|kg|h|${MONTH}\\b)))?`, "gi"))) add(m, [m[3] ? iso(full(m[3].replace(/\D/g, "")), month(m[2]), +m[1]) : recent(month(m[2]), +m[1])]);
+	for (const m of t.matchAll(new RegExp(`\\b(${MONTH})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?!\\s*(?:mg|kg|%))(?:,?\\s+(20\\d\\d))?`, "gi"))) add(m, [m[3] ? iso(+m[3], month(m[1]), +m[2]) : recent(month(m[1]), +m[2])]);
+	for (const m of t.matchAll(new RegExp(`\\b(${ORDINALS.join("|")}) (?:of )?(${MONTH})\\b`, "gi"))) add(m, [recent(month(m[2]), ORDINALS.indexOf(m[1].toLowerCase().replace(/\s/, "-")) + 1)]);
+	for (const m of t.matchAll(/(?<![\d./])(\d{1,2})[/.](\d{1,2})(?![\d/%]|\.\d|\s*(?:mg|kg|g|ml|mmol|mcg))/g)) if (+m[2] <= 12 && /\b(?:on|from|since|by|until|the|of|to|admitted|started|stopped|dose|discharged|review)\s*$|\($/i.test(t.slice(Math.max(0, m.index - 12), m.index))) add(m, [recent(+m[2], +m[1])]);
+	for (const m of t.matchAll(/\bthe\s+(\d{1,2})(?:st|nd|rd|th)\b/gi)) {
+		const last = out.filter((o) => o.end <= m.index).sort((a, b) => a.end - b.end).at(-1);
+		if (!last) continue;
+		add(m, last.days.flatMap((d) => {
+			const [y, mo] = [Number(d.slice(0, 4)), Number(d.slice(5, 7))];
+			return [iso(y, mo, +m[1]), mo === 12 ? iso(y + 1, 1, +m[1]) : iso(y, mo + 1, +m[1])];
+		}));
+	}
+	return out.map((o) => ({
+		...o,
+		doubts: doubtsAt(n, o)
+	})).sort((a, b) => a.start - b.start);
+}
+var IN_DAYS = {
+	day: 1,
+	week: 7,
+	fortnight: 14,
+	month: 30.4,
+	hour: 1 / 24,
+	minute: 0,
+	year: 365
+};
+/** "ten days after starting", "a week later". */
+function waitsSaid(n) {
+	const unit = "(minute|hour|day|week|fortnight|month)s?";
+	const drug = `(?:after|following|into|of|from|post)\\s+(?:\\w+\\s+){0,3}?(?:start|begin|commenc|initiat|introduc|first|treatment|therapy|taking|therap|dos)`;
+	const dayN = said(n, /\bday (\d{1,3}) (?:of|on|after|post)\b(?: (?:the |his |her )?(?:therapy|treatment|drug|starting|tablets?|course|dos\w+))?/gi).map(({ match, ...s }) => ({
+		...s,
+		from: "drug",
+		days: Number(match[1]) - 1
+	}));
+	const nth = said(n, new RegExp(`\\b(${[...ORDINALS].reverse().join("|")}|\\d{1,2}(?:st|nd|rd|th)) day (?:of|on|after) (?:the |his |her )?(?:therapy|treatment|drug|starting|tablets?|course|dos\\w+)`, "gi")).map(({ match, ...s }) => ({
+		...s,
+		from: "drug",
+		days: (ORDINALS.indexOf(match[1].toLowerCase()) + 1 || parseInt(match[1], 10)) - 1
+	}));
+	const been = said(n, new RegExp(`\\bbeen (?:on|taking) (?:\\w+ ){1,2}?(?:for )?(?:nearly |about |almost |some |just )?(${NUM})\\s+${unit}`, "gi")).map(({ match, ...s }) => ({
+		...s,
+		from: "drug",
+		days: toNumber(match[1]) * IN_DAYS[match[2].toLowerCase()]
+	}));
+	return [...said(n, new RegExp(`\\b(${NUM})\\s+${unit}\\s+${drug}`, "gi")).map((s) => ({
+		...s,
+		from: "drug"
+	})), ...said(n, new RegExp(`\\b(${NUM})\\s+${unit}\\s+(?:later|afterwards|after that|in\\b)`, "gi")).map((s) => ({
+		...s,
+		from: "story"
+	}))].map(({ match, ...s }) => ({
+		...s,
+		days: toNumber(match[1]) * IN_DAYS[match[2].toLowerCase()]
+	})).concat(dayN, been, nth);
+}
+var TENS = "twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety";
+var ONES = "one|two|three|four|five|six|seven|eight|nine";
+function agesSaid(n) {
+	const per = {
+		year: 1,
+		yr: 1,
+		yo: 1,
+		month: 1 / 12,
+		week: 7 / 365,
+		day: 1 / 365
+	};
+	const out = [];
+	const take = (re, g, u) => {
+		for (const { match, ...s } of said(n, re)) {
+			const unit = u === null ? "year" : (match[u] ?? "year").toLowerCase().replace(/[\s./-]/g, "");
+			const k = per[unit.replace(/s$/, "")] ?? 1;
+			const years = Number(match[g]) * k;
+			if (years > 115 || out.some((o) => o.start < s.end && s.start < o.end)) continue;
+			out.push({
+				...s,
+				years,
+				slack: k === 1 ? 0 : Math.max(k * 1.5, years * .2)
+			});
+		}
+	};
+	take(/\b(\d{1,3})[\s-]*(year|month|week|day)s?[\s-]*(?:-?old|of age)\b/gi, 1, 2);
+	for (const { match, ...s } of said(n, new RegExp(`\\b(${TENS})(?:[- ](${ONES}))?[\\s-]+years?[\\s-]+old\\b`, "gi"))) out.push({
+		...s,
+		years: (TENS.split("|").indexOf(match[1].toLowerCase()) + 2) * 10 + (match[2] ? ONES.split("|").indexOf(match[2].toLowerCase()) + 1 : 0),
+		slack: 0
+	});
+	take(/\b(\d{1,3})\s*(?:y\/?o|yrs?|year)\b(?!\s*(?:ago|history|later|earlier|of\b))/gi, 1, null);
+	take(/\b(?:aged?|age:|is|of)\s+(\d{1,3})\b(?!\s\d{3}\b)(?!\s*(?:mg|kg|ml|mcg|%|\/|\.\d|days?|weeks?|months?|hours?|tablets?|units?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|g\b|mm|cm|st\b|nd\b|rd\b|th\b))/gi, 1, null);
+	take(/\b(?:M|F)[\s/]*(\d{1,3})\b(?!\s*(?:kilos?|kgs?|lbs?|stone|cm))/g, 1, null);
+	take(/\b(\d{1,3})[\s/]*(?:M|F)\b/g, 1, null);
+	take(new RegExp(`\\b(?:man|woman|lady|gentleman|male|female|boy|girl|patient|caller|${RELATIVE}|mr|mrs|ms)\\b\\s*[,(]\\s*(\\d{1,3})\\b(?!\\s*(?:mg|kg|kilos?|kilograms?|lbs?|pounds|stone|cm|mcg|days?|weeks?|months?|/|\\d|st\\b|\\.\\d))`, "gi"), 1, null);
+	take(/^\W*(\d{1,3})[\s-]*(?:year|yr|y)?[\s-]*(?:man|woman|male|female|lady)/gi, 1, null);
+	return out;
+}
+function sexSaid(n) {
+	const F = /\b(?:woman|female|lady|girl|(?:mrs|ms)\.?(?=\s+[a-z]{2})|mother-to-be|pregnant|postmenopausal)\b/gi;
+	const M = /\b(?:man|male|gentleman|gent|boy|mr)\b/gi;
+	const strong = [...said(n, F).map((s) => ({
+		...s,
+		sex: "female"
+	})), ...said(n, M).map((s) => ({
+		...s,
+		sex: "male"
+	}))].filter((s) => {
+		const near = n.text.slice(Math.max(0, s.start - 40), s.end + 30);
+		const aged = /\d{1,3}/.test(near) || /patient/i.test(near);
+		return !s.doubts.includes("denied") && !s.doubts.includes("relative") && (aged || s.start < 160);
+	});
+	const kin = [...n.ownRelative].map((r) => /^(?:father|brother|uncle|grandfather|son|husband|dad)$/.test(r) ? "male" : /^(?:mother|sister|aunt|grandmother|granny|daughter|wife|mum|mom)$/.test(r) ? "female" : null);
+	const count = (re) => [...n.text.matchAll(re)];
+	const she = count(/\b(?:she|her|herself)\b/gi);
+	const he = count(/\b(?:he|his|him|himself)\b/gi);
+	strong.sort((a, b) => a.start - b.start);
+	const first = strong[0];
+	if (first) {
+		const both = strong.some((s) => s.sex !== first.sex);
+		return {
+			start: first.start,
+			end: first.end,
+			doubts: [],
+			sex: first.sex,
+			sure: both ? .5 : 1
+		};
+	}
+	const [many, few, sex] = she.length >= he.length ? [
+		she,
+		he,
+		"female"
+	] : [
+		he,
+		she,
+		"male"
+	];
+	if (many.length < 2 || few.length * 3 > many.length || kin.some((k) => k && k !== sex)) return null;
+	return {
+		start: many[0].index,
+		end: many[0].index + many[0][0].length,
+		doubts: [],
+		sex,
+		sure: few.length ? .6 : .85
+	};
+}
+function weightsSaid(n) {
+	return [
+		...said(n, /\b(\d{1,3}(?:\.\d+)?)\s*(?:kg|kilos?|kilograms?)\b(?!\s*\/)(?!\s*(?:in|over|lighter|heavier|weight (?:loss|gain)))/gi).map((s) => ({
+			...s,
+			kg: Number(s.match[1])
+		})),
+		...said(n, /\b(\d{4,5})\s*(?:g|grams?)\b/gi).map((s) => ({
+			...s,
+			kg: Number(s.match[1]) / 1e3
+		})),
+		...said(n, /\b(\d{2,3})\s*(?:lbs?|pounds)\b/gi).map((s) => ({
+			...s,
+			kg: Number(s.match[1]) * .4536
+		})),
+		...said(n, /\b(\d{1,2})(?:\s+st|\s*stone)\b\.?\s*(\d{1,2})?/gi).map((s) => ({
+			...s,
+			kg: (Number(s.match[1]) * 14 + Number(s.match[2] ?? 0)) * .4536
+		}))
+	].filter((w) => !/(?:lost|gained|put on|mg\/|per|by)\s+(?:\w+\s+)?$/i.test(n.text.slice(Math.max(0, w.start - 14), w.start)));
+}
+var MG = {
+	mg: 1,
+	milligram: 1,
+	g: 1e3,
+	gram: 1e3,
+	gramme: 1e3,
+	gm: 1e3,
+	mcg: .001,
+	ug: .001,
+	µg: .001,
+	μg: .001,
+	microgram: .001,
+	microg: .001,
+	ng: 1e-6,
+	nanogram: 1e-6
+};
+/** One scale for every way of writing a unit: weight in mg, or the unit itself when it is not a weight. */
+function amount(value, unit) {
+	const u = unit.trim().toLowerCase().replace(/s$/, "");
+	const by = /^(.+?)\s*\/\s*(kg|m2|m²)(?:\s*\/\s*(?:day|d))?$/.exec(u);
+	if (by && by[1] in MG) return {
+		value: value * MG[by[1]],
+		scale: `mg/${by[2] === "kg" ? "kg" : "m2"}`
+	};
+	if (u in MG) return {
+		value: value * MG[u],
+		scale: "mg"
+	};
+	if (/^(?:iu|unit|international unit|u|\{?iu\}?)$/.test(u)) return {
+		value,
+		scale: "unit"
+	};
+	return {
+		value,
+		scale: u
+	};
+}
+var UNIT = "(mg|milligrams?|mcg|micrograms?|microg|ug|µg|μg|g|gm|grams?|grammes?|IU|units?|international units?|mL|puffs?|drops?)";
+/** Doses a day for a frequency in words. Null when it is not one we know. */
+function timesADay(s) {
+	const t = ` ${s.toLowerCase().replace(/\s+/g, " ")} `;
+	const every = new RegExp(`every (${NUM}) (hour|day|week|month)s?|(?:q|every )(\\d+) ?h`).exec(t);
+	if (every?.[3]) return 24 / Number(every[3]);
+	if (every?.[2]) {
+		const k = toNumber(every[1]);
+		return every[2] === "hour" ? 24 / k : 1 / (k * {
+			day: 1,
+			week: 7,
+			month: 30
+		}[every[2]]);
+	}
+	const months = new RegExp(`(?:every |q)(${NUM}|\\d+) ?months?|(\\d+)-?monthly|(half)-?yearly`).exec(t);
+	if (months) return 1 / (30 * (months[3] ? 6 : toNumber(months[1] ?? months[2])));
+	if (/every other day|alternate days?|on alternate|every second day/.test(t)) return .5;
+	if (/once a week|weekly|once per week|a week|per week|each week|every (?:mon|tues|wednes|thurs|fri|satur|sun)day|each (?:mon|tues|wednes|thurs|fri|satur|sun)day|on (?:mon|tues|wednes|thurs|fri|satur|sun)days/.test(t)) {
+		if (/twice/.test(t)) return 2 / 7;
+		if (/three times/.test(t)) return 3 / 7;
+		if (/two-?weekly|2-?weekly|fortnight|biweekly/.test(t)) return 1 / 14;
+		return 1 / 7;
+	}
+	if (/fortnight/.test(t)) return 1 / 14;
+	if (/monthly|once a month|per month|a month/.test(t)) return /three|3/.test(t) ? 1 / 90 : 1 / 30;
+	if (/four times|4 times|\bqds?\b|\bqid\b|q\.d\.s|6-?hourly|six-?hourly/.test(t)) return 4;
+	if (/three times|3 times|thrice|\btds\b|\btid\b|t\.d\.s|t\.i\.d|8-?hourly|eight-?hourly/.test(t)) return 3;
+	if (/twice|two times|2 times|\bbd\b|\bbid\b|b\.d|b\.i\.d|12-?hourly|twelve-?hourly|morning and (?:evening|night)|am and pm/.test(t)) return 2;
+	if (/once daily|once a day|once-daily|daily|\bod\b|o\.d|\bqd\b|a day|per day|each day|every day|each (?:morning|evening|night)|every (?:morning|evening|night)|nightly|at (?:night|bedtime)|in the (?:morning|evening)|\bqhs\b|\bnocte\b|\bmane\b/.test(t)) return 1;
+	return null;
+}
+var ROUTES = [
+	["oral", /\b(?:oral(?:ly)?|by mouth|p\.?o\.?|tablets?|capsules?|swallow(?:ed|s)?|per os)\b/i],
+	["intravenous", /\b(?:intravenous(?:ly)?|i\.?v\.?|infusions?|drip|infused)\b/i],
+	["subcutaneous", /\b(?:subcutaneous(?:ly)?|s\.?c\.?|under the skin|subcut)\b/i],
+	["intramuscular", /\b(?:intramuscular(?:ly)?|i\.?m\.?|into (?:the|her|his) (?:muscle|deltoid|buttock))\b/i],
+	["topical", /\b(?:topical(?:ly)?|cream|ointment|gel|applied to|cutaneous|transdermal|patch(?:es)?)\b/i],
+	["inhaled", /\b(?:inhal(?:ed|er|ation|ers)|puffs?|nebuli[sz]ed|respiratory)\b/i],
+	["ophthalmic", /\b(?:eye ?drops?|ophthalmic|into (?:the|each|both|her|his) eyes?)\b/i],
+	["rectal", /\b(?:rectal(?:ly)?|suppositor(?:y|ies)|per rectum)\b/i],
+	["nasal", /\b(?:nasal(?:ly)?|nose spray|intranasal)\b/i]
+];
+var routesOf = (s) => ROUTES.filter(([, re]) => re.test(s)).map(([r]) => r);
+var routeOf = (s) => ROUTES.find(([, re]) => re.test(s))?.[0] ?? null;
+var escape$1 = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Where a listed drug is named. The first word stands for the rest: "metformin hydrochloride" is "metformin". */
+function drugSaid(n, name) {
+	const first = name.trim().split(/[\s/,(+-]+/)[0];
+	const words = first.length > 3 ? [name, first] : [name];
+	return said(n, new RegExp(`\\b(?:${words.map(escape$1).join("|")})\\b`, "gi")).map((s) => ({
+		name,
+		start: s.start,
+		end: s.end,
+		doubts: s.doubts
+	}));
+}
+function dosesSaid(n) {
+	const re = new RegExp(`(\\d[\\d,]*(?:\\.\\d+)?)\\s*-?\\s*${UNIT}\\b(\\s*\\/\\s*(?:day|d|24\\s?h)\\b|\\s+(?:per|a|each) day in)?(?!\\s*\\/\\s*(?:d?l|ml|\\d|24))(\\s*\\/\\s*(?:kg|m2|m²|m\\^2)(?!\\w))?`, "gi");
+	return said(n, re).filter((s) => !/\/\s*$/.test(n.text.slice(0, s.start))).filter((s) => !(/^g/i.test(s.match[2]) && toNumber(s.match[1]) > 100)).map((s) => {
+		const a = amount(toNumber(s.match[1]), `${s.match[2]}${(s.match[4] ?? "").replace(/\s|\^/g, "")}`);
+		const own = sentenceAt(n, s.start);
+		const next = [...n.text.slice(s.end, own.end).matchAll(new RegExp(re.source, "gi"))][0]?.index;
+		const after = n.text.slice(s.end, Math.min(own.end, s.end + 70, next === void 0 ? 1e400 : s.end + next));
+		const before = n.text.slice(Math.max(own.start, s.start - 34), s.start);
+		const many = new RegExp(`\\b(${NUM})\\s+(?:x\\s*|times\\s*|little\\s+|of the\\s+|tablets? of\\s+|capsules? of\\s+)?$`, "i").exec(before);
+		const count = many && /tablet|capsule|pill|\bx\b/i.test(before + after.slice(0, 14)) ? toNumber(many[1]) : 1;
+		return {
+			start: s.start,
+			end: s.end,
+			doubts: s.doubts,
+			...a,
+			count,
+			total: Boolean(s.match[3]),
+			perDay: timesADay(after.split(/[.;]|, (?:and|he|she|was)/)[0]) ?? (/\bweekly\s*$/i.test(before) ? 1 / 7 : null),
+			changed: /\b(?:reduc|lower|halv|decreas|cut|drop|down|taper|increas|rais|doubl|up to|titrat|switch|instead|present|now)\w*\b[^.;]*$/i.test(n.text.slice(Math.max(own.start, s.start - 60), s.start))
+		};
+	});
+}
+var CUES = {
+	hospital: /\b(?:(?:was|were|been|being|got|is|and|patient)\s+(?:\w+\s+)?(?:re-?)?admitted(?!\s+(?:that|she|he|taking|having))|admitted\s+(?:(?:to|via|into|for|on|overnight|through|as|under)\b|\d)|hospitali[sz](?:ed|ation)|(?:emergency|hospital|acute|urgent)\s+admission|admission to|kept (?:in|him in|her in|overnight)(?: hospital| overnight| for)|in-?patient|(?:in|to|into)\s+(?:the\s+)?(?:hospital|intensive care|ICU|ITU|HDU)\b|taken in by ambulance|kept (?:in|on) (?:the |a )?(?:\w+ ){0,3}ward|(?:nights?|days?) (?:in|on) (?:a |the )?(?:\w+ )?(?:ward|unit)|(?:discharged|home|released)\s+(?:from hospital|after\s+\w+\s+(?:days|nights))|hospital stay|intensive care|ICU|(?:kept|lay|spent|stayed|remained|nursed)\b[^.;?]{0,40}\bward|(?:days|nights|week|weeks) (?:in|on) (?:the )?(?:hospital|ward))/gi,
+	lifeThreatening: /\b(?:life[- ]?threatening|threat(?:ened)? (?:to )?(?:his|her|the patient[’']s)? ?life|nearly died|almost died|(?:could|would|might) (?:easily |well |probably )?have (?:died|killed)|cardiac arrest|cardio-?respiratory arrest|arrested|intubat\w+|mechanical(?:ly)? ventilat\w+|ventilator|resuscitat\w+|CPR|vasopressors?|noradrenaline|norepinephrine|defibrillat\w+|immediate risk of death|fight(?:ing)? for (?:his|her) life|anaphylactic shock|critical condition|critically ill|would have lost (?:him|her)|(?:might|may) not have (?:lived|survived|made it))\b/gi,
+	death: /(?<!nearly |almost |have |could |might )\b(?:died|passed away|deceased|(?<!cell )death(?![- ](?:rate|protein|receptor|ligand|toll))|dead|demise|succumbed|expired(?!\s+(?:product|batch|pack|tablet))|fatal(?:ly)?|did not survive|could not be (?:saved|revived)|post-?mortem|autopsy)\b/gi,
+	disability: /\b(?:permanent(?:ly)?\s+(?:\w+\s+)?(?:damag|disab|impair|loss|lost|deaf|blind|weak|unable|visual|hearing|paraly)\w*|disabl\w+|disabilit\w+|wheelchair|(?:unable|cannot|not able) to (?:work|walk|drive|dress|use (?:his|her)|return to work)|(?:can|could) no longer (?:walk|work|drive|dress|care|stand|write|live|look after)|incapacitat\w+|registered blind|regained (?:the |his |her )?ability to (?:walk|speak|move)|(?:loss|damage|disability|impairment|weakness|paralysis)\s+(?:\S+\s+){0,5}?(?:is|was) (?:now )?permanent|(?:depend(?:s|ent|ed)|relies|reliant) on (?:\w+ )?(?:oxygen|a frame|a walker|carers?|a stick|others)|never regained (?!consciousness)|lost the use)\b/gi,
+	congenital: /\b(?:congenital|birth defects?|malformations?|cleft (?:lip|palate)|born with|spina bifida|neural tube|atrial septal defect|limb reduction)\b/gi,
+	otherImportant: /\b(?:medically (?:significant|important)|important medical event)\b/gi
+};
+var OUTCOME_CUES = [
+	["recovered-with-sequelae", /\b(?:sequelae?|residual|left with|permanent(?:ly)?|lasting (?:damage|weakness|loss))\b/gi],
+	["not-recovered", /\b(?:(?:has|had|have|is|was|were|are|did|does)(?:\s+still)?\s*(?:not|n[’']t|never)\s+(?:yet\s+|been\s+|fully\s+)?(?:recover|resolv|gone|settl|clear|improv|subsid|abat|go away|gone|heal|better)\w*|not (?:yet )?(?:recovered|resolved|gone|improved)|unresolved|ongoing|on-going|persist(?:s|ed|ing|ent)?|continu(?:es|ing) to (?:have|suffer|be|itch|hurt|ache|feel)|not yet (?:to|back|at) (?:\w+ )?(?:baseline|normal)|still \w+ing (?:out|badly|as)|still (?:has|have|had|there|present|suffer\w*|feels?|gets?|having|bleeding|waking|itch\w*|hurts?|ach\w+|sore|puffy|ringing|cough\w*|dizzy|blurry|experienc\w*|with)|no (?:\w+ ){0,2}improvement|no (?:better|relief)|(?:that|it|this|which) has not changed|(?:is|are|was) (?:the )?same as before|remain(?:s|ed) in (?:\w+ )?pain|still (?:not|absent|lodged)|unchanged at|remains? (?:present|symptomatic|unwell|the same)|as bad as)\b/gi],
+	["recovering", /\b(?:(?:nearly|almost|mostly|largely) (?:gone|better|cleared|settled|resolved|healed|recovered)|less by|(?:is|are) less\b|partly (?:back|better|gone)|improv(?:ing|ed)|recovering|(?<!no |without |any )(?:(?:gradual|significant|marked|progressive|slow|steady|partial)\s+(?:and \w+ )?improvement)|getting (?:better|easier|less)|resolving|slowly (?:better|getting|healing)|subsiding|easing|on the mend|healing|partially (?:recovered|resolved)|(?:a (?:bit|little)|much|somewhat|slightly) better|settling|fading)\b/gi],
+	["recovered", /\b(?:(?:has |had |have |was |were )?(?:fully |completely |now )?(?:recovered|resolved|cleared(?: up)?|subsided|disappeared|settled|abated|(?<!(?:taste|smell|appetite|hearing|sight|voice) )vanished|now none|now nothing|gone(?: away)?|stopped completely|healed)|completely normal|back to (?:normal|usual|baseline|(?:his|her) (?:usual|normal|old) self)|made a (?:full|complete) recovery|(?:complete|full) healing|(?:full|complete) (?:\w+ ){0,2}(?:recovery|resolution|remission)|recovered (?:fully|completely|well)|no longer (?:has|had|have|present|troubled)|returned to (?:normal|baseline)|normali[sz]ed|symptom[- ]free|went away|all (?:gone|clear)|free of symptoms|resolution of|recovery (?:was|on)|without sequelae)\b/gi]
+];
+var ACTION_CUES = [
+	["withdrawn", /\b(?:discontinu\w+|withdrawn|withdrew|stop(?:ped|s)?(?: (?:taking|the|it|using))?|(?:haven[’']t|hasn[’']t|have not|has not) (?:touched|taken|used|had) (?:one|it|any|them|another|a single)|ceased|came off|taken off|no (?:further|more) (?:doses?|tablets?|injections?|infusions?)|halted|terminated|termination of|cessation of|(?:after|following|upon|with|by|of|and) (?:the )?(?:withdrawal|drug withdrawal)(?! (?:symptoms|syndrome|effects|reaction))|abandoned|not (?:be )?re-?started|gave up)\b/gi],
+	["dose-reduced", /\b(?:(?:dose|dosage|it|which|drug|medicine)\s+(?:was\s+|has been\s+|had been\s+)?(?:then\s+)?(?:reduced|lowered|halved|decreased|cut|tapered down|dropped|went down)|(?:reduc|lower|halv|decreas)\w+ (?:the |his |her |my )?(?:\w+ )?(?:dose|dosage)|dose reduction|cut (?:down )?to|(?:reduced|lowered|halved|decreased|cut|down|halving|reducing|lowering) (?:the |his |her |my )?(?:\w+ )?(?:from [\d.]+ ?\w+ )?to (?:just |only |the present )?\d|(?:reduc|lower|halv|decreas|cut|brought|stepped|taper|drop)\w*\s+(?:[\w-]+\s+){1,3}(?:back |down )?to (?:the |just |only )?\d|halving it|leaving \d+ ?m?c?g each)\b/gi],
+	["dose-increased", /\b(?:dose\s+(?:was\s+|has been\s+)?(?:then\s+)?(?:increased|raised|doubled)|(?:increas|rais|doubl)\w+ (?:the |his |her |my )?(?:\w+ )?dose|(?:stepped|put|went|titrated) up to|increased to \d)\b/gi],
+	["not-changed", /(?<!symptoms |pain |fever |rash |decline |bleeding )\b(?:(?:was |were |has |is |has been |been |therapy |treatment )?continu(?:ed|es|ing)(?!\s+to\s+(?:have|suffer|be|deteriorate|worsen|feel|vomit))(?: unchanged| at the same| with| on| as before| the)?|carr(?:y|ies|ied|ying) on|not (?:to )?(?:be )?(?:stop|stopped|discontinued|withdrawn|interrupted)|still (?:taking|on (?:it|the)|takes|using)|unchanged|same dose|no change (?:in|to) (?:the )?(?:dose|drug|treatment|therapy)|remains? on|kept (?:on|the \w+ the same|taking)|maintained)\b/gi]
+];
+var LABS = [
+	["alt", /\b(?:ALT|SGPT|alanine (?:amino)?transaminase|alanine aminotransferase)\b/gi],
+	["ast", /\b(?:AST|SGOT|aspartate aminotransferase|aspartate transaminase)\b/gi],
+	["alp", /\b(?:ALP|alkaline phosphatase)\b/gi],
+	["bilirubin", /\bbilirubin\b/gi],
+	["creatinine", /\bcreatinine\b(?!\s+(?:kinase|clearance))/gi],
+	["potassium", /\b(?:potassium\b|K\+|K(?=\s*(?:of |was |is |=|:)?\s*\d\.\d))/gi],
+	["sodium", /\b(?:sodium|Na\+)(?!\s+(?:valproate|bicarbonate|chloride))/gi],
+	["calcium", /\bcalcium\b/gi],
+	["magnesium", /\bmagnesium\b/gi],
+	["glucose", /\b(?:glucose|blood sugar|sugar|G?RBS|CBG|BM)\b/gi],
+	["haemoglobin", /\b(?:h(?:a)?emoglobin|Hb|Hgb)\b(?!A1c)/gi],
+	["platelets", /\b(?:platelets?(?: count)?|PLT)\b/gi],
+	["neutrophils", /\b(?:neutrophils?(?: count)?|ANC)\b/gi],
+	["wbc", /\b(?:white (?:blood )?cells?(?: count)?|WBC|leu[ck]ocytes?)\b/gi],
+	["ck", /\b(?:CK|CPK|creatine (?:phospho)?kinase)\b/gi],
+	["inr", /\b(?:INR|international normali[sz]ed ratio)\b/gi],
+	["troponin", /\btroponin(?: [IT])?\b/gi],
+	["lipase", /\blipase\b/gi],
+	["amylase", /\bamylase\b/gi],
+	["crp", /\b(?:CRP|c-reactive protein)\b/gi],
+	["tsh", /\bTSH\b/gi],
+	["egfr", /\beGFR\b/gi],
+	["urea", /\b(?:urea|BUN)\b(?!\/)/gi],
+	["lactate", /\blactate\b/gi],
+	["qtc", /\bQTc?\b(?: interval)?/gi],
+	["ejection fraction", /\b(?:(?:left ventricular )?ejection fraction|LVEF|EF)\b/gi],
+	["temperature", /\b(?:(?:body )?temperature|fever|pyrexia)\b/gi],
+	["ammonia", /\bammonia\b/gi],
+	["albumin", /\balbumin\b/gi],
+	["eosinophils", /\beosinophils?(?: count)?\b/gi],
+	["hba1c", /\bHbA1c\b/gi],
+	["level", /\b(?:digoxin|lithium|phenytoin|tacrolimus|ciclosporin|theophylline|vancomycin|valproate|carbamazepine) (?:level|concentration)\b|(?:lithium|digoxin|phenytoin) (?=(?:was|of|at|is) \d)|(?<!(?:iron|vitamin|sugar|oxygen|energy) )\blevel\b/gi]
+];
+/** The one name for a test, however it is written. */
+var labOf = (name) => /digoxin|lithium|phenytoin|tacrolimus|ciclosporin|theophylline|vancomycin|valpro|carbamazepine/i.test(name) ? "level" : LABS.find(([, re]) => new RegExp(re.source, "i").test(name))?.[0] ?? name.trim().toLowerCase();
+/** A number that is not a date, a dose, a time or a span of days. */
+var LAB_VALUE = /(?<![\d.,/:-])(\d{1,3} \d{3}|\d[\d,]*(?:\.\d+)?)(?![\d/:]|[.,]\d|-\d|\s?(?:st|nd|rd|th)\b)(?!\s*(?:days?|weeks?|months?|hours?|minutes?|mins?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mg\b(?!\/)|mcg\b(?!\/)|times|years?|to\s+\d|tablets?|g\b(?!\s*\/|\s*%))\w*)\s*(x\s*10\^?9\s*\/\s*l|10\^9\/l|%|[µμ]?[a-zA-Zµμ]+\/[a-zA-Zµμ]+|ms(?:ec)?\b)?/gi;
+function labsSaid(n) {
+	const out = [];
+	for (const [lab, re] of LABS) for (const s of said(n, re)) {
+		const own = sentenceAt(n, s.start);
+		const after = n.text.slice(s.end, Math.min(own.end, s.end + 75));
+		const stop = LABS.flatMap(([, x]) => new RegExp(x.source, "i").exec(after)?.index ?? []).sort((a, b) => a - b)[0] ?? after.length;
+		let taken = 0;
+		for (const m of after.slice(0, stop).matchAll(LAB_VALUE)) {
+			const lead = after.slice(0, m.index);
+			if (/\b(?:normali[sz]\w*|recover\w*|improv\w*|normal|range|reference|ref|limits?|lab|than|day)\b[^,;)]*$|\([^)]*$/i.test(lead) || taken === 2) continue;
+			taken++;
+			out.push({
+				start: s.start,
+				end: s.end + m.index + m[0].trimEnd().length,
+				doubts: s.doubts,
+				lab,
+				value: toNumber(m[1].replace(/\s/g, "")),
+				unit: m[2] ?? ""
+			});
+		}
+	}
+	return out;
+}
+// src/safety/reader.ts
+/**
+* What the language reader's leans mean for a case. For every field the statements were about, one signal: how far the
+* reader leans against what the record holds, or towards something the record leaves out. The rules' own finding on the
+* same field is weighed with it. Trained by scripts/safety/train-reader.ts.
+*/
+var READER = reader_default;
+/** Fields that are read alike. A missed tick for a death is told in other words than one for a stay in hospital. */
+var groupOf = (field) => field.replace(/\.\d+\./, ".").replace(/^(patient\.(?:age|weightKg)|tests\.value)$/, "number").replace(/\.(?:start|stop|onset)$/, ".date").replace(/^(?:drugs|reactions)\.date$/, "date").replace(/^criteria\.(?:lifeThreatening|disability)$/, "criteria.harm");
+/** The place a finding is about, in the words the statements use. */
+var fieldOf = (field) => field.replace(/^(drugs\.\d+)\.(?:frequency|unit)$/, "$1.dose").replace(/^(tests\.\d+)\.unit$/, "$1.value");
+/** Chance that the field is wrong. `rule` is the rules' own chance for a finding on this field, if they filed one. */
+function weigh(s, rule, m = READER) {
+	const g = m.groups[s.group];
+	if (!g) return rule ?? 0;
+	const z = g.bias + g.slope * s.against;
+	const r = m.rules;
+	const all = r.bias + r.reader * z + (rule === null ? 0 : r.found + r.chance * rule);
+	return 1 / (1 + Math.exp(-all));
+}
+var wordsOf$1 = (s) => s.toLowerCase().match(/[a-z]{4,}|\d+(?:\.\d+)?/g) ?? [];
+var COMMON = /* @__PURE__ */ new Set([
+	"patient",
+	"reaction",
+	"that",
+	"with",
+	"from",
+	"after",
+	"dose",
+	"same",
+	"record",
+	"years"
+]);
+/** The sentence that shares the most words with a statement. The reader says yes or no, not where it looked. */
+function nearest(c, text) {
+	const words = new Set(wordsOf$1(text).filter((w) => !COMMON.has(w)));
+	let best = {
+		shared: 0,
+		start: 0,
+		end: 0
+	};
+	for (const s of sentencesOf(c.narrative)) {
+		const shared = new Set(wordsOf$1(s.text).filter((w) => words.has(w))).size;
+		if (shared > best.shared) best = {
+			shared,
+			start: s.start,
+			end: s.end
+		};
+	}
+	if (!best.shared) return {
+		quote: null,
+		at: null
+	};
+	const at = {
+		start: best.start,
+		end: best.end
+	};
+	return {
+		quote: quoteAt(readNarrative(c), at),
+		at
+	};
+}
+/** A finding of the reader's own, on a field where the rules filed none. */
+function findingOf(c, s) {
+	const { held, other } = s;
+	const claim = held && other ? `The record says that ${held.text}. The report reads more like this: ${other.text}.` : held ? `The record says that ${held.text}. The report does not read that way.` : s.field === "reactions" ? "The report seems to tell of another side effect that is not on the record." : s.field === "drugs" ? "The report seems to name another drug the patient was taking that is not on the record." : `The report seems to say that ${other.text}. The record does not.`;
+	return {
+		agent: "reader",
+		kind: s.kind,
+		field: s.field,
+		holds: held ? held.text : "nothing about it",
+		claim,
+		...nearest(c, `${other?.text ?? ""} ${held?.text ?? ""}`),
+		doubts: [],
+		strength: 1,
+		...other?.value !== void 0 ? { fix: {
+			field: s.field,
+			value: other.value
+		} } : {}
+	};
+}
+var judge_default = {
+	trainedOn: {
+		"cases": 340,
+		"findings": 321
+	},
+	weights: {
+		"bias": -2.984,
+		"strength": 4.449,
+		"unsure": -.478,
+		"backed": .099,
+		"quoted": .679,
+		"strength:seriousness": -.174,
+		"crowd": -1.004,
+		"kind:seriousness": -.332,
+		"agent:seriousness": .426,
+		"strength:missing-event": .511,
+		"kind:missing-event": -.547,
+		"agent:events": -.478,
+		"strength:coding": .206,
+		"kind:coding": .07,
+		"strength:dose": .919,
+		"kind:dose": 1.191,
+		"agent:dose": -.211,
+		"agent:peers": -.679,
+		"strength:drug": 1.047,
+		"kind:drug": -1.323,
+		"strength:timeline": .507,
+		"kind:timeline": .16,
+		"agent:timeline": .16,
+		"strength:outcome": .243,
+		"kind:outcome": -.419,
+		"agent:outcome": -.419,
+		"strength:action": .511,
+		"kind:action": .399,
+		"agent:action": .399,
+		"strength:patient": .562,
+		"kind:patient": .743,
+		"agent:patient": .743,
+		"strength:lab": .117,
+		"kind:lab": .059,
+		"agent:lab": .059
+	},
+	stop: .85,
+	review: .4
+};
+// src/safety/peers.ts
+/**
+* What real reports of this kind look like, learned from FDA adverse event reports (scripts/safety/train.ts).
+* It reads coded fields only: FAERS publishes no narratives.
+*/
+var M = {
+	trainedOn: 385288,
+	serious: /* @__PURE__ */ JSON.parse("{\"bias\":-0.74,\"age\":[-0.91,0.35,-0.4,-0.13,-0.2,-0.2,-0.07],\"many\":0.4796,\"cut\":0.9,\"terms\":{\"Drug ineffective\":-0.57,\"Drug resistance\":1.35,\"Injection site reaction\":-1.38,\"General physical health deterioration\":-0.33,\"Chest discomfort\":0.11,\"Sensitivity to weather change\":-0.3,\"Fatigue\":-0.65,\"Dysphonia\":-0.36,\"Wheezing\":-0.17,\"Pain\":-0.6,\"Influenza\":0.06,\"Productive cough\":-0.64,\"Nasopharyngitis\":-0.89,\"Weight decreased\":0.03,\"Nasal congestion\":-0.95,\"Incorrect dose administered\":-1.87,\"Product dose omission issue\":-1.52,\"Illness\":-0.49,\"Blood pressure decreased\":0.33,\"Forced expiratory volume decreased\":2.13,\"Hypersensitivity\":-0.23,\"Dyspnoea\":0,\"Body temperature decreased\":1.63,\"Device dislocation\":-1.39,\"Internal haemorrhage\":3.02,\"Injury\":0.32,\"Depression\":-0.38,\"Sepsis\":3.9,\"Cytomegalovirus infection\":2.03,\"Asthenia\":0,\"Infusion related reaction\":0.56,\"Blood pressure diastolic decreased\":1.56,\"Fall\":0.74,\"Cataract\":3.38,\"Off label use\":-0.5,\"Glaucoma\":3.41,\"Stress\":-0.07,\"Contusion\":-0.48,\"Joint stiffness\":-0.02,\"White blood cell count decreased\":-0.39,\"Scratch\":-0.57,\"Hypotension\":0.45,\"Diplopia\":0.8,\"Intraocular pressure increased\":0.43,\"Musculoskeletal stiffness\":-0.12,\"Oxygen saturation decreased\":1.07,\"Blood pressure increased\":0.45,\"Weight increased\":-0.58,\"Blood pressure diastolic abnormal\":1.18,\"Blood pressure fluctuation\":0.76,\"Arthralgia\":-0.78,\"Nausea\":-0.62,\"Seasonal allergy\":-0.21,\"Blood pressure systolic abnormal\":1.1,\"Blood pressure systolic increased\":1.33,\"Eye pain\":-0.64,\"Completed suicide\":4.46,\"Intentional product misuse\":-0.93,\"Toxicity to various agents\":0.83,\"Metabolic acidosis\":3.24,\"Blood creatinine increased\":0.26,\"Hypoglycaemia\":1.53,\"Tubulointerstitial nephritis\":4.23,\"Nephritis\":2.27,\"Clostridium difficile colitis\":3.35,\"Disorientation\":-0.03,\"Hyperlactacidaemia\":2.14,\"Acute kidney injury\":5.14,\"Lethargy\":-0.43,\"Escherichia urinary tract infection\":1.48,\"Stomatitis\":-0.37,\"Pain in extremity\":-0.25,\"Abdominal discomfort\":-0.72,\"Haematoma\":1.25,\"Ligament sprain\":-0.34,\"Increased tendency to bruise\":-0.8,\"Peripheral swelling\":-0.51,\"Urinary tract infection\":0.26,\"Alanine aminotransferase increased\":0.41,\"Heart rate decreased\":0.59,\"Paraesthesia\":-0.19,\"Blood cholesterol increased\":-0.82,\"Feeling abnormal\":-0.83,\"Depressed mood\":2.14,\"Hypoacusis\":-0.63,\"Hypertension\":0.65,\"Sleep apnoea syndrome\":0.12,\"Thyroid disorder\":0.47,\"Hereditary angioedema\":2.56,\"Therapeutic product effect delayed\":-1.1,\"Hepatic fibrosis\":2.15,\"Decreased appetite\":-0.06,\"Rhinorrhoea\":-0.68,\"Rheumatoid arthritis\":2.12,\"Heart rate increased\":-0.11,\"Lymphopenia\":1.12,\"Medication error\":2.46,\"Foot deformity\":1.71,\"Cough\":-0.73,\"Osteoarthritis\":1.86,\"Hypertransaminasaemia\":1.28,\"Sneezing\":-0.42,\"Diarrhoea\":-0.63,\"Sleep disorder\":-0.52,\"Localised infection\":1.19,\"Throat irritation\":-0.1,\"Anxiety\":-0.29,\"Platelet count decreased\":0.49,\"Temporomandibular pain and dysfunction syndrome\":-0.16,\"Blood pressure diastolic increased\":2.07,\"Hepatocellular injury\":3.27,\"C-reactive protein increased\":1.18,\"Blood creatine phosphokinase increased\":1.02,\"Dysstasia\":0.01,\"Disability\":3.73,\"Hepatic enzyme increased\":-0.5,\"Rhabdomyolysis\":3.96,\"Muscular weakness\":0.12,\"Non-small cell lung cancer\":3.6,\"Drug interaction\":0.61,\"Inflammatory marker increased\":0.37,\"Aspartate aminotransferase increased\":-0.52,\"Respiratory failure\":4.59,\"Loss of personal independence in daily activities\":-0.17,\"Abnormal weight gain\":-0.19,\"Gynaecomastia\":0.05,\"Hyperprolactinaemia\":2.27,\"Vomiting\":0.05,\"Flatulence\":-0.75,\"Dizziness\":-0.48,\"Juvenile idiopathic arthritis\":2.65,\"Pruritus\":-0.85,\"Dyschezia\":0.72,\"Gastroenteritis viral\":-0.41,\"Pyrexia\":0.53,\"Migraine\":-0.55,\"Transient ischaemic attack\":3.54,\"Haematochezia\":3.46,\"Hypoaesthesia\":-0.26,\"Sputum discoloured\":0.32,\"Infection\":0.78,\"Faeces discoloured\":-0.01,\"Eye inflammation\":-0.11,\"Headache\":-0.67,\"Gastric infection\":1.15,\"Systemic candida\":2.32,\"Cardiac failure\":4.76,\"Dermatitis\":-0.63,\"Hypocalcaemia\":1.79,\"Dysphagia\":0,\"Urticaria\":-0.44,\"Tooth abscess\":0.3,\"Bronchitis\":0.08,\"Rash\":-0.73,\"Spinal osteoarthritis\":1.44,\"Drug hypersensitivity\":-0.57,\"Diverticulitis\":3.71,\"Abdominal pain upper\":-0.37,\"Injection site mass\":-0.93,\"Tooth fracture\":-0.2,\"Vasculitis\":1.68,\"Diarrhoea haemorrhagic\":3.28,\"Lyme disease\":2.75,\"Cystitis\":0.72,\"Oropharyngeal pain\":-0.28,\"Tooth infection\":0.01,\"Myalgia\":0.25,\"Gastrointestinal disorder\":-0.06,\"Kidney infection\":3.19,\"Tachycardia\":0.82,\"Abdominal pain\":0.74,\"Diabetes mellitus inadequate control\":2.07,\"Treatment noncompliance\":-0.13,\"Multiple drug therapy\":0.7,\"Cognitive disorder\":0.25,\"Blood pressure inadequately controlled\":0.76,\"Product use issue\":-0.51,\"Amnesia\":0.25,\"Mobility decreased\":0.04,\"Exercise tolerance decreased\":0.02,\"Oedema peripheral\":0.08,\"Anaemia\":0.9,\"Drug ineffective for unapproved indication\":0.5,\"Cholecystitis acute\":2.99,\"Haematocrit decreased\":-0.93,\"Haemolysis\":2.97,\"Maternal exposure during pregnancy\":-0.03,\"Pneumonia\":4.64,\"Visual impairment\":-0.22,\"Abdominal distension\":-0.28,\"Blood glucose abnormal\":-0.53,\"Nervousness\":-0.49,\"Constipation\":-0.59,\"Pleural effusion\":2.55,\"Chest pain\":0.35,\"Blood pressure abnormal\":0.19,\"Malaise\":0.01,\"Chronic obstructive pulmonary disease\":0.41,\"Speech disorder\":-0.12,\"Renal failure\":4.26,\"Orthostatic hypotension\":0.69,\"Allergy to chemicals\":-0.26,\"Viral infection\":0.23,\"Memory impairment\":-0.41,\"Cerebrovascular accident\":4.68,\"Obstructive airways disorder\":2.22,\"Contrast media reaction\":0.99,\"Therapeutic response shortened\":-1.13,\"Abdominal infection\":2.18,\"Trismus\":-0.02,\"Osteonecrosis of jaw\":4.13,\"Chills\":-0.3,\"Erythema\":-0.11,\"Therapeutic product effect incomplete\":-0.41,\"Acne\":-0.88,\"Crying\":-0.88,\"Vomiting projectile\":0.75,\"Viral upper respiratory tract infection\":-0.28,\"Bone pain\":-0.18,\"Flushing\":-0.43,\"Hyperuricaemia\":1.66,\"Left ventricular hypertrophy\":0.54,\"Diastolic dysfunction\":0.9,\"Diabetes mellitus\":3.82,\"Dyslipidaemia\":1.35,\"Chronic kidney disease\":3.41,\"Asthma\":-0.74,\"Allergy to animal\":0.27,\"Ear discomfort\":-0.26,\"Abortion spontaneous\":5.1,\"Drug dependence\":3.09,\"Insomnia\":-0.72,\"Withdrawal syndrome\":0.5,\"Hand fracture\":0.57,\"Heart rate abnormal\":0.77,\"Swelling\":-0.43,\"Infusion site pain\":-0.51,\"Malignant neoplasm progression\":4.78,\"Pancreatitis acute\":4.34,\"Bradyphrenia\":0,\"Multiple sclerosis relapse\":1.25,\"Pharyngitis\":0.24,\"Fungal infection\":-0.67,\"Injection site pain\":-1.68,\"Abscess limb\":2.01,\"Subcutaneous abscess\":0.44,\"Nephrolithiasis\":3.59,\"Injection site haemorrhage\":-1.13,\"Blood glucose decreased\":-0.26,\"White blood cell count increased\":0.19,\"Blood glucose increased\":-0.51,\"Pyelonephritis\":3.36,\"Blood calcium increased\":0.52,\"Skin burning sensation\":-1.13,\"Weight bearing difficulty\":0.57,\"Breast mass\":0.86,\"Arthropod bite\":-0.03,\"Rash papular\":-0.04,\"Oesophageal varices haemorrhage\":2.1,\"Haemorrhage\":-0.34,\"Back disorder\":0.06,\"Oedema\":0.06,\"Squamous cell carcinoma\":3.51,\"Skin cancer\":4.76,\"Graft versus host disease in gastrointestinal tract\":1.98,\"Condition aggravated\":-0.1,\"Splenomegaly\":0.8,\"Thrombocytopenia\":3.5,\"Leukocytosis\":2.09,\"Polycythaemia\":1.14,\"Chronic myeloid leukaemia\":2.61,\"Tuberculosis\":3.78,\"Platelet count abnormal\":-0.54,\"Fibromyalgia\":-0.17,\"Lipoma\":1.42,\"White blood cell count abnormal\":-0.37,\"Influenza like illness\":-0.66,\"Lung disorder\":0.97,\"Total lung capacity decreased\":0.34,\"Inappropriate schedule of product administration\":-0.76,\"Middle insomnia\":0.21,\"Pollakiuria\":-0.86,\"Respiratory rate increased\":1.21,\"Death\":4.81,\"Full blood count decreased\":-0.02,\"Galactorrhoea\":-0.31,\"Emotional distress\":0.44,\"Dystonia\":2.51,\"Extrapyramidal disorder\":1.39,\"Tardive dyskinesia\":1.5,\"Increased appetite\":-0.94,\"Emotional disorder\":-0.99,\"Hallucination\":3.51,\"Schizophrenia\":3.99,\"Aggression\":0.17,\"Swollen tongue\":0.23,\"Delusion\":0.2,\"Overdose\":0.78,\"Prescribed overdose\":0.12,\"Gastroenteritis\":1.31,\"Immunodeficiency\":3.41,\"Eye infection\":-0.25,\"Joint range of motion decreased\":0.2,\"Staphylococcal infection\":1.11,\"Joint swelling\":-0.89,\"Therapeutic product effect decreased\":-0.75,\"Menopause\":0.05,\"Respiratory tract infection\":0.04,\"SARS-CoV-2 test positive\":-0.09,\"Procedural pain\":-0.38,\"Affective disorder\":0.12,\"Psychotic disorder\":3.36,\"Acute psychosis\":1.8,\"Mental disorder\":0.8,\"Persecutory delusion\":0.85,\"Transplant rejection\":3.52,\"Agitation\":-0.14,\"Hallucination, auditory\":3.1,\"Therapeutic response decreased\":-1.18,\"Paranoia\":0.32,\"Underdose\":-0.74,\"Gout\":-0.03,\"Tremor\":-0.36,\"Cholecystitis infective\":1.91,\"Back injury\":0.51,\"Biliary colic\":1.85,\"Cardiac disorder\":1.65,\"Haematological infection\":2.66,\"Epistaxis\":-0.26,\"Gait disturbance\":-0.25,\"Hepatic cyst\":0.93,\"Pneumonia bacterial\":3.29,\"Product quality issue\":-0.98,\"Cholelithiasis\":2.04,\"Liver abscess\":2.31,\"Needle issue\":-0.71,\"Thrombosis\":3.84,\"Liver disorder\":0.99,\"Aspergillus infection\":2.61,\"Clostridium difficile infection\":3.21,\"Rash erythematous\":-0.37,\"Face injury\":0.4,\"Red blood cell count increased\":-0.58,\"Neutrophil count increased\":0.34,\"Eye pruritus\":-1.17,\"Haematocrit increased\":-0.24,\"Hyperhidrosis\":-0.29,\"Blood immunoglobulin E increased\":0.35,\"Sinusitis\":-0.66,\"Glycosylated haemoglobin increased\":-1.14,\"Sinus disorder\":-0.64,\"Sinus congestion\":-0.16,\"Meniscus injury\":1.17,\"General physical condition abnormal\":-0.24,\"Lower respiratory tract infection\":5.58,\"Body temperature increased\":1.08,\"Respiratory tract congestion\":-0.34,\"Wrong technique in product usage process\":-1.02,\"Increased upper airway secretion\":-0.08,\"Dyspnoea exertional\":-0.34,\"Increased bronchial secretion\":0.47,\"Respiratory disorder\":0.7,\"Product availability issue\":-0.35,\"Alopecia\":-0.8,\"Multiple sclerosis\":1.16,\"Back pain\":-0.21,\"Localised oedema\":0.37,\"Tricuspid valve incompetence\":3.77,\"Palpitations\":0.05,\"Face oedema\":0.76,\"Melanocytic naevus\":0.63,\"Duodenal ulcer perforation\":2.23,\"Type 2 diabetes mellitus\":3.04,\"Pericarditis\":3.27,\"Systemic lupus erythematosus\":5.29,\"Platelet count increased\":0.03,\"Ulcer haemorrhage\":1.88,\"Lupus vulgaris\":1.14,\"Rheumatic fever\":1.76,\"Secretion discharge\":-0.98,\"Helicobacter infection\":0.53,\"Iron deficiency\":0.89,\"Wound\":0.12,\"Pemphigus\":2.69,\"Irritable bowel syndrome\":0.02,\"Liver injury\":3.77,\"Drug intolerance\":-0.27,\"Epstein-Barr virus infection reactivation\":1.93,\"Allergic reaction to excipient\":-0.79,\"Onychomadesis\":-0.02,\"Choking\":3.59,\"Paralysis\":3.44,\"Gastrointestinal pain\":0.32,\"Product label issue\":-0.63,\"Bone marrow failure\":3.64,\"Intestinal obstruction\":4.86,\"Frustration tolerance decreased\":-0.1,\"Confusional state\":0.23,\"Hypothyroidism\":2.94,\"Aspiration\":3.15,\"Myasthenia gravis crisis\":2.98,\"Pancytopenia\":4.19,\"Polymyositis\":2.23,\"Immune-mediated myocarditis\":3.25,\"Faeces soft\":-0.35,\"Coeliac disease\":2.46,\"Gastrointestinal wall thickening\":1.95,\"Hepatic function abnormal\":2.36,\"Treatment failure\":-0.07,\"Complication associated with device\":1.8,\"Hyperchlorhydria\":-0.19,\"Blood pressure systolic decreased\":0.09,\"Mouth ulceration\":0.59,\"Immune system disorder\":-0.16,\"Colon cancer\":4.45,\"Injection site swelling\":-1,\"Hypokinesia\":0.31,\"Body mass index increased\":-0.42,\"Leukaemia\":3.84,\"Pericardial effusion\":3.63,\"Cardiac arrest\":4.07,\"Breath sounds abnormal\":0.85,\"Nerve injury\":0.47,\"Myocardial infarction\":4.58,\"Rales\":-0.07,\"Angioedema\":4.53,\"Hip fracture\":4.1,\"Idiopathic intracranial hypertension\":2.02,\"Epilepsy\":4.63,\"Generalised tonic-clonic seizure\":3.57,\"Head injury\":0.08,\"Product size issue\":-0.57,\"Skin lesion\":0.36,\"Panniculitis\":2.61,\"Colitis\":3.66,\"Pyoderma gangrenosum\":3.72,\"Product use in unapproved indication\":-1.22,\"Disease progression\":2.69,\"Invasive ductal breast carcinoma\":3.04,\"Neuralgia\":0.46,\"Abscess\":1.57,\"Bacteraemia\":3.11,\"Skin irritation\":-1.07,\"Intestinal perforation\":3.27,\"Skin infection\":0.68,\"Arthropathy\":0.93,\"Ankle fracture\":1.53,\"Inflammation\":0.19,\"Skin wrinkling\":-0.31,\"Eczema\":-1.74,\"Tendon rupture\":1.96,\"Suspected COVID-19\":1.48,\"Febrile bone marrow aplasia\":3.21,\"Hepatic cytolysis\":4.66,\"Acute lymphocytic leukaemia recurrent\":2.58,\"Neuropathy peripheral\":3.23,\"Mucosal inflammation\":1.75,\"Muscle spasms\":-0.37,\"Pulmonary embolism\":4.29,\"Rotator cuff repair\":2.31,\"Barrett's oesophagus\":1.48,\"Dysgraphia\":-0.65,\"Musculoskeletal discomfort\":0.11,\"Tooth loss\":-0.13,\"Brain fog\":-0.53,\"Therapy non-responder\":-0.12,\"Intentional product use issue\":0.82,\"Joint destruction\":1.74,\"Prescribed underdose\":-0.8,\"Bone density decreased\":-1.32,\"Obesity\":0.85,\"Wheelchair user\":-0.15,\"Hypokalaemia\":3.08,\"C-reactive protein abnormal\":1.43,\"Red blood cell sedimentation rate increased\":-0.49,\"Septic shock\":4.38,\"Psoriasis\":-1.07,\"Arthritis\":0.06,\"Loss of consciousness\":4.04,\"Liver function test abnormal\":0.97,\"Synovitis\":1.16,\"Joint effusion\":0.32,\"Quality of life decreased\":-0.07,\"Joint injury\":0.22,\"Adrenal insufficiency\":3.89,\"Polyarthritis\":2.55,\"Contraindicated product administered\":-0.52,\"Neutropenia\":3.46,\"Haemoglobin decreased\":0.75,\"Facet joint syndrome\":1.71,\"Live birth\":0.72,\"Peripheral venous disease\":0.57,\"Drug tolerance\":0.12,\"Taste disorder\":-0.73,\"Adverse event\":0.08,\"Adjustment disorder with depressed mood\":0.52,\"Laryngitis\":-0.31,\"Incorrect route of product administration\":-0.47,\"Exposure during pregnancy\":-0.93,\"Adverse drug reaction\":-1.01,\"Wound infection\":1.01,\"Lower limb fracture\":2.05,\"Sciatica\":-0.07,\"Dry mouth\":-0.42,\"Liver function test increased\":-0.11,\"Ear pain\":-0.01,\"Infusion site reaction\":-0.34,\"Exostosis\":0.81,\"Muscle injury\":0.62,\"Pulmonary fibrosis\":3.58,\"Psoriatic arthropathy\":4.44,\"Swollen joint count increased\":-0.32,\"Anti-cyclic citrullinated peptide antibody positive\":1.57,\"Lip dry\":0.19,\"Dyspepsia\":-0.56,\"Gait inability\":0.32,\"Sleep disorder due to a general medical condition\":-1.34,\"Rheumatoid factor positive\":1.56,\"Folliculitis\":0.39,\"Lupus-like syndrome\":3.14,\"Spinal stenosis\":1.08,\"Tenderness\":-0.09,\"Grip strength decreased\":-0.08,\"Pharyngitis streptococcal\":-0.39,\"Haematuria\":1.2,\"Urinary retention\":2.27,\"Upper respiratory tract infection\":-0.54,\"Limb discomfort\":-0.26,\"Flank pain\":0.09,\"Pleuritic pain\":1.46,\"Foot fracture\":1.17,\"Hyperthyroidism\":2.79,\"Animal bite\":0.47,\"Vision blurred\":-0.56,\"Oral candidiasis\":-1.21,\"Graves' disease\":2.32,\"Blood thyroid stimulating hormone decreased\":-0.56,\"Thyroid mass\":0.93,\"Biliary obstruction\":1.8,\"Sudden hearing loss\":2.44,\"Obstructive sleep apnoea syndrome\":0.12,\"Cardiomyopathy\":3.56,\"Cardiac failure congestive\":3.37,\"Restless legs syndrome\":-0.15,\"Drug abuse\":3.42,\"Suicide attempt\":4.17,\"Impaired driving ability\":0.88,\"Somnolence\":-0.67,\"Fluid retention\":0.06,\"Blindness transient\":3.53,\"Blood immunoglobulin G decreased\":0.65,\"Dyspnoea at rest\":1.42,\"Lacrimation increased\":-0.83,\"Concussion\":0.39,\"Weight fluctuation\":-0.03,\"Anal fissure\":1.91,\"Abdominal mass\":0.52,\"Defaecation urgency\":0.24,\"Anal fistula\":2.14,\"Crohn's disease\":3.63,\"Frequent bowel movements\":0.08,\"Rectal abscess\":1.77,\"Areflexia\":0.79,\"Respiratory distress\":3.39,\"Facial paralysis\":3.07,\"Hemiplegia\":1.77,\"Ischaemic stroke\":4.55,\"Disease recurrence\":1.02,\"Renal disorder\":0.87,\"Gingival swelling\":-0.47,\"Skin warm\":-0.2,\"Tinnitus\":0.35,\"Blood disorder\":1.22,\"Hepatomegaly\":-0.47,\"Hyperphagia\":-0.32,\"Mass\":0.43,\"Swelling face\":-0.15,\"Optic disc oedema\":1.81,\"Ear swelling\":-0.09,\"Blindness\":4.78,\"Gastrooesophageal reflux disease\":-0.37,\"Skin atrophy\":-0.18,\"Skin mass\":-0.01,\"Febrile neutropenia\":4.61,\"Renal cyst\":-0.07,\"Menopausal symptoms\":0.57,\"Nodule\":-0.2,\"Renal cancer\":3.02,\"Blood urine present\":-0.13,\"Injection site extravasation\":1.44,\"Arthritis infective\":1.55,\"Hepatic steatosis\":0.25,\"Poor venous access\":0.91,\"Hepatic cirrhosis\":4,\"Interstitial lung disease\":4.23,\"Uterine cancer\":2.76,\"Urine abnormality\":-1.48,\"Cholangitis sclerosing\":2.3,\"Foetal exposure during pregnancy\":1.27,\"Premature baby\":2.27,\"Small for dates baby\":2.69,\"Renal impairment\":3.29,\"Cholestasis\":3.36,\"Drug-induced liver injury\":5.12,\"Hyperbilirubinaemia\":2.42,\"Transaminases increased\":1.3,\"Pregnancy\":1.69,\"Ligament rupture\":0.7,\"Ectopic pregnancy\":2.7,\"Product supply issue\":0.43,\"Vitamin D deficiency\":-0.43,\"Ill-defined disorder\":-0.08,\"Autoimmune disorder\":3.03,\"Extra dose administered\":-2.48,\"Skin disorder\":0.2,\"Movement disorder\":0.43,\"Atrial fibrillation\":4.38,\"Rhinovirus infection\":1.7,\"Pneumocystis jirovecii pneumonia\":3.89,\"Unresponsive to stimuli\":2.7,\"Pulmonary oedema\":3.63,\"Intentional overdose\":1.94,\"Anaphylactic reaction\":5.14,\"Cholecystitis\":3.26,\"Drug eruption\":2.13,\"Generalised oedema\":0.48,\"Hyperkalaemia\":3.04,\"Enterocolitis\":3.49,\"Dermatitis acneiform\":0.18,\"Acute myeloid leukaemia\":4.26,\"Syncope\":4.18,\"Pulmonary arterial hypertension\":3.65,\"Staphylococcal sepsis\":1.99,\"Acute pulmonary oedema\":2.19,\"Second primary malignancy\":3.22,\"Hyponatraemia\":2.74,\"Toxic skin eruption\":3.71,\"Device related infection\":2.31,\"Skin toxicity\":1.73,\"Decubitus ulcer\":1.19,\"Follicular lymphoma\":2.99,\"Cardiac dysfunction\":3.72,\"Lymphoma\":3.85,\"Pulmonary congestion\":3.66,\"Neck pain\":0.2,\"Musculoskeletal pain\":0.31,\"Hemiparesis\":2.06,\"Caesarean section\":3,\"Breast cancer female\":4.28,\"Wrist fracture\":1.48,\"Food allergy\":-0.53,\"Leukoencephalopathy\":2.69,\"Discomfort\":-0.24,\"Osteonecrosis\":4.06,\"Immune thrombocytopenia\":3.96,\"Arthritis bacterial\":2.71,\"Post procedural complication\":1.33,\"Nerve compression\":-0.03,\"Skin ulcer\":0.12,\"Hyperkeratosis\":-0.73,\"Skin papilloma\":-0.06,\"Squamous cell carcinoma of skin\":3.9,\"Basal cell carcinoma\":4.29,\"Disturbance in attention\":-0.22,\"Night sweats\":-0.38,\"Shock\":3.51,\"Blood lactic acid increased\":2.2,\"Electrocardiogram QT prolonged\":3.73,\"Gene mutation\":0.26,\"Encephalitis\":3.47,\"Product substitution issue\":-0.4,\"Partial seizures\":2.79,\"Arrhythmia\":3.82,\"Multiple-drug resistance\":-0.67,\"Status epilepticus\":2.76,\"Enteritis\":2.22,\"Intentional dose omission\":-0.02,\"Renal tubular acidosis\":2.41,\"Panic attack\":0.23,\"Hormone level abnormal\":0.01,\"Suicidal ideation\":4.16,\"Blood testosterone decreased\":-0.89,\"Depression suicidal\":2.79,\"Depersonalisation/derealisation disorder\":1.01,\"Blood iron decreased\":0.52,\"Lactose intolerance\":-0.18,\"Limb mass\":-0.21,\"Aphthous ulcer\":0.37,\"Fungaemia\":1.62,\"Delirium\":3.91,\"Myoclonus\":1.71,\"Neurotoxicity\":4.08,\"Parkinsonism\":1.35,\"Anal incontinence\":-0.37,\"Mental status changes\":-0.21,\"Acute respiratory distress syndrome\":3.46,\"Bradycardia\":2.04,\"Hand deformity\":0.42,\"Hernia\":2.29,\"Pneumonitis\":3.88,\"Vertigo\":0.25,\"Bursitis\":0.47,\"Knee arthroplasty\":4.49,\"Hip arthroplasty\":3.78,\"Glossodynia\":0.19,\"Sleep disorder due to general medical condition, insomnia type\":-0.88,\"Blister\":-0.05,\"Impaired healing\":0.18,\"Dry eye\":-1.2,\"Blood testosterone increased\":0.23,\"Unevaluable event\":0.28,\"Enuresis\":0.22,\"Gastritis\":0.7,\"Urinary incontinence\":-0.12,\"Hypopnoea\":0.11,\"Sedation\":1.05,\"Hair colour changes\":-1.61,\"Gastrointestinal inflammation\":1.74,\"Therapeutic response unexpected\":-1.1,\"Hyperlipidaemia\":-0.58,\"Hypocholesterolaemia\":-0.24,\"Blood creatine increased\":-0.18,\"Blood triglycerides increased\":-0.37,\"Drug reaction with eosinophilia and systemic symptoms\":5.06,\"Exfoliative rash\":-0.32,\"Skin exfoliation\":-0.35,\"Skin plaque\":1.37,\"Blood potassium decreased\":0.8,\"Deep vein thrombosis\":3.85,\"Fracture\":2.32,\"Behaviour disorder\":0.32,\"Miosis\":0.11,\"Altered state of consciousness\":3.32,\"Depressed level of consciousness\":3.24,\"Sopor\":2.25,\"Dyskinesia\":-0.33,\"Dehydration\":0.76,\"Incontinence\":-0.3,\"Candida infection\":-0.89,\"Anal haemorrhage\":1.67,\"Proctitis\":-0.12,\"Micturition urgency\":-0.36,\"Shoulder fracture\":0.94,\"Cardiomegaly\":0.97,\"Plasma cell myeloma\":3.3,\"Cellulitis\":1.52,\"Multiple fractures\":3.67,\"Thrombophlebitis\":1.39,\"Aphonia\":0.09,\"Angina unstable\":2.54,\"Respiratory syncytial virus infection\":1.03,\"Phlebitis\":0.79,\"Joint dislocation\":0.37,\"Temperature intolerance\":0.04,\"Facial pain\":-0.25,\"Eyelid oedema\":1.36,\"COVID-19\":0.34,\"Dust allergy\":-0.38,\"Disseminated tuberculosis\":2.11,\"Plantar fasciitis\":0.11,\"Coronary artery occlusion\":3.59,\"Colitis ulcerative\":4.51,\"Hypophagia\":0,\"Inappropriate antidiuretic hormone secretion\":4.03,\"Pulmonary mass\":0.62,\"Papilloedema\":2.45,\"Gastritis erosive\":2.22,\"Herpes simplex\":0.08,\"Viral load increased\":0.32,\"Nervous system disorder\":0.59,\"Adenovirus infection\":2.32,\"Epstein-Barr virus infection\":1.5,\"Lymphoproliferative disorder\":2.07,\"Bronchopulmonary aspergillosis\":3.02,\"Haemoptysis\":1.05,\"Myelodysplastic syndrome\":3.8,\"Balance disorder\":-0.35,\"Blood calcium decreased\":0.25,\"Renal function test abnormal\":-0.06,\"Sedation complication\":0.91,\"Creatinine renal clearance decreased\":0.23,\"Acute graft versus host disease\":2.53,\"Bacterial infection\":1.01,\"Haemophagocytic lymphohistiocytosis\":4.04,\"Steroid diabetes\":3.16,\"Myopathy\":1.36,\"Road traffic accident\":1.03,\"Intervertebral disc disorder\":-0.03,\"Acute graft versus host disease in intestine\":2.06,\"Intentional self-injury\":3.17,\"Abdominal pain lower\":0.11,\"Inguinal hernia\":1.86,\"Intestinal stenosis\":2.27,\"Scar\":-0.03,\"Prostatomegaly\":0.52,\"Hyperventilation\":0.58,\"Toothache\":-0.42,\"Somnambulism\":-0.14,\"Bronchospasm\":0.28,\"Infusion site erythema\":-0.76,\"Infusion site bruising\":0.47,\"Infusion site discomfort\":0.56,\"Infusion site swelling\":-0.08,\"Prostatitis\":0.79,\"Herpes zoster\":0.26,\"Carpal tunnel syndrome\":1.28,\"Poor quality sleep\":0.09,\"Foetal growth restriction\":3.17,\"Low birth weight baby\":1.81,\"Priapism\":2.12,\"Seizure\":5.26,\"Cerebral haemorrhage\":3.43,\"Subarachnoid haemorrhage\":3.4,\"Therapy partial responder\":0.74,\"Klebsiella infection\":2.37,\"Pemphigoid\":4.18,\"Torticollis\":2.05,\"Muscle twitching\":-0.14,\"Tic\":0.04,\"Non-Hodgkin's lymphoma\":2.66,\"Throat clearing\":-0.11,\"Fear\":0.07,\"Haemorrhoids\":0.94,\"Small intestinal obstruction\":3.7,\"Ileal stenosis\":2.38,\"Diverticulum intestinal\":0.55,\"Hypoxia\":2.49,\"Feeling hot\":-0.29,\"Attention deficit hyperactivity disorder\":-1.07,\"Bone disorder\":0.45,\"Immune reconstitution inflammatory syndrome\":2.65,\"Acute graft versus host disease in skin\":2.67,\"Multiple organ dysfunction syndrome\":4.06,\"Gastrointestinal haemorrhage\":4.51,\"Acute hepatic failure\":4.15,\"Coagulopathy\":1.58,\"Encephalopathy\":3.35,\"Cutaneous vasculitis\":3.57,\"Myositis\":2.39,\"Leukopenia\":3.52,\"Hyperthermia\":2.18,\"Feeling cold\":0.15,\"Polyp\":0.94,\"Electric shock sensation\":-0.2,\"Nasal polyps\":-1.93,\"Ear infection\":-0.33,\"Tympanic membrane perforation\":0.88,\"Deafness\":4.59,\"Middle ear effusion\":0.22,\"Anosmia\":-1.26,\"Gamma-glutamyltransferase increased\":0.73,\"Neutrophil count decreased\":1.07,\"Lymphadenopathy\":0.19,\"Cytomegalovirus infection reactivation\":3.43,\"Chronic graft versus host disease\":2.7,\"Thrombotic microangiopathy\":3.4,\"Autoimmune hepatitis\":3.01,\"Abdominal tenderness\":0.82,\"Jaundice\":1.5,\"Hepatic lesion\":0.1,\"Scleritis\":2.09,\"Urosepsis\":3.54,\"Cryptococcosis\":2.26,\"Disseminated intravascular coagulation\":2.2,\"Stevens-Johnson syndrome\":4.08,\"Gastroenteritis salmonella\":2.07,\"Eosinophilic oesophagitis\":-2.35,\"B-cell lymphoma\":2.47,\"Knee operation\":3.97,\"Hip surgery\":3.51,\"Skull fracture\":0.9,\"Conjunctivitis\":-0.83,\"Amenorrhoea\":-0.41,\"Anal abscess\":2.85,\"Respiration abnormal\":0.51,\"Hypothermia\":2.72,\"Coccydynia\":0.05,\"Polyuria\":1.2,\"Rectal haemorrhage\":3.54,\"Gastrointestinal motility disorder\":-0.05,\"Proctalgia\":1.27,\"Eye swelling\":0,\"Dermatitis allergic\":-0.02,\"Product dispensing error\":-1.38,\"Cushingoid\":-0.41,\"Ecchymosis\":1.51,\"Odynophagia\":0.17,\"Mouth haemorrhage\":-0.22,\"Pulmonary alveolar haemorrhage\":3.16,\"Hypervolaemia\":1.85,\"Skin erosion\":0.44,\"Purulent discharge\":-0.52,\"Pulmonary tuberculosis\":2.39,\"Granuloma\":0.54,\"Onychomycosis\":-0.2,\"Dysarthria\":0.4,\"Iridocyclitis\":3.31,\"Uveitis\":3.53,\"Vulvovaginal mycotic infection\":-0.58,\"Menstruation irregular\":-0.62,\"Insurance issue\":-0.17,\"Breast pain\":-0.38,\"Fibula fracture\":0.76,\"Rhinitis\":0.95,\"Limb injury\":-0.08,\"Feeding disorder\":-0.45,\"Product storage error\":-1.94,\"Dental implantation\":0.99,\"Skin discolouration\":-0.46,\"Diabetic retinopathy\":1.55,\"Vitreous floaters\":-0.25,\"Spinal pain\":0.38,\"Retinal detachment\":3.43,\"Adverse reaction\":-0.33,\"Circumstance or information capable of leading to medication error\":-1.41,\"Ear congestion\":-0.31,\"Irritability\":-0.48,\"Hypomagnesaemia\":1.48,\"Accidental overdose\":-0.73,\"Brain oedema\":1.89,\"Coma\":3.7,\"Fungal skin infection\":-0.44,\"Benign prostatic hyperplasia\":1.17,\"Autism spectrum disorder\":4.46,\"Presyncope\":0.56,\"Ventricular dysfunction\":3.25,\"Angina pectoris\":4.01,\"Cytomegalovirus viraemia\":2.42,\"Incorrect dose administered by device\":-1.26,\"Respiratory tract infection viral\":0.67,\"Pain of skin\":-0.09,\"Device malfunction\":-1.13,\"Hepatic cancer\":3.8,\"Viral haemorrhagic cystitis\":1.11,\"Pneumonia fungal\":3.07,\"Pneumonia cytomegaloviral\":1.51,\"Cytomegalovirus colitis\":2.73,\"Dysaesthesia\":0.26,\"Abortion induced\":2.97,\"Neutrophilia\":1.26,\"Neoplasm malignant\":5.42,\"Mental impairment\":2.1,\"Respiratory arrest\":2.7,\"Spinal cord injury\":2.23,\"Cervical vertebral fracture\":1.73,\"Secondary immunodeficiency\":2.12,\"Bone lesion\":1.3,\"Spinal operation\":4.55,\"Tooth disorder\":-0.33,\"Osteomyelitis\":3.11,\"Accident\":1.25,\"Deafness unilateral\":2.96,\"Neck injury\":1.01,\"Feeling jittery\":-1.54,\"Dry skin\":-1.34,\"Panic reaction\":-0.07,\"Post procedural haemorrhage\":0.87,\"Endometriosis\":0.4,\"Cytokine release syndrome\":4,\"Macule\":0.89,\"Eosinophilia\":1.79,\"Post transplant lymphoproliferative disorder\":3.23,\"Gastrointestinal necrosis\":1.08,\"Melaena\":3.22,\"Retinal haemorrhage\":2.78,\"Kaposi's sarcoma\":3.09,\"Surgery\":2.86,\"Colonoscopy\":0.38,\"Thermal burn\":0.91,\"Sjogren's syndrome\":2.05,\"Product prescribing error\":-1.16,\"Malnutrition\":1.92,\"Agranulocytosis\":4.55,\"Haematotoxicity\":4.86,\"Haemolytic anaemia\":3.77,\"Myelosuppression\":5.54,\"Metabolic disorder\":0.2,\"Sensory disturbance\":0.13,\"Injection site erythema\":-1.04,\"Injection site pruritus\":-0.95,\"Pancreatitis\":3.94,\"Pulmonary thrombosis\":3.18,\"Hospitalisation\":4.51,\"Product preparation issue\":-1.07,\"Tendonitis\":0.59,\"Joint noise\":0.16,\"Scoliosis\":0.32,\"Muscle atrophy\":-0.08,\"Haemoglobin increased\":-0.77,\"Rotator cuff syndrome\":1.4,\"Osteoporosis\":0.51,\"Gastrointestinal infection\":1.06,\"Eructation\":-1.23,\"Bradykinesia\":-0.35,\"Infusion site nodule\":-0.94,\"Type 1 diabetes mellitus\":2.89,\"Thyroid cancer\":3.7,\"Diffuse large B-cell lymphoma\":3.23,\"Haemodynamic instability\":0.92,\"Renal pain\":0.56,\"Electrolyte imbalance\":1.5,\"Polyomavirus-associated nephropathy\":2.94,\"Arteriosclerosis\":0.83,\"Kidney transplant rejection\":2.55,\"BK virus infection\":1.11,\"Renal tubular necrosis\":2.79,\"Glomerular filtration rate decreased\":-0.34,\"Hypersomnia\":-0.62,\"Optic neuritis\":2.91,\"Burning sensation\":-0.75,\"Central nervous system lesion\":1.3,\"Motor dysfunction\":0.33,\"Ataxia\":0.88,\"Ulcer\":0.35,\"Opportunistic infection\":1.46,\"Serum ferritin increased\":0.02,\"Concomitant disease aggravated\":1.99,\"Skin abrasion\":-0.26,\"Thoracic vertebral fracture\":2.81,\"Myocarditis\":4.01,\"Aplastic anaemia\":3.2,\"Acute generalised exanthematous pustulosis\":3.89,\"Eye disorder\":-0.65,\"Rib fracture\":1.54,\"Cytomegalovirus test positive\":1.67,\"Bundle branch block right\":0.55,\"Pulseless electrical activity\":1.09,\"Sexual dysfunction\":1.09,\"Respiratory symptom\":0.65,\"Spinal fracture\":4.08,\"Oropharyngeal discomfort\":-0.03,\"Herpes ophthalmic\":2.49,\"Abdominal adhesions\":1.63,\"Stoma site haemorrhage\":1.29,\"Gastrointestinal obstruction\":2.1,\"Pre-eclampsia\":2.06,\"Oral herpes\":-0.68,\"Proteinuria\":0.51,\"Pseudomonal sepsis\":1.46,\"Polyomavirus viraemia\":2.13,\"Oesophageal candidiasis\":3.28,\"Neoplasm\":2.12,\"Cardiac operation\":4.15,\"Coronary artery bypass\":2.82,\"Tongue ulceration\":-0.46,\"Foreign body sensation in eyes\":-0.88,\"Migraine with aura\":0.91,\"Retching\":-0.26,\"Rash pruritic\":-0.37,\"Mouth swelling\":-0.17,\"Ageusia\":0.05,\"Oesophageal pain\":0.17,\"Photophobia\":-0.34,\"Macular degeneration\":4.01,\"Cyst\":0.89,\"Cheilitis\":-0.61,\"Progressive multifocal leukoencephalopathy\":4.02,\"Tearfulness\":0.36,\"Psychiatric decompensation\":1.52,\"Depressive symptom\":0.72,\"Lactic acidosis\":4.15,\"Nephropathy toxic\":3.87,\"Osteopenia\":-0.29,\"Hepatitis B reactivation\":2.58,\"Decreased immune responsiveness\":1.23,\"Rheumatic disorder\":2,\"Purpura\":1.35,\"Appendicitis\":3.67,\"Photosensitivity reaction\":0.5,\"Dysgeusia\":-0.52,\"Lower gastrointestinal haemorrhage\":2.58,\"Hypoglycaemic coma\":2.14,\"Lymphocyte count increased\":0.23,\"Mucormycosis\":2.08,\"Hair growth abnormal\":-0.55,\"Nasal discharge discolouration\":1.35,\"Abscess intestinal\":2.17,\"Body temperature abnormal\":1.1,\"Sensitive skin\":-0.43,\"Upper limb fracture\":1.69,\"Hunger\":-1.49,\"Drug specific antibody present\":-0.65,\"Escherichia infection\":1.29,\"Meningitis\":3.41,\"Urinary tract disorder\":0.56,\"Recurrent cancer\":2.83,\"Metastases to spine\":2,\"Furuncle\":-0.26,\"Meningioma\":5.42,\"Injection site infection\":1.4,\"Lymphocyte count decreased\":-0.07,\"Bell's palsy\":2.81,\"Blood lactate dehydrogenase increased\":0.22,\"Syringe issue\":-0.81,\"Non-cardiogenic pulmonary oedema\":1.87,\"Device defective\":-1.22,\"Pneumonia aspiration\":3.74,\"Onychoclasis\":-0.4,\"Gallbladder disorder\":2.06,\"Product complaint\":-1.64,\"Hepatic failure\":4.33,\"Poor quality product administered\":-0.82,\"Skin fissures\":-0.54,\"Product distribution issue\":-0.53,\"Device issue\":-1.23,\"Metastases to lymph nodes\":2.5,\"Intervertebral discitis\":1.89,\"Hepatotoxicity\":4.12,\"Posterior reversible encephalopathy syndrome\":3.65,\"Hallucination, visual\":3.56,\"Fistula\":2.58,\"Therapeutic reaction time decreased\":1.36,\"Cystitis haemorrhagic\":2.17,\"Incorrect product administration duration\":-0.89,\"Venoocclusive liver disease\":2.31,\"Ascites\":3.6,\"Hepatic pain\":0.59,\"Hyperpyrexia\":4.09,\"Therapy cessation\":-0.33,\"Reversible cerebral vasoconstriction syndrome\":2.59,\"Pallor\":0.73,\"Mucous stools\":0.25,\"Skin laceration\":-0.14,\"Injection site bruising\":-1.01,\"Lumbar spinal stenosis\":1.66,\"Troponin increased\":2.04,\"Actinic keratosis\":0.63,\"Systemic inflammatory response syndrome\":0.81,\"Hyperglycaemia\":1.3,\"Tachypnoea\":2.07,\"Peripheral coldness\":-0.19,\"Ankle operation\":2.17,\"Shoulder operation\":3.43,\"Limb operation\":2.35,\"Vaginal discharge\":-0.8,\"Postmenopausal haemorrhage\":0.5,\"Dysmenorrhoea\":-0.73,\"Neonatal respiratory distress syndrome\":1.56,\"Emphysema\":0.88,\"Oligohydramnios\":2.1,\"Bladder disorder\":0.12,\"Pneumothorax\":3.53,\"Congenital anomaly\":3.82,\"Anuria\":2.46,\"Oliguria\":0.9,\"Metastases to pleura\":1.12,\"Metastases to liver\":2.52,\"Metastases to bone\":3.45,\"Salivary hypersecretion\":0.58,\"Personality disorder\":1.14,\"Gangrene\":2.39,\"Arterial occlusive disease\":2.63,\"Carotid artery thrombosis\":0.55,\"Aphasia\":0.36,\"Muscle spasticity\":0.29,\"Eating disorder\":0.23,\"Sensory loss\":1.05,\"Coordination abnormal\":0.03,\"Skin haemorrhage\":-0.4,\"Adjustment disorder\":0.87,\"Affect lability\":-0.67,\"Tendon disorder\":1.39,\"Cerebral ischaemia\":2.34,\"Abnormal behaviour\":-0.4,\"Eye contusion\":0.15,\"Gingivitis\":-0.22,\"Periodontitis\":-0.1,\"Paraesthesia oral\":-0.63,\"Vulvovaginal pain\":-0.63,\"Heart rate irregular\":0.3,\"Precancerous condition\":2.38,\"Scab\":0.03,\"Gingival pain\":-0.9,\"Rebound effect\":-0.19,\"Dependence\":1.87,\"Erectile dysfunction\":2.81,\"Libido decreased\":-0.51,\"Venous thrombosis\":2.45,\"Restlessness\":0.08,\"Spondylitis\":0.32,\"Dislocation of vertebra\":1.49,\"Porphyria acute\":2.18,\"Seronegative arthritis\":1.71,\"Deep vein thrombosis postoperative\":1.17,\"Drug tolerance decreased\":-0.62,\"Walking aid user\":0.3,\"No adverse event\":-2.86,\"Gastrointestinal stoma output increased\":1.93,\"Stoma site discharge\":0.83,\"Breast cancer\":4.96,\"Bladder cancer\":3.77,\"Pulmonary toxicity\":4.11,\"Ocular hyperaemia\":-0.81,\"Investigation abnormal\":1.06,\"Head discomfort\":-0.43,\"Pouchitis\":1.73,\"Food poisoning\":0.27,\"Eosinophil count decreased\":0.27,\"Oral pain\":-0.28,\"Tooth extraction\":0.81,\"Rash macular\":-0.06,\"Papule\":0.86,\"Product physical issue\":-1.06,\"Tongue disorder\":-0.07,\"Dementia Alzheimer's type\":2.46,\"Parkinson's disease\":3.89,\"Cystitis noninfective\":0.29,\"Hiatus hernia\":1.49,\"Chronic sinusitis\":0.13,\"Conjunctivitis allergic\":-0.21,\"Infection susceptibility increased\":0.39,\"Pulmonary haemorrhage\":2.6,\"Bronchiolitis\":2.61,\"Bronchiectasis\":2.71,\"Traumatic lung injury\":1.37,\"Angiopathy\":1.49,\"Medical procedure\":2.08,\"Musculoskeletal disorder\":0.29,\"Poisoning\":2.48,\"Ear disorder\":0.06,\"Social problem\":0.54,\"Vaginal haemorrhage\":0.97,\"Neuroleptic malignant syndrome\":3.68,\"Normocytic anaemia\":0.83,\"Immune-mediated adverse reaction\":2.81,\"Premature delivery\":3.18,\"Inability to afford medication\":-0.92,\"Cytopenia\":3.2,\"Muscle tightness\":-0.6,\"Mood altered\":-0.18,\"Neoplasm progression\":3.07,\"Immunosuppression\":3.39,\"Dermatitis contact\":0.11,\"Red blood cell count decreased\":-0.68,\"Coronavirus infection\":1.3,\"Rhinitis allergic\":-0.52,\"Varicose vein\":0.83,\"Latent tuberculosis\":0.65,\"Trigeminal neuralgia\":0.87,\"Drug effect less than expected\":-1.18,\"Polymyalgia rheumatica\":3.23,\"Nail disorder\":0.18,\"Post procedural infection\":1.48,\"Lung neoplasm malignant\":4.26,\"Tonsillitis\":1.11,\"Pathogen resistance\":0.39,\"Pleurisy\":0.76,\"Thyroiditis\":2.27,\"Cardiogenic shock\":3.36,\"Hepatitis\":3.58,\"Brain herniation\":0.99,\"Blepharospasm\":-0.34,\"Bone erosion\":0.7,\"General symptom\":0.62,\"Hypercholesterolaemia\":1.01,\"Laboratory test abnormal\":-0.8,\"Breast cancer stage III\":1.67,\"Breast cancer stage II\":1.89,\"Eye injury\":0.08,\"Product label confusion\":-0.05,\"X-ray abnormal\":0.8,\"Finger deformity\":1.24,\"Pustular psoriasis\":1.3,\"Overlap syndrome\":2.65,\"Subcutaneous drug absorption impaired\":0.37,\"Rash vesicular\":0.03,\"Retinitis\":1.6,\"Torsade de pointes\":2.48,\"Ventricular fibrillation\":2,\"Asthma-chronic obstructive pulmonary disease overlap syndrome\":0.2,\"Cardiac murmur\":0.8,\"Sarcoidosis\":0.78,\"Blood bilirubin increased\":-0.14,\"Jaundice cholestatic\":2.7,\"Hypomania\":1.95,\"Lung neoplasm\":1.91,\"Muscle rupture\":1.91,\"Graft versus host disease\":3,\"Drug withdrawal syndrome\":-0.1,\"Apathy\":0.17,\"Bone contusion\":-0.75,\"Herpes virus infection\":0.53,\"Pulpitis dental\":-0.02,\"Thirst\":-0.33,\"Large intestine perforation\":2.94,\"Peritonitis\":4.24,\"Enterococcal infection\":1.8,\"Abdominal abscess\":2.1,\"Beta haemolytic streptococcal infection\":1.4,\"Product deposit\":-1.18,\"Urinary tract infection bacterial\":1.19,\"Oesophagitis\":0.74,\"Pruritus genital\":0.78,\"Tension headache\":0.34,\"Ventricular tachycardia\":2.21,\"Sleep terror\":0.25,\"Atrial tachycardia\":1.34,\"Carotid artery occlusion\":2.25,\"Lip swelling\":0.35,\"Xerosis\":-0.67,\"Rash pustular\":0.86,\"Paronychia\":0.74,\"Lung adenocarcinoma\":2.71,\"Organising pneumonia\":3.63,\"Compression fracture\":3.8,\"Faecaloma\":2.99,\"Oesophageal carcinoma\":2.97,\"Drug monitoring procedure not performed\":0.51,\"Procedural haemorrhage\":0.34,\"Product administration error\":-0.78,\"Ketoacidosis\":3.26,\"Abdominal rigidity\":0.04,\"Subdural haematoma\":3,\"Craniofacial fracture\":2.15,\"Supraventricular extrasystoles\":-0.24,\"Cardio-respiratory arrest\":4.02,\"Extrasystoles\":0.92,\"Lower respiratory tract congestion\":-0.02,\"Protein total decreased\":-0.33,\"Blood sodium decreased\":1.13,\"Iron deficiency anaemia\":1.41,\"Infusion site discharge\":0.76,\"Impaired gastric emptying\":2.71,\"Urine output decreased\":-0.03,\"Sinus headache\":-0.41,\"Infusion site haemorrhage\":-0.15,\"Cold sweat\":-0.25,\"Ocular icterus\":-0.16,\"Cardiovascular disorder\":1.79,\"Chromaturia\":-0.21,\"Appendicectomy\":2.58,\"Blood magnesium decreased\":0.37,\"Hypovolaemia\":1.43,\"Blood phosphorus increased\":-0.41,\"Injection site discharge\":-1.19,\"Rash maculo-papular\":2.23,\"Haemorrhoidal haemorrhage\":1.41,\"Haematemesis\":3.04,\"Mydriasis\":0.56,\"Genital herpes\":1.23,\"Norovirus infection\":0.74,\"Pharyngeal paraesthesia\":0.67,\"Parosmia\":0.46,\"Pelvic pain\":0.01,\"Pulmonary pain\":-0.13,\"Platelet disorder\":-0.03,\"Asthenopia\":-0.14,\"Appendicitis perforated\":2.78,\"Ankylosing spondylitis\":4.5,\"Product prescribing issue\":-0.84,\"Hallucinations, mixed\":2.52,\"Wound complication\":0.4,\"Lupus nephritis\":2.75,\"Cardiac ventricular thrombosis\":2.15,\"Ventricular hypokinesia\":1.48,\"Procalcitonin increased\":1.73,\"Skin necrosis\":2.77,\"Product administered at inappropriate site\":-1.73,\"Incorrect dosage administered\":-1.12,\"Hypercalcaemia\":2.15,\"Drug level below therapeutic\":0.34,\"Hypoalbuminaemia\":1.61,\"Paranasal sinus discomfort\":-0.7,\"Postoperative wound infection\":2.16,\"Colon cancer metastatic\":1.95,\"Hepatitis C\":1.73,\"Abnormal sensation in eye\":-0.69,\"Acute myocardial infarction\":3.74,\"Device infusion issue\":1.84,\"Liquid product physical issue\":-0.48,\"Duodenal ulcer\":2.62,\"Dementia with Lewy bodies\":2.27,\"Burns second degree\":1.69,\"Nightmare\":0.22,\"Alcohol poisoning\":2.08,\"Impaired work ability\":0.38,\"Impaired quality of life\":0.02,\"Steroid dependence\":1.85,\"Immune-mediated lung disease\":3.19,\"Metastases to central nervous system\":3.93,\"Thrombocytosis\":1.87,\"Infusion site extravasation\":0.53,\"Infusion site pruritus\":0.61,\"Body height decreased\":0.92,\"Atypical pneumonia\":2.85,\"Infusion site mass\":0.04,\"Injury associated with device\":-0.96,\"Bladder pain\":0.16,\"Lumbar vertebral fracture\":2.6,\"Hypertriglyceridaemia\":1.04,\"Blood urea increased\":-1.02,\"Intermenstrual bleeding\":-1.97,\"Major depression\":2.2,\"Feeling of despair\":-0.83,\"Thinking abnormal\":-0.74,\"Giant cell arteritis\":1.5,\"Ingrowing nail\":1.04,\"Meningitis aseptic\":3.24,\"Monoplegia\":2.32,\"Polymenorrhoea\":-0.8,\"Adrenal disorder\":0.86,\"Multiple allergies\":0.71,\"Dermatitis bullous\":3.45,\"Hypophysitis\":1.64,\"Gastrointestinal toxicity\":3.11,\"Lymphoedema\":0.03,\"Mitral valve incompetence\":3.31,\"Neurodermatitis\":-2.19,\"Dysuria\":-0.01,\"Atrioventricular block\":1.96,\"B-lymphocyte count decreased\":0.66,\"Musculoskeletal chest pain\":0.06,\"Blood blister\":-0.6,\"Hordeolum\":-0.58,\"Menstruation delayed\":-0.04,\"Obstruction\":2.71,\"Product dose omission in error\":-1.61,\"Acidosis\":0.68,\"Diabetic ketoacidosis\":3.55,\"Lip blister\":0,\"Radiculopathy\":0.86,\"Neck surgery\":2.22,\"Palmar-plantar erythrodysaesthesia syndrome\":0.79,\"Erythema multiforme\":2.6,\"Dengue fever\":1.89,\"Petechiae\":-0.11,\"Foetal death\":3.73,\"Temperature regulation disorder\":-0.56,\"Glucose tolerance impaired\":-0.89,\"Low density lipoprotein increased\":-0.35,\"Subacute cutaneous lupus erythematosus\":2.96,\"Skin hyperpigmentation\":-0.21,\"Blindness unilateral\":4.22,\"Adenocarcinoma of colon\":2.28,\"Colorectal cancer\":2.75,\"Atrioventricular block complete\":3.07,\"Angle closure glaucoma\":2.79,\"Cardiac failure acute\":3.21,\"Injection site urticaria\":-1.06,\"Injection related reaction\":0.82,\"Necrotising fasciitis\":2.54,\"Device breakage\":-1.07,\"Anhedonia\":0.51,\"Embedded device\":2.93,\"Uterine perforation\":2.84,\"Heavy menstrual bleeding\":0.12,\"Complication of device removal\":1.91,\"Dyspareunia\":-0.33,\"Menstrual disorder\":-0.8,\"Foreign body in reproductive tract\":1.05,\"Hysterectomy\":2.34,\"Reproductive complication associated with device\":1.72,\"Neutropenic sepsis\":2.61,\"Monocyte count increased\":0.35,\"Skin reaction\":0.45,\"Nasal oedema\":1.4,\"Food craving\":-1.02,\"Eosinophil count increased\":-0.1,\"Granulocyte count decreased\":2.87,\"Breast cancer metastatic\":3.02,\"Brain neoplasm\":3.77,\"Drug level above therapeutic\":2.32,\"Vulvovaginal candidiasis\":0.53,\"Colitis ischaemic\":3.32,\"Tibia fracture\":2.48,\"Eye irritation\":-2.01,\"Dermatitis atopic\":-2.64,\"Full blood count abnormal\":0.74,\"Large intestine polyp\":1.27,\"Hepatocellular carcinoma\":4.13,\"Cerebral disorder\":1.47,\"Foreign body in throat\":2.77,\"Product use complaint\":-1.08,\"Infective pulmonary exacerbation of cystic fibrosis\":1.76,\"Accidental exposure to product by child\":-1.4,\"Drug screen positive\":0.37,\"Intervertebral disc protrusion\":1.62,\"Anaphylactic shock\":4.25,\"Cortisol decreased\":0.92,\"Abnormal loss of weight\":0.66,\"Haemarthrosis\":3.71,\"Pulmonary hypertension\":2.45,\"Dementia\":3.61,\"Post-acute COVID-19 syndrome\":0.62,\"Mycobacterium avium complex infection\":3.14,\"Gastrointestinal tract irritation\":-0.51,\"Physical assault\":-0.11,\"Pustule\":0.14,\"Drug level decreased\":1.17,\"Gastrointestinal scarring\":1.94,\"Vitamin B12 decreased\":0.75,\"Food refusal\":0.37,\"Anorectal discomfort\":-0.41,\"Intestinal haemorrhage\":2.7,\"Tongue discomfort\":-0.24,\"Eye haemorrhage\":0.7,\"Carotid artery stenosis\":2.09,\"Clonus\":1.18,\"Blood alkaline phosphatase increased\":0.02,\"Serotonin syndrome\":4.08,\"Hyperreflexia\":0.6,\"Hyperammonaemia\":1.36,\"Ear haemorrhage\":0.06,\"Gingival bleeding\":0.39,\"Muscle haemorrhage\":1.97,\"Neurological symptom\":0.19,\"Glossitis\":-0.07,\"Supraventricular tachycardia\":2.13,\"Slow speech\":-0.02,\"Paranasal sinus hypersecretion\":-0.12,\"Acute coronary syndrome\":3.09,\"Kounis syndrome\":2.74,\"Psychomotor hyperactivity\":-0.02,\"Euphoric mood\":-1.19,\"Vitiligo\":-0.4,\"Cytomegalovirus chorioretinitis\":1.88,\"Toxic encephalopathy\":3.18,\"Atelectasis\":1.41,\"Tooth injury\":0.26,\"Product reconstitution quality issue\":-0.41,\"Pyelonephritis acute\":2.02,\"Gastrointestinal microorganism overgrowth\":1.01,\"Heart valve incompetence\":0.12,\"Energy increased\":-0.44,\"Pancreatic disorder\":0.89,\"Incorrect drug administration rate\":0.45,\"Malabsorption\":0.16,\"Pancreatic failure\":2.92,\"Terminal ileitis\":2.41,\"Erythema of eyelid\":-1.12,\"Blepharitis\":-0.42,\"Conjunctival hyperaemia\":1.18,\"Polydipsia\":0.03,\"Activated partial thromboplastin time prolonged\":2.01,\"Pigmentation disorder\":-0.13,\"Bipolar disorder\":2.05,\"Faecal calprotectin increased\":1.39,\"Petit mal epilepsy\":2.56,\"Cerebral infarction\":4.02,\"Phaeohyphomycosis\":2.87,\"Gastric ulcer\":3.18,\"Therapy interrupted\":-0.65,\"Nephropathy\":0.8,\"Varicella zoster virus infection\":1.51,\"Cardiac pacemaker insertion\":2.26,\"Drug diversion\":0.09,\"Haemoglobin abnormal\":-0.23,\"Hypernatraemia\":1.59,\"Spinal cord compression\":2.09,\"Procedural complication\":0.96,\"Upper gastrointestinal haemorrhage\":3.35,\"Skin hypopigmentation\":-0.39,\"Skin induration\":0.07,\"Abnormal uterine bleeding\":0.53,\"Salpingectomy\":1.98,\"Device material issue\":-0.74,\"Device expulsion\":-2.48,\"Apnoea\":1.32,\"Hangover\":-0.74,\"Hypoaesthesia oral\":0.28,\"White blood cells urine positive\":0.37,\"Protein urine present\":-0.91,\"Red cell distribution width increased\":-0.77,\"Anger\":-0.53,\"Respiratory depression\":2.98,\"Haemorrhage intracranial\":3.46,\"Atrial septal defect\":1.87,\"Conduction disorder\":2.34,\"Endophthalmitis\":3.23,\"Colitis microscopic\":3.61,\"Blood glucose fluctuation\":0.31,\"International normalised ratio increased\":1.12,\"Varices oesophageal\":2.19,\"Vitamin B12 deficiency\":0.41,\"Blood albumin decreased\":0.12,\"Immune-mediated myositis\":3.44,\"Mania\":0.67,\"Myoclonic epilepsy\":2.14,\"Prescription drug used without a prescription\":-0.05,\"Ventricular extrasystoles\":0.27,\"Near death experience\":2.48,\"Focal segmental glomerulosclerosis\":1.18,\"Spinal fusion surgery\":2.5,\"C-reactive protein\":0.51,\"Raynaud's phenomenon\":0.48,\"Autoimmune haemolytic anaemia\":3.2,\"Yellow skin\":-0.27,\"Lung infiltration\":1.05,\"Chronic spontaneous urticaria\":0.64,\"Labelled drug-drug interaction medication error\":-0.49,\"Secondary adrenocortical insufficiency\":2.01,\"Nephrotic syndrome\":3.57,\"Nystagmus\":0.27,\"Stress cardiomyopathy\":3,\"Catheter site infection\":1.34,\"Dysphoria\":0.84,\"Sluggishness\":-0.68,\"Brain injury\":2.65,\"Post-traumatic stress disorder\":-0.78,\"Renal injury\":2.78,\"Toxic epidermal necrolysis\":4.05,\"Visual acuity reduced\":0.49,\"Fixed eruption\":1.75,\"Anti-cyclic citrullinated peptide antibody\":0.12,\"Maternal exposure timing unspecified\":-0.27,\"Alanine aminotransferase abnormal\":-0.22,\"Blood alkaline phosphatase abnormal\":0.93,\"Blood bilirubin abnormal\":-0.79,\"Blood potassium abnormal\":-0.08,\"Aspartate aminotransferase abnormal\":-0.07,\"Sinus bradycardia\":1.8,\"Cardiotoxicity\":3.44,\"HIV infection\":2.71,\"Cutaneous T-cell lymphoma\":3.46,\"Graft versus host disease in skin\":2.06,\"Linear IgA disease\":2.91,\"Rash morbilliform\":0.97,\"Impulse-control disorder\":0.08,\"Prostate cancer\":4.62,\"Injection site induration\":-0.12,\"Humerus fracture\":0.97,\"Mycotic allergy\":0.4,\"Blood test abnormal\":-0.11,\"Oral discomfort\":-0.07,\"Hepatic enzyme abnormal\":-0.55,\"Prostatic specific antigen increased\":0.15,\"Synovial cyst\":1.5,\"Groin pain\":0.48,\"Gastric haemorrhage\":2.59,\"Stress fracture\":1.09,\"Acute respiratory failure\":2.6,\"Product dispensing issue\":-1.01,\"Exophthalmos\":1.52,\"Chronic lymphocytic leukaemia\":4.14,\"Lipids increased\":-0.44,\"Initial insomnia\":-0.87,\"Peroneal nerve palsy\":0.34,\"Bedridden\":1.02,\"Sudden death\":3.71,\"Physical product label issue\":0.44,\"Expired product administered\":-1.33,\"Umbilical hernia\":1.95,\"Feeling of body temperature change\":0.07,\"Product packaging issue\":-0.88,\"Decreased activity\":-0.34,\"Circulatory collapse\":3.16,\"Aortic aneurysm\":2.28,\"Liver transplant\":2.28,\"Hypertonic bladder\":0.79,\"Blood thyroid stimulating hormone increased\":-0.48,\"Normochromic normocytic anaemia\":1.77,\"Distributive shock\":1.84,\"Cholestatic liver injury\":3.03,\"Hydronephrosis\":2.69,\"Endocarditis\":2.5,\"Tonsillar hypertrophy\":-0.61,\"Emotional poverty\":0.88,\"Ileus\":3.86,\"Maternal exposure during breast feeding\":0.57,\"Drug level increased\":0.98,\"Wrong product administered\":0.16,\"Regurgitation\":-0.97,\"Breakthrough haemolysis\":2.41,\"Female genital tract fistula\":1.59,\"Vascular device infection\":3.5,\"End stage renal disease\":3.33,\"Bone loss\":0.12,\"Socioeconomic precarity\":0.26,\"Oral disorder\":0.31,\"Pulmonary function test abnormal\":-0.2,\"Dizziness postural\":-0.3,\"Cardiac failure chronic\":2.29,\"Chronic gastritis\":0.88,\"Ileus paralytic\":2.99,\"Tachyphrenia\":-0.8,\"Deformity\":0.61,\"Escherichia sepsis\":1.54,\"Muscle disorder\":-0.7,\"Vulvovaginal dryness\":0.22,\"Hot flush\":-1.01,\"Paradoxical drug reaction\":1.67,\"Cardiopulmonary failure\":2.31,\"Immunosuppressant drug level decreased\":0.02,\"Metabolic encephalopathy\":1.89,\"Dental caries\":-1.09,\"Asphyxia\":3.34,\"Cystoid macular oedema\":2.11,\"Serous retinal detachment\":2.91,\"Conjunctival haemorrhage\":-0.32,\"High density lipoprotein decreased\":0.03,\"Neuromyelitis optica spectrum disorder\":3.5,\"Blood cholesterol abnormal\":-1.05,\"Bundle branch block left\":0.33,\"Postural orthostatic tachycardia syndrome\":0.51,\"Cataract operation\":3.28,\"Dermatitis exfoliative generalised\":3.11,\"Herpes zoster disseminated\":1.86,\"Hiccups\":-0.22,\"Foreign body in urogenital tract\":1.6,\"Oesophageal ulcer\":1.92,\"Iritis\":0.72,\"Gastric polyps\":1.63,\"Weight gain poor\":0.5,\"Wrong technique in device usage process\":-1.22,\"Autonomic nervous system imbalance\":0.68,\"Calcinosis\":1.23,\"Sensation of foreign body\":0.58,\"Sinus pain\":-0.13,\"Hypopituitarism\":1.46,\"Neuritis\":1.21,\"Infarction\":2.66,\"Feeling drunk\":-0.68,\"Injection site warmth\":-0.18,\"Ovarian cyst\":1.3,\"Injection site hypersensitivity\":-0.6,\"Injection site nodule\":-1.02,\"Mood swings\":-0.67,\"Thrombotic thrombocytopenic purpura\":2.66,\"Capillary leak syndrome\":2.49,\"Food aversion\":-0.21,\"Fear of injection\":-0.35,\"Anaphylactoid reaction\":2.97,\"Portal vein thrombosis\":2.44,\"Salmonellosis\":2.39,\"Euglycaemic diabetic ketoacidosis\":2.78,\"Freezing phenomenon\":-0.02,\"Autoimmune thyroiditis\":1.41,\"Cerebral atrophy\":2.14,\"Keratitis\":0.77,\"Ulcerative keratitis\":2.55,\"Scabies\":-0.03,\"Parainfluenzae virus infection\":1.46,\"Accidental exposure to product\":-1.28,\"Volvulus\":2.04,\"Electrocardiogram QRS complex prolonged\":2.1,\"Upper-airway cough syndrome\":-0.68,\"Vitamin D decreased\":0.32,\"Wound haemorrhage\":0.23,\"Metastases to lung\":2.68,\"Prostate cancer metastatic\":2.33,\"Electrocardiogram abnormal\":0.32,\"Myopia\":0.94,\"Physical disability\":0.27,\"Muscle rigidity\":0.84,\"Wound secretion\":0.33,\"Pneumonia viral\":2.59,\"Breath odour\":-0.38,\"Bacterial test positive\":0.31,\"Megacolon\":1.7,\"Urine odour abnormal\":-0.32,\"Dysbiosis\":1.05,\"Parvovirus B19 infection\":-1.56,\"Aplasia pure red cell\":3.66,\"Communication disorder\":-0.2,\"Potentiating drug interaction\":0.26,\"Trichorrhexis\":-0.59,\"Myasthenia gravis\":3.87,\"Oral surgery\":2.22,\"Gastrointestinal perforation\":2.82,\"Respiratory rate decreased\":1.19,\"Prostatic disorder\":1.25,\"Screaming\":-0.3,\"Panic disorder\":0.73,\"Malignant melanoma\":4.37,\"Shoulder arthroplasty\":3.2,\"Intracranial pressure increased\":2.88,\"Anorectal disorder\":1,\"Counterfeit product administered\":0.76,\"Streptococcal infection\":-0.04,\"Atrial flutter\":2.26,\"Injection site discomfort\":-0.61,\"Intervertebral disc degeneration\":0.57,\"Hyperkinesia\":1.28,\"Bruxism\":-0.3,\"Endodontic procedure\":0.73,\"Eosinophilic granulomatosis with polyangiitis\":2.87,\"Eosinophilic pneumonia\":3.29,\"Jaw disorder\":0.11,\"Catheter site haemorrhage\":-0.03,\"Guillain-Barre syndrome\":3.47,\"Oral mucosal blistering\":0.17,\"Dry throat\":-0.31,\"Eye discharge\":-1.01,\"Lung consolidation\":0.73,\"Drug effective for unapproved indication\":-0.99,\"Discouragement\":1.83,\"Tooth erosion\":-2.33,\"Loose tooth\":0.59,\"Injection site rash\":-1.26,\"Clostridium test positive\":1.35,\"Pseudomonas infection\":3.36,\"Product packaging quantity issue\":-1.34,\"Appetite disorder\":-0.59,\"Injection site irritation\":-0.69,\"Pain in jaw\":-0.16,\"Infrequent bowel movements\":-0.04,\"Strabismus\":0.93,\"Eye movement disorder\":0.6,\"Obsessive-compulsive disorder\":0.6,\"Pancreatitis chronic\":2.31,\"Maternal exposure before pregnancy\":0.39,\"Rosacea\":-0.47,\"Cholecystectomy\":3.23,\"Maculopathy\":1.4,\"Large intestinal stenosis\":2.06,\"Device occlusion\":-0.46,\"Clavicle fracture\":1.49,\"Pelvic fracture\":3.34,\"Oxygen saturation abnormal\":1.18,\"Nocturia\":-0.27,\"Bone cancer\":2.79,\"Muscle strain\":-0.83,\"Eczema eyelids\":-0.67,\"Myocardial ischaemia\":2.73,\"Muscle fatigue\":0.61,\"Seborrhoeic dermatitis\":0.16,\"Choking sensation\":-0.54,\"Otitis media\":1.01,\"Blood sodium increased\":-0.32,\"Hypoproteinaemia\":0.21,\"Periorbital swelling\":-1.28,\"Glomerulonephritis\":2.14,\"Pneumonia pseudomonal\":1.85,\"Psychiatric symptom\":0.96,\"Hypotonia\":1.25,\"Injection site scab\":-0.66,\"Asthmatic crisis\":2.81,\"Product container issue\":-0.8,\"Vitreous detachment\":1.89,\"Abdominal hernia\":1.11,\"Spinal disorder\":1.25,\"Overweight\":0.2,\"T-cell lymphoma\":2.62,\"Serum ferritin decreased\":-0.17,\"Infusion site irritation\":-0.6,\"Infusion site rash\":0.06,\"Product leakage\":-0.73,\"Fine motor skill dysfunction\":0.53,\"Sinusitis bacterial\":0.74,\"Catheter site erythema\":0.18,\"COVID-19 pneumonia\":3.52,\"Coronary artery disease\":2.09,\"Throat tightness\":0.22,\"Akathisia\":0.38,\"Arthropod sting\":0.06,\"Infusion site urticaria\":0.63,\"Breast cancer recurrent\":2.92,\"Erysipelas\":3.15,\"Blood electrolytes decreased\":0.77,\"Personality change\":-0.8,\"Bacterial vaginosis\":-0.11,\"Lymphocytosis\":1.48,\"Eyelid ptosis\":0.19,\"Osteitis\":2.22,\"Ischaemia\":1.97,\"Hepatitis acute\":2.94,\"Infection reactivation\":-0.76,\"Oral infection\":-0.04,\"Deafness neurosensory\":2.38,\"Pharyngeal swelling\":-0.01,\"Brain abscess\":1.99,\"Dialysis\":2.84,\"Blood potassium increased\":0.25,\"Mouth injury\":-0.11,\"Drooling\":-0.67,\"Pupillary reflex impaired\":-0.02,\"Cystic fibrosis\":1.88,\"Spirometry abnormal\":-0.26,\"Pulmonary vasculitis\":0.81,\"Arteriosclerosis coronary artery\":2.36,\"Antineutrophil cytoplasmic antibody positive\":1.48,\"Mite allergy\":-0.66,\"Myelofibrosis\":2.14,\"Femur fracture\":3.73,\"White blood cell disorder\":0.36,\"Ovarian cancer\":3.22,\"Swelling of eyelid\":0.09,\"Chest injury\":1.16,\"Cerebrospinal fluid leakage\":2.25,\"Product administration interrupted\":-0.44,\"Social avoidant behaviour\":0.17,\"Testicular pain\":-0.22,\"Product solubility abnormal\":-1.13,\"Shock haemorrhagic\":3.06,\"Hypersexuality\":1.41,\"Gastrointestinal bacterial infection\":1.58,\"Product packaging difficult to open\":-1.1,\"Bowel movement irregularity\":-0.71,\"Device use error\":-1.49,\"Cardiac valve disease\":1.24,\"Hypogammaglobulinaemia\":3.55,\"Tongue biting\":-0.16,\"Chronic fatigue syndrome\":0.45,\"Compartment syndrome\":1.72,\"Injection site discolouration\":-0.64,\"Cholangitis\":3.91,\"Application site irritation\":-1.43,\"Hyperaesthesia\":-0.11,\"Application site pruritus\":-1.33,\"Product adhesion issue\":-2.31,\"Application site erythema\":-1.21,\"Application site burn\":0.09,\"Mucosal dryness\":1.45,\"Necrosis\":1.85,\"Therapy change\":0.1,\"Intestinal ischaemia\":2.75,\"Nonspecific reaction\":-0.21,\"Device leakage\":-1.13,\"Gastrointestinal carcinoma\":2.5,\"Sleep deficit\":-0.07,\"Skin injury\":1,\"Wound dehiscence\":1.23,\"Uterine leiomyoma\":1.75,\"Stoma complication\":1.9,\"Tumour lysis syndrome\":3.78,\"Device difficult to use\":-0.88,\"Infectious mononucleosis\":0.51,\"Immunoglobulins decreased\":0.42,\"On and off phenomenon\":1.14,\"Blood uric acid increased\":-0.57,\"Erythema nodosum\":0.43,\"Pulmonary function test decreased\":0.72,\"Rhinalgia\":-0.48,\"Large intestine infection\":1.57,\"Diffuse large B-cell lymphoma recurrent\":3.47,\"Dental operation\":1.83,\"Vein disorder\":0.25,\"Spontaneous haemorrhage\":-0.58,\"Infusion site warmth\":-0.05,\"Cardiac flutter\":2.91,\"Vein rupture\":0.49,\"Lichen planus\":0.78,\"Stridor\":1.64,\"Staphylococcal bacteraemia\":2.33,\"Autonomic neuropathy\":2.68,\"Gastrointestinal injury\":-0.11,\"Intestinal dilatation\":1.4,\"Ophthalmic migraine\":0.71,\"Trigger finger\":0.55,\"Large intestinal obstruction\":2.47,\"Oesophageal disorder\":-0.03,\"Nasal dryness\":-1.04,\"Nephrectomy\":1.82,\"Mastication disorder\":0.02,\"Madarosis\":-0.09,\"Hyperparathyroidism\":0.42,\"Peripheral vascular disorder\":1.35,\"Discharge\":-0.25,\"Device delivery system issue\":-1.33,\"Product physical consistency issue\":-1.61,\"Developmental delay\":0.95,\"Dysphemia\":-0.2,\"Mean cell volume increased\":-0.46,\"Hypophosphataemia\":1.69,\"Fulminant type 1 diabetes mellitus\":2.41,\"Radiotherapy\":1.6,\"Traumatic haemorrhage\":-1.39,\"Stoma site erythema\":0.57,\"Bezoar\":1.86,\"Hypertonia\":1.45,\"Ejection fraction decreased\":0.91,\"Respiratory acidosis\":1.55,\"Product counterfeit\":-1.6,\"Homicide\":-0.56,\"Blood creatinine decreased\":0.26,\"Weight abnormal\":-0.54,\"Patella fracture\":1.37,\"Protein total increased\":-0.81,\"Gastrointestinal viral infection\":0.72,\"Ear pruritus\":1.07,\"Functional gastrointestinal disorder\":0.43,\"Bronchitis chronic\":0.44,\"Intracranial aneurysm\":3.13,\"Product colour issue\":-1.19,\"Cardiac ablation\":1.83,\"Hepatic mass\":0.57,\"Bile duct stone\":2.15,\"Mean cell haemoglobin increased\":-0.95,\"Haemorrhagic diathesis\":0.55,\"Multiple use of single-use product\":-1.36,\"Weight loss poor\":0.83,\"Oesophageal stenosis\":2.81,\"Hypovitaminosis\":0.23,\"Skin wound\":0.4,\"Ocular discomfort\":-0.56,\"Hair texture abnormal\":-0.26,\"Cachexia\":2.16,\"Hypertensive crisis\":3.79,\"Product communication issue\":-0.22,\"Normal newborn\":0.06,\"Intestinal resection\":3.87,\"Lymphadenitis\":1.05,\"Product temperature excursion issue\":-1.86,\"Mastitis\":1.58,\"Hyposmia\":-0.44,\"Myocardial injury\":2.53,\"Fibrosis\":0.66,\"Hospice care\":1.66,\"Oral pruritus\":0.14,\"Nocardiosis\":2.65,\"Gestational diabetes\":2.52,\"Immune effector cell-associated neurotoxicity syndrome\":2.44,\"Troponin I increased\":0.43,\"Peripheral ischaemia\":2.03,\"Periorbital oedema\":-0.05,\"Vasoplegia syndrome\":1.93,\"N-terminal prohormone brain natriuretic peptide increased\":2.17,\"Physical deconditioning\":1.99,\"Infusion site inflammation\":0.22,\"Peripheral arterial occlusive disease\":2.2,\"Gingival disorder\":-0.19,\"Genital ulceration\":-0.01,\"Metastasis\":3.28,\"Immune-mediated hepatitis\":3.01,\"Drug delivery system issue\":-1.12,\"Local anaesthetic systemic toxicity\":3.12,\"Oral fungal infection\":-0.39,\"Nasal septum deviation\":0.77,\"Bladder spasm\":-1.03,\"Body height increased\":2.24,\"Vaginal infection\":0.62,\"Infusion site discolouration\":-0.58,\"Immunosuppressant drug level increased\":-0.11,\"Product contamination\":-0.87,\"Product preparation error\":-1.01,\"Hand-foot-and-mouth disease\":-0.62,\"Retinal tear\":2.37,\"Catheter site pain\":-0.27,\"Pulse abnormal\":0.4,\"Uterine polyp\":1.62,\"Fibrin D dimer increased\":0.84,\"Faeces hard\":-0.26,\"Bone marrow disorder\":1.42,\"Nasal disorder\":-1.02,\"Micturition disorder\":-0.12,\"Immune-mediated enterocolitis\":3.88,\"Growth retardation\":2.3,\"Tumour marker increased\":1.69,\"Product residue present\":-0.77,\"Tongue coated\":-0.3,\"Skin tightness\":-0.7,\"Aneurysm\":1.78,\"Pancreatic cyst\":0.56,\"Device physical property issue\":-1.07,\"Lip pain\":-0.28,\"Sunburn\":-0.17,\"Right ventricular failure\":1.75,\"Expired device used\":-1.17,\"Mean cell haemoglobin concentration decreased\":-0.72,\"Pneumomediastinum\":2.04,\"Lung opacity\":0.52,\"Stress at work\":0.94,\"Foot operation\":2.74,\"Azotaemia\":3.08,\"Haemorrhage subcutaneous\":0.7,\"Histoplasmosis disseminated\":2.39,\"Post procedural discomfort\":-1.08,\"Hypoxic-ischaemic encephalopathy\":1.03,\"Skin swelling\":-1.03,\"Femoral neck fracture\":3.01,\"Symptom recurrence\":0.11,\"Unmasking of previously unidentified disease\":1.7,\"Ophthalmic herpes zoster\":3.12,\"Onycholysis\":0.7,\"Left ventricular dysfunction\":1.38,\"Bronchopulmonary aspergillosis allergic\":1.81,\"Pancreatic carcinoma\":4.64,\"Wrong dose\":0.08,\"Incoherent\":-0.41,\"Schizoaffective disorder\":1.88,\"Therapeutic product effect variable\":-1.4,\"Metastases to peritoneum\":2.19,\"Tunnel vision\":1.19,\"Mastoiditis\":2.17,\"Abnormal faeces\":0.07,\"Cervical dysplasia\":1.2,\"Device failure\":-0.25,\"Echocardiogram abnormal\":0.53,\"Gastric cancer\":3.75,\"Diabetes insipidus\":2.31,\"Catatonia\":2,\"Polycystic ovarian syndrome\":2.27,\"Loss of therapeutic response\":-1.17,\"Food intolerance\":0.61,\"Blood prolactin increased\":-0.01,\"Electrocardiogram ST segment elevation\":1.75,\"Catheterisation cardiac\":3.16,\"Chronic inflammatory demyelinating polyradiculoneuropathy\":3.03,\"Blood calcium abnormal\":0.54,\"Perioral dermatitis\":-0.98,\"Snoring\":0.09,\"Photopsia\":0.07,\"Dermatomyositis\":2.37,\"Pulse absent\":0.39,\"Retinal disorder\":0.95,\"Intentional underdose\":-1.28,\"Visual field defect\":0.49,\"Disease complication\":2,\"Device use issue\":-1.01,\"Eye allergy\":-0.26,\"Contrast media allergy\":0.77,\"Injection site paraesthesia\":-1.03,\"Febrile infection\":2.15,\"Unintentional medical device removal\":-2.32,\"Neck mass\":0.22,\"Hepatic encephalopathy\":2.57,\"Blood HIV RNA increased\":-0.05,\"Infusion site infection\":-0.5,\"Folate deficiency\":0.46,\"Sickle cell anaemia with crisis\":2.94,\"Sputum increased\":-0.11,\"Type I hypersensitivity\":3.14,\"Bicytopenia\":2.39,\"Gastric perforation\":2.69,\"Blood phosphorus decreased\":-0.11,\"Underweight\":0.67,\"Device power source issue\":-1.15,\"Amylase increased\":0.05,\"Fear of death\":1.03,\"Carcinoembryonic antigen increased\":2.09,\"Infusion site induration\":-0.8,\"Application site pain\":-0.62,\"Blood cholesterol decreased\":-0.32,\"Urine output increased\":0.92,\"Type IV hypersensitivity reaction\":2.43,\"Skin odour abnormal\":0.58,\"Urine analysis abnormal\":-0.03,\"Hydrocephalus\":2.4,\"Virologic failure\":0.18,\"Injection site scar\":-0.71,\"Drug use disorder\":4.14,\"Intestinal operation\":2.59,\"Tendon injury\":0.81,\"Uterine pain\":0.51,\"Myelitis\":2.4,\"Cushing's syndrome\":2.66,\"Craniocerebral injury\":2.82,\"Tumour haemorrhage\":1.99,\"Immune-mediated cholangitis\":2.52,\"Eyelid skin dryness\":-1.39,\"Mast cell activation syndrome\":2.48,\"Respiratory alkalosis\":1.65,\"Hepatic neoplasm\":2.42,\"Logorrhoea\":0.31,\"Device operational issue\":-0.9,\"Application site vesicles\":-0.2,\"Tension\":0.87,\"Red blood cell count abnormal\":0.18,\"Application site discomfort\":0.66,\"Superficial vein thrombosis\":1.33,\"Immobile\":1.93,\"Pancreatitis necrotising\":2.31,\"Diabetic neuropathy\":-0.73,\"Application site swelling\":0.05,\"Application site rash\":-1.07,\"Accident at work\":0.73,\"Leg amputation\":2.45,\"Inflammatory bowel disease\":3.08,\"Injection site inflammation\":0.56,\"Cerebral haematoma\":1.99,\"Peritonitis bacterial\":3.99,\"Hand dermatitis\":-0.71,\"Tachyarrhythmia\":1.69,\"Scleroderma\":2.9,\"Cervical spinal stenosis\":1.99,\"Faecal volume decreased\":0.59,\"Labelled drug-drug interaction issue\":0.06,\"Coronary artery stenosis\":2.32,\"Stenosis\":1.37,\"Gallbladder injury\":2.28,\"Fluid intake reduced\":-0.42,\"Small intestinal perforation\":2.39,\"Cyanosis\":1.05,\"Haematoma muscle\":1.6,\"Dissociation\":1.68,\"Self-injurious ideation\":1.73,\"Exposure via skin contact\":-1.98,\"Lipase increased\":-0.21,\"Nasal obstruction\":-0.05,\"Congenital hiatus hernia\":0.55,\"Malignant melanoma stage 0\":2.32,\"Product administered to patient of inappropriate age\":-0.59,\"Patient uncooperative\":-0.07,\"Drug titration error\":0.58,\"Aortic dilatation\":1.28,\"Sinus tachycardia\":2.34,\"Nasal discomfort\":-0.3,\"Blood iron increased\":-1.17,\"Duodenitis\":1.43,\"Inadequate analgesia\":-0.16,\"Discoloured vomit\":0.45,\"Drug therapy\":1.06,\"Analgesic therapy\":0.9,\"Hyperphosphataemia\":0.26,\"Aortic stenosis\":2.37,\"Anticoagulant therapy\":0.66,\"Hidradenitis\":-1.52,\"Peripheral sensory neuropathy\":2.2,\"Neutrophil count abnormal\":0.23,\"Refusal of treatment by patient\":-0.1,\"Eyelid margin crusting\":-1.04,\"Hepatitis B\":3.08,\"Gastrointestinal sounds abnormal\":-0.44,\"Facial discomfort\":-0.84,\"Posture abnormal\":-0.22,\"Lack of injection site rotation\":-0.19,\"Patient dissatisfaction with treatment\":0.07,\"Substance use\":1.03,\"Embolism\":2.94,\"Tooth discolouration\":-0.14,\"Lung abscess\":1.92,\"Nail discolouration\":-0.16,\"Organ failure\":2.09,\"Cleft palate\":2.62,\"Eye operation\":3,\"Laryngeal oedema\":3.28,\"Product contamination physical\":-0.75,\"Neovascular age-related macular degeneration\":2.77,\"Multi-organ disorder\":0.8,\"Negative thoughts\":-0.32,\"Brain operation\":2.92,\"Product ineffective\":-0.8,\"Myocardial necrosis marker increased\":2.27,\"Retinal artery occlusion\":2.77,\"Aortic dissection\":3.08,\"Extravasation\":1.01,\"Hepatitis cholestatic\":3.53,\"Sputum retention\":0.49,\"Acute myeloid leukaemia recurrent\":2.85,\"Clumsiness\":-0.96,\"Device deployment issue\":-1.91,\"Product odour abnormal\":-1.57,\"Product taste abnormal\":-1.49,\"Substance abuse\":1.64,\"Bacterial sepsis\":2.18,\"Uterine haemorrhage\":3.09,\"Tendon pain\":1.03,\"Osteoporotic fracture\":2.64,\"Injection site vesicles\":-0.63,\"Circumstance or information capable of leading to device use error\":-2.65,\"Atrioventricular block second degree\":2.12,\"IgA nephropathy\":2.84,\"Oxygen consumption increased\":-0.11,\"Aortic valve incompetence\":2.56,\"Hyperaesthesia teeth\":-0.43,\"Reaction to excipient\":-0.21,\"Pathological fracture\":3.35,\"Gastric ulcer haemorrhage\":1.94,\"Intellectual disability\":1.74,\"Essential hypertension\":0.3,\"Polyneuropathy\":3.49,\"Biliary dilatation\":1.18,\"Injection site haematoma\":0.52,\"Brain natriuretic peptide increased\":0.59,\"Blood creatinine abnormal\":-0.21,\"Epigastric discomfort\":-0.28,\"Demyelination\":2.09,\"Mucosal disorder\":1.35,\"Infertility female\":0.93,\"Macular oedema\":3.03,\"Immune-mediated dermatitis\":2.62,\"Portal hypertension\":1.88,\"Endotracheal intubation\":1.42,\"Abnormal dreams\":-0.64,\"Pregnancy with contraceptive device\":2.19,\"Therapeutic response delayed\":0.07,\"Skin discomfort\":-0.35,\"Breast tenderness\":-0.54,\"Intentional device use issue\":-0.52,\"Hyperacusis\":0.89,\"Acne cystic\":-1.01,\"Unintended pregnancy\":2.87,\"Insulin resistance\":-0.08,\"Henoch-Schonlein purpura\":1.91,\"Optic ischaemic neuropathy\":4.07,\"Large intestinal ulcer\":2.46,\"Product after taste\":-0.77,\"Ocular toxicity\":2.17,\"Serum sickness\":0.47,\"Self-destructive behaviour\":2.61,\"Oxygen therapy\":0.27,\"Immune-mediated hypothyroidism\":2.68,\"Idiopathic pulmonary fibrosis\":3.45,\"Skin hypertrophy\":0.44,\"Rectal tenesmus\":1.2,\"Immune-mediated hepatic disorder\":3.62,\"Granulocytopenia\":2.26,\"Drug dose omission by device\":-1.45,\"Incorrect disposal of product\":-0.88,\"Gallbladder operation\":2.9,\"Peripheral vein thrombosis\":1.79,\"Terminal state\":2.49,\"Stupor\":0.63,\"Rebound eczema\":-1.68,\"Accidental underdose\":-3,\"Decreased interest\":-1.31,\"Psychotic symptom\":1.94,\"Pulmonary valve incompetence\":2.27,\"Intra-abdominal fluid collection\":2.19,\"Maternal exposure during delivery\":0.25,\"Vulvovaginal pruritus\":-0.04,\"Vulvovaginal discomfort\":-1.2,\"Lichenoid keratosis\":1.49,\"Hypogeusia\":0.5,\"Hodgkin's disease\":2.31,\"Fistula discharge\":1.41,\"Renal cell carcinoma\":2.21,\"Infusion site abscess\":0.12,\"Flat affect\":0,\"Fournier's gangrene\":3.3,\"Cancer pain\":1.19,\"Product container seal issue\":-1.3,\"Haemothorax\":1.26,\"Wisdom teeth removal\":0.28,\"Neoplasm recurrence\":2.66,\"Coronary arterial stent insertion\":2.55,\"Haemorrhagic stroke\":3.25,\"Small cell lung cancer\":3.03,\"Vitreous haemorrhage\":2.54,\"Eyelids pruritus\":-1.03,\"Prostatic operation\":2.45,\"Blood loss anaemia\":2.24,\"Radiation pneumonitis\":2.07,\"Urine protein/creatinine ratio increased\":-1.29,\"Recalled product administered\":-1.73,\"Immune-mediated adrenal insufficiency\":2.85,\"Activities of daily living decreased\":0.08,\"Device mechanical issue\":-1.45,\"Hypovolaemic shock\":2.4,\"Coital bleeding\":0.34,\"Retinal oedema\":1.95,\"Vasoconstriction\":0.12,\"Poor peripheral circulation\":0.14,\"Dyshidrotic eczema\":-1.35,\"Cervix carcinoma\":2.52,\"Placental insufficiency\":1.21,\"Mental fatigue\":1.17,\"Ocular hypertension\":2.28,\"Peripheral sensorimotor neuropathy\":1.74,\"Tonic convulsion\":1.19,\"Disorganised speech\":0.88,\"Nipple pain\":-0.78,\"Adrenocortical insufficiency acute\":2.92,\"Product formulation issue\":0.16,\"Bradypnoea\":1.64,\"Performance status decreased\":0.19,\"Stent placement\":2.62,\"Dental restoration failure\":0.02,\"Stillbirth\":2.46,\"Failure to thrive\":1.46,\"Poor quality device used\":-1.11,\"Retinopathy\":1.89,\"Intercepted product prescribing error\":-1.47,\"Mixed liver injury\":3.57,\"Bilirubin conjugated increased\":0.18,\"Tumour pseudoprogression\":2.26,\"Device connection issue\":-0.36,\"Anti-neutrophil cytoplasmic antibody positive vasculitis\":2.86,\"Injection site injury\":-1.35,\"Increased dose administered\":0.27,\"Immune-mediated encephalitis\":2.51,\"Methaemoglobinaemia\":2.76,\"Magnetic resonance imaging abnormal\":0.45,\"Mitral valve thickening\":2.18,\"Colectomy\":3.37,\"Injection site cellulitis\":0.58,\"Abdominal operation\":2,\"Systemic scleroderma\":2.26,\"Tracheostomy\":1.83,\"Ileostomy\":3.18,\"Loss of libido\":1.37,\"Pregnancy with implant contraceptive\":2.52,\"Exposure via breast milk\":-0.16,\"Small intestinal resection\":2.22,\"Intensive care\":3.1,\"Duodenal perforation\":2.57,\"Suspected product quality issue\":-0.56,\"Ischaemic hepatitis\":1.23,\"Medical device implantation\":2.37,\"Formication\":-0.32,\"Dilated cardiomyopathy\":2.71,\"Stoma creation\":2.56,\"Infectious pleural effusion\":2.05,\"Injection site abscess\":1.21,\"Neuropsychological symptoms\":2.08,\"Rectal cancer\":2.46,\"Product lot number issue\":-1.12,\"Renal haemorrhage\":2.24,\"Treatment delayed\":0.04,\"Axial spondyloarthritis\":0.94,\"Colostomy\":2.88,\"Gastrointestinal hypomotility\":0.43,\"Injection site indentation\":-0.79,\"Vitritis\":2.32,\"Emergency care\":0.79,\"Drug administered in wrong device\":-0.2,\"Nasal inflammation\":-0.74,\"Device information output issue\":-2.23,\"Chapped lips\":-1.25,\"Differentiation syndrome\":1.32,\"Atypical mycobacterial infection\":2.27,\"Cardiac tamponade\":2.43,\"Embolism venous\":2.95,\"Genital haemorrhage\":-1.56,\"Rebound atopic dermatitis\":-2.3,\"Mastectomy\":2.12,\"Central venous catheterisation\":1.29,\"Gastrointestinal tube insertion\":1.24,\"Hypersensitivity pneumonitis\":2.12,\"Gastrostomy\":2.07,\"Self-medication\":0.86,\"Keratopathy\":0.99,\"Chemotherapy\":2.87,\"Product use in unapproved therapeutic environment\":-1.37,\"Subretinal fluid\":2.7,\"Atonic seizures\":1.96,\"Skin weeping\":-0.47,\"Acute febrile neutrophilic dermatosis\":3.2,\"Vagal nerve stimulator implantation\":1.76,\"Dermatitis psoriasiform\":0.72,\"Meningioma benign\":3.38,\"Escherichia bacteraemia\":1.28,\"Intercepted product preparation error\":-2.69,\"Toe amputation\":2.47,\"Device deposit issue\":-1.66,\"Plasma cell myeloma refractory\":2.72,\"Sinus operation\":0.21,\"Substance use disorder\":2.98,\"Goitre\":1.13,\"Generalised bullous fixed drug eruption\":2.91,\"Hernia repair\":2.26,\"Pneumatosis intestinalis\":2.4,\"Suffocation feeling\":0.39,\"Metastatic neoplasm\":3.08,\"Plasma cell myeloma recurrent\":3.62,\"Immune-mediated thyroiditis\":1.92,\"Rehabilitation therapy\":1.01,\"Contraindicated product prescribed\":-0.66,\"Menometrorrhagia\":2.54,\"Thyroidectomy\":2.63,\"Exposure to chemical pollution\":2.94,\"Stem cell transplant\":2.68,\"Thyrotoxic crisis\":1.33,\"Bone marrow transplant\":2.34,\"Gingival hypertrophy\":1.91,\"Ammonia increased\":1.32,\"Ventricular septal defect\":2.25,\"Vulvovaginal burning sensation\":-1.82,\"Colorectal cancer metastatic\":3.89,\"Occupational exposure to product\":-1.25,\"Metastases to meninges\":2.07,\"Transfusion\":2.13,\"Vascular graft\":2.49,\"Seizure cluster\":2.11,\"Seizure like phenomena\":1.66,\"Product delivery mechanism issue\":-0.77,\"Chorea\":1.55,\"Encephalitis autoimmune\":3.18,\"Hepatitis fulminant\":2.46,\"Ovarian cancer recurrent\":3.34,\"Intercepted product storage error\":-1.55,\"Therapeutic procedure\":1.41,\"Arteriospasm coronary\":2.86,\"Therapeutic response changed\":-2.63,\"Medical device removal\":-0.12,\"Heparin-induced thrombocytopenia\":2.23,\"Wrong patient received product\":0.24,\"Peritoneal cloudy effluent\":2.52,\"Ultrafiltration failure\":2.07,\"Idiopathic urticaria\":-2.91,\"Amyloid related imaging abnormality-oedema/effusion\":-0.07,\"Diffuse large B-cell lymphoma refractory\":2.07,\"Mesothelioma\":2.76,\"Device dispensing error\":-1.97,\"Complication of device insertion\":-0.99,\"Heart failure with reduced ejection fraction\":2.16,\"Derealisation\":0.34,\"Hypomenorrhoea\":-0.34,\"Suspected counterfeit product\":-0.2,\"Renal transplant\":2.81,\"Injection site papule\":-0.95,\"Optical coherence tomography abnormal\":0.99,\"Neutropenic colitis\":2.51,\"Cyclic vomiting syndrome\":2.83,\"Metabolic alkalosis\":1.8,\"Drug delivery system malfunction\":-1.95,\"Retinal vein occlusion\":2.98,\"Oesophageal food impaction\":2.77,\"Amyloid related imaging abnormality-microhaemorrhages and haemosiderin deposits\":-0.52,\"Hormone-refractory prostate cancer\":2.05,\"Pregnancy on oral contraceptive\":4.46,\"Product knowledge deficit\":-0.58,\"Drug-disease interaction\":1.76,\"Substance-induced psychotic disorder\":2.92,\"Device adhesion issue\":-3.17,\"Intercepted product administration error\":-1.39,\"Instillation site irritation\":-2.15,\"Vulvovaginal swelling\":-0.87,\"Allodynia\":0.34,\"Central serous chorioretinopathy\":2.56,\"Multiple acyl-coenzyme A dehydrogenase deficiency\":2.86,\"Incorrect dose administered by product\":-0.57,\"Intrusive thoughts\":0.63,\"Triple negative breast cancer\":2.89,\"Transplant\":2.32,\"Ototoxicity\":2.18,\"Adhesive tape use\":-1.22,\"Intercepted product dispensing error\":-2.3,\"Suspected product contamination\":0.31,\"Palliative care\":1.87,\"Inappropriate schedule of product discontinuation\":-0.92,\"Eyelid irritation\":-1.09,\"Device safety feature issue\":1.42,\"Lip oedema\":2.39,\"Cerebral venous sinus thrombosis\":2.51,\"Dry age-related macular degeneration\":1.99,\"Product package associated injury\":-1.58,\"Poisoning deliberate\":3.61,\"Corrective lens user\":-0.49,\"Myocarditis-myositis-myasthenia gravis overlap syndrome\":2.7,\"Retinal thickening\":4.57,\"Visual acuity tests abnormal\":1.18,\"Suspected suicide attempt\":3.8,\"Mesothelioma malignant\":1.77,\"Suspected suicide\":3.23}}"),
+	doses: /* @__PURE__ */ JSON.parse("{\"omalizumab\":[2.477,0.15,4374],\"levonorgestrel\":[-1.699,1.056,1409],\"valganciclovir\":[2.653,0.473,264],\"prednisolone\":[1.176,0.487,4000],\"tocilizumab\":[2.699,0.662,4108],\"metformin\":[3,0.237,2533],\"gliclazide\":[1.778,0.183,215],\"bisoprolol\":[0.398,0.274,1424],\"simvastatin\":[1.301,0.237,532],\"estrogens, conjugated\":[-0.046,1.071,265],\"levothyroxine\":[-1,1.095,2944],\"icatibant\":[1.477,0.15,613],\"lanadelumab\":[2.477,0.15,784],\"metoprolol\":[1.699,0.304,1431],\"levofloxacin\":[2.699,0.183,467],\"aspirin\":[1.908,0.194,2454],\"furosemide\":[1.602,0.242,1818],\"denosumab\":[1.778,0.15,750],\"alfacalcidol\":[-3.301,1.095,115],\"febuxostat\":[1.602,0.328,184],\"lansoprazole\":[1.477,0.183,877],\"amlodipine\":[0.699,0.183,2565],\"pravastatin\":[1.301,0.274,269],\"etanercept\":[1.699,0.15,1776],\"sitagliptin\":[2,0.395,335],\"pramipexole\":[-0.284,0.683,162],\"methylprednisolone\":[2,0.729,2687],\"pantoprazole\":[1.602,0.15,2579],\"ranitidine\":[2.176,0.357,144],\"allopurinol\":[2.176,0.237,879],\"lacosamide\":[2.301,0.348,617],\"topiramate\":[1.699,0.474,509],\"dexamethasone\":[1,0.534,2780],\"axitinib\":[0.699,0.212,183],\"doxazosin\":[0.602,0.274,247],\"celecoxib\":[2.301,0.395,829],\"interferon beta-1a\":[-1.523,0.15,271],\"octreotide\":[1.477,0.844,377],\"hydrocortisone\":[1.477,0.578,732],\"docetaxel\":[2.079,0.254,599],\"nebivolol\":[0.699,0.183,234],\"ramipril\":[0.699,0.274,814],\"atorvastatin\":[1.301,0.274,3063],\"ciprofloxacin\":[2.699,0.212,472],\"enoxaparin\":[1.602,0.293,278],\"magnesium\":[2.477,0.554,374],\"ruxolitinib\":[1,0.237,1912],\"risperidone\":[0.301,0.729,858],\"citalopram\":[1.301,0.237,460],\"haloperidol\":[0.699,0.608,274],\"adalimumab\":[1.602,0.15,5443],\"aripiprazole\":[1.176,0.815,1206],\"tofacitinib\":[1.041,0.15,3211],\"carbamazepine\":[2.556,0.328,549],\"mycophenolate mofetil\":[3,0.304,2085],\"valsartan\":[2.204,0.331,454],\"prednisone\":[1.301,0.463,5015],\"albuterol\":[-0.745,0.926,970],\"esomeprazole\":[1.602,0.183,843],\"alemtuzumab\":[1.079,0.304,177],\"mirabegron\":[1.699,0.15,254],\"acetaminophen\":[2.813,0.965,3908],\"nicotine\":[1.146,0.357,101],\"acyclovir\":[2.602,0.199,569],\"baclofen\":[1,0.767,379],\"methotrexate\":[1.176,0.791,4173],\"sulfasalazine\":[3,0.699,450],\"nivolumab\":[2.38,0.237,1515],\"fluconazole\":[2.301,0.328,452],\"vedolizumab\":[2.477,0.15,18770],\"eculizumab\":[2.954,0.183,420],\"folic acid\":[0.699,0.941,1379],\"methylcobalamin\":[0.176,0.608,143],\"ursodiol\":[2.699,0.357,312],\"rituximab\":[3,0.15,6788],\"sodium oxybate\":[3.653,0.183,573],\"fluoxetine\":[1.301,0.333,710],\"loratadine\":[1,0.15,277],\"tramadol\":[1.699,0.433,623],\"diclofenac\":[1.699,0.304,1195],\"ponatinib\":[1.477,0.15,596],\"clonidine\":[-1,0.395,232],\"losartan\":[1.699,0.183,848],\"mycophenolic acid\":[2.857,0.791,237],\"hydroxychloroquine\":[2.301,0.304,854],\"promethazine\":[1.398,0.212,117],\"spironolactone\":[1.398,0.274,930],\"leflunomide\":[1.301,0.15,905],\"infliximab\":[2.699,0.212,17939],\"apremilast\":[1.477,0.304,969],\"ibuprofen\":[2.778,0.366,1188],\"nintedanib\":[2.176,0.15,815],\"lamotrigine\":[2,0.395,932],\"omeprazole\":[1.301,0.183,1607],\"clonazepam\":[0,0.632,764],\"eltrombopag olamine\":[1.699,0.328,273],\"cyclosporine\":[2.079,0.328,560],\"dexlansoprazole\":[1.778,0.328,133],\"sertraline\":[2,0.304,1373],\"lisdexamfetamine dimesylate\":[1.602,0.203,341],\"natalizumab\":[2.477,0.15,424],\"epinephrine\":[-0.523,0.395,185],\"belimumab\":[2.301,0.154,486],\"ixazomib\":[0.477,0.15,446],\"prochlorperazine\":[1,0.15,115],\"verapamil\":[2.079,0.694,140],\"letrozole\":[0.398,0.15,899],\"olanzapine\":[1,0.328,1180],\"quetiapine\":[2,0.549,1410],\"trastuzumab\":[2.647,0.15,743],\"pertuzumab\":[2.623,0.15,367],\"anastrozole\":[0,0.15,304],\"exemestane\":[1.398,0.15,104],\"budesonide\":[0.954,0.578,633],\"mesalamine\":[3.38,0.912,964],\"oxycodone\":[1,0.395,789],\"levetiracetam\":[3,0.328,1172],\"oxcarbazepine\":[2.778,0.304,244],\"naltrexone\":[2.58,0.586,332],\"flecainide\":[2,0.713,119],\"perindopril\":[0.699,0.212,416],\"pregabalin\":[2,0.473,1586],\"duloxetine\":[1.778,0.237,1020],\"mirtazapine\":[1.176,0.348,765],\"lorazepam\":[0,0.449,884],\"carvedilol\":[0.796,0.28,450],\"methylphenidate\":[1.301,0.348,364],\"escitalopram\":[1,0.183,937],\"rifampin\":[2.778,0.237,269],\"daptomycin\":[2.845,0.15,275],\"oxazepam\":[1.176,0.761,230],\"fentanyl\":[-1,1.1,426],\"vancomycin\":[3,0.439,325],\"divalproex\":[2.699,0.395,267],\"venlafaxine\":[2.051,0.328,869],\"secukinumab\":[2.477,0.15,2713],\"azathioprine\":[2,0.274,697],\"loperamide\":[0.301,0.366,350],\"alprazolam\":[-0.301,0.608,689],\"cyamemazine\":[1.699,0.753,116],\"amitriptyline\":[1.398,0.304,509],\"diazepam\":[1,0.874,702],\"phenobarbital\":[1.875,0.498,100],\"bosutinib\":[2.477,0.212,543],\"darbepoetin alfa\":[-1.222,1.498,298],\"cytarabine\":[1.892,0.806,476],\"tranexamic acid\":[3,0.28,110],\"diltiazem\":[2.079,0.492,332],\"nitroglycerin\":[-0.398,0.729,132],\"lithium carbonate\":[2.778,0.328,156],\"diphenhydramine\":[1.699,0.15,1223],\"cetirizine\":[1,0.15,1337],\"tizanidine\":[0.602,0.366,151],\"zopiclone\":[0.875,0.44,352],\"valacyclovir\":[2.699,0.183,658],\"rocuronium\":[1.699,0.282,116],\"metronidazole\":[2.699,0.266,315],\"propofol\":[2.176,0.487,217],\"voriconazole\":[2.301,0.266,195],\"apixaban\":[0.699,0.183,2293],\"calcium carbonate\":[2.778,0.685,270],\"pegfilgrastim\":[0.778,0.15,246],\"cyclobenzaprine\":[1,0.15,224],\"calcium\":[2.699,0.257,344],\"rosuvastatin\":[1,0.304,1974],\"capecitabine\":[3.176,0.495,686],\"temozolomide\":[2.301,0.395,113],\"everolimus\":[0.699,0.449,223],\"thalidomide\":[2,0.237,130],\"pembrolizumab\":[2.301,0.15,3261],\"hydrochlorothiazide\":[1.398,0.183,704],\"enalapril\":[1,0.457,232],\"doxycycline\":[2,0.212,348],\"salofalk\":[3,0.95,130],\"vortioxetine\":[1,0.183,240],\"pegvisomant\":[1.301,0.183,168],\"isotretinoin\":[1.477,0.15,652],\"guselkumab\":[2,0.183,1476],\"brodalumab\":[2.322,0.15,196],\"isosorbide mononitrate\":[1.699,0.15,100],\"naproxen\":[2.699,0.274,546],\"gabapentin\":[2.477,0.42,1736],\"trazodone\":[1.699,0.328,631],\"sumatriptan\":[1.699,0.371,144],\"hydromorphone\":[0.602,0.457,368],\"alendronate\":[1.845,0.797,418],\"tacrolimus\":[0.301,0.42,1679],\"morphine\":[1.176,0.974,550],\"paliperidone\":[2.176,0.684,424],\"dimethyl\":[2.38,0.15,176],\"meloxicam\":[1.176,0.304,216],\"zolpidem\":[1,0.42,411],\"atenolol\":[1.699,0.274,255],\"tadalafil\":[1.301,0.274,516],\"cyanocobalamin\":[0,1.216,532],\"cholecalciferol\":[-1.301,1.52,501],\"clozapine\":[2.301,0.511,1413],\"lithium\":[2.778,0.237,133],\"ceftriaxone\":[3.301,0.274,385],\"leucovorin\":[2.699,0.676,244],\"telmisartan\":[1.602,0.183,210],\"famotidine\":[1.301,0.183,715],\"lisinopril\":[1,0.366,798],\"human immunoglobulin g\":[4.176,0.57,4484],\"fingolimod\":[-0.301,0.304,124],\"dabigatran\":[2.176,0.183,137],\"ascorbic acid\":[2.699,0.357,320],\"amoxicillin\":[3,0.366,392],\"methadone\":[1.699,0.389,230],\"docusate\":[2,0.212,198],\"ondansetron\":[0.903,0.183,947],\"ketamine\":[1.477,0.753,230],\"ocrelizumab\":[2.778,0.15,1138],\"ropinirole\":[0.602,0.549,121],\"crizotinib\":[2.398,0.15,175],\"rivaroxaban\":[1.301,0.183,780],\"bupropion\":[2.176,0.199,735],\"buprenorphine\":[1.982,1.095,1065],\"valproic acid\":[2.903,0.346,341],\"palbociclib\":[2,0.15,2914],\"dalfampridine\":[1,0.15,120],\"posaconazole\":[2.477,0.304,210],\"leuprolide\":[1.352,0.237,1911],\"polyethylene glycol 3350\":[4.23,0.348,373],\"iron\":[2.301,0.525,155],\"irbesartan\":[2.176,0.183,349],\"indapamide\":[0.176,0.15,154],\"fulvestrant\":[2.699,0.15,330],\"zoledronic acid\":[0.602,0.15,363],\"sodium bicarbonate\":[3,0.452,118],\"certolizumab pegol\":[2.301,0.15,2093],\"vincristine\":[0.301,0.411,305],\"doxorubicin\":[1.778,0.253,524],\"cyclophosphamide\":[2.978,0.449,1287],\"mercaptopurine\":[1.699,0.389,103],\"methimazole\":[1,0.274,178],\"clobazam\":[1,0.304,302],\"amiodarone\":[2.301,0.29,394],\"valproate\":[2.875,0.328,339],\"fenofibrate\":[2.204,0.175,224],\"glimepiride\":[0.301,0.328,143],\"clopidogrel bisulfate\":[1.875,0.183,783],\"cortiment\":[0.954,0.15,114],\"mycophenolate\":[2.556,0.274,204],\"clofazimine\":[2,0.15,115],\"ezetimibe\":[1,0.15,637],\"hydralazine\":[1.699,0.449,157],\"magnesium oxide\":[2.602,0.237,281],\"olmesartan\":[1.301,0.274,213],\"abatacept\":[2.097,0.493,2564],\"ibrutinib\":[2.623,0.183,1054],\"tiotropium\":[-2.301,1.172,126],\"paroxetine\":[1.301,0.348,369],\"dapagliflozin\":[1,0.15,957],\"digoxin\":[-0.903,0.854,138],\"lemborexant\":[0.699,0.183,140],\"vibegron\":[1.875,0.15,369],\"vonoprazan\":[1.301,0.15,590],\"metamizole\":[2.76,0.274,238],\"empagliflozin\":[1,0.15,671],\"dulaglutide\":[0.176,0.237,1332],\"macitentan\":[1,0.15,334],\"phenytoin\":[2.301,0.395,116],\"potassium chloride\":[2.893,0.777,176],\"liraglutide\":[0.255,0.304,263],\"loxapine\":[1.699,0.637,139],\"venetoclax\":[2.301,0.395,3046],\"montelukast\":[1,0.15,695],\"propranolol\":[1.301,0.348,421],\"edoxaban\":[1.477,0.183,229],\"clindamycin\":[2.699,0.366,153],\"ticagrelor\":[1.954,0.15,211],\"teduglutide\":[0.398,0.315,1643],\"idursulfase\":[1.255,0.382,420],\"fexofenadine\":[2.255,0.15,219],\"hydroxyurea\":[2.699,0.183,128],\"cortisone\":[1.398,0.274,171],\"ipilimumab\":[1.881,0.239,257],\"oxaliplatin\":[2.176,0.15,855],\"bevacizumab\":[2.699,0.328,1095],\"torsemide\":[1,0.304,290],\"sennosides\":[1.079,0.207,162],\"paclitaxel\":[2.38,0.189,1300],\"brivaracetam\":[2,0.274,360],\"dupilumab\":[2.477,0.15,44112],\"enzalutamide\":[2.204,0.15,408],\"nifedipine\":[1.477,0.29,340],\"cabozantinib s-malate\":[1.602,0.15,620],\"warfarin\":[0.699,0.25,240],\"candesartan\":[0.903,0.395,468],\"metoclopramide\":[1,0.237,295],\"risedronate\":[1.544,0.449,136],\"fluticasone\":[-0.73,1.233,434],\"pimavanserin\":[1.531,0.15,2856],\"epirubicin\":[2.079,0.227,228],\"agalsidase beta\":[1.875,0.208,201],\"clarithromycin\":[2.699,0.304,195],\"linagliptin\":[0.699,0.15,136],\"icosapent ethyl\":[3.301,0.15,135],\"evolocumab\":[2.146,0.15,1145],\"rabeprazole\":[1.301,0.183,182],\"linezolid\":[2.778,0.183,391],\"lenalidomide\":[1,0.212,6746],\"codeine\":[1.477,0.449,112],\"golimumab\":[1.699,0.183,1336],\"pirfenidone\":[2.904,0.15,240],\"lanreotide\":[2.079,0.15,418],\"azithromycin\":[2.699,0.183,443],\"bilastine\":[1.301,0.183,105],\"eltrombopag\":[1.699,0.328,111],\"sirolimus\":[0.301,0.882,176],\"solifenacin\":[0.699,0.15,118],\"amikacin\":[2.771,0.15,804],\"tamsulosin\":[-0.398,0.382,663],\"buspirone\":[1,0.257,205],\"bortezomib\":[0.322,0.372,220],\"alendronic acid\":[1.602,1.003,204],\"calcitriol\":[-3.602,0.912,124],\"perampanel\":[0.778,0.274,138],\"ribociclib\":[2.602,0.15,2246],\"pyridostigmine\":[1.778,0.328,194],\"ustekinumab\":[1.954,0.232,1284],\"etoricoxib\":[1.954,0.199,258],\"candesartan cilexetil\":[0.903,0.366,156],\"meropenem\":[3,0.478,349],\"sarilumab\":[2.301,0.15,1181],\"dabrafenib\":[2.176,0.183,340],\"trametinib dimethyl sulfoxide\":[0.301,0.183,305],\"encorafenib\":[2.477,0.237,535],\"binimetinib\":[1.653,0.237,371],\"mepolizumab\":[2,0.15,1279],\"colchicine\":[-0.222,0.707,216],\"siponimod\":[0.301,0.274,169],\"burosumab\":[1.602,0.29,543],\"imatinib\":[2.602,0.15,507],\"semaglutide\":[0,0.366,3769],\"cefuroxime\":[2.875,0.319,102],\"acebutolol\":[2.301,0.304,102],\"ixekizumab\":[1.903,0.15,431],\"lorlatinib\":[2,0.183,542],\"brensocatib\":[1.398,0.15,196],\"sildenafil\":[1.398,0.212,342],\"somatropin\":[0.079,0.328,3455],\"romosozumab\":[2.322,0.15,342],\"rivastigmine\":[0.954,0.328,104],\"abaloparatide\":[-1.097,0.15,938],\"teriparatide\":[-1.699,0.15,509],\"progesterone\":[2,0.221,173],\"sunitinib malate\":[1.574,0.15,142],\"finasteride\":[0.699,0.212,275],\"filgrastim\":[-0.523,1.095,131],\"methocarbamol\":[2.699,0.15,118],\"nilotinib\":[2.477,0.228,308],\"moxifloxacin\":[2.602,0.15,159],\"peginterferon beta-1a\":[-0.903,0.15,139],\"estradiol\":[-1.125,1.095,550],\"cariprazine\":[0.176,0.183,186],\".alpha.1-proteinase inhibitor human\":[3.623,0.646,813],\"cefazolin\":[3.301,0.237,137],\"pexidartinib\":[2.398,0.154,151],\"tirzepatide\":[0.699,0.237,41546],\"apalutamide\":[2.38,0.183,224],\"olaparib\":[2.477,0.237,402],\"hydroxyzine\":[1.398,0.212,303],\"erenumab\":[2.146,0.15,400],\"tildrakizumab\":[2,0.15,113],\"ketoprofen\":[2,0.284,141],\"aztreonam lysine\":[1.875,0.15,162],\"lidocaine\":[2,0.632,111],\"donepezil\":[1,0.15,217],\"carboplatin\":[2.663,0.219,1637],\"upadacitinib\":[1.176,0.15,3327],\"vigabatrin\":[2.699,0.463,116],\"amifampridine\":[1.301,0.366,157],\"canakinumab\":[2.176,0.183,119],\"ripretinib\":[2.176,0.15,443],\"selexipag\":[0,0.366,703],\"abemaciclib\":[2.176,0.183,1384],\"ofatumumab\":[1.301,0.15,975],\"cisplatin\":[1.681,0.223,629],\"fludarabine\":[1.699,0.202,114],\"tafamidis\":[1.785,0.15,491],\"pyridoxine\":[1.699,0.425,133],\"alirocumab\":[2.176,0.183,101],\"brigatinib\":[2.255,0.237,256],\"ambrisentan\":[1,0.15,418],\"pegvaliase\":[1.301,0.42,267],\"nortriptyline\":[1.398,0.395,119],\"ferrous\":[2.477,0.225,276],\"risankizumab\":[2.556,0.183,3643],\"riociguat\":[0.301,0.357,330],\"emicizumab\":[2.176,0.366,1040],\"melatonin\":[0.602,0.304,323],\"lercanidipine\":[1,0.15,150],\"obinutuzumab\":[3,0.304,292],\"daratumumab\":[3.255,0.199,554],\"memantine\":[1,0.183,123],\"eribulin\":[0.301,0.15,102],\"cefepime\":[3.301,0.54,161],\"aspirin dl-lysine\":[1.875,0.15,186],\"goserelin\":[0.556,0.15,157],\"istradefylline\":[1.602,0.15,164],\"amantadine\":[2,0.15,140],\"linaclotide\":[-0.839,1.004,180],\"lenvatinib\":[1.146,0.212,1989],\"brexpiprazole\":[0,0.328,352],\"talazoparib\":[-0.301,0.304,108],\"fish oil\":[3,0.154,120],\"azacitidine\":[2,0.183,396],\"asfotase alfa\":[1.903,0.384,114],\"alpelisib\":[2.398,0.237,132],\"gemcitabine\":[3.204,0.15,523],\"eplerenone\":[1.398,0.15,158],\"rifaximin\":[2.74,0.15,107],\"midazolam\":[0.699,0.266,222],\"diroximel\":[2.665,0.15,368],\"fluvoxamine\":[1.699,0.328,121],\"anakinra\":[2,0.237,172],\"eptinezumab\":[2,0.15,602],\"treprostinil\":[-0.799,0.804,4875],\"iron sucrose\":[2.301,0.183,137],\"alectinib\":[2.778,0.274,123],\"benralizumab\":[1.477,0.15,393],\"osimertinib\":[1.903,0.15,750],\"atezolizumab\":[3.079,0.15,849],\"pomalidomide\":[0.477,0.183,2944],\"dasatinib\":[2,0.257,271],\"lurasidone\":[1.602,0.237,149],\"tafamidis meglumine\":[1.785,0.183,119],\"durvalumab\":[3.176,0.15,620],\"ethambutol\":[2.903,0.165,144],\"enfortumab vedotin\":[1.863,0.183,975],\"irinotecan\":[2.322,0.23,379],\"cenobamate\":[2.301,0.44,296],\"asciminib\":[1.602,0.237,243],\"isatuximab\":[2.903,0.15,451],\"bedaquiline\":[2.301,0.183,105],\"maribavir\":[2.903,0.183,208],\"aprepitant\":[2.097,0.457,118],\"relugolix\":[2.079,0.15,1300],\"fremanezumab\":[2.352,0.15,207],\"abrocitinib\":[2,0.15,283],\"dapagliflozin propanediol\":[1,0.15,129],\"acalabrutinib\":[2,0.15,435],\"inclisiran\":[2.453,0.15,244],\"etoposide\":[2.204,0.31,483],\"tolvaptan\":[1.477,0.237,775],\"nemolizumab\":[1.778,0.15,841],\"darolutamide\":[2.778,0.183,197],\"rotigotine\":[0.602,0.328,266],\"tucatinib\":[2.477,0.183,187],\"niraparib\":[2.301,0.15,174],\"brentuximab vedotin\":[2,0.158,262],\"selinexor\":[1.778,0.212,377],\"esketamine\":[1.924,0.15,2570],\"fostamatinib\":[2,0.15,240],\"vutrisiran\":[1.398,0.15,125],\"bosentan\":[2.097,0.446,103],\"anifrolumab\":[2.477,0.15,121],\"cabozantinib\":[1.602,0.15,206],\"fenfluramine\":[1.121,0.462,313],\"glatiramer\":[1.602,0.15,191],\"abiraterone\":[3,0.183,203],\"belumosudil\":[2.301,0.15,247],\"omadacycline\":[2.477,0.199,101],\"sparsentan\":[2.602,0.15,1704],\"pemetrexed\":[2.903,0.15,566],\"setmelanotide\":[0.301,0.237,163],\"voclosporin\":[1.375,0.15,137],\"varenicline\":[-0.301,0.516,101],\"obeticholic acid\":[0.699,0.15,172],\"avacopan\":[1.477,0.237,618],\"polatuzumab vedotin\":[1.954,0.15,318],\"avapritinib\":[1.699,0.328,906],\"carfilzomib\":[1.714,0.2,186],\"rimegepant\":[1.875,0.15,158],\"levoketoconazole\":[2.176,0.15,161],\"fluorouracil\":[3.516,0.316,727],\"elranatamab\":[1.881,0.244,482],\"triptorelin pamoate\":[1.051,0.237,208],\"ritlecitinib\":[1.699,0.15,147],\"cetuximab\":[2.845,0.23,193],\"fluocinolone acetonide\":[-0.745,0.868,397],\"fam-trastuzumab deruxtecan\":[2.398,0.589,296],\"galcanezumab\":[2.079,0.15,625],\"ravulizumab\":[3.477,0.15,447],\"tezepelumab\":[2.322,0.15,317],\"epcoritamab\":[-0.097,0.753,365],\"glofitamab\":[1,0.371,132],\"leniolisib\":[1.845,0.15,131],\"blinatumomab\":[-1.553,0.211,154],\"etrasimod arginine\":[0.301,0.15,137],\"aflibercept\":[0.301,0.395,201],\"ublituximab\":[2.176,0.15,952],\"bimekizumab\":[2.505,0.15,9163],\"cefiderocol\":[3.176,0.15,104],\"stiripentol\":[2.942,0.304,140],\"valbenazine ditosylate\":[1.602,0.15,246],\"tislelizumab\":[2.301,0.15,1632],\"apomorphine\":[0.301,0.605,631],\"zanubrutinib\":[2.204,0.183,320],\"omaveloxolone\":[2.176,0.15,123],\"baricitinib\":[0.602,0.15,114],\"cemiplimab\":[2.544,0.15,155],\"mavacamten\":[0.699,0.237,375],\"gilteritinib\":[2.079,0.212,250],\"ozanimod\":[-0.036,0.15,221],\"pacritinib\":[2.301,0.15,162],\"zilucoplan\":[1.511,0.15,325],\"deutetrabenazine\":[1.255,0.274,341],\"lumateperone\":[1.623,0.183,331],\"tralokinumab\":[2.477,0.15,410],\"rozanolixizumab\":[2.748,0.15,158],\"finerenone\":[1,0.15,114],\"faricimab\":[0.778,0.15,383],\"ensifentrine\":[0.477,0.15,158],\"fruquintinib\":[0.699,0.15,621],\"garadacimab\":[2.301,0.15,114],\"ifosfamide\":[3.651,0.314,111],\"daprodustat\":[0.602,0.366,148],\"avatrombopag\":[1.301,0.15,133],\"capivasertib\":[2.602,0.183,210],\"momelotinib\":[2.301,0.15,106],\"caplacizumab\":[1.041,0.15,243],\"resmetirom\":[1.903,0.15,189],\"atogepant\":[1.778,0.183,164],\"flibanserin\":[2,0.15,236],\"ferric maltol\":[1.477,0.15,556],\"selumetinib\":[1.544,0.274,133],\"amivantamab\":[3.146,0.212,547],\"trientine tetrahydrochloride\":[2.778,0.165,204],\"norgestrel\":[-1.125,0.15,186],\"peanut\":[2.079,0.608,173],\"elafibranor\":[1.903,0.15,110],\"revumenib\":[2.204,0.223,203],\"collagenase clostridium histolyticum\":[-0.237,0.15,163],\"pralsetinib\":[2.477,0.183,236],\"dostarlimab\":[2.699,0.15,187],\"sacituzumab govitecan\":[2.732,0.174,131],\"nirsevimab\":[1.699,0.15,189],\"tarlatamab\":[1,0.304,271],\"donanemab\":[2.845,0.183,337],\"methoxy polyethylene glycol-epoetin beta\":[-0.824,1.071,103],\"vimseltinib\":[1.477,0.15,182],\"toripalimab\":[2.38,0.15,160],\"zuranolone\":[1.699,0.15,218],\"trastuzumab deruxtecan\":[2.447,0.183,176],\"diazoxide choline\":[2.477,0.257,132],\"alteplase\":[1.504,0.489,101],\"remibrutinib\":[1.398,0.15,129],\"tioconazole\":[2.477,0.15,183]}"),
+	sexed: {
+		"Gynaecomastia": [.011, 175],
+		"Abortion spontaneous": [1, 500],
+		"Menopause": [.984, 62],
+		"Live birth": [1, 328],
+		"Exposure during pregnancy": [1, 2208],
+		"Maternal exposure during pregnancy": [.982, 2299],
+		"Pregnancy": [.993, 291],
+		"Prostatomegaly": [0, 66],
+		"Amenorrhoea": [1, 174],
+		"Menstruation irregular": [1, 264],
+		"Benign prostatic hyperplasia": [0, 99],
+		"Abortion induced": [.989, 90],
+		"Vaginal discharge": [1, 149],
+		"Postmenopausal haemorrhage": [1, 90],
+		"Dysmenorrhoea": [1, 237],
+		"Vulvovaginal pain": [1, 143],
+		"Erectile dysfunction": [0, 375],
+		"Vaginal haemorrhage": [1, 436],
+		"Premature delivery": [1, 187],
+		"Intermenstrual bleeding": [1, 315],
+		"Polymenorrhoea": [1, 150],
+		"Menstruation delayed": [1, 77],
+		"Foetal death": [1, 103],
+		"Hysterectomy": [.994, 168],
+		"Prostate cancer": [.003, 366],
+		"Prostatic specific antigen increased": [.007, 149],
+		"Menstrual disorder": [.992, 133],
+		"Heavy menstrual bleeding": [1, 577],
+		"Abnormal uterine bleeding": [1, 226],
+		"Ovarian cyst": [1, 126],
+		"Prostatic disorder": [0, 66],
+		"Bacterial vaginosis": [1, 63],
+		"Ovarian cancer": [1, 85],
+		"Uterine leiomyoma": [.991, 110],
+		"Vaginal infection": [1, 135],
+		"Maternal exposure before pregnancy": [.974, 117],
+		"Uterine perforation": [1, 91],
+		"Pregnancy with contraceptive device": [1, 80],
+		"Unintended pregnancy": [1, 185],
+		"Pregnancy with implant contraceptive": [1, 136],
+		"Vulvovaginal discomfort": [1, 81],
+		"Vulvovaginal pruritus": [1, 130],
+		"Vulvovaginal burning sensation": [1, 171],
+		"Ovarian cancer recurrent": [1, 66],
+		"Pregnancy on oral contraceptive": [1, 187]
+	},
+	drugs: [
+		"abacavir",
+		"abaloparatide",
+		"abatacept",
+		"abemaciclib",
+		"abilify",
+		"abiraterone",
+		"abobotulinumtoxina",
+		"abraxane",
+		"abrilada",
+		"abrocitinib",
+		"acalabrutinib",
+		"acarbose",
+		"accrufer",
+		"accutane",
+		"acebutolol",
+		"aceclidine",
+		"acenocoumarol",
+		"acetaminophen",
+		"acetazolamide",
+		"acetylcysteine",
+		"acidophilus",
+		"acitretin",
+		"aclidinium",
+		"acoltremon",
+		"acoramidis",
+		"acrivastine",
+		"actemra",
+		"actos",
+		"acupan",
+		"acyclovir",
+		"adalimumab",
+		"adbry",
+		"adcetris",
+		"adcirca",
+		"adderall",
+		"addyi",
+		"adempas",
+		"admelog",
+		"adriamycin",
+		"adstiladrin",
+		"advate",
+		"advil",
+		"adynovate",
+		"afatinib",
+		"afinitor",
+		"aflibercept",
+		"agamree",
+		"aggrenox",
+		"agomelatine",
+		"aimovig",
+		"airsupra",
+		"ajovy",
+		"akynzeo",
+		"albendazole",
+		"albuterol",
+		"aldactone",
+		"alecensa",
+		"alectinib",
+		"alemtuzumab",
+		"alendronate",
+		"alendronic acid",
+		"aleve",
+		"alfacalcidol",
+		"alfuzosin",
+		"align",
+		"alimta",
+		"alirocumab",
+		"aliskiren",
+		"allegra",
+		"allopurinol",
+		"alpelisib",
+		"alprazolam",
+		"alprolix",
+		"altace",
+		"alteplase",
+		"altuviiio",
+		"alvesco",
+		"alyftrek",
+		"alyglo",
+		"amantadine",
+		"ambien",
+		"ambisome",
+		"ambrisentan",
+		"ambroxol",
+		"amifampridine",
+		"amikacin",
+		"aminophylline",
+		"amiodarone",
+		"amisulpride",
+		"amitiza",
+		"amitriptyline",
+		"amivantamab",
+		"amjevita",
+		"amlodipine",
+		"amoxicillin",
+		"amphetamine",
+		"ampicillin",
+		"amvuttra",
+		"anakinra",
+		"anastrozole",
+		"andembry",
+		"androgel",
+		"anidulafungin",
+		"anifrolumab",
+		"apalutamide",
+		"apidra",
+		"apixaban",
+		"apokyn",
+		"apomorphine",
+		"apremilast",
+		"aprepitant",
+		"aranesp",
+		"arava",
+		"arformoterol",
+		"aricept",
+		"arikayce",
+		"arimidex",
+		"aripiprazole",
+		"aristada",
+		"armodafinil",
+		"arthrotec",
+		"articaine",
+		"asacol",
+		"asciminib",
+		"ascorbic acid",
+		"asparlas",
+		"aspirin",
+		"astepro",
+		"atacand",
+		"atarax",
+		"atazanavir",
+		"atenolol",
+		"atezolizumab",
+		"ativan",
+		"atogepant",
+		"atomoxetine",
+		"atorvastatin",
+		"atovaquone",
+		"atracurium",
+		"atripla",
+		"atropine",
+		"atrovent",
+		"attruby",
+		"augmentin",
+		"austedo",
+		"auvelity",
+		"avacopan",
+		"avapritinib",
+		"avapro",
+		"avastin",
+		"avatrombopag",
+		"avelox",
+		"avelumab",
+		"avibactam",
+		"avonex",
+		"avsola",
+		"avutometinib",
+		"axitinib",
+		"ayvakit",
+		"azacitidine",
+		"azathioprine",
+		"azelaic acid",
+		"azelastine",
+		"azilect",
+		"azithromycin",
+		"azosemide",
+		"aztreonam",
+		"azulfidine",
+		"baclofen",
+		"bactrim",
+		"baricitinib",
+		"basaglar",
+		"basiliximab",
+		"bavencio",
+		"beclomethasone",
+		"bedaquiline",
+		"belatacept",
+		"belbuca",
+		"belimumab",
+		"belinostat",
+		"belsomra",
+		"belumosudil",
+		"belzutifan",
+		"bempedoic acid",
+		"benadryl",
+		"benazepril",
+		"bendamustine",
+		"bendroflumethiazide",
+		"benefix",
+		"benicar",
+		"benlysta",
+		"benralizumab",
+		"benserazide",
+		"bentyl",
+		"benzonatate",
+		"benzoylecgonine",
+		"benztropine",
+		"benzydamine",
+		"beovu",
+		"berinert",
+		"berotralstat",
+		"besremi",
+		"betahistine",
+		"betamethasone",
+		"bevacizumab",
+		"beyfortus",
+		"biaxin",
+		"bicalutamide",
+		"bictegravir",
+		"biktarvy",
+		"bilastine",
+		"bimatoprost",
+		"bimekizumab",
+		"bimzelx",
+		"binimetinib",
+		"bioflavonoids",
+		"biotin",
+		"biperiden",
+		"bisacodyl",
+		"bisoprolol",
+		"bleomycin",
+		"blinatumomab",
+		"blincyto",
+		"bortezomib",
+		"bosentan",
+		"bosulif",
+		"bosutinib",
+		"botox",
+		"braftovi",
+		"bremelanotide",
+		"brensocatib",
+		"brexpiprazole",
+		"breyna",
+		"breztri",
+		"brigatinib",
+		"brilinta",
+		"brimonidine",
+		"brinsupri",
+		"brintellix",
+		"brinzolamide",
+		"briumvi",
+		"brivaracetam",
+		"briviact",
+		"brixadi",
+		"brodalumab",
+		"brolucizumab",
+		"bromazepam",
+		"brotizolam",
+		"brukinsa",
+		"budesonide",
+		"bumetanide",
+		"bumex",
+		"bupivacaine",
+		"buprenorphine",
+		"bupropion",
+		"burosumab",
+		"buspar",
+		"buspirone",
+		"busulfan",
+		"butalbital",
+		"butrans",
+		"butylscopolamine",
+		"bystolic",
+		"cabenuva",
+		"cabergoline",
+		"cablivi",
+		"cabometyx",
+		"cabotegravir",
+		"cabozantinib",
+		"calcifediol",
+		"calcipotriene",
+		"calcitonin",
+		"calcitriol",
+		"calonal",
+		"calquence",
+		"caltrate",
+		"camzyos",
+		"canagliflozin",
+		"canakinumab",
+		"candesartan",
+		"cannabidiol",
+		"canrenone",
+		"capecitabine",
+		"capivasertib",
+		"caplacizumab",
+		"caplyta",
+		"capsaicin",
+		"captopril",
+		"carafate",
+		"carbaglu",
+		"carbamazepine",
+		"carbidopa",
+		"carbimazole",
+		"carbocysteine",
+		"carboplatin",
+		"carboxymethylcellulose",
+		"carfilzomib",
+		"carglumic acid",
+		"cariprazine",
+		"carmustine",
+		"carvedilol",
+		"carvykti",
+		"caspofungin",
+		"cedazuridine",
+		"cefaclor",
+		"cefadroxil",
+		"cefazolin",
+		"cefdinir",
+		"cefepime",
+		"cefiderocol",
+		"cefixime",
+		"cefoperazone",
+		"cefotaxime",
+		"ceftazidime",
+		"ceftriaxone",
+		"cefuroxime",
+		"celebrex",
+		"celecoxib",
+		"celexa",
+		"cellcept",
+		"cemiplimab",
+		"cenobamate",
+		"cephalexin",
+		"cequa",
+		"cerdelga",
+		"cerezyme",
+		"cetirizine",
+		"cetrimide",
+		"cetrimonium",
+		"cetuximab",
+		"cevimeline",
+		"chloramphenicol",
+		"chloraprep",
+		"chlorhexidine",
+		"chlormadinone",
+		"chlormezanone",
+		"chloroquine",
+		"chlorpheniramine",
+		"chlorpromazine",
+		"chlorthalidone",
+		"cholecalciferol",
+		"cholestyramine",
+		"chondroitin",
+		"cialis",
+		"cibinqo",
+		"ciclesonide",
+		"ciclopirox",
+		"cidofovir",
+		"cilastatin",
+		"cilostazol",
+		"cimetidine",
+		"cimzia",
+		"cinacalcet",
+		"cinryze",
+		"cipralex",
+		"cipro",
+		"ciprofloxacin",
+		"cisatracurium",
+		"cisplatin",
+		"citalopram",
+		"cladribine",
+		"claravis",
+		"clarithromycin",
+		"claritin",
+		"clascoterone",
+		"clavulanate",
+		"clavulanic acid",
+		"clemastine",
+		"clindamycin",
+		"clioquinol",
+		"clobazam",
+		"clobetasol",
+		"clofazimine",
+		"clomipramine",
+		"clonazepam",
+		"clonidine",
+		"clopidogrel",
+		"clotrimazole",
+		"clozapine",
+		"clozaril",
+		"cobenfy",
+		"cobicistat",
+		"cobimetinib",
+		"cocaine",
+		"cocodamol",
+		"codeine",
+		"colace",
+		"colchicine",
+		"colesevelam",
+		"colestipol",
+		"colistimethate",
+		"colistin",
+		"collagen",
+		"columvi",
+		"combigan",
+		"combipatch",
+		"combivent",
+		"comirnaty",
+		"compazine",
+		"concerta",
+		"contrave",
+		"copaxone",
+		"copper",
+		"coreg",
+		"corticotropin",
+		"cortifoam",
+		"cortiment",
+		"cortisone",
+		"cosentyx",
+		"cosmetics",
+		"cotrimoxazole",
+		"coumadin",
+		"coveram",
+		"cozaar",
+		"cranberry",
+		"crenessity",
+		"creon",
+		"cresemba",
+		"crestor",
+		"crexont",
+		"crinecerfont",
+		"crinone",
+		"crisaborole",
+		"crizotinib",
+		"cromolyn",
+		"crovalimab",
+		"crysvita",
+		"culturelle",
+		"cuvitru",
+		"cuvrior",
+		"cyamemazine",
+		"cyanocobalamin",
+		"cyclizine",
+		"cyclobenzaprine",
+		"cyclophosphamide",
+		"cyclosporine",
+		"cymbalta",
+		"cyproheptadine",
+		"cyproterone",
+		"cyramza",
+		"cytarabine",
+		"cytomel",
+		"dabigatran",
+		"dabrafenib",
+		"dacarbazine",
+		"dactinomycin",
+		"dafalgan",
+		"daivobet",
+		"dalfampridine",
+		"dalteparin",
+		"danazol",
+		"danicopan",
+		"dapagliflozin",
+		"daprodustat",
+		"dapsone",
+		"daptomycin",
+		"daratumumab",
+		"daridorexant",
+		"darolutamide",
+		"darzalex",
+		"dasatinib",
+		"datroway",
+		"daunorubicin",
+		"daybue",
+		"dayvigo",
+		"decadron",
+		"decitabine",
+		"defactinib",
+		"deferasirox",
+		"deferiprone",
+		"deflazacort",
+		"degarelix",
+		"delflex",
+		"delgocitinib",
+		"delsym",
+		"demerol",
+		"denosumab",
+		"depakote",
+		"dermol",
+		"descovy",
+		"desloratadine",
+		"desmopressin",
+		"desogestrel",
+		"desonide",
+		"desoximetasone",
+		"desvenlafaxine",
+		"desyrel",
+		"deucravacitinib",
+		"deutetrabenazine",
+		"deutivacaftor",
+		"dexamethasone",
+		"dexchlorpheniramine",
+		"dexilant",
+		"dexlansoprazole",
+		"dexmedetomidine",
+		"dexmethylphenidate",
+		"dexpanthenol",
+		"dextroamphetamine",
+		"dextromethorphan",
+		"dextrose",
+		"diacomit",
+		"diamorphine",
+		"diazepam",
+		"diclofenac",
+		"dicyclomine",
+		"diflucan",
+		"difluprednate",
+		"digoxin",
+		"dihydrocodeine",
+		"dihydroergotamine",
+		"dilantin",
+		"dilaudid",
+		"diltiazem",
+		"dimenhydrinate",
+		"dimethicone",
+		"dimethyl",
+		"dinutuximab",
+		"diovan",
+		"diphenhydramine",
+		"diphenoxylate",
+		"diprosone",
+		"dipyridamole",
+		"dipyrone",
+		"diroximel",
+		"distigmine",
+		"divalproex",
+		"dobutamine",
+		"docetaxel",
+		"doconexent",
+		"docusate",
+		"dofetilide",
+		"doliprane",
+		"dolutegravir",
+		"domperidone",
+		"donanemab",
+		"donepezil",
+		"dopamine",
+		"doptelet",
+		"dorzolamide",
+		"dostarlimab",
+		"dosulepin",
+		"dotarem",
+		"dothiepin",
+		"dovato",
+		"doxazosin",
+		"doxepin",
+		"doxorubicin",
+		"doxycycline",
+		"doxylamine",
+		"dronabinol",
+		"dronedarone",
+		"droperidol",
+		"drospirenone",
+		"droxidopa",
+		"dulaglutide",
+		"dulcolax",
+		"dulera",
+		"duloxetine",
+		"duoneb",
+		"duopa",
+		"dupilumab",
+		"dupixent",
+		"durvalumab",
+		"dutasteride",
+		"duvelisib",
+		"duvyzat",
+		"dymista",
+		"dysport",
+		"ebastine",
+		"ebglyss",
+		"ecallantide",
+		"eculizumab",
+		"edaravone",
+		"edoxaban",
+		"efavirenz",
+		"effexor",
+		"ekterly",
+		"elacestrant",
+		"elafibranor",
+		"elahere",
+		"elasomeran",
+		"elavil",
+		"elbasvir",
+		"eldecalcitol",
+		"elelyso",
+		"eletriptan",
+		"elevidys",
+		"elexacaftor",
+		"eligard",
+		"eliglustat",
+		"eliquis",
+		"eloctate",
+		"eloxatin",
+		"elranatamab",
+		"elrexfio",
+		"eltrombopag",
+		"elvitegravir",
+		"emapalumab",
+		"emend",
+		"emgality",
+		"emicizumab",
+		"empagliflozin",
+		"emtricitabine",
+		"enalapril",
+		"enasidenib",
+		"enbrel",
+		"encorafenib",
+		"endocet",
+		"enfuvirtide",
+		"enhertu",
+		"enjaymo",
+		"enoxaparin",
+		"ensifentrine",
+		"enspryng",
+		"enstilar",
+		"entacapone",
+		"entecavir",
+		"entocort",
+		"entresto",
+		"entyvio",
+		"enzalutamide",
+		"epclusa",
+		"epcoritamab",
+		"epidiolex",
+		"epinastine",
+		"epinephrine",
+		"epipen",
+		"epirubicin",
+		"epkinly",
+		"eplerenone",
+		"eplontersen",
+		"epoprostenol",
+		"eptinezumab",
+		"erbitux",
+		"erdafitinib",
+		"erelzi",
+		"erenumab",
+		"ergocalciferol",
+		"eribulin",
+		"erivedge",
+		"erleada",
+		"ertapenem",
+		"erythromycin",
+		"erythropoietin",
+		"esbriet",
+		"escitalopram",
+		"esketamine",
+		"eslicarbazepine",
+		"esomeprazole",
+		"estazolam",
+		"estrace",
+		"estradiol",
+		"estring",
+		"estriol",
+		"estrogens",
+		"eszopiclone",
+		"etanercept",
+		"ethambutol",
+		"ethosuximide",
+		"etizolam",
+		"etomidate",
+		"etonogestrel",
+		"etoposide",
+		"etoricoxib",
+		"eucrisa",
+		"euthyrox",
+		"evenity",
+		"everolimus",
+		"evolocumab",
+		"evrysdi",
+		"exelon",
+		"exemestane",
+		"exforge",
+		"exparel",
+		"extraneal",
+		"eylea",
+		"eysuvis",
+		"ezetimibe",
+		"fabhalta",
+		"fabrazyme",
+		"famotidine",
+		"faricimab",
+		"farxiga",
+		"fasenra",
+		"faslodex",
+		"febuxostat",
+		"felodipine",
+		"femara",
+		"femring",
+		"fenfluramine",
+		"fenofibrate",
+		"fenoterol",
+		"fentanyl",
+		"ferinject",
+		"ferriprox",
+		"ferrous",
+		"fesoterodine",
+		"fetzima",
+		"fexofenadine",
+		"fezolinetant",
+		"fiasp",
+		"fidaxomicin",
+		"filgrastim",
+		"filspari",
+		"finacea",
+		"finasteride",
+		"finerenone",
+		"fingolimod",
+		"fintepla",
+		"fioricet",
+		"firazyr",
+		"firdapse",
+		"firmagon",
+		"flagyl",
+		"flaxseed",
+		"flecainide",
+		"flexeril",
+		"flibanserin",
+		"flomax",
+		"flonase",
+		"flovent",
+		"flucloxacillin",
+		"fluconazole",
+		"flucytosine",
+		"fludarabine",
+		"fludrocortisone",
+		"flumethasone",
+		"fluocinonide",
+		"fluorometholone",
+		"fluorouracil",
+		"fluoxetine",
+		"fluticasone",
+		"fluvastatin",
+		"fluvoxamine",
+		"folate",
+		"folic acid",
+		"fondaparinux",
+		"formoterol",
+		"forteo",
+		"fosamax",
+		"fosaprepitant",
+		"foscarbidopa",
+		"foscarnet",
+		"fosfomycin",
+		"foslevodopa",
+		"fosrenol",
+		"fostamatinib",
+		"fragmin",
+		"framycetin",
+		"fremanezumab",
+		"frovatriptan",
+		"fruquintinib",
+		"fruzaqla",
+		"fulvestrant",
+		"furosemide",
+		"fusidic acid",
+		"fycompa",
+		"gabapentin",
+		"gadobutrol",
+		"galantamine",
+		"galcanezumab",
+		"gamifant",
+		"gammagard",
+		"gamunex",
+		"ganaxolone",
+		"ganciclovir",
+		"garadacimab",
+		"garlic",
+		"gaviscon",
+		"gavreto",
+		"gazyva",
+		"gemcitabine",
+		"gemfibrozil",
+		"gemtesa",
+		"genotropin",
+		"gentamicin",
+		"genvoya",
+		"gilenya",
+		"gilteritinib",
+		"gimeracil",
+		"ginkgo",
+		"givinostat",
+		"givlaari",
+		"givosiran",
+		"glassia",
+		"glatiramer",
+		"glatopa",
+		"glecaprevir",
+		"gliclazide",
+		"glimepiride",
+		"glipizide",
+		"glivec",
+		"glofitamab",
+		"glucagon",
+		"glucobay",
+		"glucophage",
+		"glucosamine",
+		"glutathione",
+		"glyburide",
+		"glycerin",
+		"glycopyrrolate",
+		"glycopyrronium",
+		"gocovri",
+		"golimumab",
+		"goserelin",
+		"grafalon",
+		"gramicidin",
+		"granisetron",
+		"gravol",
+		"guaifenesin",
+		"guanfacine",
+		"guanidine",
+		"guselkumab",
+		"hadlima",
+		"haegarda",
+		"haldol",
+		"haloperidol",
+		"hemlibra",
+		"heparin",
+		"heparinoid",
+		"herceptin",
+		"heroin",
+		"hizentra",
+		"hulio",
+		"humalog",
+		"humira",
+		"hyaluronate",
+		"hyaluronidase",
+		"hydralazine",
+		"hydrea",
+		"hydrochloric acid",
+		"hydrochlorothiazide",
+		"hydrocodone",
+		"hydrocortisone",
+		"hydromorphone",
+		"hydroxocobalamin",
+		"hydroxychloroquine",
+		"hydroxyurea",
+		"hydroxyzine",
+		"hyoscyamine",
+		"hyqvia",
+		"hyrimoz",
+		"ibandronate",
+		"ibandronic acid",
+		"ibrance",
+		"ibrutinib",
+		"ibsrela",
+		"ibuprofen",
+		"icatibant",
+		"iclusig",
+		"icodextrin",
+		"icosapent",
+		"idarubicin",
+		"idelvion",
+		"idhifa",
+		"idursulfase",
+		"ifosfamide",
+		"ilaris",
+		"iloprost",
+		"iluvien",
+		"imaavy",
+		"imatinib",
+		"imbruvica",
+		"imcivree",
+		"imdelltra",
+		"imdur",
+		"imfinzi",
+		"imiglucerase",
+		"imipenem",
+		"imiquimod",
+		"imitrex",
+		"imjudo",
+		"immunoglobulin",
+		"imodium",
+		"imovane",
+		"imraldi",
+		"imuran",
+		"inavolisib",
+		"inbrija",
+		"inclisiran",
+		"incobotulinumtoxina",
+		"indacaterol",
+		"indapamide",
+		"inderal",
+		"indomethacin",
+		"inebilizumab",
+		"inflectra",
+		"infliximab",
+		"ingrezza",
+		"inlyta",
+		"innohep",
+		"innovair",
+		"inqovi",
+		"invega",
+		"invokana",
+		"iodine",
+		"iodixanol",
+		"iohexol",
+		"iomeprol",
+		"iomeron",
+		"iopamidol",
+		"iopromide",
+		"ipilimumab",
+		"ipratropium",
+		"iptacopan",
+		"iqirvo",
+		"irbesartan",
+		"irinotecan",
+		"isatuximab",
+		"isavuconazole",
+		"isavuconazonium",
+		"isentress",
+		"isoniazid",
+		"isosorbide",
+		"isotretinoin",
+		"istradefylline",
+		"isturisa",
+		"itovebi",
+		"itraconazole",
+		"ivabradine",
+		"ivacaftor",
+		"ivermectin",
+		"ivosidenib",
+		"ixazomib",
+		"ixekizumab",
+		"ixifi",
+		"izervay",
+		"jakafi",
+		"janumet",
+		"januvia",
+		"jardiance",
+		"jascayd",
+		"javygtor",
+		"jaypirca",
+		"jelmyto",
+		"jemperli",
+		"joenja",
+		"journavx",
+		"jublia",
+		"jynarque",
+		"kadcyla",
+		"kaletra",
+		"kalydeco",
+		"kardegic",
+		"keflex",
+		"kenalog",
+		"keppra",
+		"kerendia",
+		"kesimpta",
+		"ketamine",
+		"ketoconazole",
+		"ketoprofen",
+		"ketorolac",
+		"ketotifen",
+		"kevzara",
+		"keytruda",
+		"kineret",
+		"kisqali",
+		"kisunla",
+		"klonopin",
+		"korlym",
+		"koselugo",
+		"kovaltry",
+		"krystexxa",
+		"kyleena",
+		"kymriah",
+		"kyprolis",
+		"labetalol",
+		"lacosamide",
+		"lactulose",
+		"lamictal",
+		"lamivudine",
+		"lamotrigine",
+		"lanadelumab",
+		"lanreotide",
+		"lansoprazole",
+		"lantus",
+		"lapatinib",
+		"laronidase",
+		"lasix",
+		"latanoprost",
+		"latuda",
+		"lazcluze",
+		"lazertinib",
+		"lebrikizumab",
+		"lecanemab",
+		"lecithin",
+		"leflunomide",
+		"lemborexant",
+		"lenacapavir",
+		"lenalidomide",
+		"leniolisib",
+		"lenograstim",
+		"lenvatinib",
+		"lenvima",
+		"leqembi",
+		"leqvio",
+		"lercanidipine",
+		"letairis",
+		"letermovir",
+		"letrozole",
+		"leucogen",
+		"leucovorin",
+		"leuprolide",
+		"levalbuterol",
+		"levaquin",
+		"levemir",
+		"levetiracetam",
+		"levocarnitine",
+		"levocetirizine",
+		"levodopa",
+		"levofloxacin",
+		"levoketoconazole",
+		"levoleucovorin",
+		"levomepromazine",
+		"levomilnacipran",
+		"levonorgestrel",
+		"levothyroxine",
+		"levoxyl",
+		"lexapro",
+		"lialda",
+		"libtayo",
+		"lidocaine",
+		"lidoderm",
+		"lifitegrast",
+		"liletta",
+		"linaclotide",
+		"linagliptin",
+		"linezolid",
+		"linzess",
+		"liothyronine",
+		"lipitor",
+		"liptruzet",
+		"liraglutide",
+		"lisdexamfetamine",
+		"lisinopril",
+		"litfulo",
+		"lithium",
+		"livmarli",
+		"lixisenatide",
+		"lokelma",
+		"lomitapide",
+		"lomotil",
+		"lonapegsomatropin",
+		"lonsurf",
+		"loperamide",
+		"lopinavir",
+		"lopressor",
+		"loratadine",
+		"lorazepam",
+		"lorbrena",
+		"lorlatinib",
+		"lormetazepam",
+		"losartan",
+		"losec",
+		"lotilaner",
+		"lovastatin",
+		"lovenox",
+		"loxapine",
+		"loxoprofen",
+		"lubiprostone",
+		"lucentis",
+		"lumakras",
+		"lumason",
+		"lumateperone",
+		"lumify",
+		"lumigan",
+		"lumizyme",
+		"lumryz",
+		"lunesta",
+		"lupkynis",
+		"lupron",
+		"lurasidone",
+		"luspatercept",
+		"lutathera",
+		"lutein",
+		"lybalvi",
+		"lynparza",
+		"lyrica",
+		"lysine",
+		"mabthera",
+		"macitentan",
+		"macrobid",
+		"mannitol",
+		"maribavir",
+		"marvelon",
+		"mavacamten",
+		"mavenclad",
+		"mavyret",
+		"maxalt",
+		"mayzent",
+		"mebeverine",
+		"meclizine",
+		"medrol",
+		"medroxyprogesterone",
+		"megestrol",
+		"meglumine",
+		"mekinist",
+		"mektovi",
+		"melatonin",
+		"meloxicam",
+		"melphalan",
+		"memantine",
+		"menthol",
+		"meperidine",
+		"mepolizumab",
+		"mercaptopurine",
+		"meropenem",
+		"mesalamine",
+		"mesna",
+		"mestinon",
+		"metamizol",
+		"metamizole",
+		"metamucil",
+		"metformin",
+		"metgluco",
+		"methadone",
+		"methamphetamine",
+		"methimazole",
+		"methocarbamol",
+		"methotrexate",
+		"methylcobalamin",
+		"methyldopa",
+		"methylphenidate",
+		"methylprednisolone",
+		"metoclopramide",
+		"metolazone",
+		"metoprolol",
+		"metronidazole",
+		"mianserin",
+		"micafungin",
+		"micardis",
+		"miconazole",
+		"midazolam",
+		"midodrine",
+		"midomafetamine",
+		"miebo",
+		"mifepristone",
+		"minocycline",
+		"minoxidil",
+		"mirabegron",
+		"miralax",
+		"mirapex",
+		"mircera",
+		"mirena",
+		"mirikizumab",
+		"mirogabalin",
+		"mirtazapine",
+		"misoprostol",
+		"mitapivat",
+		"mitomycin",
+		"mitotane",
+		"mitoxantrone",
+		"mobic",
+		"modafinil",
+		"mogamulizumab",
+		"molnupiravir",
+		"momelotinib",
+		"mometasone",
+		"monoferric",
+		"montelukast",
+		"montmorillonite",
+		"morniflumate",
+		"morphine",
+		"mosapride",
+		"mosunetuzumab",
+		"motrin",
+		"mounjaro",
+		"movantik",
+		"movicol",
+		"moxifloxacin",
+		"moxonidine",
+		"mucinex",
+		"multaq",
+		"mupirocin",
+		"mvasi",
+		"mycophenolate",
+		"mycophenolic acid",
+		"myfortic",
+		"myochrysine",
+		"myrbetriq",
+		"nabilone",
+		"nadolol",
+		"nadroparin",
+		"naldemedine",
+		"naloxegol",
+		"naloxone",
+		"naltrexone",
+		"namenda",
+		"naprosyn",
+		"naproxen",
+		"naratriptan",
+		"narcan",
+		"nasacort",
+		"nasonex",
+		"natalizumab",
+		"nayzilam",
+		"nebivolol",
+		"nedaplatin",
+		"nefopam",
+		"nemluvio",
+		"nemolizumab",
+		"neomycin",
+		"neoral",
+		"nerandomilast",
+		"neulasta",
+		"neupogen",
+		"neupro",
+		"neurontin",
+		"nexium",
+		"nexplanon",
+		"nexviazyme",
+		"ngenla",
+		"niacin",
+		"niacinamide",
+		"nicardipine",
+		"nicorandil",
+		"nicotinamide",
+		"nifedipine",
+		"nilotinib",
+		"nimesulide",
+		"ninlaro",
+		"nintedanib",
+		"nipocalimab",
+		"niraparib",
+		"nirmatrelvir",
+		"nirogacestat",
+		"nirsevimab",
+		"nitrofurantoin",
+		"nitrofurazone",
+		"nitroglycerin",
+		"nitrostat",
+		"nivolumab",
+		"nomegestrol",
+		"norco",
+		"nordazepam",
+		"norditropin",
+		"norepinephrine",
+		"norethindrone",
+		"norfloxacin",
+		"norgestimate",
+		"norgestrel",
+		"nortriptyline",
+		"norvasc",
+		"nourianz",
+		"novalgin",
+		"novoeight",
+		"novolog",
+		"novorapid",
+		"noxafil",
+		"nplate",
+		"nubeqa",
+		"nucala",
+		"nucynta",
+		"nuedexta",
+		"nulojix",
+		"nuplazid",
+		"nusinersen",
+		"nuvigil",
+		"nuzyra",
+		"nystatin",
+		"obeticholic acid",
+		"obinutuzumab",
+		"ocaliva",
+		"ocrelizumab",
+		"ocrevus",
+		"octreotide",
+		"odevixibat",
+		"ofatumumab",
+		"ofloxacin",
+		"ohtuvayre",
+		"ojjaara",
+		"olanzapine",
+		"olaparib",
+		"olezarsen",
+		"olmesartan",
+		"olodaterol",
+		"olopatadine",
+		"olumiant",
+		"omadacycline",
+		"omalizumab",
+		"omaveloxolone",
+		"omega",
+		"omeprazole",
+		"omnaris",
+		"omnipaque",
+		"omnitrope",
+		"omvoh",
+		"onabotulinumtoxina",
+		"onapgo",
+		"oncovin",
+		"ondansetron",
+		"ongentys",
+		"onivyde",
+		"opdivo",
+		"opicapone",
+		"opill",
+		"opium",
+		"opsumit",
+		"opzelura",
+		"orencia",
+		"orenitram",
+		"orgovyx",
+		"orladeyo",
+		"orlistat",
+		"orserdu",
+		"oruvail",
+		"oseltamivir",
+		"osilodrostat",
+		"osimertinib",
+		"oteracil",
+		"otezla",
+		"oxaliplatin",
+		"oxazepam",
+		"oxcarbazepine",
+		"oxybutynin",
+		"oxycodone",
+		"oxycontin",
+		"oxymetazoline",
+		"ozanimod",
+		"ozempic",
+		"ozurdex",
+		"paclitaxel",
+		"pacritinib",
+		"padcev",
+		"palbociclib",
+		"palforzia",
+		"paliperidone",
+		"palonosetron",
+		"palynziq",
+		"panadol",
+		"pancrelipase",
+		"panitumumab",
+		"pantoprazole",
+		"pantozol",
+		"paraffin",
+		"paroxetine",
+		"patiromer",
+		"paxil",
+		"paxlovid",
+		"pazopanib",
+		"peanut",
+		"pediapred",
+		"pegaspargase",
+		"pegcetacoplan",
+		"pegfilgrastim",
+		"pegloticase",
+		"pegvaliase",
+		"pegvisomant",
+		"pembrolizumab",
+		"pemetrexed",
+		"penicillin",
+		"peniramin",
+		"pentamidine",
+		"pentasa",
+		"pentoxifylline",
+		"pepcid",
+		"perampanel",
+		"percocet",
+		"perfluorohexyloctane",
+		"perindopril",
+		"periogard",
+		"perjeta",
+		"perphenazine",
+		"persantine",
+		"pertuzumab",
+		"petrolatum",
+		"pexidartinib",
+		"phenazopyridine",
+		"phenergan",
+		"phenobarbital",
+		"phentermine",
+		"phenylephrine",
+		"phenytoin",
+		"phesgo",
+		"phloroglucinol",
+		"phosphorus",
+		"phthalylsulfathiazole",
+		"phyllocontin",
+		"phytonadione",
+		"piasky",
+		"pibrentasvir",
+		"pilocarpine",
+		"pimavanserin",
+		"pimecrolimus",
+		"pioglitazone",
+		"pipamperone",
+		"piperacillin",
+		"piqray",
+		"pirfenidone",
+		"piroxicam",
+		"pirtobrutinib",
+		"pitavastatin",
+		"pitolisant",
+		"plaquenil",
+		"plavix",
+		"plegridy",
+		"pluvicto",
+		"polaramine",
+		"polivy",
+		"poloxamer",
+		"pomalidomide",
+		"pomalyst",
+		"ponatinib",
+		"posaconazole",
+		"povidone",
+		"pradaxa",
+		"pralatrexate",
+		"pralsetinib",
+		"praluent",
+		"pramipexole",
+		"prasterone",
+		"prasugrel",
+		"pravastatin",
+		"prazepam",
+		"prazosin",
+		"prednisolone",
+		"prednisone",
+		"predonine",
+		"pregabalin",
+		"premarin",
+		"prempro",
+		"prevacid",
+		"prevymis",
+		"prezista",
+		"prilocaine",
+		"prilosec",
+		"primidone",
+		"primperan",
+		"privigen",
+		"probiotics",
+		"procarbazine",
+		"prochlorperazine",
+		"procyclidine",
+		"progesterone",
+		"prograf",
+		"prolastin",
+		"prolia",
+		"promacta",
+		"promethazine",
+		"prometrium",
+		"propafenone",
+		"propofol",
+		"propranolol",
+		"propylthiouracil",
+		"proscar",
+		"prothiaden",
+		"protonix",
+		"protopic",
+		"provigil",
+		"prozac",
+		"prucalopride",
+		"pseudoephedrine",
+		"pulmozyme",
+		"purinethol",
+		"pyrazinamide",
+		"pyridostigmine",
+		"pyridoxine",
+		"qinlock",
+		"quercetin",
+		"quetiapine",
+		"quinapril",
+		"quinidine",
+		"quinine",
+		"qulipta",
+		"qutenza",
+		"quviviq",
+		"rabeprazole",
+		"racecadotril",
+		"raltegravir",
+		"ramelteon",
+		"ramipril",
+		"ramucirumab",
+		"ranibizumab",
+		"ranitidine",
+		"ranolazine",
+		"rasagiline",
+		"rasburicase",
+		"ravulizumab",
+		"rayaldee",
+		"reactine",
+		"rebamipide",
+		"rebif",
+		"reblozyl",
+		"reclast",
+		"recombinate",
+		"recorlev",
+		"reglan",
+		"regorafenib",
+		"relugolix",
+		"remdesivir",
+		"remeron",
+		"remibrutinib",
+		"remicade",
+		"remifentanil",
+		"remodulin",
+		"renflexis",
+		"repaglinide",
+		"repatha",
+		"replagal",
+		"resmetirom",
+		"restasis",
+		"restoril",
+		"retacrit",
+		"retevmo",
+		"revatio",
+		"revefenacin",
+		"revlimid",
+		"revuforj",
+		"revumenib",
+		"rexulti",
+		"rezdiffra",
+		"rezurock",
+		"rhapsido",
+		"ribavirin",
+		"ribociclib",
+		"riboflavin",
+		"rifabutin",
+		"rifampin",
+		"rifaximin",
+		"rilpivirine",
+		"riluzole",
+		"rilzabrutinib",
+		"rimegepant",
+		"rinvoq",
+		"riociguat",
+		"ripretinib",
+		"risankizumab",
+		"risdiplam",
+		"risedronate",
+		"risedronic acid",
+		"risperdal",
+		"risperidone",
+		"ritalin",
+		"ritlecitinib",
+		"ritonavir",
+		"rituxan",
+		"rituximab",
+		"rivaroxaban",
+		"rivastigmine",
+		"rivotril",
+		"rizatriptan",
+		"robaxin",
+		"rocuronium",
+		"roflumilast",
+		"romiplostim",
+		"romosozumab",
+		"romvimza",
+		"ropinirole",
+		"ropivacaine",
+		"rosuvastatin",
+		"rotigotine",
+		"rozanolixizumab",
+		"ruconest",
+		"rufinamide",
+		"rupatadine",
+		"ruxience",
+		"ruxolitinib",
+		"rybelsus",
+		"rybrevant",
+		"rystiggo",
+		"rytary",
+		"sabril",
+		"sacubitril",
+		"safinamide",
+		"saizen",
+		"sajazir",
+		"salicylic acid",
+		"saline",
+		"salmeterol",
+		"salofalk",
+		"sandostatin",
+		"saphnelo",
+		"sarilumab",
+		"satralizumab",
+		"saxenda",
+		"scemblix",
+		"scopolamine",
+		"sebetralstat",
+		"secukinumab",
+		"seladelpar",
+		"selenium",
+		"selexipag",
+		"selinexor",
+		"selpercatinib",
+		"selumetinib",
+		"semaglutide",
+		"senna",
+		"sennosides",
+		"senokot",
+		"septocaine",
+		"septra",
+		"seretide",
+		"seroquel",
+		"sertraline",
+		"setmelanotide",
+		"sevelamer",
+		"sevoflurane",
+		"shingrix",
+		"sildenafil",
+		"siliq",
+		"silodosin",
+		"simethicone",
+		"simlandi",
+		"simponi",
+		"simulect",
+		"simvastatin",
+		"sinemet",
+		"singulair",
+		"sintilimab",
+		"siponimod",
+		"sirolimus",
+		"sirukumab",
+		"sitagliptin",
+		"skenan",
+		"skyclarys",
+		"skyrizi",
+		"skytrofa",
+		"slynd",
+		"sofdra",
+		"sofosbuvir",
+		"sofpironium",
+		"solifenacin",
+		"soliris",
+		"solondo",
+		"solriamfetol",
+		"somatrogon",
+		"somatropin",
+		"somavert",
+		"sonidegib",
+		"sorafenib",
+		"sotalol",
+		"sotatercept",
+		"sotorasib",
+		"sotyktu",
+		"sparsentan",
+		"spinraza",
+		"spiramycin",
+		"spiriva",
+		"spironolactone",
+		"spravato",
+		"sprycel",
+		"stalevo",
+		"stelara",
+		"steqeyma",
+		"stiripentol",
+		"stivarga",
+		"strattera",
+		"strensiq",
+		"stribild",
+		"sublocade",
+		"suboxone",
+		"subutex",
+		"sucralfate",
+		"sudafed",
+		"sufentanil",
+		"sugammadex",
+		"sulbactam",
+		"sulfadiazine",
+		"sulfaguanidine",
+		"sulfamethoxazole",
+		"sulfasalazine",
+		"sulfathiazole",
+		"sulfatrim",
+		"sulfisomidine",
+		"sumatriptan",
+		"sunitinib",
+		"sunosi",
+		"sustiva",
+		"sutab",
+		"sutent",
+		"sutimlimab",
+		"suvorexant",
+		"suzetrigine",
+		"syfovre",
+		"symbicort",
+		"synjardy",
+		"synthroid",
+		"systane",
+		"taclonex",
+		"tacrolimus",
+		"tadalafil",
+		"tafamidis",
+		"tafasitamab",
+		"tafinlar",
+		"tagrisso",
+		"tahor",
+		"takhzyro",
+		"talazoparib",
+		"talquetamab",
+		"taltz",
+		"talvey",
+		"talzenna",
+		"tamiflu",
+		"tamoxifen",
+		"tamsulosin",
+		"tapentadol",
+		"tapinarof",
+		"tarlatamab",
+		"tarpeyo",
+		"tasigna",
+		"tavalisse",
+		"tavneos",
+		"taxol",
+		"taxotere",
+		"tazemetostat",
+		"tazobactam",
+		"tazverik",
+		"tecartus",
+		"tecentriq",
+		"tecfidera",
+		"teclistamab",
+		"tecvayli",
+		"teduglutide",
+		"tegafur",
+		"tegretol",
+		"teicoplanin",
+		"telmisartan",
+		"temazepam",
+		"temozolomide",
+		"tenapanor",
+		"tenecteplase",
+		"tenofovir",
+		"tenoretic",
+		"tepezza",
+		"teplizumab",
+		"teprotumumab",
+		"teralithe",
+		"terazosin",
+		"terbinafine",
+		"terbutaline",
+		"teriflunomide",
+		"teriparatide",
+		"tesamorelin",
+		"tessalon",
+		"tetracycline",
+		"tevimbra",
+		"tezacaftor",
+		"tezepelumab",
+		"tezspire",
+		"thalidomide",
+		"thalomid",
+		"theophylline",
+		"thiamine",
+		"thioguanine",
+		"thiotepa",
+		"thymoglobulin",
+		"thymol",
+		"thyroxine",
+		"tiazac",
+		"tibsovo",
+		"ticagrelor",
+		"tigecycline",
+		"tikosyn",
+		"tildrakizumab",
+		"tilidine",
+		"timolol",
+		"tinzaparin",
+		"tioconazole",
+		"tiopronin",
+		"tiotropium",
+		"tipiracil",
+		"tiragolumab",
+		"tirosint",
+		"tirzepatide",
+		"tisagenlecleucel",
+		"tislelizumab",
+		"tivdak",
+		"tivicay",
+		"tizanidine",
+		"tobramycin",
+		"tocilizumab",
+		"tocopherol",
+		"tofacitinib",
+		"tofersen",
+		"tolterodine",
+		"tolvaptan",
+		"topamax",
+		"topicort",
+		"topiramate",
+		"topotecan",
+		"toradol",
+		"toripalimab",
+		"torsemide",
+		"toujeo",
+		"toviaz",
+		"tozinameran",
+		"tradjenta",
+		"tralokinumab",
+		"tramadol",
+		"trametinib",
+		"trandolapril",
+		"tranexamic acid",
+		"trastuzumab",
+		"travoprost",
+		"trazimera",
+		"trazodone",
+		"trelstar",
+		"tremelimumab",
+		"tremfya",
+		"treosulfan",
+		"treprostinil",
+		"tresiba",
+		"tretinoin",
+		"triamcinolone",
+		"triamterene",
+		"triazolam",
+		"trichlormethiazide",
+		"triclosan",
+		"trifluridine",
+		"trihexyphenidyl",
+		"trikafta",
+		"trileptal",
+		"trimebutine",
+		"trimeprazine",
+		"trimethoprim",
+		"trintellix",
+		"triptorelin",
+		"trodelvy",
+		"trofinetide",
+		"tropatepine",
+		"trulance",
+		"trulicity",
+		"truqap",
+		"truvada",
+		"truxima",
+		"tryngolza",
+		"tryptyr",
+		"tucatinib",
+		"tukysa",
+		"turalio",
+		"turmeric",
+		"tyenne",
+		"tylenol",
+		"tymlos",
+		"tyrothricin",
+		"tyrvaya",
+		"tysabri",
+		"tyvaso",
+		"tzield",
+		"ubidecarenone",
+		"ublituximab",
+		"ubrelvy",
+		"ubrogepant",
+		"udenyca",
+		"ultomiris",
+		"ultravist",
+		"umeclidinium",
+		"upadacitinib",
+		"uptravi",
+		"urapidil",
+		"ursodiol",
+		"ustekinumab",
+		"uzedy",
+		"vabysmo",
+		"vagifem",
+		"valacyclovir",
+		"valganciclovir",
+		"valium",
+		"valproate",
+		"valproic acid",
+		"valsartan",
+		"valtoco",
+		"valtrex",
+		"vamorolone",
+		"vancomycin",
+		"vanflyta",
+		"vanzacaftor",
+		"varenicline",
+		"vascepa",
+		"vasopressin",
+		"vectibix",
+		"vedolizumab",
+		"veklury",
+		"velcade",
+		"veletri",
+		"velpatasvir",
+		"velsipity",
+		"veltassa",
+		"vemlidy",
+		"vemurafenib",
+		"venclexta",
+		"venetoclax",
+		"venlafaxine",
+		"venofer",
+		"ventolin",
+		"veozah",
+		"verapamil",
+		"verzenio",
+		"vesicare",
+		"vevye",
+		"vfend",
+		"viagra",
+		"vibegron",
+		"victoza",
+		"vidaza",
+		"vigabatrin",
+		"viibryd",
+		"vilazodone",
+		"vildagliptin",
+		"vimizim",
+		"vimovo",
+		"vimpat",
+		"vimseltinib",
+		"vinblastine",
+		"vincristine",
+		"vinorelbine",
+		"viread",
+		"visipaque",
+		"vismodegib",
+		"vivitrol",
+		"vizamyl",
+		"vocabria",
+		"voclosporin",
+		"voltaren",
+		"vonjo",
+		"vonoprazan",
+		"vonvendi",
+		"voquezna",
+		"vorasidenib",
+		"voriconazole",
+		"vortioxetine",
+		"vosoritide",
+		"vowst",
+		"voxzogo",
+		"vraylar",
+		"vudalimab",
+		"vumerity",
+		"vutrisiran",
+		"vyalev",
+		"vyepti",
+		"vyleesi",
+		"vyloy",
+		"vyndamax",
+		"vyndaqel",
+		"vyvanse",
+		"vyvgart",
+		"vyxeos",
+		"wakix",
+		"warfarin",
+		"wayrilz",
+		"wegovy",
+		"welireg",
+		"wellbutrin",
+		"winlevi",
+		"winrevair",
+		"xadago",
+		"xalatan",
+		"xalkori",
+		"xanax",
+		"xanomeline",
+		"xantofyl",
+		"xarelto",
+		"xcopri",
+		"xdemvy",
+		"xeljanz",
+		"xeloda",
+		"xembify",
+		"xeomin",
+		"xgeva",
+		"xhance",
+		"xiaflex",
+		"xifaxan",
+		"xiidra",
+		"xofigo",
+		"xofluza",
+		"xolair",
+		"xopenex",
+		"xospata",
+		"xphozah",
+		"xpovio",
+		"xtandi",
+		"xylocaine",
+		"xyntha",
+		"xyosted",
+		"xyrem",
+		"xywav",
+		"xyzal",
+		"yervoy",
+		"yescarta",
+		"yeztugo",
+		"yuflyma",
+		"yupelri",
+		"yutiq",
+		"yutrepia",
+		"zanaflex",
+		"zantac",
+		"zanubrutinib",
+		"zarxio",
+		"zejula",
+		"zelboraf",
+		"zemaira",
+		"zenatane",
+		"zenhale",
+		"zenpep",
+		"zepbound",
+		"zeposia",
+		"zestril",
+		"zetia",
+		"zilbrysq",
+		"zilucoplan",
+		"ziprasidone",
+		"zirabev",
+		"zithromax",
+		"zocor",
+		"zofran",
+		"zoladex",
+		"zolbetuximab",
+		"zoledronic acid",
+		"zolgensma",
+		"zolmitriptan",
+		"zoloft",
+		"zolpidem",
+		"zometa",
+		"zonisamide",
+		"zopiclone",
+		"zoryve",
+		"zosyn",
+		"zovirax",
+		"zuclopenthixol",
+		"zuranolone",
+		"zurzuvae",
+		"zusduri",
+		"zymfentra",
+		"zyprexa",
+		"zyrtec",
+		"zytiga"
+	]
+};
+M.trainedOn;
+var ageBand = (years) => years === null ? 0 : years < 2 ? 1 : years < 18 ? 2 : years < 45 ? 3 : years < 65 ? 4 : years < 80 ? 5 : 6;
+/** The log-odds a report is serious, from its coded terms, age band and number of terms. */
+function seriousLogit(m, terms, years) {
+	let z = m.bias + (m.age[ageBand(years)] ?? 0) + m.many * Math.min(terms.length, 10);
+	for (const t of new Set(terms)) z += m.terms[t] ?? 0;
+	return z;
+}
+function seriousChance(c) {
+	const terms = c.reactions.map((r) => r.term);
+	const known = terms.filter((t) => t in M.serious.terms);
+	if (!known.length) return null;
+	const { age, ageUnit = "year" } = c.patient;
+	const years = age === void 0 ? null : age * {
+		year: 1,
+		month: 1 / 12,
+		week: 7 / 365,
+		day: 1 / 365
+	}[ageUnit];
+	const z = seriousLogit(M.serious, terms, years);
+	const why = known.sort((a, b) => M.serious.terms[b] - M.serious.terms[a])[0];
+	return {
+		chance: 1 / (1 + Math.exp(-z)),
+		because: why
+	};
+}
+/** Only when the dose is far outside what is ever reported: a slipped decimal or a wrong unit, not a high dose. */
+function doseAmongPeers(name, mg) {
+	const d = M.doses[name.trim().toLowerCase()];
+	if (!d) return null;
+	const off = Math.log10(mg) - d[0];
+	if (Math.abs(off) < 1 || Math.abs(off) < 3.5 * d[1]) return null;
+	return {
+		usual: Number((10 ** d[0]).toPrecision(2)),
+		times: Math.round(10 ** Math.abs(off)),
+		more: off > 0,
+		reports: d[2]
+	};
+}
+function sexChance(c) {
+	for (const r of c.reactions) {
+		const s = M.sexed[r.term];
+		if (s) return {
+			sex: s[0] > .5 ? "female" : "male",
+			chance: Math.max(s[0], 1 - s[0]),
+			because: r.term
+		};
+	}
+	return null;
+}
+/** International names the American data writes in another way, or seldom. */
+var INN = "salbutamol paracetamol adrenaline noradrenaline pethidine rifampicin glibenclamide ciclosporin furosemide frusemide bendroflumethiazide flucloxacillin aciclovir clavulanate lignocaine simeticone levothyroxine metamizole nimesulide teicoplanin gliclazide vildagliptin perindopril indapamide bisoprolol zopiclone domperidone betahistine glimepiride aceclofenac telmisartan".split(" ");
+var DRUGS = /* @__PURE__ */ new Set([...M.drugs, ...INN]);
+/** Endings that international names give to a family of drugs, so a drug too new for the list is still seen as one. */
+var STEM = /^[a-z]{3,}(?:[lmntvz][iu]mab|tinib|ciclib|parib|rafenib|zomib|platin|taxel|rubicin|oxacin|cycline|conazole|prazole|vastatin|sartan|dipine|gliptin|gliflozin|glutide|azepam|triptan|navir|tegravir|ciclovir|oxetine|setron|parin|xaban|penem|limus|trexate|trexed)$/;
+function knownDrugsIn(text) {
+	const out = [];
+	for (const m of text.matchAll(/[A-Za-z][A-Za-z-]{4,}(?:\s+acid)?/g)) {
+		const w = m[0].toLowerCase();
+		const name = DRUGS.has(w) || STEM.test(w) ? w : DRUGS.has(w.split(/\s/)[0]) ? w.split(/\s/)[0] : null;
+		if (name && !conceptOf(name)) out.push({
+			name,
+			start: m.index,
+			end: m.index + name.length
+		});
+	}
+	return out;
+}
+// src/safety/agents.ts
+/**
+* The swarm's specialists. Each asks one question of a case and files what does not add up. A specialist does not
+* excuse anything: a phrase that was denied, or was about a relative, is filed with that doubt on it, and the
+* challenger (swarm.ts) is the one who throws it out.
+*/
+var day$1 = (iso) => (/* @__PURE__ */ new Date(`${iso}T00:00:00Z`)).toLocaleDateString("en-GB", {
+	day: "numeric",
+	month: "long",
+	year: "numeric",
+	timeZone: "UTC"
+});
+var list = (xs) => xs.join(", ") || "nothing";
+var standing = (xs) => xs.filter((x) => !x.doubts.length);
+/** The cue to file: one that stands if there is one, else the first. */
+var best = (xs) => standing(xs)[0] ?? xs.find((x) => x.doubts.every((d) => d === "unsure")) ?? xs[0];
+var CRITERION_WORDS = {
+	death: "Death",
+	lifeThreatening: "Life-threatening",
+	hospitalisation: "Hospitalisation",
+	disability: "Disability",
+	congenital: "Congenital anomaly",
+	otherImportant: "Other medically important"
+};
+function seriousness(c, n) {
+	const out = [];
+	const dates = datesSaid(n, c.received);
+	const first = c.drugs.filter((d) => d.role !== "concomitant" && d.start).map((d) => d.start).sort()[0];
+	for (const [k, re] of Object.entries(CUES)) {
+		const field = k === "hospital" ? "hospitalisation" : k;
+		const cues = said(n, re);
+		if (field === "hospitalisation" && first) for (const q of cues) {
+			const s = sentenceAt(n, q.start);
+			const d = dates.find((x) => x.start >= q.start && x.end <= s.end && x.start - q.end < 45) ?? dates.filter((x) => x.end <= q.start && x.start >= s.start && q.start - x.end < 25).at(-1);
+			const next = n.sentences[n.sentences.indexOf(s) + 1]?.text ?? "";
+			const whole = s.text.slice(q.start - s.start);
+			if (/\b(?:admission|stay|operation|surgery|procedure)\b/i.test(next) && /\b(?:booked|planned|scheduled|elective|arranged)\b/i.test(next)) q.doubts.push("planned");
+			if (/\b(?:(?:had been|was|were|already) (?:booked|planned|scheduled|arranged)|pre-?booked|elective)\b/i.test(whole)) q.doubts.push("planned");
+			if (d && !d.loose && d.days.every((x) => x < first || x === first && /\bfor\b/i.test(n.text.slice(q.end, d.end + 6)))) q.doubts.push("past");
+		}
+		if (field === "hospitalisation") for (const q of cues) {
+			const s = sentenceAt(n, q.start);
+			const why = /^\s*(?:to (?:the |our )?(?:\w+ ){0,3}(?:hospital|ward|unit|department|ICU) )?(?:for|with|following|due to|because of|after)\s+([^.;]{3,90})/i.exec(n.text.slice(q.end, s.end))?.[1]?.split(/\s(?:who|and (?:who|was|had|developed|received))\s/)[0];
+			if (!why) continue;
+			const its = eventsIn(why).some((e) => codedFor(c, e.id) >= 0) || c.reactions.some((r) => wordsOf(r.term).some((w) => why.toLowerCase().includes(w)));
+			const elsewhere = /\b(?:accident|surgery|surgical|operation|rehabilitation|replacement|transplant\w*|fracture|childbirth|delivery|chemotherapy|COVID-19\S*|cancer|carcinoma|elective)\b/i.test(why) || c.drugs.some((d) => wordsOf(d.indication ?? "").some((w) => why.toLowerCase().includes(w)));
+			if (!its && elsewhere) q.doubts.push("other");
+		}
+		if (!cues.length) continue;
+		if (!c.criteria[field]) {
+			const cue = best(cues);
+			const strong = field === "death" || field === "hospitalisation" || /life|lived|lost|surviv|regained|depend|died|arrest|intubat|permanent|unable|born/i.test(n.text.slice(cue.start, cue.end));
+			out.push({
+				agent: "seriousness",
+				kind: "seriousness",
+				field: `criteria.${field}`,
+				holds: c.serious ? "Serious, but not for this reason" : "Not serious",
+				claim: `The narrative describes ${field === "hospitalisation" ? "a stay in hospital" : field === "death" ? "a death" : `a ${CRITERION_WORDS[field].toLowerCase()} event`}, and ${CRITERION_WORDS[field]} is not ticked.`,
+				quote: quoteAt(n, cue),
+				at: cue,
+				doubts: cue.doubts,
+				strength: (strong ? .8 : .5) + Math.min(.2, .1 * (standing(cues).length - 1)),
+				fix: {
+					field: `criteria.${field}`,
+					value: true
+				}
+			});
+		} else if (field === "hospitalisation" && cues.every((x) => x.doubts.includes("denied"))) {
+			const cue = cues[0];
+			out.push({
+				agent: "seriousness",
+				kind: "seriousness",
+				field: `criteria.${field}`,
+				holds: "Ticked",
+				claim: "Hospitalisation is ticked, but the narrative says there was none.",
+				quote: quoteAt(n, cue),
+				at: cue,
+				doubts: [],
+				strength: .7,
+				fix: {
+					field: `criteria.${field}`,
+					value: false
+				}
+			});
+		}
+	}
+	return out;
+}
+var CAUSE_OF_DRUG = /\b(?:for|to treat|treat(?:ment|ed)? (?:of|for)|indicat\w+|because of|due to|diagnosed with|with (?:known )?|after an?)\s+(?:\S+\s+){0,3}$/i;
+/** A finding in the blood is part of the organ's own diagnosis, even when that diagnosis is not on the list. */
+var ORGANS = [
+	[/renal|kidney|nephr|glomerul|haemolytic uraemic|microangiopath/i, /^(?:Blood creatinine increased|Renal impairment|Acute kidney injury|Haematuria)$/],
+	[/hepat|liver|cholesta|biliary/i, /^(?:Hepatic enzyme increased|Jaundice|Chromaturia|Hepatitis)$/],
+	[/microangiopath|haemophagocytic|haemolytic|bone marrow|cytopenia|myelosuppress/i, /^(?:Anaemia|Thrombocytopenia|Neutropenia|Pancytopenia|Petechiae)$/],
+	[/encephal|delirium|psycho|neurotox|serotonin|mening/i, /^(?:Confusional state|Agitation|Coma|Somnolence|Hallucination|Psychotic disorder|Memory impairment|Headache)$/],
+	[/cardiomyopath|cardiotox|cardiac|myocard|kounis|coronary/i, /^(?:Chest pain|Dyspnoea|Cardiac failure|Syncope|Palpitations|Hypotension|Thrombosis|Shock)$/],
+	[/arrhythm|tachycard|fibrillat|extrasystol|ectop|QT/i, /^(?:Palpitations|Dizziness|Syncope|Presyncope)$/],
+	[/thyr/i, /^(?:Hyperthyroidism|Hypothyroidism|Palpitations|Tachycardia|Weight decreased|Diarrhoea|Tremor|Pyrexia)$/]
+];
+/** Which coded reaction a narrative event belongs to, if any. */
+function codedFor(c, id) {
+	return c.reactions.findIndex((r) => {
+		const own = conceptOf(r.term);
+		return own === id || ORGANS.some(([coded, sign]) => coded.test(r.term) && sign.test(id)) || own !== void 0 && (conceptNamed(own).explains.has(id) || conceptNamed(id)?.explains.has(own) === true);
+	});
+}
+var wordsOf = (s) => s.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 4).map((w) => w.slice(0, 6));
+/** Things that are as often part of another event as an event of their own. */
+var SIGN = /^(?:Erythema|Swelling|Pain|Pyrexia|Vomiting|Nausea|Fatigue|Pruritus|Chromaturia|Dizziness|Headache|Abdominal pain|Chills|Pallor|Dyspnoea|Oedema)/;
+function events(c, n) {
+	const out = [];
+	const all = eventsSaid(n);
+	const forDrug = new Set(c.drugs.flatMap((d) => eventsIn(d.indication ?? "").map((e) => e.id)));
+	const verbatim = c.reactions.flatMap((r) => eventsIn(r.verbatim ?? "").map((e) => e.id));
+	const uncoded = all.filter((e) => {
+		const s = sentenceAt(n, e.start);
+		if (/^\s(?:unit|ward|clinic|nurse|service|team|leave|packs?|screen|strips?)\b/i.test(n.text.slice(e.end, e.end + 9))) return false;
+		if (/^\s(?:the|it|them|out)\b/i.test(n.text.slice(e.end, e.end + 5)) && /^flush/i.test(n.text.slice(e.start, e.end))) return false;
+		return !forDrug.has(e.id) && !CAUSE_OF_DRUG.test(s.text.slice(0, e.start - s.start));
+	}).filter((e) => codedFor(c, e.id) < 0);
+	const suspects = c.drugs.filter((d) => d.role !== "concomitant").flatMap((d) => drugSaid(n, d.name));
+	const firstNamed = Math.min(...suspects.map((d) => d.start), 1e400);
+	for (const e of uncoded) {
+		const s = sentenceAt(n, e.start);
+		const before = n.text.slice(s.start, e.start);
+		if (/\b(?:triad of|characteri[sz]ed by|manifest\w* (?:as|with|by)|defined by|consisting of|hallmarks? of)\b[^.;]*$/i.test(before)) e.doubts.push("part");
+		const cause = /^\s*,?\s*(?:due|secondary|attributed) to ([^.;,]{3,60})/i.exec(n.text.slice(e.end, s.end))?.[1];
+		if (cause && /cancer|carcinoma|tumou?r|lymphoma|infection|accident|trauma|Graves/i.test(cause) && !knownDrugsIn(cause).length) e.doubts.push("other");
+		if (e.start < firstNamed && /\b(?:present(?:ed|ing) (?:with|for)|history|diagnosed with|suffering from)\b[^.;]*$/i.test(before) && !e.doubts.length) e.doubts.push("unsure");
+	}
+	const unsaid = c.reactions.map((r, i) => ({
+		r,
+		i,
+		id: conceptOf(r.term)
+	})).filter(({ r, id }) => {
+		if (id !== void 0) return !all.some((e) => e.id === id || conceptNamed(id).explains.has(e.id) || conceptNamed(e.id)?.explains.has(id));
+		const text = n.text.toLowerCase();
+		return !wordsOf(`${r.term} ${r.verbatim ?? ""}`).some((w) => text.includes(w));
+	});
+	c.reactions.forEach((r, i) => {
+		const coded = conceptOf(r.term);
+		const meant = eventsIn(r.verbatim ?? "");
+		if (!coded || !meant.length || meant.some((m) => m.id === coded || conceptNamed(coded).explains.has(m.id) || conceptNamed(m.id).explains.has(coded))) return;
+		const at = all.find((e) => e.id === meant[0].id);
+		out.push({
+			agent: "events",
+			kind: "coding",
+			field: `reactions.${i}.term`,
+			holds: r.term,
+			claim: `The reporter's words, “${r.verbatim}”, mean ${meant[0].id}, not ${r.term}.`,
+			quote: at ? quoteAt(n, at) : null,
+			at: at ?? null,
+			doubts: [],
+			strength: .85,
+			fix: {
+				field: `reactions.${i}.term`,
+				value: meant[0].id
+			}
+		});
+	});
+	c.reactions.forEach((r, i) => {
+		const id = conceptOf(r.term);
+		const named = all.filter((e) => e.id === id);
+		if (!named.length || !named.every((e) => e.doubts.includes("denied")) || out.some((f) => f.field === `reactions.${i}.term`)) return;
+		if (all.some((e) => !e.doubts.length && conceptNamed(id).explains.has(e.id)) && !wordsOf(r.verbatim ?? "").length) return;
+		const told = standing(uncoded)[0];
+		out.push({
+			agent: "events",
+			kind: "coding",
+			field: `reactions.${i}.term`,
+			holds: r.term,
+			claim: `${r.term} was coded, and the narrative says it did not happen.`,
+			quote: quoteAt(n, named[0]),
+			at: named[0],
+			doubts: [],
+			strength: .7,
+			...told ? { fix: {
+				field: `reactions.${i}.term`,
+				value: told.id
+			} } : {}
+		});
+	});
+	const obscure = c.reactions.some((r) => conceptOf(r.term) === void 0);
+	const seen = /* @__PURE__ */ new Set();
+	for (const e of standing(uncoded).concat(uncoded.filter((x) => x.doubts.length))) {
+		if (seen.has(e.id) || verbatim.includes(e.id)) continue;
+		seen.add(e.id);
+		if (standing(uncoded).some((x) => x.id !== e.id && conceptNamed(x.id).explains.has(e.id))) continue;
+		const slip = unsaid.find(() => standing(uncoded).length > 0);
+		if (slip && !e.doubts.length && !out.some((f) => f.kind === "coding")) {
+			out.push({
+				agent: "events",
+				kind: "coding",
+				field: `reactions.${slip.i}.term`,
+				holds: slip.r.term,
+				claim: `The narrative describes ${e.id} and never ${slip.r.term}, which is what was coded.`,
+				quote: quoteAt(n, e),
+				at: e,
+				doubts: e.doubts,
+				strength: slip.r.verbatim ? .4 : .6,
+				fix: {
+					field: `reactions.${slip.i}.term`,
+					value: e.id
+				}
+			});
+			continue;
+		}
+		const s = sentenceAt(n, e.start).text;
+		const active = /\b(?:develop\w*|experienc\w*|notic\w*|began|started|came (?:on|up|out)|appear\w*|report\w*|complain\w*|had|suffer\w*|then|also|later|on|from|felt|found|show\w*|reveal\w*|confirm\w*|diagnos\w*)\b/i.test(s);
+		const article = /\b(?:we (?:report|present|describe)|case (?:report|of an?)|the authors)\b/i.test(n.text);
+		const named = c.reactions.some((r) => !SIGN.test(r.term));
+		const vague = /^(?:Malaise|Haemorrhage|Infection|Fatigue|Hypersensitivity|Drug ineffective|Medication error|Anxiety|Hypertension|Asthenia|Depression)$/.test(e.id);
+		out.push({
+			agent: "events",
+			kind: "missing-event",
+			field: "reactions",
+			holds: list(c.reactions.map((r) => r.term)),
+			claim: `${e.id} is told in the narrative and is not among the reactions.`,
+			quote: quoteAt(n, e),
+			at: e,
+			doubts: e.doubts,
+			strength: (vague ? .3 : .55) - (article && named && SIGN.test(e.id) ? .3 : 0) - (obscure && SIGN.test(e.id) ? .25 : 0) + (active ? .2 : 0) + (/\balso\b|in addition|as well/i.test(s) ? .15 : 0),
+			fix: {
+				field: "reactions",
+				value: {
+					term: e.id,
+					outcome: "unknown"
+				}
+			}
+		});
+	}
+	return out;
+}
+var OUTCOME_WORDS = {
+	recovered: "recovered",
+	recovering: "recovering",
+	"not-recovered": "not recovered",
+	"recovered-with-sequelae": "recovered with lasting effects",
+	fatal: "fatal",
+	unknown: "unknown"
+};
+/** How far apart two outcomes are. Next to each other is a matter of judgement; opposite is not. */
+function gap(a, b) {
+	if (a === b || a === "unknown" || b === "unknown") return 0;
+	if (a === "fatal" || b === "fatal") return 1;
+	const pair = [a, b].sort().join("|");
+	if (pair === "not-recovered|recovered") return 1;
+	if (pair === "recovered|recovering") return .75;
+	if (pair === "recovered|recovered-with-sequelae") return .8;
+	return .35;
+}
+function outcome(c, n) {
+	const cues = OUTCOME_CUES.flatMap(([o, re]) => said(n, re).map((s) => ({
+		...s,
+		o
+	}))).filter((x, _i, all) => !all.some((y) => y !== x && y.start <= x.start && y.end >= x.end && y.end - y.start > x.end - x.start)).filter((x) => x.o === "not-recovered" || !x.doubts.includes("denied")).map((x) => x.o === "not-recovered" ? {
+		...x,
+		doubts: x.doubts.filter((d) => d !== "denied")
+	} : x).filter((x) => !x.doubts.some((d) => [
+		"past",
+		"relative",
+		"planned",
+		"general"
+	].includes(d))).sort((a, b) => a.start - b.start);
+	const all = eventsSaid(n);
+	const out = [];
+	const illness = c.drugs.flatMap((d) => wordsOf(d.indication ?? "")).filter((w) => !c.reactions.some((r) => wordsOf(r.term).includes(w)));
+	const dead = standing(said(n, CUES.death)).length > 0;
+	c.reactions.forEach((r, i) => {
+		if (!r.outcome || r.outcome === "unknown" || r.outcome === "fatal" && dead) return;
+		const id = conceptOf(r.term);
+		const mine = all.filter((e) => e.id === id || id !== void 0 && c.reactions.length === 1 && conceptNamed(id).explains.has(e.id));
+		const others = all.filter((e) => e.id !== id && codedFor(c, e.id) !== i);
+		const about = cues.filter((q) => {
+			const s = sentenceAt(n, q.start);
+			const near = (es) => Math.min(...es.filter((e) => e.start >= s.start && e.end <= s.end).map((e) => Math.abs(e.start - q.start)), 1e400);
+			const [own, other] = [near(mine), near(others)];
+			if (own === 1e400 && illness.some((w) => s.text.toLowerCase().includes(w))) return false;
+			if (own < 1e400) return own <= other;
+			if (other < 1e400) return false;
+			if (q.o !== "recovered-with-sequelae" && /\b(?:drug|treatment|therapy|tablets?|dose|medic\w+|taking)\b/i.test(n.text.slice(q.start - 24, q.end + 18)) && !/symptom|event|reaction|patient|she|he/i.test(s.text)) return false;
+			return c.reactions.length === 1 || /\b(?:all|both|everything|symptoms|patient|she|he|events?|reactions?|made)\b/i.test(s.text);
+		}).at(-1);
+		if (!about) return;
+		const far = gap(r.outcome, about.o);
+		if (far < .5) return;
+		const direct = mine.some((e) => {
+			const s = sentenceAt(n, about.start);
+			return e.start >= s.start && e.end <= s.end;
+		});
+		out.push({
+			agent: "outcome",
+			kind: "outcome",
+			field: `reactions.${i}.outcome`,
+			holds: OUTCOME_WORDS[r.outcome],
+			claim: `${r.term} is coded as ${OUTCOME_WORDS[r.outcome]}; the narrative's last word on it is ${OUTCOME_WORDS[about.o]}.`,
+			quote: quoteAt(n, about),
+			at: about,
+			doubts: about.doubts,
+			strength: far * (direct ? .95 : .75),
+			fix: {
+				field: `reactions.${i}.outcome`,
+				value: about.o
+			}
+		});
+	});
+	const died = standing(said(n, CUES.death))[0];
+	const lead = c.reactions.findIndex((r) => r.outcome !== void 0 && r.outcome !== "fatal");
+	if (died && !c.reactions.some((r) => r.outcome === "fatal") && lead >= 0) out.push({
+		agent: "outcome",
+		kind: "outcome",
+		field: `reactions.${lead}.outcome`,
+		holds: OUTCOME_WORDS[c.reactions[lead].outcome],
+		claim: "The narrative reports a death, and no reaction has a fatal outcome.",
+		quote: quoteAt(n, died),
+		at: died,
+		doubts: [],
+		strength: .85,
+		fix: {
+			field: `reactions.${lead}.outcome`,
+			value: "fatal"
+		}
+	});
+	return out;
+}
+var START$1 = /\b(?:start(?:ed|ing)?|began|begun|commenc\w+|initiat\w+|since|from|first (?:\S+ ){0,5}?(?:dose|tablet|injection|infusion|capsule|pen)|prescribed|put on|given|received|introduced|added|start:?)\b/i;
+/** The date belongs to a change of dose, not to the first or last day. */
+var CHANGE = /\b(?:halv|reduc|lower|cut|increas|rais|doubl|leave out|left out|restart|resum|switch|re-?challeng)\w*\b/i;
+var STOP = /\b(?:stop(?:ped)?|discontinu\w+|withdrawn|ceased|last (?:dose|tablet|injection|vial|capsule|infusion|pill|cycle|patch)|until|came off|finished|to)\b/i;
+function timeline(c, n) {
+	const out = [];
+	const dates = datesSaid(n, c.received);
+	const all = eventsSaid(n);
+	const off = (field, days) => field ? Math.min(...days.map((d) => Math.abs(daysBetween(field, d)))) : 0;
+	const file = (field, value, what, d, strength) => {
+		const by = off(value, d.days);
+		if (by <= (d.loose ? 6 : 0)) return;
+		out.push({
+			agent: "timeline",
+			kind: "timeline",
+			field,
+			holds: day$1(value),
+			claim: `${what} is recorded as ${day$1(value)}; the narrative puts it on ${day$1(d.days[0])}, ${by} ${by === 1 ? "day" : "days"} apart.`,
+			quote: quoteAt(n, d),
+			at: d,
+			doubts: d.doubts.filter((x) => x !== "denied"),
+			strength: strength - (by === 1 ? .15 : 0) - (d.days.length > 1 ? .1 : 0),
+			fix: {
+				field,
+				value: d.days[0]
+			}
+		});
+	};
+	/** The words between the last date (or the sentence's start) and this one say what this date is. */
+	const lead = (d) => {
+		const s = sentenceAt(n, d.start);
+		const prev = dates.filter((x) => x.end <= d.start && x.start >= s.start).at(-1);
+		return n.text.slice(prev?.end ?? s.start, d.start);
+	};
+	c.drugs.forEach((drug, i) => {
+		const names = drugSaid(n, drug.name);
+		const alone = c.drugs.length === 1;
+		const near = dates.filter((d) => {
+			const s = sentenceAt(n, d.start);
+			if (knownDrugsIn(lead(d)).some((k) => !c.drugs.some((x) => x.name.toLowerCase().includes(k.name)))) return false;
+			const inside = c.drugs.map((x) => drugSaid(n, x.name).filter((m) => m.start >= s.start && m.end <= d.start).at(-1)?.start ?? -1);
+			const nearest = inside.indexOf(Math.max(...inside));
+			return names.length > 0 && (Math.max(...inside) >= 0 ? nearest === i : alone);
+		});
+		const starts = near.filter((d) => {
+			const words = lead(d);
+			const m = [...words.matchAll(new RegExp(START$1.source, "gi"))].at(-1);
+			const e = eventsIn(words).at(-1);
+			const x = [...words.matchAll(new RegExp(STOP.source, "gi"))].at(-1);
+			const words2 = words.slice(m?.index ?? 0);
+			if (!m || CHANGE.test(words) || words2.length > 70) return false;
+			if (/^(?:since|from)$/i.test(m[0]) && !new RegExp(`\\b${escapeName(drug.name)}`, "i").test(words)) return false;
+			return drugSaid(n, drug.name).some((q) => Math.abs(q.start - d.start) < 160) && !(e && e.start > m.index) && !(x && x.index > m.index);
+		});
+		if (drug.start && starts.length && starts.every((d) => off(drug.start, d.days) > (d.loose ? 6 : 0))) file(`drugs.${i}.start`, drug.start, `The first day of ${drug.name}`, starts[0], .85);
+		const stops = near.filter((d) => {
+			const m = [...lead(d).matchAll(new RegExp(STOP.source.replace("|to)", ")"), "gi"))].at(-1);
+			return m && !CHANGE.test(lead(d)) && lead(d).length - m.index < 60 && !/[,;]\s|\band\b/.test(lead(d).slice(m.index)) && !eventsIn(lead(d).slice(m.index)).length;
+		});
+		if (drug.stop && stops.length && stops.every((d) => off(drug.stop, d.days) > (d.loose ? 6 : 0))) file(`drugs.${i}.stop`, drug.stop, `The last day of ${drug.name}`, stops[0], .8);
+	});
+	const first = c.drugs.filter((d) => d.role !== "concomitant" && d.start).map((d) => d.start).sort()[0];
+	c.reactions.forEach((r, i) => {
+		if (!r.onset) return;
+		const id = conceptOf(r.term);
+		const mine = all.filter((e) => e.id === id && !e.doubts.length);
+		const near = dates.filter((d) => {
+			const s = sentenceAt(n, d.start);
+			if (!mine.find((x) => x.start >= s.start && x.end <= s.end)) return false;
+			const words = lead(d);
+			const other = OUTCOME_CUES.some(([, re]) => new RegExp(re.source, "i").test(words)) || new RegExp(STOP.source.replace("|to)", ")"), "i").test(words) || /\b(?:seen|discharged|admitted|biops|test|report|died|passed away|death|by the|by\s*$|review|last seen|still|until|healed|gone|settled|clinic|bloods?|level)/i.test(words);
+			const after = n.text.slice(d.end, d.end + 40);
+			if (!eventsIn(words).length && !eventsIn(after).length) return false;
+			if (/^[^.;]{0,60}\b(?:days?|weeks?|months?) later\b/i.test(n.text.slice(d.end, s.end))) return false;
+			const begun = [...words.matchAll(new RegExp(START$1.source, "gi"))].at(-1)?.index ?? -1;
+			const lastEvent = eventsIn(words).at(-1)?.start ?? -1;
+			const drugFirst = begun > lastEvent && lastEvent >= 0 && c.drugs.some((x) => words.slice(lastEvent).toLowerCase().includes(x.name.toLowerCase().split(" ")[0])) || START$1.test(words) && c.drugs.some((x) => words.toLowerCase().includes(x.name.toLowerCase().split(" ")[0])) && !eventsIn(words).length;
+			return !other && !drugFirst;
+		});
+		if (near.length && near.every((d) => off(r.onset, d.days) > (d.loose ? 6 : 0) && (!r.end || off(r.end, d.days) > 0))) file(`reactions.${i}.onset`, r.onset, `The start of ${r.term}`, near[0], dates.some((d) => off(r.onset, d.days) === 0) ? .5 : .75);
+		const until = c.reactions.length === 1 && dates.find((d) => /\b(?:no|not|without|never|fine|well)\b[^.;]*\b(?:until|before)\b[^.;\d]{0,24}$/i.test(n.text.slice(sentenceAt(n, d.start).start, d.start)));
+		if (until && !out.some((f) => f.field === `reactions.${i}.onset`)) file(`reactions.${i}.onset`, r.onset, `The start of ${r.term}`, until, .8);
+		if (!first) return;
+		const wait = daysBetween(first, r.onset);
+		for (const w of waitsSaid(n)) {
+			const s = sentenceAt(n, w.start);
+			if (!(mine.some((e) => e.start >= s.start && e.end <= s.end) || c.reactions.length === 1 && eventsIn(s.text).length === 0) || w.doubts.some((d) => d !== "planned") || w.from === "story" && (mine[0] === void 0 || w.start > mine[0].end + 40 || /stop|discontinu|withdr|resolv|recover|settl|clear|discharg/i.test(s.text))) continue;
+			if (/stop|discontinu|withdr/i.test(n.text.slice(w.start, w.end + 25))) continue;
+			const slack = Math.max(1.5, w.days * .25);
+			const by = Math.abs(wait - w.days);
+			if (by <= slack || out.some((f) => f.field === `reactions.${i}.onset`)) continue;
+			out.push({
+				agent: "timeline",
+				kind: "timeline",
+				field: `reactions.${i}.onset`,
+				holds: day$1(r.onset),
+				claim: `The dates on file put ${r.term} ${wait < 0 ? `${-wait} days before` : `${wait} days after`} the first dose; the narrative says ${n.text.slice(w.start, w.end)}.`,
+				quote: quoteAt(n, w),
+				at: w,
+				doubts: [],
+				strength: Math.min(.9, (w.from === "drug" ? .55 : .4) + Math.min(.35, by / (w.days + 5) / 2))
+			});
+		}
+	});
+	return out;
+}
+function dose(c, n) {
+	const out = [];
+	const doses = dosesSaid(n);
+	const owner = (at) => {
+		const s = sentenceAt(n, at);
+		let who = -1;
+		let from = -1;
+		c.drugs.forEach((d, i) => {
+			const m = drugSaid(n, d.name).filter((x) => x.start >= s.start && x.start < at).at(-1);
+			if (m && m.start > from) [who, from] = [i, m.start];
+		});
+		if (who < 0) {
+			if (knownDrugsIn(n.text.slice(s.start, at)).length) return -1;
+			const after = c.drugs.findIndex((d) => drugSaid(n, d.name).some((x) => x.start >= at && x.start < Math.min(s.end, at + 45)));
+			return after >= 0 ? after : c.drugs.length === 1 ? 0 : -1;
+		}
+		if (who < 0) return -1;
+		return knownDrugsIn(n.text.slice(from + 4, at)).some((k) => !c.drugs.some((d) => d.name.toLowerCase().startsWith(k.name))) ? -1 : who;
+	};
+	c.drugs.forEach((d, i) => {
+		if (d.dose !== void 0 && d.unit) {
+			const own = amount(d.dose, d.unit);
+			const freq = d.frequency ? timesADay(d.frequency) : null;
+			const mine = doses.filter((x) => x.scale === own.scale && !x.doubts.includes("past") && !x.doubts.includes("relative") && owner(x.start) === i);
+			const loose = doses.filter((x) => x.scale === own.scale && [i, -1].includes(owner(x.start)));
+			const near = (a, b) => Math.abs(a - b) <= .02 * Math.max(a, b);
+			const same = loose.some((x) => near(x.value, own.value) || near(x.value * x.count, own.value) || freq !== null && (near(x.value, own.value * freq) || x.perDay !== null && near(x.value * x.count * x.perDay, own.value * freq)));
+			const split = new RegExp(`(\\d[\\d.]*) ?(mg|mcg|g|units?)? (?:in the morning|each morning|mane|am)[^.;\\d]{1,12}(\\d[\\d.]*) ?(?:mg|mcg|g|units?)? (?:at night|in the evening|nocte|at bedtime|pm)`, "i").exec(n.text);
+			if (split && split[1] !== split[3] && freq === 2 && mine.some((x) => x.start === split.index)) {
+				const x = mine.find((q) => q.start === split.index);
+				out.push({
+					agent: "dose",
+					kind: "dose",
+					field: `drugs.${i}.dose`,
+					holds: `${d.dose} ${d.unit}, ${d.frequency}`,
+					claim: `${d.name} is entered as the same dose twice a day; the narrative gives two different ones.`,
+					quote: quoteAt(n, x),
+					at: x,
+					doubts: x.doubts.filter((q) => q !== "planned"),
+					strength: .8
+				});
+			}
+			const first = mine.find((x) => !x.changed);
+			if (first && !same) {
+				const x = first;
+				const ratio = Math.max(x.value, own.value) / Math.min(x.value, own.value);
+				const slip = [
+					10,
+					100,
+					1e3
+				].some((k) => near(ratio, k));
+				const words = n.text.slice(x.start, x.end);
+				out.push({
+					agent: "dose",
+					kind: "dose",
+					field: `drugs.${i}.dose`,
+					holds: `${d.dose} ${d.unit}`,
+					claim: `${d.name} is entered as ${d.dose} ${d.unit}; the narrative says ${words}${slip ? `, ${Math.round(ratio)} times ${x.value > own.value ? "more" : "less"}` : ""}.`,
+					quote: quoteAt(n, x),
+					at: x,
+					doubts: x.doubts.filter((q) => q !== "planned"),
+					strength: slip ? .95 : .8,
+					fix: {
+						field: `drugs.${i}.dose`,
+						value: own.scale === "mg" ? x.value / amount(1, d.unit).value : x.value
+					}
+				});
+			} else if (freq !== null) {
+				const told = mine.filter((x) => x.perDay !== null && !x.total);
+				if (told.length && !told.some((x) => near(x.perDay, freq) || near(x.value * x.count * x.perDay, own.value * freq))) {
+					const x = told[0];
+					out.push({
+						agent: "dose",
+						kind: "dose",
+						field: `drugs.${i}.frequency`,
+						holds: d.frequency,
+						claim: `${d.name} is entered as ${d.frequency}; the narrative gives another rhythm.`,
+						quote: quoteAt(n, x),
+						at: x,
+						doubts: x.doubts.filter((q) => q !== "planned"),
+						strength: .8
+					});
+				}
+			}
+		}
+		if (d.route) {
+			const own = routeOf(d.route);
+			const told = drugSaid(n, d.name).filter((x) => !x.doubts.length).map((x) => {
+				const s = sentenceAt(n, x.start);
+				const next = [...c.drugs.flatMap((o) => o === d ? [] : drugSaid(n, o.name)), ...knownDrugsIn(n.text)].map((o) => o.start - (/(?:oral|topical|intravenous|inhaled|iv|sc)\s$/i.exec(n.text.slice(0, o.start))?.[0].length ?? 0)).filter((o) => o > x.end).sort((a, b) => a - b)[0] ?? 1e400;
+				return {
+					x,
+					text: n.text.slice(Math.max(s.start, x.start - 14), Math.min(s.end, x.end + 60, next)).replace(x.start - 14 > s.start ? /^\S*\s/ : "", "")
+				};
+			}).map((s) => ({
+				...s,
+				route: routeOf(s.text),
+				own: own !== null && routesOf(s.text).includes(own)
+			})).filter((s) => s.route);
+			if (own && told.length && told.every((s) => !s.own)) out.push({
+				agent: "dose",
+				kind: "dose",
+				field: `drugs.${i}.route`,
+				holds: d.route,
+				claim: `${d.name} is entered as ${d.route}; the narrative says ${told[0].route}.`,
+				quote: quoteAt(n, told[0].x),
+				at: told[0].x,
+				doubts: [],
+				strength: .7,
+				fix: {
+					field: `drugs.${i}.route`,
+					value: told[0].route
+				}
+			});
+		}
+	});
+	for (const k of knownDrugsIn(n.text)) {
+		if (c.drugs.some((d) => d.name.toLowerCase().includes(k.name) || k.name.includes(d.name.toLowerCase().split(" ")[0]))) continue;
+		if (out.some((f) => f.kind === "drug" && f.claim.toLowerCase().startsWith(k.name))) continue;
+		const s = sentenceAt(n, k.start);
+		const before = s.text.slice(0, k.start - s.start);
+		const cure = /\b(?:treated|managed|swap\w+|given|gave|receiv\w+|administered|prescribed|responded|relie\w+|settled|improved|started on|switched|changed|replaced|substitut\w+|instead|rescue|injection of|infusion of|stat)\b/i.test(before.slice(-170));
+		const early = datesSaid(n, c.received).some((d) => d.start >= s.start && d.end <= s.end && c.reactions.every((r) => r.onset && d.days.every((x) => x < r.onset)));
+		const taking = /\b(?:had|been) prescribed\s+$/i.test(before) || /\balso\s+$/i.test(before) || early && cure || /\b(?:continued (?:her|his|the|on)|also (?:takes?|taking|on|uses?|had|been)|other (?:medic\w+|drugs?|tablets?)|con ?meds?|concomitant\w*|regular\w*|long-?term|still uses|takes|was (?:also )?(?:on|taking)|alongside|together with|usual|additionally|as well as|over the counter|maintenance|(?:home|current|usual|daily) (?:medications?|drugs?|medicines?)|co-?medic\w+|been (?:on|taking))\b/i.test(before) || /\b(?:for years|since|as well|long-?term|daily for|also)\b/i.test(s.text.slice(k.end - s.start));
+		const course = /\b(?:successfully|was|were) (?:\w+ )?(?:treated|managed)\b/i.test(before);
+		const told = eventsSaid(n).find((e) => codedFor(c, e.id) >= 0)?.start ?? 1e400;
+		/** Named with the suspect, before anything had gone wrong. */
+		const beside = k.start < told && /\b(?:receiv\w+|underwent|undergoing|treat(?:ed|ment) with|therapy with|chemotherapy|regimen|combin\w+|plus|administered)\b/i.test(before);
+		if (course && !beside && k.start > told) continue;
+		if (cure && !taking && !beside) continue;
+		const words = n.text.slice(k.start, k.end);
+		out.push({
+			agent: "dose",
+			kind: "drug",
+			field: "drugs",
+			holds: list(c.drugs.map((d) => d.name)),
+			claim: `${words} is told as being taken and is not in the list of drugs.`,
+			quote: quoteAt(n, k),
+			at: k,
+			doubts: doubtsAt(n, k),
+			strength: taking ? .85 : beside ? .65 : .4,
+			fix: {
+				field: "drugs",
+				value: {
+					name: words,
+					role: "concomitant"
+				}
+			}
+		});
+	}
+	c.drugs.forEach((d, i) => {
+		if (d.role !== "concomitant") return;
+		const name = escapeName(d.name);
+		const blame = standing(said(n, new RegExp(`\\b(?:(?:due|related|attributed|secondary) to|attribut\\w+ (?:\\w+ ){1,4}to|caused by|(?:was|as) the suspect(?:ed)?|suspect(?:s|ed)?(?: drug)?(?: was| is|:)?|blam\\w+|induced by|(?:adverse (?:effects?|reactions?|events?)|toxicity|side effects?) (?:of|to|from)|(?:hypersensitivity|allergy|allergic|reaction) to(?: both)?(?: \\w+ and)?)\\s+(?:the\\s+)?${name}|${name}(?:\\s*\\([^)]{1,20}\\))?(?:[- ](?:induced|related|associated)|\\s+(?:was|is)\\s+(?:the\\s+)?(?:suspected|to blame|the cause|the suspect|considered the))`, "gi")))[0];
+		if (blame) out.push({
+			agent: "dose",
+			kind: "drug",
+			field: `drugs.${i}.role`,
+			holds: "concomitant",
+			claim: `The reporter holds ${d.name} responsible, and it is listed as concomitant.`,
+			quote: quoteAt(n, blame),
+			at: blame,
+			doubts: [],
+			strength: .85,
+			fix: {
+				field: `drugs.${i}.role`,
+				value: "suspect"
+			}
+		});
+	});
+	c.drugs.forEach((d, i) => {
+		if (out.some((f) => f.field === `drugs.${i}.role`)) return;
+		for (const m of drugSaid(n, d.name)) {
+			const s = sentenceAt(n, m.start);
+			const cleared = /\b(?:not (?:suspected|(?:thought|considered|believed|felt) (?:to be )?(?:responsible|related|the cause|relevant|involved))|no (?:allegation|suspicion|blame)|does not suspect|not to blame|exonerated|has no part|had no part|unrelated to the event)\b/i.exec(s.text.slice(m.end - s.start));
+			const blamed = /\b(?:both (?:implicated|suspected|suspect|responsible|to blame|blamed)|interaction between|(?:two|both) (?:medicines|drugs)(?: \w+){0,3} (?:responsible|to blame|suspected)|co-?suspect)\b/i.test(s.text);
+			if (d.role === "concomitant" ? !blamed || Boolean(cleared) : !cleared) continue;
+			out.push({
+				agent: "dose",
+				kind: "drug",
+				field: `drugs.${i}.role`,
+				holds: d.role,
+				claim: d.role === "concomitant" ? `The reporter holds ${d.name} responsible as well, and it is listed as concomitant.` : `The reporter does not suspect ${d.name}, and it is listed as a suspect.`,
+				quote: quoteAt(n, m),
+				at: m,
+				doubts: [],
+				strength: .8,
+				fix: {
+					field: `drugs.${i}.role`,
+					value: d.role === "concomitant" ? "suspect" : "concomitant"
+				}
+			});
+			break;
+		}
+	});
+	return out;
+}
+var escapeName = (s) => s.split(/\s/)[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+var ACTION_WORDS = {
+	withdrawn: "stopped",
+	"dose-reduced": "reduced",
+	"dose-increased": "increased",
+	"not-changed": "continued unchanged",
+	"not-applicable": "not applicable",
+	unknown: "unknown"
+};
+function action(c, n) {
+	const out = [];
+	const cues = ACTION_CUES.flatMap(([a, re]) => said(n, re).map((s) => ({
+		...s,
+		a
+	}))).filter((x, _i, all) => !all.some((y) => y !== x && y.start <= x.start && y.end >= x.end && y.end - y.start > x.end - x.start)).filter((x) => !(x.a !== "not-changed" && x.doubts.includes("denied")) && !x.doubts.some((d) => d === "past" || d === "relative" || d === "general")).sort((a, b) => a.start - b.start);
+	c.drugs.forEach((d, i) => {
+		if (!d.action || d.action === "unknown" || d.action === "not-applicable") return;
+		const mine = cues.filter((q) => {
+			const s = sentenceAt(n, q.start);
+			const words = n.text.slice(Math.max(s.start, q.start - 45), Math.min(s.end, q.end + 45));
+			const named = c.drugs.map((x) => drugSaid(n, x.name).filter((m) => m.start >= s.start && m.end <= s.end).map((m) => Math.abs(m.start - q.start)).sort((a, b) => a - b)[0] ?? 1e400);
+			if (Math.min(...named) < 1e400) return named.indexOf(Math.min(...named)) === i;
+			if (knownDrugsIn(words).length) return false;
+			if (eventsIn(n.text.slice(q.start, Math.min(s.end, q.end + 25))).length && !/tablet|dose|drug|medic|treatment|therapy|course|\bit\b/i.test(words)) return false;
+			const suspects = c.drugs.filter((x) => x.role !== "concomitant");
+			return d.role !== "concomitant" && suspects[0] === d && /\b(?:drug|medic\w+|treatment|therapy|tablets?|capsules?|it|them|taking|dose|course|injections?|infusions?|patch|pen|\d+ ?mg)\b/i.test(words);
+		});
+		if (!mine.length) return;
+		const told = new Set(mine.map((q) => q.a));
+		const changed = d.action === "not-changed" ? mine.filter((q) => q.a.startsWith("dose-") && !q.doubts.length) : [];
+		if (told.has(d.action) && !changed.length) return;
+		const last = changed.at(-1) ?? mine.at(-1);
+		const plain = drugSaid(n, d.name).some((m) => Math.abs(m.start - last.start) < 60);
+		const stopped = d.stop !== void 0;
+		out.push({
+			agent: "action",
+			kind: "action",
+			field: `drugs.${i}.action`,
+			holds: ACTION_WORDS[d.action],
+			claim: `${d.name} is recorded as ${ACTION_WORDS[d.action]}; the narrative says it was ${ACTION_WORDS[last.a]}.`,
+			quote: quoteAt(n, last),
+			at: last,
+			doubts: last.doubts.filter((x) => x !== "denied"),
+			strength: Math.max(.2, (last.a === "withdrawn" || d.action === "withdrawn" ? .75 : .6) + (plain ? .15 : 0) + (told.size > 1 ? -.2 : 0) - (stopped && last.a === "not-changed" ? .15 : 0)),
+			fix: {
+				field: `drugs.${i}.action`,
+				value: last.a
+			}
+		});
+	});
+	return out;
+}
+function patient(c, n) {
+	const out = [];
+	const { age, ageUnit = "year", sex, weightKg } = c.patient;
+	if (age !== void 0) {
+		const years = age * {
+			year: 1,
+			month: 1 / 12,
+			week: 7 / 365,
+			day: 1 / 365
+		}[ageUnit];
+		const told = agesSaid(n).filter((a) => !a.doubts.includes("relative") && !a.doubts.includes("past"));
+		if (told.length && told.every((a) => Math.abs(a.years - years) > a.slack + (ageUnit === "year" ? 0 : .15 * years))) {
+			const a = told[0];
+			out.push({
+				agent: "patient",
+				kind: "patient",
+				field: "patient.age",
+				holds: `${age} ${ageUnit}s`,
+				claim: `The age is entered as ${age} ${ageUnit}s; the narrative says ${n.text.slice(a.start, a.end)}.`,
+				quote: quoteAt(n, a),
+				at: a,
+				doubts: a.doubts.filter((d) => d !== "denied" && d !== "planned" && d !== "general"),
+				strength: Math.abs(a.years - years) <= 1 ? .6 : .85,
+				...ageUnit === "year" && Number.isInteger(a.years) ? { fix: {
+					field: "patient.age",
+					value: a.years
+				} } : {}
+			});
+		}
+	}
+	const s = sexSaid(n);
+	if (sex && s && s.sex !== sex) out.push({
+		agent: "patient",
+		kind: "patient",
+		field: "patient.sex",
+		holds: sex,
+		claim: `The sex is entered as ${sex}; the narrative is about ${s.sex === "female" ? "a woman or girl" : "a man or boy"}.`,
+		quote: quoteAt(n, s),
+		at: s,
+		doubts: [],
+		strength: .9 * s.sure,
+		fix: {
+			field: "patient.sex",
+			value: s.sex
+		}
+	});
+	const w = weightsSaid(n).filter((x) => !x.doubts.includes("past") && !x.doubts.includes("relative"));
+	if (weightKg !== void 0 && w.length && w.every((x) => Math.abs(x.kg - weightKg) > Math.max(1, weightKg * .03))) out.push({
+		agent: "patient",
+		kind: "patient",
+		field: "patient.weightKg",
+		holds: `${weightKg} kg`,
+		claim: `The weight is entered as ${weightKg} kg; the narrative says ${n.text.slice(w[0].start, w[0].end)}.`,
+		quote: quoteAt(n, w[0]),
+		at: w[0],
+		doubts: [],
+		strength: .85,
+		fix: {
+			field: "patient.weightKg",
+			value: Math.round(w[0].kg * 10) / 10
+		}
+	});
+	return out;
+}
+/** What one unit is worth in the other, for units that are used side by side. */
+var PER = {
+	creatinine: [[/mol/i, 1], [/mg/i, 88.4]],
+	glucose: [[/mmol/i, 1], [/mg/i, 1 / 18]],
+	bilirubin: [[/mol/i, 1], [/mg/i, 17.1]],
+	haemoglobin: [[/g\/l/i, 1], [/g\/dl|g%/i, 10]],
+	calcium: [[/mmol/i, 1], [/mg/i, .25]]
+};
+var unitKey = (u) => u.toLowerCase().replace(/[µμ]/g, "u").replace(/\s/g, "").replace("meq", "mmol").replace("iu", "u").replace("micromol", "umol").replace("units", "u");
+function lab(c, n) {
+	const out = [];
+	const every = labsSaid(n);
+	const told = every.filter((l) => !l.doubts.includes("past") && !l.doubts.includes("relative"));
+	(c.tests ?? []).forEach((t, i) => {
+		const key = labOf(t.name);
+		const mine = told.filter((l) => l.lab === key);
+		const known = (c.tests ?? []).filter((x) => labOf(x.name) === key);
+		const near = (a, b) => Math.abs(a - b) <= (key === "temperature" ? .002 : .03) * Math.max(Math.abs(a), Math.abs(b));
+		const scale = (u) => PER[key]?.find(([re]) => re.test(u))?.[1] ?? null;
+		const agree = (l, x) => {
+			const [a, b] = [scale(l.unit), scale(x.unit)];
+			if (l.unit && a !== null && b !== null) return near(l.value * a, x.value * b);
+			return near(l.value, x.value) || [1e3, 1e6].some((k) => near(l.value, x.value * k) && !unitKey(l.unit).startsWith(unitKey(x.unit)));
+		};
+		if (mine.length && !every.some((l) => l.lab === key && agree(l, t))) {
+			const l = mine.find((x) => !known.some((k) => agree(x, k))) ?? null;
+			if (l) {
+				const unitOnly = near(l.value, t.value);
+				out.push({
+					agent: "lab",
+					kind: "lab",
+					field: `tests.${i}.${unitOnly ? "unit" : "value"}`,
+					holds: `${t.value} ${t.unit}`,
+					claim: `${t.name} is entered as ${t.value} ${t.unit}; the narrative says ${l.value}${l.unit ? ` ${l.unit}` : ""}.`,
+					quote: quoteAt(n, l),
+					at: l,
+					doubts: l.doubts.filter((d) => d !== "denied" && d !== "planned"),
+					strength: .85,
+					fix: {
+						field: `tests.${i}.${unitOnly ? "unit" : "value"}`,
+						value: unitOnly ? l.unit : l.value
+					}
+				});
+				return;
+			}
+		}
+		const side = t.high !== void 0 && t.value > t.high ? "high" : t.low !== void 0 && t.value < t.low ? "low" : t.high !== void 0 && t.low !== void 0 ? "normal" : null;
+		const spoken = LAB_SIDE.flatMap(([sideSaid, words]) => {
+			const named = told.find((l) => l.lab === key);
+			return (named ? [named] : labWords(n, key)).flatMap((sp) => {
+				const s = sentenceAt(n, sp.start);
+				const text = n.text.slice(Math.max(s.start, sp.start - 30), Math.min(s.end, sp.start + t.name.length + 45));
+				return words.test(text) && !/range|limit|reference|normal (?:below|above|up)|\((?:normal|ref)/i.test(text) ? [{
+					side: sideSaid,
+					at: sp
+				}] : [];
+			});
+		});
+		const sides = new Set(spoken.map((x) => x.side));
+		if (side && spoken.length && !sides.has(side) && sides.size === 1) out.push({
+			agent: "lab",
+			kind: "lab",
+			field: `tests.${i}.value`,
+			holds: `${t.value} ${t.unit}`,
+			claim: `${t.name} is ${side} as entered (${t.value} ${t.unit}); the narrative calls it ${spoken[0].side}.`,
+			quote: quoteAt(n, spoken[0].at),
+			at: spoken[0].at,
+			doubts: [],
+			strength: .6
+		});
+	});
+	return out;
+}
+var LAB_SIDE = [
+	["high", /\b(?:raised|elevated|high|increased|rose|risen|climbed|above)\b/i],
+	["low", /\b(?:low|reduced|decreased|fell|fallen|dropped|below)\b/i],
+	["normal", /\b(?:was|were|is|remained|stayed) (?:entirely |completely )?(?:normal|unremarkable)\b/i]
+];
+var labWords = (n, key) => {
+	return standing(said(n, new RegExp(`\\b${key.replace(/[^a-z0-9 ]/g, "")}\\b`, "gi")));
+};
+function peers(c) {
+	const out = [];
+	if (!c.serious) {
+		const p = seriousChance(c);
+		if (p !== null && p.chance >= .95) out.push({
+			agent: "peers",
+			kind: "seriousness",
+			field: "serious",
+			holds: "Not serious",
+			claim: `Of real reports that look like this one (${p.because}), about ${Math.round(p.chance * 100)}% are serious. This one is not.`,
+			quote: null,
+			at: null,
+			doubts: [],
+			strength: p.chance * .7
+		});
+	}
+	c.drugs.forEach((d, i) => {
+		if (d.dose === void 0 || !d.unit) return;
+		const a = amount(d.dose, d.unit);
+		const odd = a.scale === "mg" ? doseAmongPeers(d.name, a.value) : null;
+		if (odd) out.push({
+			agent: "peers",
+			kind: "dose",
+			field: `drugs.${i}.dose`,
+			holds: `${d.dose} ${d.unit}`,
+			claim: `${d.dose} ${d.unit} of ${d.name} is ${odd.times} times ${odd.more ? "more" : "less"} than the usual ${odd.usual} mg in ${odd.reports.toLocaleString("en-US")} real reports.`,
+			quote: null,
+			at: null,
+			doubts: [],
+			strength: Math.min(.9, .5 + Math.log10(odd.times) / 5)
+		});
+	});
+	if (c.patient.sex) {
+		const p = sexChance(c);
+		if (p && p.sex !== c.patient.sex) out.push({
+			agent: "peers",
+			kind: "patient",
+			field: "patient.sex",
+			holds: c.patient.sex,
+			claim: `${p.because} is reported for a ${p.sex} patient in ${Math.round(p.chance * 100)}% of real reports.`,
+			quote: null,
+			at: null,
+			doubts: [],
+			strength: .6
+		});
+	}
+	return out;
+}
+var AGENTS$1 = [
+	{
+		id: "seriousness",
+		name: "Seriousness",
+		asks: "Does the story meet a reason to call it serious that is not ticked?",
+		inspect: seriousness
+	},
+	{
+		id: "events",
+		name: "Events",
+		asks: "Is every event in the story coded, and coded as what it was?",
+		inspect: events
+	},
+	{
+		id: "outcome",
+		name: "Outcome",
+		asks: "Did it end the way the field says?",
+		inspect: outcome
+	},
+	{
+		id: "timeline",
+		name: "Timeline",
+		asks: "Do the dates on file tell the same story in the same order?",
+		inspect: timeline
+	},
+	{
+		id: "dose",
+		name: "Medicines",
+		asks: "Are the medicines, doses, rhythms and routes the ones that were taken?",
+		inspect: dose
+	},
+	{
+		id: "action",
+		name: "Action taken",
+		asks: "Was the drug stopped, changed or continued, as recorded?",
+		inspect: action
+	},
+	{
+		id: "patient",
+		name: "Patient",
+		asks: "Is this the same person: age, sex and weight?",
+		inspect: patient
+	},
+	{
+		id: "lab",
+		name: "Lab results",
+		asks: "Are the results and units the ones in the story?",
+		inspect: lab
+	},
+	{
+		id: "peers",
+		name: "Peers",
+		asks: "Does the case look like real reports of its kind?",
+		inspect: (c) => peers(c)
+	}
+];
+var specialists = (c) => {
+	const n = readNarrative(c);
+	return AGENTS$1.map((agent) => ({
+		agent,
+		found: agent.inspect(c, n)
+	}));
+};
+// src/safety/types.ts
+/** The six reasons a case is serious (ICH E2A). */
+var CRITERIA = [
+	"death",
+	"lifeThreatening",
+	"hospitalisation",
+	"disability",
+	"congenital",
+	"otherImportant"
+];
+// src/safety/standard.ts
+/**
+* The checks a safety database already runs: is a field there, is it valid on its own, do two coded
+* fields agree. This is the baseline the swarm is measured against, so it is kept as strict as a real one.
+* It never reads the narrative, because that is what standard checks cannot do.
+*/
+var isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && (/* @__PURE__ */ new Date(`${s}T00:00:00Z`)).toISOString().slice(0, 10) === s;
+var safeDate = (s) => {
+	try {
+		return isDate(s);
+	} catch {
+		return false;
+	}
+};
+var OUTCOMES = [
+	"recovered",
+	"recovering",
+	"not-recovered",
+	"recovered-with-sequelae",
+	"fatal",
+	"unknown"
+];
+var ACTIONS = [
+	"withdrawn",
+	"dose-reduced",
+	"dose-increased",
+	"not-changed",
+	"not-applicable",
+	"unknown"
+];
+var MAX_AGE = {
+	year: 120,
+	month: 1440,
+	week: 520,
+	day: 3650
+};
+function standardChecks(c) {
+	const errors = [];
+	const fail = (field, message) => void errors.push({
+		field,
+		message
+	});
+	const date = (field, value) => {
+		if (value === void 0) return;
+		if (!safeDate(value)) fail(field, "Not a valid date.");
+		else if (safeDate(c.received) && value > c.received) fail(field, "Later than the day the report was received.");
+	};
+	const order = (field, from, to) => {
+		if (from && to && from > to) fail(field, "Ends before it starts.");
+	};
+	if (!c.id) fail("id", "Missing.");
+	if (!safeDate(c.received)) fail("received", "Missing or not a valid date.");
+	if (!c.narrative.trim()) fail("narrative", "Missing.");
+	const { age, ageUnit = "year", sex, weightKg } = c.patient;
+	if (age !== void 0 && !(age >= 0 && age <= MAX_AGE[ageUnit])) fail("patient.age", "Out of range.");
+	if (sex !== void 0 && sex !== "male" && sex !== "female") fail("patient.sex", "Not in the code list.");
+	if (weightKg !== void 0 && !(weightKg > 0 && weightKg < 400)) fail("patient.weightKg", "Out of range.");
+	if (!c.drugs.some((d) => d.role === "suspect" || d.role === "interacting")) fail("drugs", "No suspect drug.");
+	c.drugs.forEach((d, i) => {
+		const at = `drugs.${i}`;
+		if (!d.name.trim()) fail(`${at}.name`, "Missing.");
+		if (d.dose !== void 0 && !(d.dose > 0)) fail(`${at}.dose`, "Not a positive number.");
+		if (d.dose !== void 0 && !d.unit) fail(`${at}.unit`, "A dose needs a unit.");
+		if (d.action !== void 0 && !ACTIONS.includes(d.action)) fail(`${at}.action`, "Not in the code list.");
+		date(`${at}.start`, d.start);
+		date(`${at}.stop`, d.stop);
+		order(`${at}.stop`, d.start, d.stop);
+	});
+	if (!c.reactions.length) fail("reactions", "No reaction.");
+	c.reactions.forEach((r, i) => {
+		const at = `reactions.${i}`;
+		if (!r.term.trim()) fail(`${at}.term`, "Missing.");
+		if (r.outcome !== void 0 && !OUTCOMES.includes(r.outcome)) fail(`${at}.outcome`, "Not in the code list.");
+		date(`${at}.onset`, r.onset);
+		date(`${at}.end`, r.end);
+		order(`${at}.end`, r.onset, r.end);
+	});
+	const ticked = CRITERIA.filter((k) => c.criteria[k]);
+	const fatal = c.reactions.some((r) => r.outcome === "fatal");
+	if (c.serious && !ticked.length) fail("criteria", "Serious, but no reason is ticked.");
+	if (!c.serious && ticked.length) fail("serious", "A reason is ticked, but the case is not serious.");
+	if (fatal && !c.criteria.death) fail("criteria.death", "An outcome is fatal, but death is not ticked.");
+	if (c.criteria.death && !fatal) fail("criteria.death", "Death is ticked, but no outcome is fatal.");
+	(c.tests ?? []).forEach((t, i) => {
+		const at = `tests.${i}`;
+		if (!t.name.trim() || !t.unit.trim()) fail(at, "A test needs a name and a unit.");
+		if (!Number.isFinite(t.value)) fail(`${at}.value`, "Not a number.");
+		if (t.low !== void 0 && t.high !== void 0 && t.low >= t.high) fail(at, "The range is upside down.");
+		date(`${at}.date`, t.date);
+	});
+	return errors;
+}
+// src/safety/twins.ts
+/**
+* The same case, sent in twice: a hospital and the patient's daughter each report it, and it is counted as two.
+* Two cases are compared on what a second reporter would still get right. A match on something rare says more
+* than a match on something common.
+*/
+var years = (c) => c.patient.age === void 0 ? null : c.patient.age * {
+	year: 1,
+	month: 1 / 12,
+	week: 7 / 365,
+	day: 1 / 365
+}[c.patient.ageUnit ?? "year"];
+var apart = (a, b) => a && b ? Math.abs(Date.parse(a) - Date.parse(b)) / 864e5 : null;
+var suspects = (c) => c.drugs.filter((d) => d.role !== "concomitant").map((d) => d.name.toLowerCase().split(" ")[0]);
+var terms = (c) => c.reactions.map((r) => conceptOf(r.term) ?? r.term);
+function compare(a, b) {
+	const drug = suspects(a).filter((d) => suspects(b).includes(d));
+	const event = terms(a).filter((t) => terms(b).includes(t));
+	if (!drug.length || !event.length) return null;
+	if (a.patient.sex && b.patient.sex && a.patient.sex !== b.patient.sex) return null;
+	const same = [`${drug[0]}`, `${event[0]}`];
+	const differs = [];
+	let score = .2 + Math.min(.1, .05 * (event.length - 1));
+	const weigh = (gap, near, far, worth, what) => {
+		if (gap === null) return;
+		if (gap <= near) [score] = [score + worth, same.push(what)];
+		else if (gap > far) [score] = [score - worth, differs.push(what)];
+	};
+	const [x, y] = [years(a), years(b)];
+	weigh(x === null || y === null ? null : Math.abs(x - y), 1, 3, .2, "age");
+	weigh(apart(a.reactions[0]?.onset, b.reactions[0]?.onset), 1, 14, .25, "day it began");
+	const first = (c) => c.drugs.find((d) => d.role !== "concomitant")?.start;
+	weigh(apart(first(a), first(b)), 1, 30, .2, "first day of the drug");
+	const [w, v] = [a.patient.weightKg, b.patient.weightKg];
+	weigh(w === void 0 || v === void 0 ? null : Math.abs(w - v), 1.5, 8, .15, "weight");
+	if (a.country && b.country) weigh(a.country === b.country ? 0 : 99, 0, 1, .05, "country");
+	if (a.patient.sex && b.patient.sex) [score] = [score + .05, same.push("sex")];
+	return {
+		other: b.id,
+		score: Math.max(0, Math.min(1, score)),
+		same,
+		differs
+	};
+}
+var TWIN_CUT = .6;
+var twinsOf = (c, others) => others.filter((o) => o.id !== c.id).flatMap((o) => compare(c, o) ?? []).filter((t) => t.score >= TWIN_CUT).sort((a, b) => b.score - a.score);
+// src/safety/swarm.ts
+/**
+* The swarm: specialists file what does not add up, the challenger throws out what the narrative explains, and the
+* judge says how likely each remaining finding is to be a real error. Nobody changes the case. A person does that.
+*/
+var JUDGE = judge_default;
+var EXCUSES = {
+	denied: "The narrative says it did not happen.",
+	past: "It happened before the drug, not after it.",
+	relative: "It is about a relative, not the patient.",
+	asked: "It is a question. The answer does not say yes.",
+	planned: "It was planned, advised or feared. It is not told as having happened.",
+	general: "It is general knowledge about the drug or the illness, not something told of this patient.",
+	part: "It is told as a sign of the reaction that is already coded.",
+	other: "The narrative gives another reason for it, which is not the reaction."
+};
+/** The place a finding points at, so two specialists can be seen to agree. */
+var placeOf = (f) => f.field.startsWith("criteria") || f.field === "serious" ? "serious" : f.field.replace(/\.(?:value|unit)$/, "");
+/** Only ever throws out, never adds, and always says why. */
+function challenge(all) {
+	const standing = [];
+	const dismissed = [];
+	for (const f of all) {
+		const excuse = f.doubts.find((d) => d !== "unsure");
+		if (excuse) dismissed.push({
+			...f,
+			why: EXCUSES[excuse]
+		});
+		else if (standing.some((s) => s.field === f.field && s.kind === f.kind && s.agent === f.agent && f.kind !== "missing-event" && f.kind !== "drug")) dismissed.push({
+			...f,
+			why: "The same thing was already filed."
+		});
+		else standing.push(f);
+	}
+	return {
+		standing,
+		dismissed
+	};
+}
+function featuresOf(f, standing) {
+	const place = placeOf(f);
+	return {
+		bias: 1,
+		strength: f.strength,
+		unsure: f.doubts.includes("unsure") ? 1 : 0,
+		backed: standing.some((s) => s !== f && s.agent !== f.agent && placeOf(s) === place) ? 1 : 0,
+		quoted: f.quote ? 1 : 0,
+		[`strength:${f.kind}`]: f.strength,
+		crowd: f.kind === "missing-event" ? Math.min(4, standing.filter((s) => s.kind === f.kind).length - 1) / 4 : 0,
+		[`kind:${f.kind}`]: 1,
+		[`agent:${f.agent}`]: 1
+	};
+}
+function judge(f, standing, m = JUDGE) {
+	let z = 0;
+	for (const [k, v] of Object.entries(featuresOf(f, standing))) z += v * (m.weights[k] ?? 0);
+	return 1 / (1 + Math.exp(-z));
+}
+/**
+* How sure the judge must be to stop a case. A missed reason for seriousness stops sooner than the rest: it decides
+* whether the case has to reach the authorities within days.
+*/
+var stops$1 = (f, m = JUDGE) => f.kind !== "duplicate" && f.chance >= (f.read ? READER.stop : f.kind === "seriousness" && f.quote ? Math.max(m.review, m.stop - .15) : m.stop);
+var readable = (c) => c.narrative.trim().split(/\s+/).length >= 8;
+function runSwarm(c, others = [], m = JUDGE, reading = null) {
+	const seats = specialists(c);
+	const { standing, dismissed } = challenge(seats.flatMap((s) => s.found));
+	const findings = standing.map((f) => ({
+		...f,
+		chance: judge(f, standing, m),
+		backed: [...new Set(standing.filter((s) => s.agent !== f.agent && placeOf(s) === placeOf(f)).map((s) => s.agent))]
+	})).sort((a, b) => b.chance - a.chance);
+	if (reading) {
+		const weighed = /* @__PURE__ */ new Set();
+		for (const f of findings) {
+			const s = reading.find((x) => x.field === fieldOf(f.field));
+			if (!s) continue;
+			const alone = weigh(s, null);
+			f.chance = weigh(s, f.chance >= m.review ? f.chance : null);
+			f.read = true;
+			weighed.add(s.field);
+			if (alone >= READER.review) f.backed.push("reader");
+		}
+		for (const s of reading) {
+			const chance = weigh(s, null);
+			if (!weighed.has(s.field) && chance >= READER.review) findings.push({
+				...findingOf(c, s),
+				chance,
+				read: true,
+				backed: []
+			});
+		}
+		findings.sort((a, b) => b.chance - a.chance);
+	}
+	const twins = twinsOf(c, others);
+	for (const t of twins) findings.push({
+		agent: "twin",
+		kind: "duplicate",
+		field: "id",
+		holds: c.id,
+		claim: `${t.other} looks like the same case: same ${t.same.join(", ")}${t.differs.length ? `; different ${t.differs.join(", ")}` : ""}.`,
+		quote: null,
+		at: null,
+		doubts: [],
+		strength: t.score,
+		chance: t.score,
+		backed: []
+	});
+	const kept = findings.filter((f) => f.kind === "duplicate" || f.chance >= (f.read ? READER : m).review);
+	for (const f of findings) if (!kept.includes(f)) dismissed.push({
+		...f,
+		why: `The judge gives it a ${Math.round(f.chance * 100)}% chance of being a real error, too low to spend your time on.`
+	});
+	return {
+		verdict: kept.some((f) => stops$1(f, m)) ? "STOP" : kept.length ? "REVIEW" : readable(c) ? "CLEAR" : "UNCHECKED",
+		findings: kept,
+		dismissed,
+		filed: [
+			...seats.map(({ agent, found }) => ({
+				agent: agent.id,
+				name: agent.name,
+				asks: agent.asks,
+				count: found.length
+			})),
+			{
+				agent: "twin",
+				name: "Duplicates",
+				asks: "Has this case already come in from someone else?",
+				count: twins.length
+			},
+			...reading ? [{
+				agent: "reader",
+				name: "Language reader",
+				asks: "Is each thing on the record true, according to the report?",
+				count: findings.filter((f) => f.agent === "reader").length
+			}] : []
+		],
+		standard: standardChecks(c)
+	};
+}
+var AGENT_NAMES = Object.fromEntries([
+	...AGENTS$1.map((a) => [a.id, a.name]),
+	["twin", "Duplicates"],
+	["reader", "Language reader"]
+]);
+var KIND_ASKS = {
+	seriousness: () => "Please confirm whether the event met this seriousness criterion, with the dates and the discharge summary if there was a hospital stay.",
+	"missing-event": () => "Please confirm whether this was a separate event, with its start date and outcome.",
+	coding: () => "Please confirm the diagnosis in your own words.",
+	outcome: () => "Please confirm the outcome of the event and the date it was reached.",
+	timeline: () => "Please confirm the dates the medicine was started and stopped, and the date the event began.",
+	dose: () => "Please confirm the dose, unit, frequency and route that were actually taken.",
+	drug: () => "Please confirm every medicine being taken at the time, with doses and dates.",
+	action: () => "Please confirm what was done with the medicine after the event.",
+	patient: () => "Please confirm the age, sex and weight of the patient.",
+	lab: () => "Please send the laboratory result with its unit and reference range.",
+	duplicate: () => "Please confirm whether this case has been reported before, and under which number."
+};
+/** A draft to the reporter that asks, quotes, and never suggests the answer. */
+function draftQuery(c, findings) {
+	const asks = findings.map((f, i) => `${i + 1}. ${f.quote ? `Your report says: “${f.quote}”\n   Our record holds: ${f.holds}.\n   ` : ""}${KIND_ASKS[f.kind](f)}`);
+	return `About case ${c.id}\n\nThank you for your report. Before we finalise it, we would like to check ${asks.length === 1 ? "one point" : `${asks.length} points`}.\n\n${asks.join("\n\n")}`;
+}
+// src/safety/worklist.ts
+var ORDER$1 = {
+	STOP: 0,
+	REVIEW: 1,
+	UNCHECKED: 2,
+	CLEAR: 3
+};
+var REPORT_DAYS = 15;
+var keyOf = (f) => `${f.agent}|${f.field}|${f.claim}`;
+function dueOf(c, r) {
+	if (!c.serious && !r.findings.some((f) => f.kind === "seriousness")) return null;
+	const from = Date.parse(`${c.received}T00:00:00Z`);
+	return Number.isNaN(from) ? null : new Date(from + REPORT_DAYS * 864e5).toISOString().slice(0, 10);
+}
+/** A case that cannot be read stays on the list, near the top, so it is never taken for a clear one. */
+function checkOne(c, file, reading = null) {
+	try {
+		const result = runSwarm(c, file, JUDGE, reading);
+		return {
+			case: c,
+			result,
+			due: dueOf(c, result)
+		};
+	} catch {
+		return {
+			case: c,
+			result: null,
+			due: null
+		};
+	}
+}
+function ranked(rows) {
+	const place = (r) => r.result ? ORDER$1[r.result.verdict] : .5;
+	const top = (r) => r.result?.findings[0]?.chance ?? 0;
+	return [...rows].sort((a, b) => place(a) - place(b) || (a.due ?? "9").localeCompare(b.due ?? "9") || top(b) - top(a) || a.case.id.localeCompare(b.case.id));
+}
+var tally = (rows) => {
+	const n = {
+		STOP: 0,
+		REVIEW: 0,
+		CLEAR: 0,
+		UNCHECKED: 0
+	};
+	for (const r of rows) n[r.result?.verdict ?? "UNCHECKED"]++;
+	return n;
+};
+// src/safety/patterns.ts
+/**
+* The same mistake in case after case is not a slip of one person. It is a form, a habit or a mapping that needs
+* fixing, and fixing it stops the next hundred. Counts findings of one sort over a file, and says what they share.
+*/
+var FEWEST = 3;
+/** Fewer cases than this agree on something by chance too often. */
+var ENOUGH = 5;
+function traits(r) {
+	const c = r.case;
+	return [
+		...c.country ? [`from ${c.country}`] : [],
+		...c.reporter ? [`reported by a ${c.reporter.replaceAll("-", " ")}`] : [],
+		...new Set(c.drugs.filter((d) => d.role !== "concomitant").map((d) => `about ${d.name.toLowerCase()}`))
+	];
+}
+function patternsOf(rows, decided) {
+	const by = /* @__PURE__ */ new Map();
+	for (const r of rows) for (const f of r.result?.findings ?? []) {
+		if (f.kind === "duplicate" || decided[r.case.id]?.[keyOf(f)] === "not") continue;
+		const field = f.field.startsWith("criteria") ? f.field : groupOf(f.field);
+		const at = by.get(`${f.kind}|${field}`) ?? {
+			kind: f.kind,
+			field,
+			cases: /* @__PURE__ */ new Set()
+		};
+		at.cases.add(r);
+		by.set(`${f.kind}|${field}`, at);
+	}
+	const everyTrait = rows.flatMap(traits);
+	const count = (xs, t) => xs.filter((x) => x === t).length;
+	return [...by.values()].filter((p) => p.cases.size >= FEWEST).map((p) => {
+		const mine = [...p.cases].flatMap(traits);
+		const [best] = [...new Set(mine)].map((t) => ({
+			t,
+			here: count(mine, t) / p.cases.size,
+			all: count(everyTrait, t) / rows.length
+		})).filter((x) => x.here >= .6 && x.here >= 2 * x.all).sort((a, b) => b.here / b.all - a.here / a.all);
+		return {
+			kind: p.kind,
+			field: p.field,
+			cases: [...p.cases].map((r) => r.case.id),
+			shares: p.cases.size >= ENOUGH ? best?.t ?? null : null
+		};
+	}).sort((a, b) => b.cases.length - a.cases.length || a.field.localeCompare(b.field));
+}
+// src/safety/report.ts
+/** A file of safety cases, checked and told in words: for the command line, and for another agent over MCP. */
+function checkCases(cases, problems = []) {
+	const rows = ranked(cases.map((c) => checkOne(c, cases)));
+	const count = tally(rows);
+	return {
+		verdict: count.STOP ? "STOP" : count.REVIEW ? "REVIEW" : count.UNCHECKED || problems.length || !rows.length ? "UNCHECKED" : "CLEAR",
+		rows,
+		count,
+		patterns: patternsOf(rows, {}),
+		problems
+	};
+}
+var checkFile = (text, today) => {
+	const { cases, problems } = readCases(text, today);
+	return checkCases(cases, problems);
+};
+var patternWords = (p) => `${p.cases.length} cases have the same sort of finding (${p.kind.replace("-", " ")}, ${p.field})${p.shares ? `, most of them ${p.shares}` : ""}: ${p.cases.join(", ")}.`;
+/** `show` has the last word on what is quoted from a report, which can hold anything. */
+function reportWords(r, show = (q) => `“${q}”`) {
+	const { STOP, REVIEW, CLEAR, UNCHECKED } = r.count;
+	const lines = [`${r.rows.length} cases: ${STOP} to stop, ${REVIEW} to review, ${CLEAR} clear, ${UNCHECKED} not checked.`];
+	for (const { case: c, result, due } of r.rows) {
+		if (result?.verdict === "CLEAR") continue;
+		lines.push(`\n${result?.verdict ?? "UNCHECKED"}  ${c.id}${due ? `  (if serious, due ${due})` : ""}`);
+		if (!result) lines.push("  A field holds something that cannot be read.");
+		for (const f of result?.findings ?? []) lines.push(`  - ${f.claim} ${Math.round(f.chance * 100)}% sure, says ${AGENT_NAMES[f.agent]}.${f.quote ? ` ${show(f.quote)}` : ""}`);
+	}
+	if (r.patterns.length) lines.push("\nThe same mistake again and again:", ...r.patterns.map(patternWords));
+	if (r.problems.length) lines.push("\nNot read:", ...r.problems);
+	lines.push("\nNothing was changed. A person decides what is an error.");
+	return lines.join("\n");
+}
+var queryFor = (r) => r.result?.findings.length ? draftQuery(r.case, r.result.findings) : null;
 // src/meko/mcpServer.ts
 var VERSIONS = [
 	"2025-06-18",
@@ -11875,6 +16765,17 @@ var TOOLS = [
 		}
 	}
 ];
+/** Needs no record and no account, so it is there even when the shared record is not set up. */
+var CASES_TOOL = {
+	name: "contextcourt-check-safety-cases",
+	description: "Check drug safety cases (ICSRs) before they are finalised: ten specialists hold the coded fields against the narrative and file what does not add up, with the quote, the chance that it is a real error and a draft question for the reporter. Runs on this machine and sends the cases nowhere. Reads only: it never changes a case, and a person decides.",
+	inputSchema: {
+		type: "object",
+		properties: { cases: text("The cases as text: ICH E2B(R2) XML, or a JSON list of cases.") },
+		required: ["cases"]
+	}
+};
+var casesArgs = object({ cases: string().min(1).max(2e7) });
 var checkArgs = object({
 	plan: string().min(1),
 	author: string().min(1).max(80).optional()
@@ -11938,7 +16839,36 @@ var safeImpact = ({ plan: _plan, ...i }) => {
 		after: i.after.map(safe)
 	};
 };
+function checkSafetyCases(args, now) {
+	const r = checkFile(casesArgs.parse(args).cases, now.toISOString().slice(0, 10));
+	const safe = (t) => readsLikeOrders(t) ? WITHHELD : t;
+	return {
+		text: reportWords(r, (q) => `"${safe(q)}"`).split("\n").map(safe).join("\n"),
+		data: {
+			verdict: r.verdict,
+			count: r.count,
+			cases: r.rows.map((row) => ({
+				id: safe(row.case.id),
+				verdict: row.result?.verdict ?? "UNCHECKED",
+				due: row.due,
+				findings: (row.result?.findings ?? []).map((f) => ({
+					agent: f.agent,
+					kind: f.kind,
+					field: f.field,
+					claim: safe(f.claim),
+					quote: f.quote && safe(f.quote),
+					chance: Math.round(f.chance * 100) / 100
+				})),
+				question: safe(queryFor(row) ?? "")
+			})),
+			patterns: r.patterns,
+			problems: r.problems
+		}
+	};
+}
 async function callTool(o, name, args) {
+	if (name === CASES_TOOL.name) return checkSafetyCases(args, o?.now?.() ?? /* @__PURE__ */ new Date());
+	if (!o) throw new Error("This needs a shared record. Set MEKO_MCP_URL and MEKO_TOKEN.");
 	if (name === "contextcourt-check-plan") {
 		const a = checkArgs.parse(args);
 		const r = await checkOnePlan(o, {
@@ -12015,7 +16945,7 @@ async function callTool(o, name, args) {
 	if (name === "contextcourt-audit") {
 		const { datapackId } = await openRecord(o);
 		const r = await auditDocket(o.meko, datapackId);
-		const lines = r.cases.map((c) => `${c.planId} ${c.verdict}: ${OUTCOME_WORDS[c.outcome]}`);
+		const lines = r.cases.map((c) => `${c.planId} ${c.verdict}: ${OUTCOME_WORDS$1[c.outcome]}`);
 		const due = overdueWords(await changeRecord(o.meko, datapackId, null, { record: false }));
 		return {
 			text: [
@@ -12031,7 +16961,7 @@ async function callTool(o, name, args) {
 	}
 	throw new Error(`There is no tool called ${String(name)}.`);
 }
-/** The reply to one message, or null for a notification. */
+/** The reply to one message, or null for a notification. Without a record, only the safety check is on offer. */
 async function answerMcp(o, message) {
 	if (Array.isArray(message)) return {
 		jsonrpc: "2.0",
@@ -12059,7 +16989,7 @@ async function answerMcp(o, message) {
 			}
 		});
 		case "ping": return reply({});
-		case "tools/list": return reply({ tools: TOOLS });
+		case "tools/list": return reply({ tools: o ? [...TOOLS, CASES_TOOL] : [CASES_TOOL] });
 		case "tools/call": try {
 			const r = await callTool(o, params.name, params.arguments ?? {});
 			return reply({
@@ -12223,7 +17153,7 @@ async function fileNow(o, datapackId, judged, turns, versions, head, c) {
 }
 /** The auditor's memory of a ruling: the one this check repeats, or the one it saved before it died. */
 async function rulingInMemory(meko, datapackId, receipt) {
-	const find = (m) => writtenBy(m, AGENTS$1.auditor, `[ruling ${receipt} `);
+	const find = (m) => writtenBy(m, AGENTS$2.auditor, `[ruling ${receipt} `);
 	const shared = find(await memoriesOn(meko, datapackId, true));
 	if (shared) return {
 		receipt,
@@ -13534,6 +18464,7 @@ ${s.unread.length ? `<details><summary>List them</summary><ul>${s.unread.slice(0
 *   guard [dir] --base <ref> [--markdown] [--github]    check this branch against the rules at the base; exit 2 on a break
 *   init [dir]                  add the hook and the workflow to a repository; never writes over anything
 *   hook                        Claude Code PreToolUse hook (event on stdin): stops an edit or a command that breaks a rule
+*   cases <file> [--json]       check drug safety cases (E2B(R2) XML or JSON) before they are finalised; exit codes as for check
 *
 * On a shared record. Needs MEKO_MCP_URL and MEKO_TOKEN; the datapack is MEKO_DATAPACK, or contextcourt-decisions.
 *
@@ -13548,7 +18479,7 @@ ${s.unread.length ? `<details><summary>List them</summary><ul>${s.unread.slice(0
 *   change  add|amend <id> <text>, change  withdraw <id>    make the change and file the retrials
 *   recall                      try every past plan again on the record as it stands, and file what flipped
 *   hook                        the same hook on ExitPlanMode: checks the plan
-*   mcp                         MCP server on stdio
+*   mcp                         MCP server on stdio; without a record it still checks safety cases
 */
 var say = (s) => process.stdout.write(`${s}\n`);
 var EXIT = {
@@ -13643,9 +18574,36 @@ async function recordRules(dir) {
 	if (rules.length < read.length) say(`${read.length - rules.length} left out: each speaks for one folder only, or is a kind the check on the record cannot settle.`);
 	return 0;
 }
+async function serve(o) {
+	for await (const line of createInterface({ input: process.stdin })) {
+		if (!line.trim()) continue;
+		let r;
+		try {
+			r = await answerMcp(o, JSON.parse(line));
+		} catch {
+			r = {
+				jsonrpc: "2.0",
+				id: null,
+				error: {
+					code: -32700,
+					message: "Not JSON"
+				}
+			};
+		}
+		if (r) say(JSON.stringify(r));
+	}
+	return 0;
+}
 async function main() {
 	const [command, ...args] = process.argv.slice(2);
 	if (command === "scan" || command === "guard" || command === "init") return onRepo(command, args);
+	if (command === "cases") {
+		const json = args.includes("--json");
+		const from = args.find((a) => !a.startsWith("--"));
+		const r = checkFile(readFileSync(from ?? 0, "utf8"), (/* @__PURE__ */ new Date()).toISOString().slice(0, 10));
+		say(json ? JSON.stringify(r, null, 2) : reportWords(r));
+		return EXIT[r.verdict];
+	}
 	let event;
 	if (command === "hook") {
 		try {
@@ -13666,6 +18624,10 @@ async function main() {
 	}
 	const meko = mekoFromEnv();
 	const datapack = process.env.MEKO_DATAPACK?.trim() || "contextcourt-decisions";
+	if (command === "mcp") return serve(meko && {
+		meko,
+		datapack
+	});
 	if (!meko) {
 		const why = "Set MEKO_MCP_URL and MEKO_TOKEN.";
 		if (command === "hook") say(JSON.stringify({ systemMessage: `ContextCourt: plan NOT CHECKED. ${why}` }));
@@ -13718,7 +18680,7 @@ async function main() {
 			const a = await auditDocket(meko, datapackId);
 			if (a.record) say(`Record version ${a.record.number}: ${a.record.decisions} decisions.`);
 			for (const c of a.cases) {
-				say(`${c.planId.padEnd(18)} ${c.verdict.padEnd(9)} ${OUTCOME_WORDS[c.outcome]}`);
+				say(`${c.planId.padEnd(18)} ${c.verdict.padEnd(9)} ${OUTCOME_WORDS$1[c.outcome]}`);
 				for (const f of c.findings) say(`    ${f}`);
 			}
 			for (const p of a.problems) say(`! ${p}`);
@@ -13775,27 +18737,8 @@ async function main() {
 			await new Promise((done) => process.stdout.write(r ? `${JSON.stringify(r)}\n` : "", () => done()));
 			return process.exit(0);
 		}
-		case "mcp":
-			for await (const line of createInterface({ input: process.stdin })) {
-				if (!line.trim()) continue;
-				let r;
-				try {
-					r = await answerMcp(o, JSON.parse(line));
-				} catch {
-					r = {
-						jsonrpc: "2.0",
-						id: null,
-						error: {
-							code: -32700,
-							message: "Not JSON"
-						}
-					};
-				}
-				if (r) say(JSON.stringify(r));
-			}
-			return 0;
 		default:
-			process.stderr.write("On any git repository, with nothing to set up:\n  contextcourt scan [dir]                 which of your written rules past changes broke\n  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\n  contextcourt init [dir]                 hold Claude Code and pull requests to them from now on\nOn a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n");
+			process.stderr.write("On any git repository, with nothing to set up:\n  contextcourt scan [dir]                 which of your written rules past changes broke\n  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\n  contextcourt init [dir]                 hold Claude Code and pull requests to them from now on\n  contextcourt cases <file>               check drug safety cases before they are finalised\nOn a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n");
 			return command === void 0 || command === "help" || command === "--help" ? 0 : 1;
 	}
 }

@@ -5,7 +5,16 @@
 import model from './model/judge.json';
 import { AGENTS, specialists, type AgentId, type Finding } from './agents';
 import type { Doubt } from './read';
-import { READER, fieldOf, findingOf, weigh, type Signal } from './reader';
+import {
+  READERS,
+  askedOf,
+  findingOf,
+  missingOf,
+  signalFor,
+  weigh,
+  type ReaderName,
+  type Signal,
+} from './reader';
 import { standardChecks } from './standard';
 import { twinsOf } from './twins';
 import type { Kind, SafetyCase } from './types';
@@ -15,7 +24,7 @@ export interface Ruled extends Finding {
   /** Chance that this is a real error, by the trained judge. */
   chance: number;
   /** The language reader had a say in the chance, so its own limits apply. */
-  read?: true;
+  read?: ReaderName;
   /** Other specialists who point at the same place. */
   backed: AgentId[];
 }
@@ -109,7 +118,11 @@ export const stops = (
 ): boolean =>
   f.kind !== 'duplicate' &&
   f.chance >=
-    (f.read ? READER.stop : f.kind === 'seriousness' && f.quote ? Math.max(m.review, m.stop - 0.15) : m.stop);
+    (f.read
+      ? READERS[f.read].stop
+      : f.kind === 'seriousness' && f.quote
+        ? Math.max(m.review, m.stop - 0.15)
+        : m.stop);
 
 const readable = (c: SafetyCase): boolean => c.narrative.trim().split(/\s+/).length >= 8;
 
@@ -136,18 +149,31 @@ export function runSwarm(
   if (reading) {
     const weighed = new Set<string>();
     for (const f of findings) {
-      const s = reading.find((x) => x.field === fieldOf(f.field));
+      const s = signalFor(f, reading);
       if (!s) continue;
       const alone = weigh(s, null);
       f.chance = weigh(s, f.chance >= m.review ? f.chance : null);
-      f.read = true;
+      f.read = s.by;
       weighed.add(s.field);
-      if (alone >= READER.review) f.backed.push('reader');
+      if (alone >= READERS[s.by].review) f.backed.push('reader');
+    }
+    // Thrown out by the challenger, and the reader says that the excuse does not hold.
+    for (const d of dismissed.splice(0)) {
+      const s = missingOf(d) && reading.find((x) => x.field === askedOf(d));
+      const chance = s ? weigh(s, null) : 0;
+      if (!s || weighed.has(s.field) || chance < READERS[s.by].review) {
+        dismissed.push(d);
+        continue;
+      }
+      weighed.add(s.field);
+      const f: Finding & { why?: string } = { ...d };
+      delete f.why;
+      findings.push({ ...f, chance, read: s.by, backed: ['reader'] });
     }
     for (const s of reading) {
       const chance = weigh(s, null);
-      if (!weighed.has(s.field) && chance >= READER.review)
-        findings.push({ ...findingOf(c, s), chance, read: true, backed: [] });
+      if (!s.field.includes('+') && !weighed.has(s.field) && chance >= READERS[s.by].review)
+        findings.push({ ...findingOf(c, s), chance, read: s.by, backed: [] });
     }
     findings.sort((a, b) => b.chance - a.chance);
   }
@@ -158,7 +184,9 @@ export function runSwarm(
       claim: `${t.other} looks like the same case: same ${t.same.join(', ')}${t.differs.length ? `; different ${t.differs.join(', ')}` : ''}.`,
       quote: null, at: null, doubts: [], strength: t.score, chance: t.score, backed: [],
     }); // prettier-ignore
-  const kept = findings.filter((f) => f.kind === 'duplicate' || f.chance >= (f.read ? READER : m).review);
+  const kept = findings.filter(
+    (f) => f.kind === 'duplicate' || f.chance >= (f.read ? READERS[f.read] : m).review,
+  );
   for (const f of findings)
     if (!kept.includes(f))
       dismissed.push({

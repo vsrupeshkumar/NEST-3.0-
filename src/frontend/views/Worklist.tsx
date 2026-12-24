@@ -1,7 +1,9 @@
 /** A whole file of cases, checked in this tab and put in the order a person should take them. */
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { readAnswers, signalsFrom, type Answers } from '../../safety/answers';
 import { readCases } from '../../safety/e2b';
 import type { LanguageModel } from '../../safety/language-model';
+import { patternsOf, patternWords } from '../../safety/patterns';
 import { signalsOf, type Signal } from '../../safety/reader';
 import { statementsOf } from '../../safety/statements';
 import { AGENT_NAMES, draftQuery } from '../../safety/swarm';
@@ -17,6 +19,7 @@ import {
   type Row,
 } from '../../safety/worklist';
 import { Icon } from '../components/Icon';
+import { SelfTest } from '../components/SelfTest';
 import { downloadFile } from '../download';
 import { VerdictChip } from '../components/VerdictChip';
 
@@ -29,7 +32,9 @@ const EXAMPLE = 'example-cases.xml';
 /** What the language reader leaned to, by case. */
 type Readings = Record<string, number[]>;
 /** Null when the case was not read, or was read as something else than it is now. */
-const signalsFor = (c: SafetyCase, readings: Readings): Signal[] | null => {
+const signalsFor = (c: SafetyCase, readings: Readings, answers: Answers | null): Signal[] | null => {
+  const large = answers && signalsFrom(c, answers);
+  if (large) return large;
   const said = statementsOf(c);
   const leans = readings[c.id];
   return leans?.length === said.length ? signalsOf(said, leans) : null;
@@ -48,6 +53,8 @@ export function Worklist() {
   const id = useId();
   const busy = rows.length < cases.length;
   const [readings, setReadings] = useState<Readings>({});
+  /** What the large reader said, from a file. It is the better one, so it goes first. */
+  const [answers, setAnswers] = useState<Answers | null>(null);
   const [reader, setReader] = useState<Reader>('none');
   const [share, setShare] = useState(0);
   const model = useRef<LanguageModel | null>(null);
@@ -59,19 +66,20 @@ export function Worklist() {
     const t = setTimeout(() => {
       const next = cases
         .slice(rows.length, rows.length + BATCH)
-        .map((c) => checkOne(c, cases, signalsFor(c, readings)));
+        .map((c) => checkOne(c, cases, signalsFor(c, readings, answers)));
       setRows((r) => [...r, ...next]);
     });
     return () => clearTimeout(t);
-  }, [busy, cases, rows.length, readings]);
+  }, [busy, cases, rows.length, readings, answers]);
 
-  const take = (named: string, text: string, read0: Readings = {}) => {
+  const take = (named: string, text: string, read0: Readings = {}, answers0: Answers | null = null) => {
     const read = readCases(text, new Date().toISOString().slice(0, 10));
     setName(named);
     setRows([]);
     setCases(read.cases);
     file.current = read.cases;
     setReadings(read0);
+    setAnswers(answers0);
     setReader('none');
     setProblems(read.problems);
     setDecided({});
@@ -84,7 +92,19 @@ export function Worklist() {
       take(picked.name, '[]');
       return setProblems(['This file is over 50 MB. Split it and check the parts.']);
     }
-    take(picked.name, await picked.text());
+    const text = await picked.text();
+    const said = readAnswers(text);
+    if (!said) return take(picked.name, text);
+    if (!cases.length)
+      return setProblems(['These are answers of the language reader. Choose the file of cases first.']);
+    // The cases stay as they are, and so does what was decided about them.
+    setAnswers(said);
+    setRows([]);
+    setProblems(
+      cases.some((c) => signalsFrom(c, said))
+        ? []
+        : ['These answers are about other cases, or the cases have changed since.'],
+    );
   };
   const example = async () => {
     const [xml, read] = await Promise.all([
@@ -106,7 +126,7 @@ export function Worklist() {
       setReader('reading');
       for (const { case: c } of ranked(rows)) {
         if (file.current !== now) return;
-        if (signalsFor(c, readings)) continue;
+        if (signalsFor(c, readings, answers)) continue;
         const leans = await model.current.read(c, statementsOf(c));
         if (file.current !== now) return;
         const row = checkOne(c, now, signalsOf(statementsOf(c), leans));
@@ -129,9 +149,13 @@ export function Worklist() {
   const save = () => downloadFile('safety-worklist.csv', `\uFEFF${toCsv(ranked(rows), decided)}`, 'text/csv');
 
   const n = tally(rows);
-  const unread = cases.filter((c) => !signalsFor(c, readings)).length;
+  const unread = useMemo(
+    () => cases.filter((c) => !signalsFor(c, readings, answers)).length,
+    [cases, readings, answers],
+  );
   const working = reader === 'loading' || reader === 'reading';
   const list = ranked(rows);
+  const patterns = busy ? [] : patternsOf(rows, decided);
   const all = rows.reduce((sum, r) => sum + (r.result?.findings.length ?? 0), 0);
   const done = rows.reduce(
     (sum, r) => sum + (r.result?.findings.filter((f) => decided[r.case.id]?.[keyOf(f)]).length ?? 0),
@@ -203,6 +227,23 @@ export function Worklist() {
           ))}
           {problems.length > 10 && <li>And {problems.length - 10} more.</li>}
         </ul>
+      )}
+      {!busy && rows.length > 0 && !working && <SelfTest key={name} rows={rows} decided={decided} />}
+      {patterns.length > 0 && (
+        <details className="sf-more">
+          <summary>
+            {patterns.length === 1 ? 'One mistake comes' : `${patterns.length} mistakes come`} back in case
+            after case
+          </summary>
+          <ul className="pr-files">
+            {patterns.map((p) => (
+              <li key={`${p.kind}${p.field}`} className="hit">
+                {patternWords(p)}
+              </li>
+            ))}
+          </ul>
+          <p>A mistake that comes back is often a form or a habit. Fix that, and the next cases are right.</p>
+        </details>
       )}
       {!busy && rows.length > 0 && (
         <ol className="sf-list">

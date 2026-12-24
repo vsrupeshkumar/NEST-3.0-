@@ -86,3 +86,43 @@ test('the language reader is offered for a file of your own, and says so when it
   await expect(work).toContainText('needs a graphics card that this browser can use');
   await expect(work.locator('.sf-line')).toHaveCount(1);
 });
+
+test('the swarm is tested on the file itself, and a decision moves the estimate', async ({ page }) => {
+  await page.goto('/#/app/safety');
+  await page.getByRole('button', { name: 'Use the example file' }).click();
+  const work = page.locator('.sf-work');
+  await work.getByRole('button', { name: 'Test the swarm on this file' }).click();
+  const test = work.locator('.sf-more').first();
+  await expect(test).toContainText(/\d+ of \d+ hidden mistakes found/, { timeout: 30_000 });
+  const stands = test.getByRole('status');
+  await expect(stands).toContainText('more are likely still in the file');
+  await test.getByText(/^The \d+ it missed$/).click();
+  await expect(test.locator('.pr-files li').first()).toBeVisible();
+
+  const before = await stands.innerText();
+  for (const i of [0, 1, 2]) {
+    await work.locator('.sf-line').nth(i).click();
+    for (const no of await work.getByRole('button', { name: 'Not an error' }).all()) await no.click();
+  }
+  await expect(stands).not.toHaveText(before);
+});
+
+test('answers of the large reader are taken only for the cases they are about', async ({ page }) => {
+  await page.goto('/#/app/safety');
+  const work = page.locator('.sf-work');
+  const pick = work.locator('input[type=file]');
+  const answers = {
+    name: 'answers.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(
+      JSON.stringify({ reader: 'large', model: 'x', cases: { 'A-1': { of: 'x', said: {} } } }),
+    ),
+  };
+  await pick.setInputFiles(answers);
+  await expect(work).toContainText('Choose the file of cases first');
+  await page.getByRole('button', { name: 'Use the example file' }).click();
+  await expect(work.locator('.sf-work-said')).toContainText('42 cases', { timeout: 15_000 });
+  await pick.setInputFiles(answers);
+  await expect(work).toContainText('These answers are about other cases');
+  await expect(work.locator('.sf-work-said')).toContainText('42 cases');
+});

@@ -478,3 +478,18 @@
   background: var(--v-review-bg);
   color: var(--v-review-ink);
 }
+.sf-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.sf-more {
+  margin: 0 0 14px;
+}
+.sf-more summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+}
