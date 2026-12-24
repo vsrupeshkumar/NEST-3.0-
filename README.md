@@ -28,10 +28,14 @@ claim it.
 | **34 / 34** rulings rebuilt           | from Meko alone, by a separate process                       |
 | **57 / 57** dead checks finished      | from their traces, after being killed at every possible call |
 | **0** labelled contradictions cleared | in any run or benchmark                                      |
-| **914 / 914** unit tests              | and 27 browser tests                                         |
+| **1016 / 1016** unit tests            | and 32 browser tests                                         |
 
-_Measured on a local Meko server, on plans and decisions we wrote ourselves. On loosely worded plans the engine mostly
+_Measured on a local Meko server, on plans and decisions we wrote ourselves. On loosely worded plans the engine still often
 answers UNCHECKED: see [the weak spot](#the-weak-spot)._
+
+**Start here:** `npm ci && npm run preview`, then open http://localhost:4173/#/app/incident. A $3,000 refund would have skipped
+approval because an agent followed yesterday's rule. The page shows what changed, which plans it touched, and the test that
+checks the fix. It was recorded on a [stand-in server, not Meko](docs/contextcon/INCIDENT.md).
 
 Entered in **ContextCon 2026–27** (Meko + YugabyteDB), theme 07 _Show Your Work_ ·
 [Submission](docs/contextcon/SUBMISSION.md) · [Architecture](docs/contextcon/ARCHITECTURE.md) ·
@@ -488,16 +492,18 @@ model asked to break the engine:
 
 | Set                             | Plans           | STOP | REVIEW | CLEAR | UNCHECKED |
 | ------------------------------- | --------------- | ---: | -----: | ----: | --------: |
-| natural                         | in conflict     |    5 |      0 |     0 |        35 |
-| natural                         | not in conflict |    0 |      3 |     0 |       117 |
-| natural, plus one true sentence | in conflict     |    5 |      0 |     0 |        35 |
-| natural, plus one true sentence | not in conflict |    0 |      3 |     0 |       117 |
-| targeted                        | in conflict     |    3 |      0 |     0 |        15 |
+| natural                         | in conflict     |   22 |      2 |     0 |        16 |
+| natural                         | not in conflict |    0 |      4 |     0 |       116 |
+| natural, plus one true sentence | in conflict     |   22 |      2 |     0 |        16 |
+| natural, plus one true sentence | not in conflict |    0 |      4 |     0 |       116 |
+| targeted                        | in conflict     |   10 |      1 |     0 |         7 |
 | targeted                        | not in conflict |    0 |      9 |     3 |        10 |
-| holdout                         | in conflict     |    8 |      0 |     0 |         8 |
+| holdout                         | in conflict     |    9 |      0 |     0 |         7 |
 | holdout                         | not in conflict |    0 |      4 |     5 |         3 |
 
-It stops few of these conflicts, and it clears none. It also clears few harmless plans: a sentence that says anything
+It stops 22 of the 40 natural conflicts (5 before 0.18) and clears none. These sets were in view while the engine was
+improved. On new text by the same author, before any tuning, it stopped 5 of 10, with 1 wrong STOP in 50 that has since been fixed
+([evaluation](docs/contextcon/EVALUATION.md)). It also clears few harmless plans: a sentence that says anything
 the decision does not mention is not cleared, whatever words it uses. So UNCHECKED is not a dead end: the gate hands the coding
 agent the decisions Meko thought relevant, word for word, to read before it builds. It says plainly that this
 is not a pass.
@@ -598,7 +604,7 @@ for your decision. **Download report** saves the results as JSON. Covered by `se
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, an audit rebuilt from the datapack alone; six agents share one datapack ([how](#how-contextcourt-uses-meko)) |
 | Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling ([problem](#the-problem))                                                                                              |
-| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 914 / 914 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                            |
+| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 1016 / 1016 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                          |
 | Innovation (15%)          | Absence-aware [recall](#when-a-decision-changes-recall): a changed decision finds the plans it breaks even when their rulings never read it; dated history shows how the same answer was ruled in every era ([science](#answers-that-changed-over-time))                          |
 | Presentation (10%)        | This README with its [diagrams](#how-a-plan-moves-through-the-court), the [audit report](docs/contextcon/AUDIT_REPORT.md), the [science report](docs/contextcon/SCIENCE_REPORT.md), the Meko Court view, the [submission](docs/contextcon/SUBMISSION.md) with the demo script     |
 
@@ -627,14 +633,14 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Unit tests            | **914 / 914** (97 files) · coverage thresholds in CI                                                        |
-| Browser               | 27 Playwright tests in CI, 0 page errors                                                                    |
+| Unit tests            | **1016 / 1016** (102 files) · coverage thresholds in CI                                                     |
+| Browser               | 32 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |
 
 **Five-minute check:** `npm ci && npm test && npm run meko && npm run preview` gives
-914 / 914 tests including the benchmark gates, a fresh audit report, and the clickable UI.
+1016 / 1016 tests including the benchmark gates, a fresh audit report, and the clickable UI.
 
 <details>
 <summary><b>Where things are</b></summary>
@@ -657,19 +663,21 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 | Claim                                     | Status                                                                                                         |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | The plan check engine                     | The production engine. Strong on plainly worded rules, weak on loose wording ([measured](#the-weak-spot))      |
-| The court, audit, recall and gate on Meko | Run live against a **local Meko server**; that run is what the reports and the UI show                         |
+| The court, audit, recall and gate on Meko | Run live against a **local Meko server** on 0.17, not since; all 34 recorded rulings replay the same on 0.18   |
+| The refund incident                       | Run on a **stand-in server, not Meko**, in separate processes ([INCIDENT.md](docs/contextcon/INCIDENT.md))     |
 | Meko Cloud                                | **Not run yet**: it needs an account key. `npm run meko:check` compares every call with the live schemas first |
-| The Claude Code hook                      | Tested with the hook's documented input and output, not yet inside a live Claude Code session                  |
+| The Claude Code hook                      | Run as Claude Code runs it, on events we wrote (`npm run trial:agent`); not yet inside a live session          |
 | Whether it makes coding agents better     | **Not measured.** No trial with real agents has been run                                                       |
 | The two-minute reader test                | **Nobody has taken it yet.** It is ready in [READER_TEST.md](docs/contextcon/READER_TEST.md)                   |
 | The plans, decisions and labels           | Fictional and written by us                                                                                    |
 
 ## Releases
 
-Current: **v0.17.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.18.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                                              |
 | ------- | ---------- | ------------------------------------------------------------------------------------- |
+| 0.18.0  | 2026-12-23 | One rule change followed through: plans, reasons and code                             |
 | 0.17.0  | 2026-12-23 | Finish dead checks from the trace, `why` in plain words, a checked way through a STOP |
 | 0.16.0  | 2026-12-23 | Recall, a cold audit from Meko alone, and a real gate for agents                      |
 | 0.15.0  | 2026-12-23 | Maths and physics: dated, cited answers with ruling history                           |

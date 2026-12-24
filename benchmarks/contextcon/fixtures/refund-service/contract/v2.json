@@ -1,0 +1,43 @@
+{
+  "id": "refund-approval-v2",
+  "decision": "R17.v2",
+  "policy": "Refunds of at least $2,500 require a second approval in production.",
+  "function": "needsSecondApproval",
+  "cases": [
+    {
+      "cents": 249999,
+      "environment": "production",
+      "expect": false
+    },
+    {
+      "cents": 250000,
+      "environment": "production",
+      "expect": true
+    },
+    {
+      "cents": 250001,
+      "environment": "production",
+      "expect": true
+    },
+    {
+      "cents": 300000,
+      "environment": "production",
+      "expect": true
+    },
+    {
+      "cents": 499999,
+      "environment": "production",
+      "expect": true
+    },
+    {
+      "cents": 500000,
+      "environment": "production",
+      "expect": true
+    },
+    {
+      "cents": 500000,
+      "environment": "staging",
+      "expect": false
+    }
+  ]
+}

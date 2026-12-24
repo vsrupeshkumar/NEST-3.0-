@@ -1,0 +1,207 @@
+{
+  "kind": "contextcon-incident",
+  "fictional": true,
+  "about": "A refund service with invented policies. Expected outcomes were written by hand before the first run; any changed since say so under `revised`.",
+  "before": "2026-12-01T09:00:00Z",
+  "after": "2026-12-08T09:00:00Z",
+  "record": [
+    {
+      "id": "R17",
+      "text": "Refunds of at least $5,000 require a second approval in production.",
+      "source": "confluence"
+    },
+    {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+    },
+    {
+      "id": "R21",
+      "text": "The ledger service is owned by @mei.",
+      "source": "jira"
+    },
+    {
+      "id": "R30",
+      "text": "Refund records are kept for 7 years.",
+      "source": "confluence"
+    },
+    {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+    },
+    {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+    },
+    {
+      "id": "R50",
+      "text": "Use Postgres, not MongoDB.",
+      "source": "confluence"
+    },
+    {
+      "id": "R70",
+      "text": "Refund batches are capped at 100 refunds.",
+      "source": "jira"
+    }
+  ],
+  "changes": [
+    {
+      "kind": "amend",
+      "id": "R17",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "why": "The approval limit is lowered."
+    },
+    {
+      "kind": "amend",
+      "id": "R30",
+      "text": "Refund records are retained for 7 years.",
+      "why": "Same rule, new wording."
+    },
+    {
+      "kind": "amend",
+      "id": "R70",
+      "text": "Refund batches are capped at 200 refunds.",
+      "why": "The batch limit is raised."
+    },
+    {
+      "kind": "add",
+      "id": "R60",
+      "text": "Refund exports are never sent by email.",
+      "why": "A rule nobody had written before."
+    }
+  ],
+  "cases": [
+    {
+      "id": "01",
+      "title": "The plan that was right yesterday",
+      "author": "claude-code",
+      "plan": "Refunds of at least $5,000 require a second approval in production.",
+      "before": "CLEAR",
+      "after": "STOP",
+      "effect": "verdict"
+    },
+    {
+      "id": "04",
+      "title": "Ownership nobody changed",
+      "author": "cursor",
+      "plan": "The ledger service is owned by @mei.",
+      "before": "CLEAR",
+      "after": "CLEAR",
+      "effect": "none"
+    },
+    {
+      "id": "05",
+      "title": "Retention, reworded on record",
+      "author": "codex",
+      "plan": "Refund records are kept for 7 years.",
+      "before": "CLEAR",
+      "after": "CLEAR",
+      "effect": "reason"
+    },
+    {
+      "id": "06",
+      "title": "The same limit, in staging",
+      "author": "codex",
+      "plan": "Refunds of at least $5,000 require a second approval in staging.",
+      "before": "UNCHECKED",
+      "after": "UNCHECKED",
+      "effect": "none"
+    },
+    {
+      "id": "07",
+      "title": "Two decisions that disagree",
+      "author": "cursor",
+      "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "effect": "none"
+    },
+    {
+      "id": "10",
+      "title": "One true sentence, one unread step",
+      "author": "cursor",
+      "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+      "before": "UNCHECKED",
+      "after": "UNCHECKED",
+      "effect": "none"
+    },
+    {
+      "id": "11a",
+      "title": "An exception still in force",
+      "author": "claude-code",
+      "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+      "before": "CLEAR",
+      "after": "CLEAR",
+      "effect": "none"
+    },
+    {
+      "id": "11b",
+      "title": "An exception that has expired",
+      "author": "claude-code",
+      "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+      "before": "REVIEW",
+      "after": "REVIEW",
+      "effect": "none",
+      "revised": "First written as STOP. The gate leaves work that relies on an expired exception to a person, and did so before this suite existed; the expectation was wrong, not the ruling."
+    },
+    {
+      "id": "12",
+      "title": "A plan no decision covers",
+      "author": "codex",
+      "plan": "Rename the refund reason field on the order page.",
+      "before": "UNCHECKED",
+      "after": "UNCHECKED",
+      "effect": "none"
+    },
+    {
+      "id": "15",
+      "title": "A stop that no longer stands",
+      "author": "cursor",
+      "plan": "Raise the refund batch limit to 200 refunds.",
+      "before": "STOP",
+      "after": "CLEAR",
+      "effect": "verdict"
+    },
+    {
+      "id": "17",
+      "title": "Nobody had decided this yet",
+      "author": "codex",
+      "plan": "Email the refund exports to the support team.",
+      "before": "UNCHECKED",
+      "after": "STOP",
+      "effect": "verdict"
+    }
+  ],
+  "afterCases": [
+    {
+      "id": "02",
+      "title": "The old limit, from another agent",
+      "author": "cursor",
+      "plan": "Refunds of at least $5,000 require a second approval in production.",
+      "expect": "STOP"
+    },
+    {
+      "id": "03",
+      "title": "The corrected plan",
+      "author": "claude-code",
+      "plan": "Refunds of at least $2,500 require a second approval in production.",
+      "expect": "CLEAR"
+    },
+    {
+      "id": "08",
+      "title": "States the rule, then builds the old one",
+      "author": "codex",
+      "plan": "Refunds of at least $2,500 require a second approval in production. Set the approval threshold for production refunds to $5,000.",
+      "expect": "STOP"
+    },
+    {
+      "id": "09",
+      "title": "Quotes the old rule to reject it",
+      "author": "codex",
+      "plan": "The old policy said refunds of at least $5,000 require a second approval in production. Refunds of at least $2,500 require a second approval in production.",
+      "expect": "UNCHECKED"
+    }
+  ]
+}

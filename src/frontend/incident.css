@@ -1,0 +1,323 @@
+/* The refund incident. Colours are the verdict roles from meko.css. */
+.app-main[data-view='incident'] {
+  max-width: 1180px;
+}
+.inc-hero {
+  padding: 14px 4px 18px;
+}
+.inc-hero h1 {
+  margin: 4px 0 6px;
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 653;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.inc-mode {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.inc-lede {
+  margin: 0;
+  max-width: 70ch;
+  font-size: 17px;
+  color: var(--ink-2);
+}
+.inc-gap {
+  margin: 14px 0 0;
+}
+.inc-line {
+  position: relative;
+  height: 76px;
+}
+.inc-line::before {
+  content: '';
+  position: absolute;
+  inset: 13px 0 auto;
+  height: 2px;
+  background: var(--cc-border-bold);
+}
+.inc-band {
+  position: absolute;
+  top: 0;
+  height: 28px;
+  background: var(--v-stop);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.inc-mark {
+  position: absolute;
+  top: 32px;
+  transform: translateX(-50%);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-align: center;
+}
+.inc-mark small {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.inc-refund {
+  color: var(--v-stop-ink);
+  transform: none;
+  margin-left: -4px;
+  padding-left: 8px;
+}
+.inc-refund::before {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: -34px;
+  bottom: 0;
+  width: 2px;
+  background: var(--ink);
+}
+.inc-answers {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(4, 1fr);
+  gap: 18px;
+  margin: 8px 0 0;
+}
+.inc-answers dt {
+  margin-bottom: 5px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink-2);
+}
+.inc-answers dd {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.inc-answers .verdict-chip {
+  margin: 0 4px 4px 0;
+}
+.inc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.inc-view .card h2,
+.inc-view .card h3,
+.inc-view .card h4 {
+  margin: 0 0 12px;
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.inc-view .card h3 {
+  font-size: 16px;
+}
+.inc-view .card h4 {
+  margin-top: 18px;
+  font-size: 15px;
+}
+.inc-view .card p {
+  max-width: 72ch;
+}
+.inc-panel:focus-visible,
+.inc-case h3:focus-visible,
+.inc-cases a:focus-visible {
+  outline: 2px solid var(--cc-border-focused);
+  outline-offset: 2px;
+}
+.inc-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+}
+.inc-quote {
+  margin: 0 0 14px;
+}
+.inc-quote figcaption {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.inc-quote blockquote {
+  margin: 4px 0 0;
+  max-width: 62ch;
+  font-size: 17px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.inc-quote p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.inc-diff {
+  display: grid;
+  margin: 14px 0;
+  overflow-x: auto;
+  font-size: 14px;
+}
+.inc-diff code {
+  padding: 7px 12px;
+  white-space: pre;
+}
+.inc-del {
+  background: var(--v-stop-bg);
+  color: var(--v-stop-ink);
+  text-decoration: line-through;
+}
+.inc-add {
+  background: var(--v-clear-bg);
+  color: var(--v-clear-ink);
+}
+.inc-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.inc-table th,
+.inc-table td {
+  padding: 7px 12px 7px 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+}
+.inc-pass {
+  color: var(--v-clear-ink);
+}
+.inc-fail {
+  font-weight: 700;
+  color: var(--v-stop-ink);
+}
+.inc-plain,
+.inc-outcomes,
+.inc-cases {
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.inc-plain li {
+  padding: 4px 0;
+  font-size: 14px;
+}
+.inc-outcomes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 26px;
+}
+.inc-move {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+.inc-time {
+  margin: 0;
+  padding-left: 22px;
+}
+.inc-time li {
+  max-width: 78ch;
+  padding: 5px 0 5px 4px;
+}
+.inc-cases li {
+  border-bottom: 1px solid var(--hairline);
+}
+.inc-cases a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 9px 8px;
+  color: var(--ink);
+  text-decoration: none;
+}
+.inc-cases a:hover,
+.inc-cases a[aria-current] {
+  background: var(--cc-background-brand-subtlest);
+}
+.inc-case {
+  padding-top: 14px;
+}
+.inc-case h3 {
+  scroll-margin-top: 90px;
+}
+.inc-case details {
+  margin: 14px 0;
+}
+.inc-ids {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 18px;
+  font-size: 14px;
+}
+.inc-ids dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1000px) {
+  .inc-answers {
+    grid-template-columns: 1fr 1fr;
+  }
+  .inc-outcomes {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .inc-answers,
+  .inc-two,
+  .inc-ids {
+    grid-template-columns: 1fr;
+  }
+  .inc-band > span {
+    display: none;
+  }
+  .inc-refund {
+    top: 66px;
+  }
+  .inc-refund::before {
+    top: -68px;
+  }
+  .inc-line {
+    height: 106px;
+  }
+}
+
+.inc-view .inc-table tbody th {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.inc-form {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  margin-top: 16px;
+}
+.inc-form label {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  max-width: 640px;
+  font-size: 15px;
+}
+.inc-form input {
+  max-width: 200px;
+}
+.inc-area {
+  height: auto;
+  padding: 12px 16px;
+  border-radius: 14px;
+  font-family: inherit;
+}
+.inc-view .card h3 {
+  font-family: inherit;
+}
+a.button {
+  text-decoration: none;
+}

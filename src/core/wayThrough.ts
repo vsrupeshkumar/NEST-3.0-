@@ -7,10 +7,16 @@
  * or the record's. Browser-safe.
  */
 import { checkPlan, type PlanCheckInput, type PlanVerdict } from './planCheck';
+import { extractCondition } from './conditions';
 import { resetPropositionIds } from './normalizer';
 
 export interface WayThrough {
-  swaps: Array<{ planQuote: string; decisions: Array<{ id: string; quote: string }> }>;
+  swaps: Array<{
+    planQuote: string;
+    decisions: Array<{ id: string; quote: string }>;
+    /** Set when only the figure had to change: the plan's own sentence with the decision's bound in it. */
+    revised?: string;
+  }>;
   /** The whole plan with the swaps made. */
   plan: string;
   /** What that plan comes to. Never STOP. */
@@ -19,6 +25,30 @@ export interface WayThrough {
 
 /** A sentence put right can bring out another conflict, so it is tried again a few times. */
 const ROUNDS = 4;
+
+/**
+ * The plan's sentence with only its bound put right, or null when that is not
+ * the whole of what is wrong. Everything else the sentence says is kept.
+ */
+function onlyTheFigure(
+  planQuote: string,
+  decisions: ReadonlyArray<{ quote: string }>,
+  plan: string,
+  check: (text: string) => {
+    conflicts: ReadonlyArray<{ planQuote: string }>;
+    followed: ReadonlyArray<{ planQuote: string }>;
+  },
+): string | null {
+  if (decisions.length !== 1) return null;
+  const old = extractCondition(planQuote)?.phrase.trim();
+  const now = extractCondition(decisions[0]!.quote)?.phrase.trim();
+  if (!old || !now || old === now || !planQuote.includes(old)) return null;
+  const revised = planQuote.replace(old, () => now);
+  const r = check(plan.replaceAll(planQuote, () => revised));
+  return r.followed.some((f) => f.planQuote === revised) && !r.conflicts.some((c) => c.planQuote === revised)
+    ? revised
+    : null;
+}
 
 /** Null when the plan is not stopped, or when following the record still comes to STOP. */
 export function wayThrough(input: PlanCheckInput): WayThrough | null {
@@ -41,9 +71,10 @@ export function wayThrough(input: PlanCheckInput): WayThrough | null {
     for (const [planQuote, by] of broken) {
       if (!plan.includes(planQuote)) return null;
       const decisions = [...by].map(([quote, id]) => ({ id, quote }));
+      const revised = onlyTheFigure(planQuote, decisions, plan, check);
       // A function, so that "$5,000" is not read as a replacement pattern.
-      plan = plan.replaceAll(planQuote, () => decisions.map((d) => d.quote).join(' '));
-      swaps.push({ planQuote, decisions });
+      plan = plan.replaceAll(planQuote, () => revised ?? decisions.map((d) => d.quote).join(' '));
+      swaps.push({ planQuote, decisions, ...(revised ? { revised } : {}) });
     }
     result = check(plan);
     if (result.verdict !== 'STOP') return { swaps, plan, verdict: result.verdict };

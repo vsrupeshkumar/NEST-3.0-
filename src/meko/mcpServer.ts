@@ -4,6 +4,7 @@
  * line. Nothing here changes a decision: an agent may ask what a change would
  * do, and only a person makes it.
  */
+import type { Impact, Rests } from './impact';
 import { z } from 'zod';
 import type { Json } from './client';
 import { auditDocket, OUTCOME_WORDS } from './docket';
@@ -85,6 +86,14 @@ export function retrialWords(r: Retrial): string {
     lines.push(
       `- ${f.planId} (${f.author}): ${f.from} -> ${f.to}, because of ${f.because.join(', ')}. ${f.sentence}`,
     );
+  const moved = r.impact.filter((i) => i.effect === 'reason');
+  if (moved.length) lines.push(`${moved.length} keep their verdict but rest on something else now:`);
+  for (const i of moved) {
+    const ids = (x: typeof i.before) => [...new Set(x.map((q) => q.id))].join(', ') || 'nothing';
+    lines.push(
+      `- ${i.planId} (${i.author}): still ${i.to}; it rested on ${ids(i.before)}, now on ${ids(i.after)}.`,
+    );
+  }
   if (r.unreadable)
     lines.push(`${r.unreadable} rulings could not be tried again: their case files are gone.`);
   return lines.join('\n');
@@ -99,6 +108,11 @@ export const overdueWords = (r: Retrial): string[] =>
           `${r.flips.map((f) => `${f.planId} (${f.from} -> ${f.to})`).join(', ')}. ` +
           'A person can file that with: contextcourt recall',
       ];
+
+const safeImpact = ({ plan: _plan, ...i }: Impact) => {
+  const safe = (q: Rests) => ({ ...q, quote: readsLikeOrders(q.quote) ? WITHHELD : q.quote });
+  return { ...i, before: i.before.map(safe), after: i.after.map(safe) };
+};
 
 async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{ text: string; data: Json }> {
   if (name === 'contextcourt-check-plan') {
@@ -127,7 +141,7 @@ async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{
       record: false,
       ...(o.now ? { now: o.now } : {}),
     });
-    return { text: retrialWords(r), data: { ...r } };
+    return { text: retrialWords(r), data: { ...r, impact: r.impact.map(safeImpact) } };
   }
   if (name === 'contextcourt-why') {
     const { ruling } = whyArgs.parse(args);
@@ -167,7 +181,7 @@ export async function answerMcp(o: GateOptions, message: unknown): Promise<Json 
           ? params.protocolVersion
           : VERSIONS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: 'contextcourt', version: '0.17.0' },
+        serverInfo: { name: 'contextcourt', version: '0.18.0' },
       });
     case 'ping':
       return reply({});

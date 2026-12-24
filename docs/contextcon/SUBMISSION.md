@@ -13,11 +13,11 @@ token metrics. Every field below is ready to paste into the form.
 | Theme              | 07, Best auditability: _Show Your Work_ (also eligible for Best use of shared memory)                                      |
 | Tagline            | Coding agents ask before they build. Every answer shows its work.                                                          |
 | Repository         | https://github.com/vsrupeshkumar/context-con                                                                               |
-| Demo link          | https://vsrupeshkumar.github.io/context-con/ (the UI with the Meko Court view; published by `.github/workflows/pages.yml`) |
+| Demo link          | https://vsrupeshkumar.github.io/context-con/#/app/incident, once this version is published (the UI with the Meko Court view; published by `.github/workflows/pages.yml`) |
 | Demo video         | _Add the link once recorded (under 5 minutes; script below)_                                                               |
 | Presentation       | [presentation/deck.pdf](presentation/deck.pdf)                                                                             |
 | Setup instructions | [README: Quickstart](../../README.md#quickstart)                                                                |
-| Documentation      | [ARCHITECTURE.md](ARCHITECTURE.md), [AUDIT_REPORT.md](AUDIT_REPORT.md), [SCIENCE_REPORT.md](SCIENCE_REPORT.md), this file  |
+| Documentation      | [ARCHITECTURE.md](ARCHITECTURE.md), [AUDIT_REPORT.md](AUDIT_REPORT.md), [SCIENCE_REPORT.md](SCIENCE_REPORT.md), [INCIDENT.md](INCIDENT.md), [EVALUATION.md](EVALUATION.md), this file |
 | Built with         | Meko (MCP over Streamable HTTP), YugabyteDB (under Meko), TypeScript, Node 22, React + Vite, Vitest, Playwright            |
 
 ### Description
@@ -30,6 +30,10 @@ the plan touches, and a deterministic engine rules STOP, REVIEW, CLEAR or UNCHEC
 the decision side by side. An auditor agent saves the ruling as shared memory, promotes a STOP to the
 datapack's collective knowledge, and stores a receipt as an artifact. The next agent that tries the same
 plan is stopped by the first agent's ruling without ever having seen it.
+
+In the refund incident, an agent still asks for approval from $5,000 after the rule moved to $2,500. The court stops it, names
+the amount where plan and rule part, lists which earlier plans the change touched and which it left alone, and tests the
+corrected code on its own. (That run used a stand-in server, not Meko.)
 
 When a decision changes, recall tries every past plan again and lists the ones that no longer hold, including
 plans let through because nobody had decided anything yet, which no search of the traces can find.
@@ -80,8 +84,13 @@ run yet. All plans and decisions were written by us.
 
 Tokens are estimated at 4 characters each for both arms.
 
-**Where it is weak:** on 40 naturally worded plans that break a decision, the engine stopped 5 and left 35
-UNCHECKED. It cleared none (`npm run bench:natural`).
+**Where it is weak:** on 40 naturally worded plans that break a decision, the engine stops 22 (5 before this release) and
+clears none, but the engine was improved with that set in view. On a small new set by the same author, before any tuning, it stopped 5 of 10
+and wrongly stopped 1 of 50. It clears no naturally worded plan that agrees with the record. Every figure, and the goals it
+missed, is in [EVALUATION.md](EVALUATION.md).
+
+**What shared memory adds:** a rules file that is always current rules as well on new plans, 15 of 15 in the refund incident.
+It cannot say which finished work rested on the old rule, call back an old stop, or reproduce last week's ruling.
 
 Engine benchmarks behind the judge, on plainly worded scenarios we generated: plan check on 284 labelled plans, STOP precision 1.000 on every split
 and 0 contradictions cleared (baselines: 55 and 33); contradiction detection on 260 scenarios, precision

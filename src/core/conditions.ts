@@ -60,6 +60,32 @@ export function parseAmount(raw: string): number | null {
 }
 
 const CONDITION_PATTERNS: Array<{ op: ConditionOp; re: RegExp }> = [
+  // "$2,500 or more", "2.5k and above": the bound follows the figure.
+  {
+    op: '>=',
+    re: new RegExp(
+      String.raw`(?:\b(?:of|worth|totall?ing)\s+)?((?<![\d.,])${AMOUNT})\s+(?:or|and)\s+(?:more|above|over|higher|up|upwards?|greater)\b`,
+      'i',
+    ),
+  },
+  {
+    op: '<=',
+    re: new RegExp(
+      String.raw`(?:\b(?:of|worth|totall?ing)\s+)?((?<![\d.,])${AMOUNT})\s+(?:or|and)\s+(?:less|below|under|lower|fewer)\b`,
+      'i',
+    ),
+  },
+  {
+    op: '>=',
+    re: new RegExp(
+      String.raw`\b(?:at|equal\s+to)\s+or\s+(?:above|over|more\s+than|greater\s+than)\s*(${AMOUNT})`,
+      'i',
+    ),
+  },
+  {
+    op: '<=',
+    re: new RegExp(String.raw`\b(?:at|equal\s+to)\s+or\s+(?:below|under|less\s+than)\s*(${AMOUNT})`, 'i'),
+  },
   { op: '>=', re: new RegExp(String.raw`\b(?:at\s+least|no\s+less\s+than|>=|≥)\s*(${AMOUNT})`, 'i') },
   { op: '<=', re: new RegExp(String.raw`\b(?:at\s+most|up\s+to|no\s+more\s+than|<=|≤)\s*(${AMOUNT})`, 'i') },
   {
@@ -78,6 +104,10 @@ const CONDITION_PATTERNS: Array<{ op: ConditionOp; re: RegExp }> = [
   // "this $120 refund"
   { op: '=', re: /\b(?:this|that|the|an?)\s+([$€£]\s?\d[\d,]*(?:\.\d+)?(?:k|m)?)(?=\s+[a-z])/i },
 ];
+
+/** Euros and pounds are units of their own. Dollars and bare amounts stay unmarked, as they always were. */
+const foreignCurrency = (raw: string): string | null =>
+  /€|\beur|euros?\b/i.test(raw) ? 'eur' : /£|\bgbp|pounds?\b/i.test(raw) ? 'gbp' : null;
 
 export interface ExtractedCondition {
   condition: NumericCondition;
@@ -98,7 +128,8 @@ export function extractCondition(text: string): ExtractedCondition | null {
     const u = text.slice((m.index ?? 0) + m[0].length).match(UNIT_AFTER);
     const base = u ? baseUnit(u[1]!) : null;
     if (base) return { condition: { op, value: value * base.factor, unit: base.unit }, phrase: m[0] + u![0] };
-    return { condition: { op, value }, phrase: m[0] };
+    const currency = foreignCurrency(m[1]!);
+    return { condition: { op, value, ...(currency ? { unit: currency } : {}) }, phrase: m[0] };
   }
   return null;
 }
@@ -178,4 +209,46 @@ export function conditionCovers(outer: string | null, inner: string | null): boo
   const loOk = i.lo > o.lo || (i.lo === o.lo && (!o.loOpen || i.loOpen));
   const hiOk = i.hi < o.hi || (i.hi === o.hi && (!o.hiOpen || i.hiOpen));
   return loOk && hiOk;
+}
+
+export interface ConditionGap {
+  /** An amount the decision covers and the plan does not. */
+  witness: number;
+  /** The amounts they disagree on, as an interval. */
+  lo: number;
+  hi: number;
+  unit?: string;
+}
+
+/** Whether a condition holds for one amount. */
+export function conditionHolds(condition: string | null, amount: number): boolean {
+  if (condition === null) return true;
+  const c = parseCondition(condition);
+  if (!c) return false;
+  const i = toInterval(c);
+  return (
+    (amount > i.lo || (amount === i.lo && !i.loOpen)) && (amount < i.hi || (amount === i.hi && !i.hiOpen))
+  );
+}
+
+/**
+ * An amount the decision covers and the plan's own bound leaves out, or null
+ * when the plan covers them all, or the two cannot be compared. Only bounds in
+ * the same direction: "at least" with "above", "at most" with "below". The
+ * smallest step is one cent for money and one unit otherwise.
+ */
+export function conditionGap(decision: string, plan: string): ConditionGap | null {
+  const d = parseCondition(decision);
+  const p = parseCondition(plan);
+  if (!d || !p || d.unit !== p.unit || d.op[0] !== p.op[0] || d.op === '=') return null;
+  const step = d.unit && !/^(?:eur|gbp)$/.test(d.unit) ? 1 : 0.01;
+  const up = d.op[0] === '>';
+  const edge = /=/.test(d.op) ? d.value : Math.round((d.value + (up ? step : -step)) * 100) / 100;
+  if (!conditionHolds(decision, edge) || conditionHolds(plan, edge)) return null;
+  return {
+    witness: edge,
+    lo: Math.min(d.value, p.value),
+    hi: Math.max(d.value, p.value),
+    ...(d.unit ? { unit: d.unit } : {}),
+  };
 }

@@ -34,10 +34,13 @@ const Handoff = lazy(() => import('./views/Handoff').then((m) => ({ default: m.H
 const PlanCheck = lazy(() => import('./views/PlanCheck').then((m) => ({ default: m.PlanCheck })));
 const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebView })));
 const MekoCourt = lazy(() => import('./views/MekoCourt').then((m) => ({ default: m.MekoCourt })));
+const Incident = lazy(() => import('./views/Incident').then((m) => ({ default: m.Incident })));
+const Study = lazy(() => import('./views/Study').then((m) => ({ default: m.Study })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
   { id: 'meko', label: 'Meko Court' },
+  { id: 'incident', label: 'Incident' },
   { id: 'plan', label: 'Plan check' },
   { id: 'overview', label: 'Courtroom' },
   { id: 'integrations', label: 'Integrations' },
@@ -51,6 +54,7 @@ const APP_NAV: NavItem[] = [
   { id: 'experiments', label: 'Experiments', lab: true },
   { id: 'continuity', label: 'Continuity', lab: true },
   { id: 'room', label: 'Room', lab: true },
+  { id: 'study', label: 'Reader test', lab: true },
   { id: 'proofs', label: 'Proofs', lab: true },
   { id: 'audit', label: 'Audit', lab: true },
 ];
@@ -176,6 +180,8 @@ function Standalone() {
     <>
       <Shell
         routeView={route.view}
+        routeItem={route.item}
+        onItem={(item) => go({ stage: 'app', view: 'incident', item })}
         onRoute={(view) => go({ stage: 'app', view })}
         onWatchFilm={() => setFilmOpen(true)}
         onVerify={() => go({ stage: 'verify' })}
@@ -218,6 +224,9 @@ function Doors({ onDone }: { onDone: () => void }) {
 interface ShellProps {
   /** The view the URL names, and how to change it. */
   routeView?: string;
+  /** The recorded case the URL names, on the one view that has them. */
+  routeItem?: string | undefined;
+  onItem?: (item: string) => void;
   onRoute?: (view: string) => void;
   onWatchFilm?: () => void;
   onVerify?: () => void;
@@ -226,7 +235,7 @@ interface ShellProps {
   gate?: { name: string; onSwitch: () => void; onSignOut: () => void; onHome: () => void };
 }
 
-function Shell({ routeView, onRoute, onWatchFilm, onVerify, onSignIn, gate }: ShellProps) {
+function Shell({ routeView, routeItem, onItem, onRoute, onWatchFilm, onVerify, onSignIn, gate }: ShellProps) {
   const [active, setActive] = useState(routeView ?? DEFAULT_VIEW);
   const [selectedCase, setSelectedCase] = useState<string | null>(null);
   const [pendingProposals, setPendingProposals] = useState(0);
@@ -345,7 +354,7 @@ function Shell({ routeView, onRoute, onWatchFilm, onVerify, onSignIn, gate }: Sh
   return (
     <div className="app-shell local-engine">
       <div className="top-banner" role="status">
-        Local engine · real engine, in your browser · Meko runs recorded on a local Meko server · v{version}
+        Local engine · real engine, in your browser · Court runs recorded on a local Meko server · v{version}
         {' · '}saved locally{' · '}
         <button
           className="link-button banner-reset"
@@ -381,6 +390,8 @@ function Shell({ routeView, onRoute, onWatchFilm, onVerify, onSignIn, gate }: Sh
         <ErrorBoundary label="This view" resetKey={active}>
           <Suspense fallback={<DotLoader />}>
             {active === 'meko' && <MekoCourt />}
+            {active === 'study' && <Study />}
+            {active === 'incident' && <Incident caseId={routeItem} onCase={(id) => onItem?.(id)} />}
             {active === 'overview' && <Overview onHandoff={openHandoff} autoRun={autoRun} />}
             {active === 'web' && <WebView onOpenOperate={() => navigate('operate')} />}
             {active === 'handoff' && <Handoff issueKey={handoffKey} />}

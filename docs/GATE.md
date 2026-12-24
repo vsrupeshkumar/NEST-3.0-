@@ -99,7 +99,8 @@ your usual approval as it is. If Meko cannot be reached, or does not answer with
 fails open, so an outage does not stop work, and it says so.
 
 The hook only covers plans made in plan mode. It is tested with the hook's documented input and output
-(`tests/unit/meko-gate.test.ts`), not yet inside a live Claude Code session.
+(`tests/unit/meko-gate.test.ts`) and as a real process started from a project's settings (`npm run trial:agent`), not yet
+inside a live Claude Code session. `npm run trial:agent -- --prepare DIR` makes a project to try that in.
 
 ## When a check dies
 

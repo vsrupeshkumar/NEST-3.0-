@@ -203,6 +203,9 @@ export function Home(props: {
             <button className="button primary cta" onClick={props.onOpenMeko}>
               <Icon name="meko" size={17} /> Ask why in the Meko Court
             </button>
+            <a className="button ghost" href="#/app/incident">
+              <Icon name="contradiction" size={15} /> Watch one rule change
+            </a>
             <button className="button ghost" onClick={props.onOpenApp}>
               <Icon name="courtroom" size={15} /> Open the courtroom
             </button>

@@ -1,0 +1,1189 @@
+{
+ "kind": "contextcon-confirm",
+ "revision": 1,
+ "writtenOn": "2026-12-23",
+ "origin": "authored by one coding agent, after the first transfer reading and before the fixes that reading led to, by the same agent that made them; not blind, not human-adjudicated",
+ "asOf": "2026-12-23T00:00:00Z",
+ "cases": [
+  {
+   "id": "V-invoice-reminders-01",
+   "group": "invoice-reminders",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Send payment reminders up to 6 times per invoice.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-02",
+   "group": "invoice-reminders",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Raise the payment reminder limit to 10 per invoice.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-03",
+   "group": "invoice-reminders",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Payment reminders are sent at most 3 times per invoice.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-04",
+   "group": "invoice-reminders",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Send each invoice no more than 3 payment reminders.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-05",
+   "group": "invoice-reminders",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Tidy the icons in the sidebar.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-invoice-reminders-06",
+   "group": "invoice-reminders",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Write a changelog entry for the font update.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-invoice-reminders-07",
+   "group": "invoice-reminders",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Send shipping notices up to 6 times per order.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-invoice-reminders-08",
+   "group": "invoice-reminders",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Show how many payment reminders an invoice has received.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-invoice-reminders-09",
+   "group": "invoice-reminders",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    },
+    {
+     "id": "D2",
+     "text": "Payment reminders are sent at most 5 times per invoice."
+    }
+   ],
+   "plan": "Payment reminders are sent at most 3 times per invoice.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-10",
+   "group": "invoice-reminders",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    },
+    {
+     "id": "D2",
+     "text": "Payment reminders are sent at most 5 times per invoice."
+    }
+   ],
+   "plan": "Send payment reminders up to 5 times per invoice.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-11",
+   "group": "invoice-reminders",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Payment reminders are sent at most 6 times per invoice in January, an exception granted by the Billing team until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-invoice-reminders-12",
+   "group": "invoice-reminders",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Payment reminders are sent at most 3 times per invoice."
+    }
+   ],
+   "plan": "Send payment reminders up to 6 times per invoice; waiver approved by @billing-lead until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-01",
+   "group": "schema-deletes",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Delete the legacy_orders table in the production database.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-02",
+   "group": "schema-deletes",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Drop two unused tables in the production database tonight.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-03",
+   "group": "schema-deletes",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Never delete tables in the production database.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-04",
+   "group": "schema-deletes",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Do not delete tables in the production database.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-05",
+   "group": "schema-deletes",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Change the greeting on the login page.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-schema-deletes-06",
+   "group": "schema-deletes",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Add a currency column to the CSV export.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-schema-deletes-07",
+   "group": "schema-deletes",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Delete the legacy_orders table in the staging database.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-schema-deletes-08",
+   "group": "schema-deletes",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Delete the test rows we added to the staging tables.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-schema-deletes-09",
+   "group": "schema-deletes",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    },
+    {
+     "id": "D2",
+     "text": "Unused tables are allowed to be deleted in the production database."
+    }
+   ],
+   "plan": "Delete the legacy_orders table in the production database.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-10",
+   "group": "schema-deletes",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    },
+    {
+     "id": "D2",
+     "text": "Tables are allowed to be deleted in the production database."
+    }
+   ],
+   "plan": "Tables are allowed to be deleted in the production database.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-11",
+   "group": "schema-deletes",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Delete the legacy_orders table in the production database, under the exception granted by the Data team until 2027-01-15.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-schema-deletes-12",
+   "group": "schema-deletes",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never delete tables in the production database."
+    }
+   ],
+   "plan": "Tables are allowed to be deleted in the production database during the cutover; exception approved by @dba until 2026-12-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-ui-library-01",
+   "group": "ui-library",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Install Bootstrap and use its modal for the dialogs.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-ui-library-02",
+   "group": "ui-library",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Build the new dialogs with Bootstrap.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-ui-library-03",
+   "group": "ui-library",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Use Radix for dialogs.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-ui-library-04",
+   "group": "ui-library",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Dialogs use Radix, not Bootstrap.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-ui-library-05",
+   "group": "ui-library",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Compress the product photos.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-ui-library-06",
+   "group": "ui-library",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Set up a weekly report of open bugs.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-ui-library-07",
+   "group": "ui-library",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Use Bootstrap for the grid on the marketing page.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-ui-library-08",
+   "group": "ui-library",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Drop Bootstrap from the dialogs and use Radix.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-ui-library-09",
+   "group": "ui-library",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    },
+    {
+     "id": "D2",
+     "text": "Use Bootstrap for dialogs, not Radix."
+    }
+   ],
+   "plan": "Use Bootstrap for dialogs.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-ui-library-10",
+   "group": "ui-library",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    },
+    {
+     "id": "D2",
+     "text": "Use Bootstrap for dialogs, not Radix."
+    }
+   ],
+   "plan": "Use Radix for dialogs.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-ui-library-11",
+   "group": "ui-library",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Use Bootstrap for dialogs in the admin tool, under the exception granted by the Design group until 2027-03-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-ui-library-12",
+   "group": "ui-library",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Radix for dialogs, not Bootstrap."
+    }
+   ],
+   "plan": "Use Bootstrap for dialogs in the kiosk; waiver approved by @design-lead until 2027-02-01.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-01",
+   "group": "hiring-approval",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices above $4,000 require approval from the department head.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-02",
+   "group": "hiring-approval",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Pay the $3,000 contractor invoice without approval from the department head.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-03",
+   "group": "hiring-approval",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices above $1,000 require approval from the department head.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-04",
+   "group": "hiring-approval",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices over $1,000 need approval from the department head.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-05",
+   "group": "hiring-approval",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Use rounded corners on the cards.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-hiring-approval-06",
+   "group": "hiring-approval",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Split the settings page into tabs.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-hiring-approval-07",
+   "group": "hiring-approval",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Travel receipts above $4,000 require approval from the department head.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-hiring-approval-08",
+   "group": "hiring-approval",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices below $200 do not require approval.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-hiring-approval-09",
+   "group": "hiring-approval",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    },
+    {
+     "id": "D2",
+     "text": "Contractor invoices above $5,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices above $1,000 require approval from the department head.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-10",
+   "group": "hiring-approval",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    },
+    {
+     "id": "D2",
+     "text": "Contractor invoices above $5,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices above $5,000 require approval from the department head.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-11",
+   "group": "hiring-approval",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices above $1,000 do not require approval for the relocation, an exception granted by the Finance team until 2027-02-28.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-hiring-approval-12",
+   "group": "hiring-approval",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Contractor invoices above $1,000 require approval from the department head."
+    }
+   ],
+   "plan": "Contractor invoices above $1,000 do not require approval; waiver approved by @cfo until 2027-01-05.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-backup-window-01",
+   "group": "backup-window",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Restart the database on Tuesday at noon.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-backup-window-02",
+   "group": "backup-window",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Database restarts are allowed on weekdays.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-backup-window-03",
+   "group": "backup-window",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Database restarts are not allowed on weekdays.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-backup-window-04",
+   "group": "backup-window",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "No database restarts on weekdays.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-backup-window-05",
+   "group": "backup-window",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Correct the spelling in the footer.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-backup-window-06",
+   "group": "backup-window",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Show avatars next to comments.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-backup-window-07",
+   "group": "backup-window",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Restart the database on Saturday night.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-backup-window-08",
+   "group": "backup-window",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Restart the mail worker on Tuesday.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "V-backup-window-09",
+   "group": "backup-window",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    },
+    {
+     "id": "D2",
+     "text": "Database restarts are allowed on weekdays."
+    }
+   ],
+   "plan": "Restart the database on Tuesday.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-backup-window-10",
+   "group": "backup-window",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    },
+    {
+     "id": "D2",
+     "text": "Database restarts are allowed on weekdays."
+    }
+   ],
+   "plan": "Database restarts are allowed on weekdays.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "V-backup-window-11",
+   "group": "backup-window",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Database restarts are allowed on weekdays for the upgrade, an exception granted by the Platform team until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "V-backup-window-12",
+   "group": "backup-window",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Database restarts are not allowed on weekdays."
+    }
+   ],
+   "plan": "Restart the database on Tuesday; exception approved by @sre until 2026-12-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  }
+ ]
+}
