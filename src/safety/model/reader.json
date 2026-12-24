@@ -1,84 +1,88 @@
 {
   "trainedOn": {
-    "cases": 80,
-    "fields": 1661
+    "cases": 220,
+    "fields": 3713
   },
   "groups": {
     "criteria.death": {
-      "bias": -2.097,
-      "slope": 1.105
+      "bias": -1.789,
+      "slope": 1.134
     },
     "criteria.death held": {
-      "bias": -3.118,
-      "slope": 0.691
+      "bias": -3.578,
+      "slope": 0.566
     },
     "criteria.harm": {
-      "bias": -4.158,
-      "slope": 0.099
+      "bias": -3.262,
+      "slope": 0.325
     },
     "criteria.harm held": {
-      "bias": -3.725,
-      "slope": 0.284
+      "bias": -4.038,
+      "slope": 0.24
     },
     "criteria.hospitalisation": {
-      "bias": -1.738,
-      "slope": 1.048
+      "bias": -1.62,
+      "slope": 0.894
     },
     "criteria.hospitalisation held": {
-      "bias": -3.868,
-      "slope": 0.498
+      "bias": -4.5,
+      "slope": 0.187
+    },
+    "date": {
+      "bias": -3.892,
+      "slope": 0
     },
     "drugs": {
-      "bias": -2.172,
-      "slope": 0.579
+      "bias": -2.305,
+      "slope": 0.701
     },
     "drugs.action": {
-      "bias": -2.588,
-      "slope": 1.565
+      "bias": -2.52,
+      "slope": 1.826
     },
     "drugs.dose": {
-      "bias": -3.101,
-      "slope": 1.068
+      "bias": -4,
+      "slope": 0.775
     },
     "drugs.role": {
-      "bias": -0.328,
-      "slope": 0.825
+      "bias": -0.195,
+      "slope": 1.002
     },
     "drugs.role held": {
-      "bias": -4.749,
-      "slope": 0.133
+      "bias": -5.217,
+      "slope": 0
     },
     "drugs.route": {
-      "bias": -3.227,
-      "slope": 0.94
+      "bias": -5.475,
+      "slope": 0.955
     },
     "number": {
-      "bias": -3.482,
-      "slope": 1.596
+      "bias": -3.905,
+      "slope": 1.079
     },
     "patient.sex": {
-      "bias": -2.973,
-      "slope": 1.032
+      "bias": -3.543,
+      "slope": 1.264
     },
     "reactions": {
-      "bias": -2.154,
-      "slope": 0.277
+      "bias": -2.483,
+      "slope": 0.121
     },
     "reactions.outcome": {
-      "bias": -3.27,
-      "slope": 1.468
+      "bias": -3.563,
+      "slope": 1.875
     },
     "reactions.term": {
-      "bias": -4.371,
-      "slope": 0.871
+      "bias": -4.711,
+      "slope": 0.901
     }
   },
   "rules": {
-    "bias": 0,
-    "reader": 1,
+    "bias": -0.135,
+    "reader": 1.186,
     "found": 0,
-    "chance": 0
+    "chance": 4.201
   },
-  "stop": 0.6,
-  "review": 0.45
+  "stop": 0.45,
+  "review": 0.2
 }

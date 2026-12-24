@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { fieldOf, findingOf, groupOf, READER, signalsOf, weigh } from '../../src/safety/reader';
 import { statementsOf } from '../../src/safety/statements';
-import { JUDGE, runSwarm, withFix } from '../../src/safety/swarm';
+import { JUDGE, runSwarm, stops, withFix } from '../../src/safety/swarm';
 import type { SafetyCase } from '../../src/safety/types';
 
 const c: SafetyCase = {
@@ -57,6 +57,11 @@ describe('what its answers do', () => {
   it('says so when something is missing from the record', () => {
     const missing = leaning().find((s) => s.field === 'reactions')!;
     expect(findingOf(c, missing).claim).toMatch(/not on the record/);
+  });
+  it('leaves its own limits to the fields it read', () => {
+    const f = { kind: 'dose' as const, quote: null, chance: (READER.stop + JUDGE.stop) / 2 };
+    expect(stops({ ...f, read: true })).toBe(true);
+    expect(stops(f)).toBe(false);
   });
   it('is not asked for: the swarm works without it', () => {
     expect(runSwarm(c).filed.some((f) => f.agent === 'reader')).toBe(false);

@@ -14,6 +14,8 @@ export type Verdict = 'STOP' | 'REVIEW' | 'CLEAR' | 'UNCHECKED';
 export interface Ruled extends Finding {
   /** Chance that this is a real error, by the trained judge. */
   chance: number;
+  /** The language reader had a say in the chance, so its own limits apply. */
+  read?: true;
   /** Other specialists who point at the same place. */
   backed: AgentId[];
 }
@@ -102,11 +104,12 @@ export function judge(f: Finding, standing: Finding[], m: JudgeModel = JUDGE): n
  * whether the case has to reach the authorities within days.
  */
 export const stops = (
-  f: Pick<Ruled, 'kind' | 'quote' | 'chance'>,
+  f: Pick<Ruled, 'kind' | 'quote' | 'chance' | 'read'>,
   m: Pick<JudgeModel, 'stop' | 'review'> = JUDGE,
 ): boolean =>
   f.kind !== 'duplicate' &&
-  f.chance >= (f.kind === 'seriousness' && f.quote ? Math.max(m.review, m.stop - 0.15) : m.stop);
+  f.chance >=
+    (f.read ? READER.stop : f.kind === 'seriousness' && f.quote ? Math.max(m.review, m.stop - 0.15) : m.stop);
 
 const readable = (c: SafetyCase): boolean => c.narrative.trim().split(/\s+/).length >= 8;
 
@@ -130,7 +133,6 @@ export function runSwarm(
       ],
     }))
     .sort((a, b) => b.chance - a.chance);
-  const cuts = reading ? READER : m;
   if (reading) {
     const weighed = new Set<string>();
     for (const f of findings) {
@@ -138,13 +140,14 @@ export function runSwarm(
       if (!s) continue;
       const alone = weigh(s, null);
       f.chance = weigh(s, f.chance >= m.review ? f.chance : null);
+      f.read = true;
       weighed.add(s.field);
       if (alone >= READER.review) f.backed.push('reader');
     }
     for (const s of reading) {
       const chance = weigh(s, null);
       if (!weighed.has(s.field) && chance >= READER.review)
-        findings.push({ ...findingOf(c, s), chance, backed: [] });
+        findings.push({ ...findingOf(c, s), chance, read: true, backed: [] });
     }
     findings.sort((a, b) => b.chance - a.chance);
   }
@@ -155,14 +158,14 @@ export function runSwarm(
       claim: `${t.other} looks like the same case: same ${t.same.join(', ')}${t.differs.length ? `; different ${t.differs.join(', ')}` : ''}.`,
       quote: null, at: null, doubts: [], strength: t.score, chance: t.score, backed: [],
     }); // prettier-ignore
-  const kept = findings.filter((f) => f.kind === 'duplicate' || f.chance >= cuts.review);
+  const kept = findings.filter((f) => f.kind === 'duplicate' || f.chance >= (f.read ? READER : m).review);
   for (const f of findings)
     if (!kept.includes(f))
       dismissed.push({
         ...f,
         why: `The judge gives it a ${Math.round(f.chance * 100)}% chance of being a real error, too low to spend your time on.`,
       });
-  const verdict: Verdict = kept.some((f) => stops(f, cuts))
+  const verdict: Verdict = kept.some((f) => stops(f, m))
     ? 'STOP'
     : kept.length
       ? 'REVIEW'
