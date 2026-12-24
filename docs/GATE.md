@@ -1,5 +1,84 @@
 # The gate: check a coding agent's plan before it builds
 
+## 0. Start with the rules you already have
+
+No account and no key. In any git repository:
+
+```bash
+npx github:vsrupeshkumar/context-con scan          # which of your written rules past changes broke
+npx github:vsrupeshkumar/context-con scan --html report.html      # the same, as one page to send to someone
+npx github:vsrupeshkumar/context-con guard --base origin/main     # this branch; exit 2 on a break
+npx github:vsrupeshkumar/context-con init          # hold Claude Code and pull requests to them from now on
+```
+
+It reads AGENTS.md, CLAUDE.md and GEMINI.md in any folder, `.github/copilot-instructions.md`, and the Copilot, Cursor and Windsurf
+rule files. A file in a subfolder speaks for that folder only. These kinds of rule are read:
+
+| Kind                | Example                                               | Settled by                |
+| ------------------- | ----------------------------------------------------- | ------------------------- |
+| Leave it alone      | ``Do not edit files under `src/generated/`.``         | the files changed         |
+| Stay inside         | ``Do not edit any files outside of `web/`.``          | the files changed         |
+| Do not use a name   | ``Use `useIntl` instead of `injectIntl`.``            | the lines added           |
+| Never commit it     | ``Never commit `.env` files.``                        | the files added           |
+| One package manager | `Use pnpm, not npm or yarn.`                          | lockfiles, commands       |
+| Commit messages     | `Use Conventional Commits.`                           | the commits               |
+| No AI credit        | ``Do not add `Co-Authored-By: Claude` to commits.``   | the commits               |
+| Sign-off            | ``All commits must be signed off (`git commit -s`).`` | the commits               |
+| Do not run it       | ``Never use `--no-verify`.``                          | the command, as it is run |
+| No direct push      | ``Never push directly to `main`.``                    | the command, as it is run |
+
+Two of them never fail a pull request, they only ask someone to look:
+
+- "Do not edit X **by hand**". A tool may still rewrite X, and a diff does not say who did. The hook below can tell, and does stop it.
+- Commit titles. They are fine if the pull request is squashed under a title that has the form.
+
+Everything else that gives an order is counted as not checked (`--all` lists it). That is most of what people write: on
+[2,956 real repositories](../benchmarks/rulefiles/README.md), about one order in a hundred was a kind it can check, and about one repository
+in five had at least one.
+
+### Stop it before it happens
+
+`init` adds three files and commits nothing:
+
+- `.claude/hooks/contextcourt.mjs`, the check itself. It needs only git and Node.
+- an entry in `.claude/settings.json`, beside whatever is there. A file that is not plain JSON is left alone.
+- `.github/workflows/contextcourt.yml`, set to `report`, so that it cannot block anyone until you change it.
+
+From then on, before Claude Code edits a file or runs a command, the hook holds that step to the rules **as committed**. A step that breaks one is
+refused with the rule and its line, so the agent can do it another way. Where the rule names no other way, it asks you. If the check itself
+fails, the step goes on and says it was **not checked**.
+
+To undo it, delete those files and the entry in `.claude/settings.json`.
+
+It took about 0.13 seconds a step on Aspire's rebuilt history, on our machine. It guides an agent; it is not a security boundary: a command
+hidden in a script or a variable gets past it. Codex, Cursor and others are held by the pull request check, not by this hook.
+
+To check every pull request:
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: vsrupeshkumar/context-con@main # pin a commit in real use
+        with:
+          mode: report # say so, but do not fail; leave out to block
+```
+
+It needs no secrets, so it works on pull requests from forks. The rules are read from the base branch: deleting a rule in the same
+pull request does not get past it. To change a rule, change it first, in a pull request of its own.
+
+To share the rules with every agent through Meko, set the variables below and run `scan --record`. Decisions from elsewhere stay as
+they are. If two repositories share a datapack, only the last one recorded keeps its rules there, so give each its own.
+
+## The shared record
+
 Three ways in, one check behind them (`src/meko/gate.ts`). Each reads the team's decisions from a Meko
 datapack, so every agent on the team is held to the same record.
 
@@ -102,7 +181,10 @@ claude mcp add contextcourt -- npm run -s --prefix /path/to/context-con contextc
 
 No tool changes a decision. That takes a person at the command line (`contextcourt change`).
 
-## 4. Claude Code hook
+## 4. Claude Code hook, for plans
+
+This one checks a finished plan against the shared record. For edits and commands see
+[above](#stop-it-before-it-happens).
 
 An MCP tool runs when the agent chooses to call it. The hook runs every time Claude Code hands over a finished
 plan. In `.claude/settings.json`:

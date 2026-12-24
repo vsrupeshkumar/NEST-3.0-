@@ -9,7 +9,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['node_modules/**', '**/dist/**', '**/*.cjs', 'coverage/**'],
+    ignores: ['node_modules/**', '**/dist/**', 'cli/**', '**/*.cjs', 'coverage/**'],
   },
   eslint.configs.recommended,
   {

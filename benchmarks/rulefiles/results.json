@@ -1,0 +1,113 @@
+{
+  "reader": "fcb188806ce8fe6d0965da5859cb351a2e3535926fc1dfcc498f1b0e4e21774a",
+  "tune": {
+    "files": 3784,
+    "repos": 2989,
+    "reposWithARule": 581,
+    "rules": 825,
+    "settledBy": {
+      "files": 349,
+      "commits": 387,
+      "act": 89
+    },
+    "instructions": {
+      "read": 722,
+      "unread": 63953
+    },
+    "kinds": {
+      "commit-format": {
+        "rules": 234,
+        "repos": 226
+      },
+      "no-ai-credit": {
+        "rules": 102,
+        "repos": 97
+      },
+      "hands-off": {
+        "rules": 109,
+        "repos": 87
+      },
+      "no-new-use": {
+        "rules": 98,
+        "repos": 73
+      },
+      "sign-off": {
+        "rules": 51,
+        "repos": 51
+      },
+      "never-commit": {
+        "rules": 81,
+        "repos": 48
+      },
+      "no-command": {
+        "rules": 43,
+        "repos": 37
+      },
+      "no-direct-push": {
+        "rules": 46,
+        "repos": 36
+      },
+      "package-manager": {
+        "rules": 61,
+        "repos": 34
+      }
+    }
+  },
+  "held": {
+    "files": 3695,
+    "repos": 2956,
+    "reposWithARule": 560,
+    "rules": 795,
+    "settledBy": {
+      "files": 337,
+      "commits": 366,
+      "act": 92
+    },
+    "instructions": {
+      "read": 690,
+      "unread": 64391
+    },
+    "kinds": {
+      "commit-format": {
+        "rules": 190,
+        "repos": 187
+      },
+      "no-ai-credit": {
+        "rules": 113,
+        "repos": 110
+      },
+      "hands-off": {
+        "rules": 101,
+        "repos": 75
+      },
+      "no-new-use": {
+        "rules": 90,
+        "repos": 67
+      },
+      "sign-off": {
+        "rules": 63,
+        "repos": 63
+      },
+      "package-manager": {
+        "rules": 77,
+        "repos": 44
+      },
+      "never-commit": {
+        "rules": 68,
+        "repos": 43
+      },
+      "no-direct-push": {
+        "rules": 41,
+        "repos": 37
+      },
+      "no-command": {
+        "rules": 51,
+        "repos": 33
+      },
+      "stay-inside": {
+        "rules": 1,
+        "repos": 1
+      }
+    }
+  }
+}

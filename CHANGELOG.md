@@ -7,6 +7,44 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.21.0] - 2026-12-24
+
+### Added
+
+- **`contextcourt init`**: adds a Claude Code hook and a pull request workflow to a repository. It writes over nothing and commits nothing.
+- **The hook checks each edit and command** against the rules as committed, before it happens. It quotes the rule it stops on. No account or
+  network, and a failure never stops the session.
+- **Seven more kinds of rule**: never commit a file, one package manager, commit message form, no AI credit lines, sign-off, commands not to run,
+  and no direct push.
+- `scan --html FILE`: the scan as one page to send to someone.
+- [A count on real instruction files](benchmarks/rulefiles/README.md). About one repository in five has a rule it can hold, up from one in twenty-five.
+  It reads about one order in a hundred, which misses the bar we had set.
+- A card on the pull requests page: type an agent's next steps and see which rule each one breaks.
+
+### Changed
+
+- "Do not edit X by hand" is now read. In a pull request it asks for a look and never fails the check.
+- A rule that wraps over several lines is read whole, and one under a heading such as "Tests" is not taken for the whole repository.
+- `scan --record` leaves out the kinds of rule that the check on the record cannot settle.
+
+## [0.20.0] - 2026-12-24
+
+### Added
+
+- **`contextcourt scan`**: reads the rules already written in AGENTS.md, CLAUDE.md, Copilot, Cursor, Windsurf and Gemini files, and
+  shows which past changes broke each one since it was written. Needs git and Node, and no account, key or network. Run it on any
+  repository with `npx github:vsrupeshkumar/context-con scan`.
+- **`contextcourt guard`** and a GitHub Action (`uses: vsrupeshkumar/context-con@main`): the same rules, held against a pull request.
+  The rules are read at the base, so a change cannot get past one by deleting it.
+- `scan --record` puts those rules on the shared record in Meko, beside the decisions already there.
+- "Try your own" on the pull requests page takes a whole instruction file.
+- [Office hours](docs/OFFICE_HOURS.md): who would need this, what could kill it, and what to test next.
+- AGENTS.md: this repository's own rules, checked by its own Action.
+
+### Changed
+
+- The command line is built into one file, `cli/contextcourt.mjs`. CI checks that it matches the source.
+
 ## [0.19.0] - 2026-12-24
 
 ### Added
@@ -406,6 +444,8 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.21.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.20.0...v0.21.0
+[0.20.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.16.0...v0.17.0

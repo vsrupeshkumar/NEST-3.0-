@@ -35,6 +35,11 @@ It works on finished changes too. Microsoft's Aspire project wrote in its agent'
 agent pull requests did, and maintainers objected on 18. Held against that one decision, all 32 are stopped, and each is told
 which came before. These are real pull requests from a public dataset, replayed after the fact.
 
+Anyone can try this on their own repository, with no account: `npx github:vsrupeshkumar/context-con scan` reads the rules in
+AGENTS.md, CLAUDE.md and the like, and shows which past changes broke them. `init` then holds Claude Code to them before each edit and command, and pull requests
+after. `scan --record` puts the rules on the shared record in Meko, where every agent's plan is held to them. Of 2,956 public
+repositories it was not tuned on, about one in five had a rule it can hold ([count and limits](../../benchmarks/rulefiles/README.md)).
+
 In the refund incident, an agent still asks for approval from $5,000 after the rule moved to $2,500. The court stops it, names
 the amount where plan and rule part, lists which earlier plans the change touched and which it left alone, and tests the
 corrected code on its own. (That run used a stand-in server, not Meko.)

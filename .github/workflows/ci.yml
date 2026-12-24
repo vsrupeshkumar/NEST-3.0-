@@ -7,6 +7,18 @@ on:
     branches: [main]
 
 jobs:
+  # This repository's own rules, checked by its own Action.
+  rules:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./
+
   checks:
     runs-on: ubuntu-latest
     steps:
@@ -29,6 +41,10 @@ jobs:
 
       - name: Format check
         run: npm run format:check
+
+      # The Action and npx run the committed file, so it must be what the source builds.
+      - name: Command line is up to date
+        run: npm run build:cli && git diff --exit-code --stat -- cli
 
       # The frontend must build (src/frontend/dist).
       - name: Frontend build
