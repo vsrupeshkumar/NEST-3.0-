@@ -11,8 +11,8 @@ import { runSwarm } from '../../src/safety/swarm';
 import { hits, load } from './score';
 
 const GROUPS = {
-  published: ['training-real-1', 'training-real-2', 'heldout-real-3', 'heldout-real-4'],
-  written: ['training-h', 'training-i', 'heldout-c', 'heldout-d', 'heldout-j', 'heldout-k'],
+  published: ['training-real-1', 'training-real-2', 'heldout-real-3', 'heldout-real-4', 'heldout-real-5'],
+  written: ['training-h', 'training-i', 'heldout-c', 'heldout-d', 'heldout-j', 'heldout-k', 'heldout-m'],
 };
 const tenth = (x: number): number => Math.round(10 * x) / 10;
 const sets = Object.entries(GROUPS).flatMap(([group, names]) =>

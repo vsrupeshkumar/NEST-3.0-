@@ -59,6 +59,9 @@ const SETS = {
    */
   newPublished: ['heldout-real-5'],
   newWritten: ['heldout-m'],
+  /** Decided on before the new sets were scored: what the pages report is every held-out case there is, together. */
+  allPublished: ['heldout-real-3', 'heldout-real-4', 'heldout-real-5'],
+  allWritten: ['heldout-j', 'heldout-k', 'heldout-m'],
 };
 const measure = (names: string[]) => {
   const read = names.flatMap((n) => readSet(n));
@@ -71,8 +74,11 @@ const measure = (names: string[]) => {
   );
   const withLarge = (c: SafetyCase) => runSwarm(c, [], JUDGE, byLarge.get(c)!);
   const kinds = [...new Set(held.flatMap((r) => r.issues.map((i) => i.kind)))].sort();
-  const verdicts: Record<string, [number, number]> = { STOP: [0, 0], REVIEW: [0, 0], CLEAR: [0, 0], UNCHECKED: [0, 0] }; // prettier-ignore
-  for (const r of held) verdicts[withReader(r.case).verdict]![r.issues.length ? 0 : 1]++;
+  const count = (run: typeof withReader) => {
+    const v: Record<string, [number, number]> = { STOP: [0, 0], REVIEW: [0, 0], CLEAR: [0, 0], UNCHECKED: [0, 0] }; // prettier-ignore
+    for (const r of held) v[run(r.case).verdict]![r.issues.length ? 0 : 1]++;
+    return v;
+  };
   return {
     standardChecks: say(
       score(held, (r) =>
@@ -103,8 +109,9 @@ const measure = (names: string[]) => {
         ];
       }),
     ),
-    /** With the reader. Wrong cases, then clean ones. */
-    verdicts,
+    /** With the small reader, and with the large one. Wrong cases, then clean ones. */
+    verdicts: count(withReader),
+    verdictsLarge: count(withLarge),
   };
 };
 const blind = {
@@ -113,6 +120,8 @@ const blind = {
   firstRound: measure(SETS.firstRound),
   newPublished: measure(SETS.newPublished),
   newWritten: measure(SETS.newWritten),
+  allPublished: measure(SETS.allPublished),
+  allWritten: measure(SETS.allWritten),
 };
 
 // ---------------------------------------------------------------- real reports

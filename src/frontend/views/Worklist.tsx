@@ -214,8 +214,17 @@ export function Worklist() {
                 : reader === 'no graphics card'
                   ? 'The language reader needs a graphics card that this browser can use (WebGPU), and there is none here. The list holds what the other agents found.'
                   : unread === 0
-                    ? `The language reader has read every case.${name === EXAMPLE ? ' Its answers for this example were worked out beforehand.' : ''}`
+                    ? answers
+                      ? 'The large language reader has read every case.'
+                      : `The language reader has read every case.${name === EXAMPLE ? ' Its answers for this example were worked out beforehand.' : ''}`
                     : 'The language reader is an open model that catches what the rules miss. It is a download of about 1.5 GB, and it runs on this computer.'}
+          {!working && !answers && (
+            <>
+              {' '}
+              A larger one finds more and needs no graphics card: run{' '}
+              <code>npm run read:cases -- your-file.xml answers.json</code> and choose answers.json here.
+            </>
+          )}
         </p>
       )}
       {problems.length > 0 && (

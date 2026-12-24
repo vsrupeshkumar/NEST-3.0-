@@ -170,7 +170,7 @@ export function Home(props: {
   const now = useTravel(LOOP.length);
   // Only measured values feed the live layer; anything not measured yet shows "…".
   const live: LiveStats = {
-    blind: `${safety.blind.published.withReader.caught} of ${safety.blind.published.withReader.wrong}`,
+    blind: `${safety.blind.allPublished.withLargeReader.caught} of ${safety.blind.allPublished.withLargeReader.wrong}`,
     fpr: bench?.overall.fpr,
     f1: bench?.overall.f1,
     probeF1: bench?.probe.f1,

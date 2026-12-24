@@ -50,7 +50,7 @@
     "report:contextcon": "vite-node benchmarks/contextcon/report.ts --write",
     "bench:safety": "vite-node scripts/safety/measure.ts",
     "read:cases": "vite-node scripts/safety/read-file.ts",
-    "verify:safety": "vite-node scripts/safety/measure.ts --check",
+    "verify:safety": "vite-node scripts/safety/measure.ts --check && vite-node scripts/safety/measure-selftest.ts --check",
     "verify:contextcon": "vite-node benchmarks/contextcon/verify.ts",
     "trial:agent": "vite-node benchmarks/contextcon/trial.ts",
     "report:readers": "vite-node benchmarks/contextcon/readers.ts",

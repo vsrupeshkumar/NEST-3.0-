@@ -404,11 +404,10 @@ function TryIt() {
 
 function Measured() {
   const { real } = measured;
-  const blind = measured.blind.published;
-  const written = measured.blind.written.withReader;
-  const full = blind.withReader;
-  const sure = blind.withReaderStops;
-  const rules = blind.fullSwarm;
+  const blind = measured.blind.allPublished;
+  const fresh = measured.blind.newPublished.withLargeReader;
+  const written = measured.blind.allWritten.withLargeReader;
+  const full = blind.withLargeReader;
   const right = full.cases - full.wrong;
   return (
     <section className="card pr-measured">
@@ -430,9 +429,10 @@ function Measured() {
           {(
             [
               ['The standard checks', blind.standardChecks],
-              ['The swarm without its language reader', rules],
-              ['The whole swarm', full],
-              ['The whole swarm, only what it says to stop for', sure],
+              ['The swarm without a language reader', blind.fullSwarm],
+              ['With the small reader, in the browser', blind.withReader],
+              ['With the large reader, on your own computer', full],
+              ['With the large reader, only what it says to stop for', blind.withLargeReaderStops],
             ] as const
           ).map(([name, x]) => (
             <tr key={name}>
@@ -448,14 +448,15 @@ function Measured() {
         </tbody>
       </table>
       <p>
-        {full.cases} cases are few: the true share found could be anywhere from {full.caughtBetween[0]}% to{' '}
-        {full.caughtBetween[1]}%. On {written.cases} made-up cases in other styles the whole swarm found only{' '}
-        {written.caught} of {written.wrong} and raised {written.falseAlarms} correct ones. That is why every
-        finding goes to a person.
+        {full.cases} cases are few: the true share found by the last but one could be anywhere from{' '}
+        {full.caughtBetween[0]}% to {full.caughtBetween[1]}%. On {written.cases} made-up cases in other styles
+        it found {written.caught} of {written.wrong} and raised {written.falseAlarms} of{' '}
+        {written.cases - written.wrong} correct ones. That is why every finding goes to a person.
       </p>
       <p>
-        The rules ran on these cases once before the language reader was added, and only the totals were seen.
-        The six examples above are checked without the reader.
+        Earlier versions had been run on {full.cases - fresh.cases} of these reports, and only the totals were
+        seen. On the {fresh.cases} that nothing had been run on, the large reader’s swarm found {fresh.caught}{' '}
+        of {fresh.wrong} and raised {fresh.falseAlarms}. The six examples above are checked without a reader.
       </p>
       <p>
         On real FDA reports with the dose made a thousand times larger, it caught{' '}
