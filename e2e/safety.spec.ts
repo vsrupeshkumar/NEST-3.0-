@@ -45,6 +45,7 @@ test('a whole file is checked, decided on and downloaded', async ({ page }) => {
   await expect(work.locator('.sf-work-said')).toContainText('42 cases', { timeout: 15_000 });
   const first = work.locator('.sf-line').first();
   await expect(first).toContainText('Stop');
+  await expect(work).toContainText('The language reader has read every case.');
   await first.click();
   await work.getByRole('button', { name: 'Not an error' }).first().click();
   await expect(work.locator('.sf-work-said')).toContainText(/1 of \d+ findings decided/);
@@ -56,4 +57,32 @@ test('a whole file is checked, decided on and downloaded', async ({ page }) => {
     .locator('input[type=file]')
     .setInputFiles({ name: 'x.xml', mimeType: 'text/xml', buffer: Buffer.from('<a>') });
   await expect(work).toContainText('It cannot read this file');
+});
+
+test('the language reader is offered for a file of your own, and says so when it cannot run', async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'gpu', { value: { requestAdapter: () => Promise.resolve(null) } }),
+  );
+  await page.goto('/#/app/safety');
+  const work = page.locator('.sf-work');
+  const one = {
+    id: 'A-1',
+    received: '2026-08-01',
+    patient: { age: 50, sex: 'female' },
+    drugs: [{ name: 'naproxen', role: 'suspect', action: 'withdrawn' }],
+    reactions: [{ term: 'Rash', outcome: 'recovered' }],
+    serious: false,
+    criteria: {},
+    narrative: 'A 50-year-old woman took naproxen. A rash began. Naproxen was stopped and the rash resolved.',
+  };
+  await work.locator('input[type=file]').setInputFiles({
+    name: 'mine.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify([one])),
+  });
+  await work.getByRole('button', { name: 'Add the language reader' }).click();
+  await expect(work).toContainText('needs a graphics card that this browser can use');
+  await expect(work.locator('.sf-line')).toHaveCount(1);
 });

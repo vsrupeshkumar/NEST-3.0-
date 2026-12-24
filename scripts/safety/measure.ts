@@ -14,9 +14,11 @@ import { AGENTS, specialists } from '../../src/safety/agents';
 import { trainedOn } from '../../src/safety/peers';
 import { seriousChance } from '../../src/safety/peers';
 import { standardChecks } from '../../src/safety/standard';
-import { challenge, JUDGE, runSwarm } from '../../src/safety/swarm';
+import { challenge, JUDGE, runSwarm, stops } from '../../src/safety/swarm';
+import { READER, type Signal } from '../../src/safety/reader';
 import type { SafetyCase } from '../../src/safety/types';
-import { hits, load, score, type Score } from './score';
+import { readSet } from './readings';
+import { hits, score, type Score } from './score';
 
 const DIR = 'benchmarks/safety';
 const sha = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
@@ -43,8 +45,9 @@ const say = (s: Score) => ({
 });
 
 /**
- * The sets, each measured once on the code of the version it was made for. C and D belong to 0.22.0, whose own figures
- * are kept in earlier.json; nothing was learned from them since, so they are shown again for this version.
+ * The published and the written sets were run twice: once with the rules alone, and once more after the language reader
+ * was added. Only totals were seen the first time, and nothing was changed because of them but the choice to add a
+ * reader. C and D were the test of 0.22.0. The reader's weighing learned from them, so its figure there is no test.
  */
 const SETS = {
   published: ['heldout-real-3', 'heldout-real-4'],
@@ -52,10 +55,13 @@ const SETS = {
   firstRound: ['heldout-c', 'heldout-d'],
 };
 const measure = (names: string[]) => {
-  const held = load(names.map((k) => `${DIR}/blind/${k}.json`));
+  const read = names.flatMap(readSet);
+  const held = read.map((r) => r.row);
+  const signals = new Map<SafetyCase, Signal[]>(read.map((r) => [r.row.case, r.signals]));
+  const withReader = (c: SafetyCase) => runSwarm(c, [], JUDGE, signals.get(c)!);
   const kinds = [...new Set(held.flatMap((r) => r.issues.map((i) => i.kind)))].sort();
   const verdicts: Record<string, [number, number]> = { STOP: [0, 0], REVIEW: [0, 0], CLEAR: [0, 0], UNCHECKED: [0, 0] }; // prettier-ignore
-  for (const r of held) verdicts[runSwarm(r.case).verdict]![r.issues.length ? 0 : 1]++;
+  for (const r of held) verdicts[withReader(r.case).verdict]![r.issues.length ? 0 : 1]++;
   return {
     standardChecks: say(
       score(held, (r) =>
@@ -65,14 +71,18 @@ const measure = (names: string[]) => {
     specialistsAlone: say(score(held, (r) => specialists(r.case).flatMap((s) => s.found))),
     withChallenger: say(score(held, (r) => challenge(specialists(r.case).flatMap((s) => s.found)).standing)),
     fullSwarm: say(score(held, (r) => runSwarm(r.case).findings)),
+    withReader: say(score(held, (r) => withReader(r.case).findings)),
+    /** Only the findings it is sure enough of to stop a case. */
+    withReaderStops: say(score(held, (r) => withReader(r.case).findings.filter((f) => stops(f)))),
     byKind: Object.fromEntries(
       kinds.map((k) => {
         const all = held.flatMap((r) => r.issues.filter((i) => i.kind === k).map((i) => ({ r, i })));
-        const found = all.filter(({ r, i }) => runSwarm(r.case).findings.some((f) => hits(f, i)));
-        return [k, { issues: all.length, found: found.length }];
+        const foundBy = (run: typeof withReader) =>
+          all.filter(({ r, i }) => run(r.case).findings.some((f) => hits(f, i))).length;
+        return [k, { issues: all.length, found: foundBy(runSwarm), withReader: foundBy(withReader) }];
       }),
     ),
-    /** Wrong cases, then clean ones. */
+    /** With the reader. Wrong cases, then clean ones. */
     verdicts,
   };
 };
@@ -161,7 +171,7 @@ const real = {
   deathCodedButNotTicked: { withADeathTerm: died.length, notTicked: died.filter((r) => !r[1].includes('DE')).length },
 }; // prettier-ignore
 
-const results = { judge: JUDGE.trainedOn, blind, real };
+const results = { judge: JUDGE.trainedOn, reader: READER.trainedOn, blind, real };
 const text = `${JSON.stringify(results, null, 2)}\n`;
 if (process.argv.includes('--check')) {
   if (readFileSync(`${DIR}/results.json`, 'utf8') !== text)

@@ -10,6 +10,19 @@ export const MODEL = {
   id: 'onnx-community/Qwen3.5-2B-ONNX',
   revision: '315216e893038beefcc6eba41ac168913dd0d879',
 };
+/** The part of WebGPU used here. TypeScript's own library does not have it yet. */
+interface Gpu {
+  requestAdapter: () => Promise<{ features: { has: (name: string) => boolean } } | null>;
+}
+/**
+ * The graphics card this browser can use, if there is one, and the build of the model that fits it. A card without
+ * 16-bit numbers needs the larger build.
+ */
+export async function graphicsCard(): Promise<{ dtype: 'q4' | 'q4f16' } | null> {
+  const gpu = typeof navigator === 'undefined' ? undefined : (navigator as { gpu?: Gpu }).gpu;
+  const card = await gpu?.requestAdapter().catch(() => null);
+  return card ? { dtype: card.features.has('shader-f16') ? 'q4f16' : 'q4' } : null;
+}
 export type Lean = number;
 export interface LanguageModel {
   /** One number to a statement: above zero leans to "true", below to "false". */
@@ -30,13 +43,13 @@ export async function loadLanguageModel(
   const { AutoModelForCausalLM, AutoTokenizer, DynamicCache, Tensor, env } =
     await import('@huggingface/transformers');
   if (where.cache) env.cacheDir = where.cache;
-  const gpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
+  const card = await graphicsCard();
   const at = { revision: MODEL.revision };
   const tok = await AutoTokenizer.from_pretrained(MODEL.id, at);
   const model = await AutoModelForCausalLM.from_pretrained(MODEL.id, {
     ...at,
-    ...(where.device ? { device: where.device } : gpu ? { device: 'webgpu' as const } : {}),
-    dtype: where.dtype ?? (gpu ? 'q4f16' : 'q4'),
+    ...(where.device ? { device: where.device } : card ? { device: 'webgpu' as const } : {}),
+    dtype: where.dtype ?? card?.dtype ?? 'q4',
     ...(where.threads ? { session_options: { intraOpNumThreads: where.threads } } : {}),
     progress_callback: (p) => {
       if (p.status === 'progress_total') onProgress(p.progress / 100);

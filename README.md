@@ -25,16 +25,22 @@ hospital stay in the fields. ContextCourt compares the two.
 1. **Ten specialist agents** each ask one question: seriousness, events, outcome, dates, medicines, action taken, patient, lab results, peers, duplicates.
 2. **A challenger** throws out what was denied, long ago, planned, or about a relative, and says why.
 3. **A trained judge** gives each remaining finding a chance of being a real error.
-4. **A person** sees both sides, corrects the field, or sends the drafted question to the reporter. Nothing is changed for them.
+4. **A language reader**, if you add it, checks every field against the report. It is an open model that runs in your browser, so no case leaves your computer.
+5. **A person** sees both sides, corrects the field, or sends the drafted question to the reporter. Nothing is changed for them.
 
-|                       | Hidden errors caught | Correct cases raised by mistake |
-| --------------------- | -------------------- | ------------------------------- |
-| Standard field checks | 0 of 30              | 0 of 30                         |
-| Specialists alone     | 21 of 30             | 22 of 30                        |
-| **The whole swarm**   | **19 of 30**         | **9 of 30**                     |
+Load the file your safety database exports (E2B(R2) XML or JSON), work through it with the most urgent cases first, and download the list.
 
-_60 made-up cases, written by AI writers who never saw the detector and locked before the one run on them. 60 is few, and it has not been
-tried on real narratives, because those are not public. [Method, figures on real FDA reports, and limits](benchmarks/safety/README.md)._
+| On 80 published case reports              | Hidden errors caught | Correct cases raised by mistake |
+| ----------------------------------------- | -------------------- | ------------------------------- |
+| Standard field checks                     | 0 of 40              | 0 of 40                         |
+| The last release, 0.22.0                  | 29 of 40             | 27 of 40                        |
+| This swarm without the language reader    | 23 of 40             | 20 of 40                        |
+| **The whole swarm**                       | **29 of 40**         | **16 of 40**                    |
+| The whole swarm, only its "Stop" findings | 25 of 40             | 5 of 40                         |
+
+_AI coders who never saw the detector turned the reports into cases and hid an error in half. The cases were locked first. 80 is few. On 60
+made-up cases in other styles the whole swarm caught only 12 of 30 and raised 8 of 30.
+[Method, figures on real FDA reports, and limits](benchmarks/safety/README.md)._
 
 **See it:** `npm ci && npm run build && npm run preview`, then open http://localhost:4173/#/app/safety.
 **The abstract:** [slides](docs/nest/NEST3-PS01-abstract.pptx) · [PDF](docs/nest/NEST3-PS01-abstract.pdf)
@@ -711,7 +717,7 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Unit tests            | **1223 / 1223** (110 files) · coverage thresholds in CI                                                     |
-| Browser               | 43 Playwright tests in CI, 0 page errors                                                                    |
+| Browser               | 44 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |
@@ -755,10 +761,11 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 ## Releases
 
-Current: **v0.22.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.23.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                                              |
 | ------- | ---------- | ------------------------------------------------------------------------------------- |
+| 0.23.0  | 2026-12-24 | Safety cases: whole files, real published reports, and a language reader              |
 | 0.22.0  | 2026-12-24 | NEST 3.0: hidden errors in drug safety cases, found by a swarm of agents              |
 | 0.21.0  | 2026-12-24 | `init`: hold Claude Code to your written rules before each edit and command           |
 | 0.20.0  | 2026-12-24 | `scan` and a GitHub Action: hold any repository to the rules it already wrote         |

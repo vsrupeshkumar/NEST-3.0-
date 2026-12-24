@@ -405,8 +405,11 @@ function TryIt() {
 function Measured() {
   const { real } = measured;
   const blind = measured.blind.published;
-  const written = measured.blind.written.fullSwarm;
-  const full = blind.fullSwarm;
+  const written = measured.blind.written.withReader;
+  const full = blind.withReader;
+  const sure = blind.withReaderStops;
+  const rules = blind.fullSwarm;
+  const right = full.cases - full.wrong;
   return (
     <section className="card pr-measured">
       <h2>How often it is right</h2>
@@ -416,44 +419,47 @@ function Measured() {
         the standard checks.
       </p>
       <table className="study-table">
+        <thead>
+          <tr>
+            <th scope="col">Checked by</th>
+            <th scope="col">Hidden errors found</th>
+            <th scope="col">Correct cases raised by mistake</th>
+          </tr>
+        </thead>
         <tbody>
-          <tr>
-            <th scope="row">Cases with a hidden error, found by the standard checks</th>
-            <td>
-              {blind.standardChecks.caught} of {full.wrong}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Found by the swarm</th>
-            <td>
-              {full.caught} of {full.wrong}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Correct cases it raised by mistake</th>
-            <td>
-              {full.falseAlarms} of {full.cases - full.wrong}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">The same, without the challenger and the judge</th>
-            <td>
-              {blind.specialistsAlone.falseAlarms} of {full.cases - full.wrong}
-            </td>
-          </tr>
-          <tr>
-            <th scope="row">Real FDA reports with the dose made a thousand times larger, and caught</th>
-            <td>
-              {n(real.dose.timesThousand.caught)} of {n(real.dose.timesThousand.planted)}
-            </td>
-          </tr>
+          {(
+            [
+              ['The standard checks', blind.standardChecks],
+              ['The swarm without its language reader', rules],
+              ['The whole swarm', full],
+              ['The whole swarm, only what it says to stop for', sure],
+            ] as const
+          ).map(([name, x]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>
+                {x.caught} of {full.wrong}
+              </td>
+              <td>
+                {x.falseAlarms} of {right}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <p>
         {full.cases} cases are few: the true share found could be anywhere from {full.caughtBetween[0]}% to{' '}
-        {full.caughtBetween[1]}%. On {written.cases} made-up cases in other styles it found only{' '}
+        {full.caughtBetween[1]}%. On {written.cases} made-up cases in other styles the whole swarm found only{' '}
         {written.caught} of {written.wrong} and raised {written.falseAlarms} correct ones. That is why every
         finding goes to a person.
+      </p>
+      <p>
+        The rules ran on these cases once before the language reader was added, and only the totals were seen.
+        The six examples above are checked without the reader.
+      </p>
+      <p>
+        On real FDA reports with the dose made a thousand times larger, it caught{' '}
+        {n(real.dose.timesThousand.caught)} of {n(real.dose.timesThousand.planted)}.
       </p>
       <p className="pr-source">
         Peers learned from {n(real.learnedFrom)} reports in the FDA’s public FAERS files (2025 Q4) and were

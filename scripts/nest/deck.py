@@ -12,8 +12,9 @@ from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.util import Emu, Inches, Pt
 
 R = json.load(open("benchmarks/safety/results.json"))
-B, F = R["blind"], R["real"]
-full, alone = B["fullSwarm"], B["specialistsAlone"]
+B, F = R["blind"]["published"], R["real"]
+full, rules, sure, made = B["withReader"], B["fullSwarm"], B["withReaderStops"], R["blind"]["written"]["withReader"]
+right = full["cases"] - full["wrong"]
 INK, SOFT, BLUE, RED, GREEN, AMBER, PALE, LINE = (
     RGBColor.from_string(x) for x in ("1F2328", "57606A", "1557C0", "B3261E", "3F7D20", "8A5A00", "EEF4FD", "C9D6EA")
 )
@@ -106,7 +107,7 @@ steps = [
     ("1. Standard checks", "Required fields, allowed values, date order."),
     ("2. Ten specialists", "Each asks one question, such as “did it end the way the field says?”"),
     ("3. Challenger", "Throws out what was denied, long ago, planned, or about a relative."),
-    ("4. Trained judge", "Gives each remaining finding a chance of being a real error."),
+    ("4. Reader and judge", "An open language model checks each field too. The judge weighs both."),
     ("5. A person", "Sees both sides, corrects the field, or sends a drafted question."),
 ]
 for i, (h, b) in enumerate(steps):
@@ -123,21 +124,22 @@ table(s, 0.6, 1.45, 12.1, [2.6, 4.9, 4.6], [
     ["Peers", f"Statistics learned from {F['learnedFrom']:,} real FDA reports", "Knows what is usual for a drug or an event"],
     ["Challenger", "Rules for denial, history, relatives, plans and questions", "Can only throw out, and says why"],
     ["Judge", f"Logistic regression on {R['judge']['findings']} labelled findings", "Weights can be read and audited"],
+    ["Language reader", "Qwen3.5 2B, an open model. Asked only: is this field true?", "Reads wording the rules miss. Writes no text"],
     ["Duplicates", "Weighted match on drug, event, dates and patient", "Finds one case sent in by two reporters"],
-], 14, 0.5)
-box(s, 0.6, 4.85, 3.85, 1.85, "Private by design", "Runs in the browser. No case leaves the machine, and no outside AI service is called.", size=14)
-box(s, 4.72, 4.85, 3.85, 1.85, "Same case, same ruling", "No randomness. Each ruling has a receipt that can be recomputed in an audit.", size=14)
-box(s, 8.85, 4.85, 3.85, 1.85, "Fits the current process", "Sits after data entry and before finalisation. Uses fields named after the ICH E2B(R3) standard.", size=14)
+], 14, 0.46)
+box(s, 0.6, 5.15, 3.85, 1.6, "Private by design", "Runs in the browser, the language model too. No case leaves the machine.", size=14)
+box(s, 4.72, 5.15, 3.85, 1.6, "Same case, same ruling", "No randomness in the rules, and the model only gives a score. Each ruling has a receipt.", size=14)
+box(s, 8.85, 5.15, 3.85, 1.6, "Fits the current process", "Sits after data entry and before finalisation. Reads the E2B(R2) XML files that safety databases export.", size=14)
 
 # 3 ------------------------------------------------------------------ training and evaluation
-s = slide("Built on one set of cases, tested once on another", 3)
+s = slide("Built on one set of cases, tested on locked ones", 3)
 box(s, 0.6, 1.45, 5.9, 2.2, "Learning", [
     f"**Peers:** {F['learnedFrom']:,} FDA FAERS reports from 2025 Q4. Public domain, coded fields only.",
-    f"**Judge and rules:** {R['judge']['cases']} made-up cases with narratives, half of them wrong, written by AI in seven sets.",
+    f"**Judge and rules:** {R['judge']['cases']} cases with narratives, half of them wrong. 80 come from published case reports, the rest are made up.",
 ], size=14)
 box(s, 6.8, 1.45, 5.9, 2.2, "Testing", [
     f"**Peers:** {F['tested']:,} later FDA reports from 2026 Q2, with errors planted in them.",
-    f"**Whole swarm:** {full['cases']} made-up cases by AI writers who never saw the detector. Locked by hash, then measured once.",
+    f"**Whole swarm:** {full['cases']} published case reports, coded by AI that never saw the detector. Locked by hash, then used twice: before and after adding the reader.",
 ], size=14)
 S, D, X = F["seriousness"], F["dose"], F["sex"]
 table(s, 0.6, 3.95, 12.1, [6.5, 2.8, 2.8], [
@@ -152,16 +154,16 @@ text(s, 0.6, 6.5, 12.1, 0.5, f"Predicting seriousness from drug, event and age: 
 # 4 ------------------------------------------------------------------ results
 s = slide(f"It found {full['caught']} of {full['wrong']} hidden errors. Standard checks found {B['standardChecks']['caught']}.", 4)
 d = CategoryChartData()
-d.categories = ["Standard checks", "Specialists alone", "With the challenger", "Full swarm"]
-order = [B[k] for k in ("standardChecks", "specialistsAlone", "withChallenger", "fullSwarm")]
-d.add_series("Wrong cases caught (of 30)", [o["caught"] for o in order])
-d.add_series("Correct cases raised by mistake (of 30)", [o["falseAlarms"] for o in order])
+d.categories = ["Standard checks", "Without the reader", "Whole swarm", "Only its “Stop” findings"]
+order = [B[k] for k in ("standardChecks", "fullSwarm", "withReader", "withReaderStops")]
+d.add_series("Wrong cases caught (of 40)", [o["caught"] for o in order])
+d.add_series("Correct cases raised by mistake (of 40)", [o["falseAlarms"] for o in order])
 c = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.6), Inches(1.45), Inches(7.4), Inches(4.6), d).chart
 c.has_legend, c.legend.position, c.legend.include_in_layout = True, XL_LEGEND_POSITION.TOP, False
 c.legend.font.size = Pt(13)
 c.value_axis.visible = False
 c.value_axis.has_major_gridlines = False
-c.value_axis.maximum_scale, c.value_axis.minimum_scale = 30, 0
+c.value_axis.maximum_scale, c.value_axis.minimum_scale = 40, 0
 c.category_axis.tick_labels.font.size = Pt(13)
 c.plots[0].gap_width, c.plots[0].overlap = 60, -5
 for q, col in zip(c.plots[0].series, (BLUE, RGBColor.from_string("D08A1D"))):
@@ -170,12 +172,12 @@ for q, col in zip(c.plots[0].series, (BLUE, RGBColor.from_string("D08A1D"))):
     q.data_labels.show_value = True
     q.data_labels.font.size = Pt(14)
     q.data_labels.position = XL_LABEL_POSITION.OUTSIDE_END
-k = R["byKind"]
+k = B["byKind"]
 text(s, 8.4, 1.5, 4.3, 4.6, [
-    f"**The challenger and judge earn their place.** They cut false alarms from {alone['falseAlarms']} to {full['falseAlarms']} and lost {alone['caught'] - full['caught']} of the {alone['caught']} errors.",
-    f"**Strongest:** patient details ({k['patient']['found']} of {k['patient']['issues']}), missed seriousness ({k['seriousness']['found']} of {k['seriousness']['issues']}) and dates ({k['timeline']['found']} of {k['timeline']['issues']}).",
-    f"**Weakest:** outcomes ({k['outcome']['found']} of {k['outcome']['issues']}) and wrong or missing drugs ({k['drug']['found']} of {k['drug']['issues']}).",
-    f"**When it says Stop,** {R['verdicts']['STOP'][0]} of {sum(R['verdicts']['STOP'])} cases really were wrong.",
+    f"**The language reader earns its place.** With it, the swarm catches {full['caught']} instead of {rules['caught']} and raises {full['falseAlarms']} correct cases instead of {rules['falseAlarms']}.",
+    f"**When it says Stop,** {B['verdicts']['STOP'][0]} of {sum(B['verdicts']['STOP'])} cases really were wrong.",
+    f"**Strongest:** wrong reaction terms ({k['coding']['withReader']} of {k['coding']['issues']}) and patient details ({k['patient']['withReader']} of {k['patient']['issues']}). **Weakest:** wrong or missing drugs ({k['drug']['withReader']} of {k['drug']['issues']}).",
+    f"**Not solved:** on {made['cases']} made-up cases in other styles it caught only {made['caught']} of {made['wrong']} and raised {made['falseAlarms']}.",
 ], 15)
 text(s, 0.6, 6.2, 12.1, 0.7, f"{full['cases']} cases are few. The true share caught could be {full['caughtBetween'][0]:.0f}% to {full['caughtBetween'][1]:.0f}%, and the false alarm rate {full['falseAlarmBetween'][0]:.0f}% to {full['falseAlarmBetween'][1]:.0f}% (95% intervals).", 14, SOFT)
 
@@ -183,14 +185,14 @@ text(s, 0.6, 6.2, 12.1, 0.7, f"{full['cases']} cases are few. The true share cau
 s = slide("What is hard, and what we would do next", 5)
 table(s, 0.6, 1.45, 12.1, [4.4, 7.7], [
     ["Challenge", "What we would do in the Build stage"],
-    ["No real narratives: they are private, so ours are made up", "Test on de-identified cases, with safety staff marking the errors"],
-    ["People say one thing in many ways, and rules miss some", "Add a language model as an eleventh specialist, and drop anything it cannot quote"],
-    [f"{full['falseAlarms']} of 30 correct cases were raised by mistake", "Let reviewers accept or reject each finding, and retrain the judge on that"],
+    ["Published reports are tidier than what a company receives", "Test on de-identified cases, with safety staff marking the errors"],
+    [f"Letters and call notes: only {made['caught']} of {made['wrong']} caught", "Learn from more styles, and try a larger open model on a company server"],
+    [f"{full['falseAlarms']} of {right} correct cases were raised by mistake", "Let reviewers accept or reject each finding, and retrain the judge on that"],
     ["Our event list is small and is not MedDRA", "Connect a licensed MedDRA dictionary"],
     ["English only", "Add other reporting languages, starting with Hindi"],
 ], 14, 0.55)
 box(s, 0.6, 5.05, 5.9, 1.65, "Responsible use", "It never edits a case and never finalises one. It shows its quote, its reason and what it threw out, so a person can disagree.", size=14)
-box(s, 6.8, 5.05, 5.9, 1.65, "Already working", "The prototype runs in the browser: six example cases, a box for your own case, and a command that recomputes every figure here.", size=14)
+box(s, 6.8, 5.05, 5.9, 1.65, "Already working", "The prototype runs in the browser: step through a case, check a whole export file, accept or reject each finding, and download the list.", size=14)
 
 P.core_properties.title = "NEST 3.0 PS01: hidden errors in safety cases"
 P.core_properties.author = ""

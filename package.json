@@ -1,6 +1,6 @@
 {
   "name": "contextcourt-ai",
-  "version": "0.22.0",
+  "version": "0.23.0",
   "private": true,
   "description": "ContextCourt — finds hidden errors in drug safety cases before they are finalised, on top of a context court on Meko: agents decide, every ruling shows why, and replays from its trace.",
   "license": "MIT",

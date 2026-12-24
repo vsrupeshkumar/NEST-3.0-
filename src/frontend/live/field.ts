@@ -166,7 +166,7 @@ export type FieldVariant = keyof typeof PALETTES;
 /* ------------------------------------------------------------------------ */
 
 export interface LiveStats {
-  /** The safety swarm on its held-out cases, as "19 of 30". */
+  /** The safety swarm on its held-out cases, as "29 of 40". */
   blind?: string | undefined;
   /** Benchmark numbers computed in this browser; undefined until measured. */
   fpr?: number;

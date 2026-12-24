@@ -25,6 +25,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const BATCH = 20;
 const BIGGEST = 50_000_000;
 const SHOWN = 25;
+const EXAMPLE = 'example-cases.xml';
 /** What the language reader leaned to, by case. */
 type Readings = Record<string, number[]>;
 /** Null when the case was not read, or was read as something else than it is now. */
@@ -33,11 +34,6 @@ const signalsFor = (c: SafetyCase, readings: Readings): Signal[] | null => {
   const leans = readings[c.id];
   return leans?.length === said.length ? signalsOf(said, leans) : null;
 };
-/** The reader needs a graphics card the browser can use. Without one a case takes minutes. */
-const canRead = (): Promise<boolean> =>
-  (navigator as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu
-    ?.requestAdapter()
-    .then(Boolean, () => false) ?? Promise.resolve(false);
 type Reader = 'none' | 'no graphics card' | 'loading' | 'reading' | 'failed';
 
 export function Worklist() {
@@ -95,16 +91,16 @@ export function Worklist() {
       import('../../safety/data/example-cases.xml?raw'),
       import('../../safety/data/example-readings.json'),
     ]);
-    take('example-cases.xml', xml.default, read.default as Readings);
+    take(EXAMPLE, xml.default, read.default as Readings);
   };
   /** Case by case, the most urgent first, so the list gets better while it is being worked. */
   const read = async () => {
-    if (!(await canRead())) return setReader('no graphics card');
     const now = cases;
     try {
       if (!model.current) {
+        const { graphicsCard, loadLanguageModel } = await import('../../safety/language-model');
+        if (!(await graphicsCard())) return setReader('no graphics card');
         setReader('loading');
-        const { loadLanguageModel } = await import('../../safety/language-model');
         model.current = await loadLanguageModel(setShare);
       }
       setReader('reading');
@@ -186,7 +182,7 @@ export function Worklist() {
       {!busy && rows.length > 0 && (
         <p role="status">
           {reader === 'loading'
-            ? `Downloading the language reader: ${pct(share)} of 1.4 GB. This happens once.`
+            ? `Downloading the language reader: ${pct(share)} of about 1.5 GB. The browser keeps it if there is room.`
             : reader === 'reading'
               ? `The language reader has read ${cases.length - unread} of ${cases.length} cases.`
               : reader === 'failed'
@@ -194,8 +190,8 @@ export function Worklist() {
                 : reader === 'no graphics card'
                   ? 'The language reader needs a graphics card that this browser can use (WebGPU), and there is none here. The list holds what the other agents found.'
                   : unread === 0
-                    ? 'The language reader has read every case.'
-                    : 'The language reader is an open model that catches what the rules miss. It is a 1.4 GB download, and it runs on this computer.'}
+                    ? `The language reader has read every case.${name === EXAMPLE ? ' Its answers for this example were worked out beforehand.' : ''}`
+                    : 'The language reader is an open model that catches what the rules miss. It is a download of about 1.5 GB, and it runs on this computer.'}
         </p>
       )}
       {problems.length > 0 && (
