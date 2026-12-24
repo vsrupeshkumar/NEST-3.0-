@@ -4,6 +4,7 @@
  *
  *   record <file.json>          put decisions on file: [{ "id", "text", "source" }]
  *   check [file] [--author x]   check a plan from a file or stdin; exit 2 on STOP, 3 on REVIEW, 4 on UNCHECKED
+ *   pr [diff] --ref x [--author x] [--markdown]    check a change (git diff, from a file or stdin); same exit codes
  *   why [plan|receipt|last]     why it was ruled that way, in plain words, from Meko alone
  *   resume [--now]              finish the checks that died partway, from the trace in Meko
  *   audit                       rebuild every ruling from Meko and try it again; exit 1 if any does not add up
@@ -22,6 +23,7 @@ import { openDatapack } from '../src/meko/desk';
 import { OUTCOME_WORDS, auditDocket, docketTotals, readCourtTurns } from '../src/meko/docket';
 import { checkOnePlan, hookReply, openRecord, type GateOptions } from '../src/meko/gate';
 import { answerMcp, overdueWords, retrialWords, toAmendment } from '../src/meko/mcpServer';
+import { checkPullRequest } from '../src/meko/pullRequest';
 import { resumeChecks, unfinished } from '../src/meko/resume';
 import { changeRecord } from '../src/meko/retrial';
 import { whyCase } from '../src/meko/why';
@@ -72,6 +74,20 @@ async function main(): Promise<number> {
       const author = at >= 0 ? (args.splice(at, 2)[1] ?? 'cli') : 'cli';
       const r = await checkOnePlan(o, { text: readFileSync(args[0] ?? 0, 'utf8'), author });
       say(r.message);
+      return EXIT[r.verdict];
+    }
+    case 'pr': {
+      const take = (flag: string) => {
+        const at = args.indexOf(flag);
+        return at >= 0 ? args.splice(at, 2)[1] : undefined;
+      };
+      const ref = take('--ref');
+      const author = take('--author') ?? 'cli';
+      const markdown = args.includes('--markdown');
+      const from = args.find((a) => !a.startsWith('--'));
+      if (!ref) throw new Error('Name the pull request: --ref acme/app#12');
+      const r = await checkPullRequest(o, { diff: readFileSync(from ?? 0, 'utf8'), author, ref });
+      say(markdown ? r.markdown : r.message);
       return EXIT[r.verdict];
     }
     case 'audit': {
@@ -171,7 +187,7 @@ async function main(): Promise<number> {
     }
     default:
       process.stderr.write(
-        'Commands: record, check, why, resume, audit, preview, change, recall, hook, mcp. See docs/GATE.md.\n',
+        'Commands: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp. See docs/GATE.md.\n',
       );
       return 1;
   }

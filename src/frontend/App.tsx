@@ -35,16 +35,18 @@ const PlanCheck = lazy(() => import('./views/PlanCheck').then((m) => ({ default:
 const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebView })));
 const MekoCourt = lazy(() => import('./views/MekoCourt').then((m) => ({ default: m.MekoCourt })));
 const Incident = lazy(() => import('./views/Incident').then((m) => ({ default: m.Incident })));
+const Pulls = lazy(() => import('./views/Pulls').then((m) => ({ default: m.Pulls })));
 const Study = lazy(() => import('./views/Study').then((m) => ({ default: m.Study })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
-  { id: 'meko', label: 'Meko Court' },
+  { id: 'pulls', label: 'Pull requests' },
   { id: 'incident', label: 'Incident' },
+  { id: 'meko', label: 'Meko Court' },
   { id: 'plan', label: 'Plan check' },
-  { id: 'overview', label: 'Courtroom' },
-  { id: 'integrations', label: 'Integrations' },
   // The engine's other tools: one click away, out of a first visitor's way.
+  { id: 'overview', label: 'Courtroom', lab: true },
+  { id: 'integrations', label: 'Integrations', lab: true },
   { id: 'web', label: 'Web', lab: true },
   { id: 'handoff', label: 'Handoff', lab: true },
   { id: 'operate', label: 'Operate', lab: true },
@@ -181,7 +183,7 @@ function Standalone() {
       <Shell
         routeView={route.view}
         routeItem={route.item}
-        onItem={(item) => go({ stage: 'app', view: 'incident', item })}
+        onItem={(item) => go({ stage: 'app', view: route.view, item })}
         onRoute={(view) => go({ stage: 'app', view })}
         onWatchFilm={() => setFilmOpen(true)}
         onVerify={() => go({ stage: 'verify' })}
@@ -224,7 +226,7 @@ function Doors({ onDone }: { onDone: () => void }) {
 interface ShellProps {
   /** The view the URL names, and how to change it. */
   routeView?: string;
-  /** The recorded case the URL names, on the one view that has them. */
+  /** The recorded case the URL names, on the views that have them. */
   routeItem?: string | undefined;
   onItem?: (item: string) => void;
   onRoute?: (view: string) => void;
@@ -392,6 +394,7 @@ function Shell({ routeView, routeItem, onItem, onRoute, onWatchFilm, onVerify, o
             {active === 'meko' && <MekoCourt />}
             {active === 'study' && <Study />}
             {active === 'incident' && <Incident caseId={routeItem} onCase={(id) => onItem?.(id)} />}
+            {active === 'pulls' && <Pulls caseId={routeItem} onCase={(id) => onItem?.(id)} />}
             {active === 'overview' && <Overview onHandoff={openHandoff} autoRun={autoRun} />}
             {active === 'web' && <WebView onOpenOperate={() => navigate('operate')} />}
             {active === 'handoff' && <Handoff issueKey={handoffKey} />}

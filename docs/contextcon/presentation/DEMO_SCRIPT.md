@@ -1,7 +1,7 @@
 # ContextCourt: demo video script (4:35)
 
 ContextCon 2026–27, theme 07 **Show Your Work**. Hard limit: under 5:00. **Nothing has been recorded yet.** The test the video has
-to pass: by 1:40, a viewer can say why the plan was stopped.
+to pass: by 2:05, a viewer can say why the plan was stopped.
 
 ## Before you record
 
@@ -14,24 +14,25 @@ to pass: by 1:40, a viewer can say why the plan was stopped.
 
 ## Shots
 
-| Time | On screen | Say |
-| --- | --- | --- |
-| 0:00–0:15 | The headline and the line from $2,500 to $5,000 | "The agent followed the rule it had. That rule changed yesterday. This three thousand dollar refund would have gone out without a second approval." |
-| 0:15–0:40 | **Yesterday / Today** | "Yesterday this plan was right, and here is the ruling. Then the limit was lowered. Before anything was written, a preview listed every ruling the change would touch." |
-| 0:40–1:10 | Claude Code, or the terminal, submits the $5,000 plan. It is denied. | "A different agent, a new process, no copy of the rules. It asks the court, the court asks Meko, and the plan is stopped before any code is written." |
-| 1:10–1:40 | **Show the evidence** | "Why? The plan says five thousand. The rule says two thousand five hundred. From there on they disagree. No model decided this." |
-| 1:40–2:10 | **View recorded test** | "Now the plan is fixed. Is the code? The old code fails four of seven amounts. This one passes review and still misses exactly two thousand five hundred. This one passes. The court checks plans; only a test checks code." |
-| 2:10–2:40 | **Why didn't the other plan change?** | "One plan flipped. This one did not, because nobody touched its rule. And this one still passes, for a different reason. Most tools would never tell you that." |
-| 2:40–3:10 | Terminal: start a check and kill it, `contextcourt -- resume --now`, `contextcourt why last` | "Agents crash. We killed a check after every call it makes, and a new process finished each one, with the ruling filed once." |
-| 3:10–3:45 | EVALUATION.md | "On loosely worded plans it used to stop 5 of 40 conflicts. Now it stops 22. That set was in view, so here is the fairer number: 5 of 10 on new text, with one wrong stop, since fixed. A rules file that is always current rules just as well on new plans. What it cannot do is tell you which old work is now wrong." |
-| 3:45–4:10 | `#/app/study` | "Can you explain a ruling in two minutes? Try one. Nobody has taken this test yet, so there is no result to show." |
-| 4:10–4:35 | Back to the incident page, then the repository link | "You can see the rule the agent used, the work that changed, and the test that checked the fix. No account needed: clone it, and open the incident." |
+| Time      | On screen                                                                                    | Say                                                                                                                                                                                                                                                                                                                                                                                                  |
+| --------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:25 | `#/app/pulls`: the headline, then **Play the check**                                         | "Microsoft's Aspire project wrote this rule into its agent's instructions. Thirty-two later pull requests broke it, and maintainers objected on eighteen. These are real. Held against one shared decision, every one is stopped, and told which came before."                                                                                                                                       |
+| 0:25–0:40 | The headline and the line from $2,500 to $5,000                                              | "The agent followed the rule it had. That rule changed yesterday. This three thousand dollar refund would have gone out without a second approval."                                                                                                                                                                                                                                                  |
+| 0:40–1:05 | **Yesterday / Today**                                                                        | "Yesterday this plan was right, and here is the ruling. Then the limit was lowered. Before anything was written, a preview listed every ruling the change would touch."                                                                                                                                                                                                                              |
+| 1:05–1:35 | Claude Code, or the terminal, submits the $5,000 plan. It is denied.                         | "A different agent, a new process, no copy of the rules. It asks the court, the court asks Meko, and the plan is stopped before any code is written."                                                                                                                                                                                                                                                |
+| 1:35–2:05 | **Show the evidence**                                                                        | "Why? The plan says five thousand. The rule says two thousand five hundred. From there on they disagree. No model decided this."                                                                                                                                                                                                                                                                     |
+| 2:05–2:35 | **View recorded test**                                                                       | "Now the plan is fixed. Is the code? The old code fails four of seven amounts. This one passes review and still misses exactly two thousand five hundred. This one passes. The court checks plans; only a test checks code."                                                                                                                                                                         |
+| 2:35–3:05 | **Why didn't the other plan change?**                                                        | "One plan flipped. This one did not, because nobody touched its rule. And this one still passes, for a different reason. Most tools would never tell you that."                                                                                                                                                                                                                                      |
+| 3:05–3:35 | Terminal: start a check and kill it, `contextcourt -- resume --now`, `contextcourt why last` | "Agents crash. We killed a check after every call it makes, and a new process finished each one, with the ruling filed once."                                                                                                                                                                                                                                                                        |
+| 3:35–4:10 | EVALUATION.md                                                                                | "On loosely worded plans it used to stop 5 of 40 conflicts. Now it stops 22. That set was in view, so here is the fairer number: 5 of 10 on new text, with one wrong stop, since fixed. A rules file that is always current rules just as well on new plans. In the real pull requests the rule was in the file, and agents still broke it. And a file cannot tell you which old work is now wrong." |
+| 4:10–4:35 | Back to the incident page, then the repository link                                          | "You can see the rule the agent used, the work that changed, and the test that checked the fix. No account needed: clone it, and open the incident."                                                                                                                                                                                                                                                 |
 
 ## Facts check before publishing
 
-| Spoken claim | Source |
-| --- | --- |
-| Four of seven, one of seven, all seven | `incident.json`, shown under View recorded test |
-| Killed after every call, filed once | `npm run demo:judge` |
-| 5 to 22 of 40; 5 of 10; one wrong stop | [EVALUATION.md](../EVALUATION.md) |
-| The current rules file does as well | EVALUATION.md, What shared context is worth |
+| Spoken claim                            | Source                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| Thirty-two, eighteen, every one stopped | `npm run demo:prs` and [the study](../../../benchmarks/realprs/README.md) |
+| Four of seven, one of seven, all seven  | `incident.json`, shown under View recorded test                           |
+| Killed after every call, filed once     | `npm run demo:judge`                                                      |
+| 5 to 22 of 40; 5 of 10; one wrong stop  | [EVALUATION.md](../EVALUATION.md)                                         |
+| The current rules file does as well     | EVALUATION.md, What shared context is worth                               |

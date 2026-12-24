@@ -7,6 +7,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.19.0] - 2026-12-24
+
+### Added
+
+- **Pull requests are checked, not only plans.** `contextcourt pr` and the MCP tool `contextcourt-check-pull-request` hold a git
+  diff against decisions of three kinds: leave a file alone, stay inside a folder, do not use a name. The ruling is filed in
+  Meko, and the next pull request that breaks the same decision is told which ones came before.
+- **The pull requests page** (`#/app/pulls`, no sign-in): six real projects, each played step by step from the rule to what
+  really happened, and a box to try your own rule and diff.
+- [A study on real pull requests](benchmarks/realprs/README.md), from AIDev (CC BY 4.0), and `npm run demo:prs`.
+
+### Changed
+
+- The navigation leads with pull requests and the incident. Courtroom and Integrations moved to Engine labs.
+- What is scrolled to or focused no longer lands under the fixed bars.
+
+### Fixed
+
+- The same plan checked twice at the same moment, in one process, is ruled on and remembered once.
+
 ## [0.18.0] - 2026-12-23
 
 ### Added
@@ -386,6 +406,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.19.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.15.0...v0.16.0

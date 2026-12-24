@@ -48,9 +48,9 @@ test('dashboard: the status rail can be paused and names the engine', async ({ p
 });
 
 test('every view gets its own field behind the header; the rail names the view', async ({ page }) => {
-  await enterApp(page, 'overview');
+  await enterApp(page, 'plan');
   await expect(page.locator('canvas.view-field')).toHaveCount(1);
-  await expect(page.getByRole('region', { name: 'Status ticker' })).toContainText('View Courtroom');
+  await expect(page.getByRole('region', { name: 'Status ticker' })).toContainText('View Plan check');
   await page.getByRole('button', { name: 'Engine labs' }).click();
   await page.getByRole('button', { name: 'Audit', exact: true }).first().click();
   await expect(page.getByRole('region', { name: 'Status ticker' })).toContainText('View Audit');

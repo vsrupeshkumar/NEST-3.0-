@@ -36,12 +36,12 @@ npm run -s contextcourt check plan.md                          # or pipe it in
 npm run -s contextcourt -- check plan.md --author cursor       # npm needs the -- before an option
 ```
 
-| Verdict   | Exit code | What the agent is told                                                            |
-| --------- | --------: | --------------------------------------------------------------------------------- |
-| CLEAR     |         0 | Every sentence agrees with the record. A person still approves it.                |
-| STOP      |         2 | Do not build this. Both sides are quoted.                                         |
-| REVIEW    |         3 | Ask a person.                                                                     |
-| UNCHECKED |         4 | Not a pass. The decisions Meko thought relevant are listed, word for word.        |
+| Verdict   | Exit code | What the agent is told                                                     |
+| --------- | --------: | -------------------------------------------------------------------------- |
+| CLEAR     |         0 | Every sentence agrees with the record. A person still approves it.         |
+| STOP      |         2 | Do not build this. Both sides are quoted.                                  |
+| REVIEW    |         3 | Ask a person.                                                              |
+| UNCHECKED |         4 | Not a pass. The decisions Meko thought relevant are listed, word for word. |
 
 With a STOP comes a way through when there is one: the decision's own words in place of the sentence that broke it.
 The changed plan has been checked before it is offered, and the message says what it comes to. It is advice about the
@@ -55,18 +55,50 @@ asked to look at it.
 A decision marked `"restricted": true` is never quoted to an agent by the gate, and a plan it opposes is not cleared.
 Its text is still stored in the datapack, where anyone with access to the datapack can find it.
 
+## 2b. Check a pull request
+
+```bash
+git diff origin/main... | npm run -s contextcourt -- pr --ref acme/app#12 --author copilot
+```
+
+The change is held against the decisions a diff can settle: leave a file alone (``Don't update files under `*/api/*.cs`.``), stay
+inside a folder, do not use a name. Same verdicts and exit codes. CLEAR needs every decision in force to be settled, so a record
+with other kinds of rules gives UNCHECKED, which is not a pass. The ruling is filed in Meko, and the next pull request that breaks
+the same decision is told which ones it stopped before. `--markdown` prints a comment. Write the file's name in the decision:
+"this file" means nothing on the record.
+
+In GitHub Actions, with the two secrets set, this shows the ruling on the run's page and fails only on STOP:
+
+```yaml
+- uses: actions/checkout@v7
+  with: { fetch-depth: 0 }
+- run: npm ci --prefix /path/to/context-con
+- env:
+    MEKO_MCP_URL: ${{ secrets.MEKO_MCP_URL }}
+    MEKO_TOKEN: ${{ secrets.MEKO_TOKEN }}
+    REF: ${{ github.repository }}#${{ github.event.number }}
+    BASE: ${{ github.event.pull_request.base.sha }}
+  run: |
+    code=0
+    git diff "$BASE"... | npm run -s --prefix /path/to/context-con contextcourt -- pr --ref "$REF" --markdown >> "$GITHUB_STEP_SUMMARY" || code=$?
+    [ "$code" -ne 1 ] && [ "$code" -ne 2 ]
+```
+
+The workflow above has not been run on GitHub. Secrets are not given to pull requests from forks.
+
 ## 3. MCP server (Claude Code, Cursor, Codex, any MCP client)
 
 ```bash
 claude mcp add contextcourt -- npm run -s --prefix /path/to/context-con contextcourt mcp
 ```
 
-| Tool                          | What it does                                                                     |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `contextcourt-check-plan`     | Checks a plan. Files the ruling in Meko.                                         |
-| `contextcourt-preview-change` | Shows which past rulings a new, reworded or withdrawn decision would flip. Reads only. |
-| `contextcourt-why`            | Explains one past ruling in plain words. Reads only.                             |
-| `contextcourt-audit`          | Rebuilds every past ruling from Meko and tries it again. Reads only.             |
+| Tool                              | What it does                                                                           |
+| --------------------------------- | -------------------------------------------------------------------------------------- |
+| `contextcourt-check-plan`         | Checks a plan. Files the ruling in Meko.                                               |
+| `contextcourt-check-pull-request` | Checks a git diff against the decisions a diff can settle. Files the ruling.           |
+| `contextcourt-preview-change`     | Shows which past rulings a new, reworded or withdrawn decision would flip. Reads only. |
+| `contextcourt-why`                | Explains one past ruling in plain words. Reads only.                                   |
+| `contextcourt-audit`              | Rebuilds every past ruling from Meko and tries it again. Reads only.                   |
 
 No tool changes a decision. That takes a person at the command line (`contextcourt change`).
 

@@ -1,0 +1,982 @@
+{
+  "source": {
+    "dataset": "hao-li/AIDev",
+    "revision": "bca8e3b64560e12556e53cf36fef6e1c24303797",
+    "licence": "CC BY 4.0",
+    "cutoff": "2026-03-31"
+  },
+  "checker": "bf836b6f48e28e7b8d9fe766acc6db264f189841aa2160f79900ed8b6cef337c",
+  "comments": 79454,
+  "stateARule": 94,
+  "repositories": 50,
+  "tune": {
+    "rules": 39,
+    "checks": 8999,
+    "stop": 54,
+    "clear": 8821,
+    "unchecked": 124,
+    "stopAndObjected": 9,
+    "restated": 4,
+    "restatedAndStopped": 4,
+    "pullRequestsStopped": 49,
+    "pullRequestsStoppedAndObjected": 9
+  },
+  "held": {
+    "rules": 37,
+    "checks": 5408,
+    "stop": 136,
+    "clear": 4256,
+    "unchecked": 1016,
+    "stopAndObjected": 38,
+    "restated": 8,
+    "restatedAndStopped": 8,
+    "pullRequestsStopped": 104,
+    "pullRequestsStoppedAndObjected": 26
+  },
+  "rules": [
+    {
+      "repo": "vlm-run/vlmrun-hub",
+      "half": "held",
+      "number": 52,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "Optional[float]",
+        "instead": "float | None"
+      },
+      "checks": 16,
+      "stop": [121, 122, 123],
+      "objected": []
+    },
+    {
+      "repo": "Cap-go/capgo",
+      "half": "held",
+      "number": 1012,
+      "rule": {
+        "kind": "hands-off",
+        "target": "supabase/functions/_backend/plugins/channel_self.ts"
+      },
+      "checks": 196,
+      "stop": [1036, 1038, 1039, 1040, 1047, 1306, 1308, 1315, 1397, 1408, 1458, 1477, 1746],
+      "objected": []
+    },
+    {
+      "repo": "box/box-ui-elements",
+      "half": "held",
+      "number": 3965,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "injectIntl",
+        "instead": "useIntl"
+      },
+      "checks": 17,
+      "stop": [3977],
+      "objected": []
+    },
+    {
+      "repo": "stack-auth/stack-auth",
+      "half": "held",
+      "number": 466,
+      "rule": {
+        "kind": "hands-off",
+        "target": "CHANGELOG.md"
+      },
+      "checks": 52,
+      "stop": [473],
+      "objected": []
+    },
+    {
+      "repo": "whitphx/streamlit-webrtc",
+      "half": "tune",
+      "number": 1930,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "requirements.txt",
+        "instead": null
+      },
+      "checks": 4,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "primer/react",
+      "half": "tune",
+      "number": 6081,
+      "rule": {
+        "kind": "hands-off",
+        "target": "*.figma.tsx"
+      },
+      "checks": 202,
+      "stop": [6089, 6468, 6595],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/ApplicationInsights-node.js",
+      "half": "tune",
+      "number": 1430,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/shim/correlationContextManager.ts"
+      },
+      "checks": 6,
+      "stop": [1447],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/ApplicationInsights-node.js",
+      "half": "tune",
+      "number": 1430,
+      "rule": {
+        "kind": "hands-off",
+        "target": "test/unitTests/shim/correlationContextManger.tests.ts"
+      },
+      "checks": 6,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 163,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/editor/src/layout/NetlifyBadge.tsx"
+      },
+      "checks": 16,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 179,
+      "rule": {
+        "kind": "hands-off",
+        "target": "apps/web/app/api/liveblocks-auth/route.ts"
+      },
+      "checks": 14,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 179,
+      "rule": {
+        "kind": "hands-off",
+        "target": "apps/web/package.json"
+      },
+      "checks": 14,
+      "stop": [267, 463],
+      "objected": []
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 244,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/editor/postcss.config.mjs"
+      },
+      "checks": 7,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 244,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/editor/src/layout.tsx"
+      },
+      "checks": 7,
+      "stop": [245],
+      "objected": [245]
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 245,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/editor/vite.config.ts"
+      },
+      "checks": 6,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "softmaple/softmaple",
+      "half": "held",
+      "number": 247,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/db/src/index.ts"
+      },
+      "checks": 4,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/vscode",
+      "half": "tune",
+      "number": 251386,
+      "rule": {
+        "kind": "hands-off",
+        "target": "extensions/microsoft-authentication/media/index.html"
+      },
+      "checks": 1436,
+      "stop": [252589],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/vscode",
+      "half": "tune",
+      "number": 251386,
+      "rule": {
+        "kind": "hands-off",
+        "target": "extensions/microsoft-authentication/src/node/loopbackTemplate.ts"
+      },
+      "checks": 1436,
+      "stop": [252589],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/typespec",
+      "half": "held",
+      "number": 7644,
+      "rule": {
+        "kind": "hands-off",
+        "target": "docs/samples/client/csharp/plugins/logging/Logging.Plugin/src/global.json"
+      },
+      "checks": 401,
+      "stop": [7908, 7984],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/aspnetcore",
+      "half": "tune",
+      "number": 62366,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Components/Components/src/PublicAPI.Shipped.txt"
+      },
+      "checks": 222,
+      "stop": [62394, 64313, 64316],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/macios",
+      "half": "held",
+      "number": 23045,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "Path.GetTempPath",
+        "instead": "Cache.CreateTemporaryDirectory"
+      },
+      "checks": 8,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "BrighterCommand/Brighter",
+      "half": "held",
+      "number": 3638,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "Thread.Sleep(TimeSpan.FromMilliseconds);",
+        "instead": "Task.Delay(TimeSpan.FromMilliseconds).Wait();"
+      },
+      "checks": 11,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/vscode-pull-request-github",
+      "half": "held",
+      "number": 7111,
+      "rule": {
+        "kind": "hands-off",
+        "target": "yarn.lock"
+      },
+      "checks": 254,
+      "stop": [7138, 7246, 7255, 7258, 7286, 7288, 7382, 8277, 8568, 8570],
+      "objected": [7258, 7286, 7288]
+    },
+    {
+      "repo": "Azure/azqr",
+      "half": "tune",
+      "number": 491,
+      "rule": {
+        "kind": "hands-off",
+        "target": ".gitignore"
+      },
+      "checks": 9,
+      "stop": [536],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/aspnetcore",
+      "half": "tune",
+      "number": 62755,
+      "rule": {
+        "kind": "hands-off",
+        "target": "*.Shipped.txt"
+      },
+      "checks": 191,
+      "stop": [62777, 63228, 64020, 64313, 64316],
+      "objected": []
+    },
+    {
+      "repo": "shivammathur/setup-php",
+      "half": "held",
+      "number": 974,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "roave-backward-compatibility-check",
+        "instead": "backward-compatibility-check"
+      },
+      "checks": 1,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/runtime",
+      "half": "held",
+      "number": 117519,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "PlatformDetection.IsWindows",
+        "instead": "[PlatformSpecific]"
+      },
+      "checks": 845,
+      "stop": [
+        119265, 121001, 121855, 122907, 122947, 123989, 124271, 124375, 124555, 125066, 125512, 126277
+      ],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/typespec",
+      "half": "held",
+      "number": 7984,
+      "rule": {
+        "kind": "stay-inside",
+        "target": "packages/http-client-csharp"
+      },
+      "checks": 370,
+      "stop": [
+        8169, 8293, 8340, 8343, 8457, 8491, 8729, 8889, 8893, 8899, 8900, 8903, 9251, 9375, 9381, 9401, 9416,
+        9498, 9537, 9556, 9675, 9712, 9759, 9788, 9790, 9794, 9797, 9799, 9801, 9804, 9841, 9872, 9873, 9907,
+        9919, 9941, 9957, 9971, 9986, 10027, 10134, 10139, 10186
+      ],
+      "objected": [
+        8340, 8343, 8729, 8889, 8893, 8899, 8903, 9251, 9381, 9498, 9759, 9788, 9790, 9799, 9801, 9841, 9873,
+        9919, 10027, 10186
+      ]
+    },
+    {
+      "repo": "vitejs/vite-plugin-react",
+      "half": "tune",
+      "number": 631,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/plugin-rsc/examples/react-router/README.md"
+      },
+      "checks": 61,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/typespec",
+      "half": "held",
+      "number": 8101,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/http-client-csharp/global.json"
+      },
+      "checks": 363,
+      "stop": [8824, 8846, 8856, 8864, 9788, 9920, 9941, 9962],
+      "objected": [8824, 8846]
+    },
+    {
+      "repo": "microsoft/clrmd",
+      "half": "held",
+      "number": 1328,
+      "rule": {
+        "kind": "hands-off",
+        "target": "global.json"
+      },
+      "checks": 1,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "chrxh/alien",
+      "half": "held",
+      "number": 159,
+      "rule": {
+        "kind": "hands-off",
+        "target": ".gitignore"
+      },
+      "checks": 340,
+      "stop": [183, 208, 209, 372, 378, 525],
+      "objected": []
+    },
+    {
+      "repo": "Azure/azure-sdk-for-net",
+      "half": "held",
+      "number": 51992,
+      "rule": {
+        "kind": "hands-off",
+        "target": "eng/common/pipelines/templates/archetype-typespec-emitter.yml"
+      },
+      "checks": 529,
+      "stop": [52973, 53118],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/efcore",
+      "half": "tune",
+      "number": 36606,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "!t.IsAbstract",
+        "instead": "t.IsInstantiable()"
+      },
+      "checks": 132,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/aspire",
+      "half": "tune",
+      "number": 11076,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Aspire.Hosting/api/Aspire.Hosting.cs"
+      },
+      "checks": 853,
+      "stop": [11810, 11814, 12416, 12418, 13042, 13122, 13381, 13436, 13785, 14462],
+      "objected": [11810, 11814, 12418, 13381]
+    },
+    {
+      "repo": "microsoft/aspire",
+      "half": "tune",
+      "number": 11150,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Aspire.Hosting.Azure/api/Aspire.Hosting.Azure.cs"
+      },
+      "checks": 830,
+      "stop": [13057],
+      "objected": [13057]
+    },
+    {
+      "repo": "deepmodeling/deepmd-kit",
+      "half": "held",
+      "number": 4937,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "compute_inner",
+        "instead": "compute"
+      },
+      "checks": 21,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/aspire",
+      "half": "tune",
+      "number": 11204,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Aspire.Hosting.Docker/api/Aspire.Hosting.Docker.cs"
+      },
+      "checks": 818,
+      "stop": [11706, 13514],
+      "objected": [11706]
+    },
+    {
+      "repo": "MichaelGrafnetter/DSInternals",
+      "half": "tune",
+      "number": 211,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages.lock.json"
+      },
+      "checks": 1,
+      "stop": [217],
+      "objected": []
+    },
+    {
+      "repo": "MichaelGrafnetter/DSInternals",
+      "half": "tune",
+      "number": 211,
+      "rule": {
+        "kind": "hands-off",
+        "target": "global.json"
+      },
+      "checks": 1,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/aspire",
+      "half": "tune",
+      "number": 11275,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Aspire.Hosting.Yarp/api/Aspire.Hosting.Yarp.cs"
+      },
+      "checks": 801,
+      "stop": [11846, 11881],
+      "objected": [11881]
+    },
+    {
+      "repo": "elastic/terraform-provider-elasticstack",
+      "half": "tune",
+      "number": 1291,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "GetKibanaClient",
+        "instead": "GetKibanaOapiClient"
+      },
+      "checks": 99,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/aspnetcore",
+      "half": "tune",
+      "number": 63618,
+      "rule": {
+        "kind": "hands-off",
+        "target": "TestSubclasses.cs"
+      },
+      "checks": 141,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "voidzero-dev/vite-plus",
+      "half": "tune",
+      "number": 70,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "IoWithPath",
+        "instead": null
+      },
+      "checks": 98,
+      "stop": [273],
+      "objected": []
+    },
+    {
+      "repo": "pola-rs/r-polars",
+      "half": "tune",
+      "number": 1559,
+      "rule": {
+        "kind": "hands-off",
+        "target": "tests/testthat/_snaps/series-s3-nanoarrow.new.md"
+      },
+      "checks": 7,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "llama-farm/llamafarm",
+      "half": "held",
+      "number": 196,
+      "rule": {
+        "kind": "hands-off",
+        "target": "lf"
+      },
+      "checks": 13,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/aspire",
+      "half": "tune",
+      "number": 11845,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Aspire.Hosting.DevTunnels/api/Aspire.Hosting.DevTunnels.cs"
+      },
+      "checks": 690,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/runtime",
+      "half": "held",
+      "number": 120514,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "<c>true</c>",
+        "instead": "<see langword=\"true\" />"
+      },
+      "checks": 784,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/aspire",
+      "half": "tune",
+      "number": 11937,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/Aspire.Hosting.Python/api/Aspire.Hosting.Python.cs"
+      },
+      "checks": 663,
+      "stop": [13086],
+      "objected": []
+    },
+    {
+      "repo": "dotnet/razor",
+      "half": "held",
+      "number": 12323,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "sourceText.Lines.GetPosition",
+        "instead": null
+      },
+      "checks": 40,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/typespec",
+      "half": "held",
+      "number": 8763,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/http-client-csharp/CONTRIBUTING.md"
+      },
+      "checks": 308,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "intel/PerfSpect",
+      "half": "tune",
+      "number": 524,
+      "rule": {
+        "kind": "hands-off",
+        "target": "go.sum"
+      },
+      "checks": 15,
+      "stop": [675],
+      "objected": []
+    },
+    {
+      "repo": "swc-project/swc",
+      "half": "tune",
+      "number": 11156,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "all_same",
+        "instead": "inlinable"
+      },
+      "checks": 143,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "ublue-os/bluefin",
+      "half": "tune",
+      "number": 3527,
+      "rule": {
+        "kind": "hands-off",
+        "target": "Containerfile"
+      },
+      "checks": 6,
+      "stop": [3539],
+      "objected": []
+    },
+    {
+      "repo": "ublue-os/bluefin",
+      "half": "tune",
+      "number": 3527,
+      "rule": {
+        "kind": "hands-off",
+        "target": "Justfile"
+      },
+      "checks": 6,
+      "stop": [3539],
+      "objected": []
+    },
+    {
+      "repo": "ublue-os/bluefin",
+      "half": "tune",
+      "number": 3527,
+      "rule": {
+        "kind": "hands-off",
+        "target": "build_files/shared/clean-stage.sh"
+      },
+      "checks": 6,
+      "stop": [3539],
+      "objected": []
+    },
+    {
+      "repo": "quinlan-lab/bedder-rs",
+      "half": "held",
+      "number": 11,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/main.rs.backup"
+      },
+      "checks": 1,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "NuGetPackageExplorer/NuGetPackageExplorer",
+      "half": "tune",
+      "number": 1743,
+      "rule": {
+        "kind": "hands-off",
+        "target": "global.json"
+      },
+      "checks": 10,
+      "stop": [1760, 1762],
+      "objected": []
+    },
+    {
+      "repo": "fwupd/fwupd",
+      "half": "held",
+      "number": 9513,
+      "rule": {
+        "kind": "hands-off",
+        "target": ".gitignore"
+      },
+      "checks": 23,
+      "stop": [9610],
+      "objected": []
+    },
+    {
+      "repo": "Graylog2/graylog2-server",
+      "half": "tune",
+      "number": 24326,
+      "rule": {
+        "kind": "hands-off",
+        "target": "graylog2-web-interface/yarn.lock"
+      },
+      "checks": 34,
+      "stop": [24660, 24723, 24725, 25227],
+      "objected": []
+    },
+    {
+      "repo": "AlaSQL/alasql",
+      "half": "held",
+      "number": 2335,
+      "rule": {
+        "kind": "hands-off",
+        "target": "yarn.lock"
+      },
+      "checks": 46,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/typespec",
+      "half": "held",
+      "number": 9251,
+      "rule": {
+        "kind": "stay-inside",
+        "target": "http-client-csharp"
+      },
+      "checks": 224,
+      "stop": [
+        9375, 9381, 9401, 9416, 9498, 9537, 9556, 9675, 9712, 9759, 9788, 9790, 9794, 9797, 9799, 9801, 9804,
+        9841, 9872, 9873, 9907, 9919, 9941, 9957, 9971, 9986, 10027, 10134, 10139, 10186
+      ],
+      "objected": [9381, 9498, 9759, 9788, 9790, 9799, 9801, 9841, 9873, 9919, 10027, 10186]
+    },
+    {
+      "repo": "microsoft/azure-devops-mcp",
+      "half": "held",
+      "number": 807,
+      "rule": {
+        "kind": "hands-off",
+        "target": "version.ts"
+      },
+      "checks": 9,
+      "stop": [845],
+      "objected": []
+    },
+    {
+      "repo": "tg123/sshpiper",
+      "half": "tune",
+      "number": 705,
+      "rule": {
+        "kind": "hands-off",
+        "target": "go.sum"
+      },
+      "checks": 17,
+      "stop": [715, 716, 718, 735, 736, 739],
+      "objected": [715]
+    },
+    {
+      "repo": "goblint/analyzer",
+      "half": "tune",
+      "number": 1921,
+      "rule": {
+        "kind": "hands-off",
+        "target": "_codeql_detected_source_root"
+      },
+      "checks": 3,
+      "stop": [1924],
+      "objected": [1924]
+    },
+    {
+      "repo": "Agoric/agoric-sdk",
+      "half": "tune",
+      "number": 12353,
+      "rule": {
+        "kind": "no-new-use",
+        "target": ": Record<string, number>",
+        "instead": "as const"
+      },
+      "checks": 35,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "microsoft/DiskANN",
+      "half": "held",
+      "number": 697,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "#[cfg_attr]",
+        "instead": "#[cfg(not)]"
+      },
+      "checks": 34,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "Azure/azqr",
+      "half": "tune",
+      "number": 735,
+      "rule": {
+        "kind": "hands-off",
+        "target": "docs/go.mod"
+      },
+      "checks": 0,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "Azure/azqr",
+      "half": "tune",
+      "number": 735,
+      "rule": {
+        "kind": "hands-off",
+        "target": "docs/go.sum"
+      },
+      "checks": 0,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "kurotu/VRCQuestTools",
+      "half": "held",
+      "number": 192,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "GetToonLitPlatformOverride",
+        "instead": null
+      },
+      "checks": 8,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "PrefectHQ/prefect",
+      "half": "held",
+      "number": 20618,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "sys._getframe",
+        "instead": null
+      },
+      "checks": 390,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "Azure/autorest.typescript",
+      "half": "held",
+      "number": 3734,
+      "rule": {
+        "kind": "hands-off",
+        "target": "packages/typespec-test/test/nestedClient/tspconfig.yaml"
+      },
+      "checks": 34,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "tg123/sshpiper",
+      "half": "tune",
+      "number": 736,
+      "rule": {
+        "kind": "hands-off",
+        "target": "libplugin/skel/skel.go"
+      },
+      "checks": 5,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "goravel/framework",
+      "half": "tune",
+      "number": 1386,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "mock.Anything",
+        "instead": null
+      },
+      "checks": 12,
+      "stop": [1390, 1391, 1408, 1416],
+      "objected": []
+    },
+    {
+      "repo": "goblint/cil",
+      "half": "tune",
+      "number": 224,
+      "rule": {
+        "kind": "hands-off",
+        "target": "src/cil.ml"
+      },
+      "checks": 0,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "department-of-veterans-affairs/vets-website",
+      "half": "held",
+      "number": 43507,
+      "rule": {
+        "kind": "hands-off",
+        "target": "yarn.lock"
+      },
+      "checks": 1,
+      "stop": [],
+      "objected": []
+    },
+    {
+      "repo": "github/codeql-action",
+      "half": "tune",
+      "number": 3766,
+      "rule": {
+        "kind": "no-new-use",
+        "target": "loadPropertiesFromApi",
+        "instead": "loadRepositoryProperties"
+      },
+      "checks": 0,
+      "stop": [],
+      "objected": []
+    }
+  ]
+}

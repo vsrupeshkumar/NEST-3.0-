@@ -7,18 +7,18 @@ token metrics. Every field below is ready to paste into the form.
 
 ## Form fields
 
-| Field              | Value                                                                                                                      |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| Project title      | ContextCourt                                                                                                               |
-| Theme              | 07, Best auditability: _Show Your Work_ (also eligible for Best use of shared memory)                                      |
-| Tagline            | Coding agents ask before they build. Every answer shows its work.                                                          |
-| Repository         | https://github.com/vsrupeshkumar/context-con                                                                               |
-| Demo link          | https://vsrupeshkumar.github.io/context-con/#/app/incident, once this version is published (the UI with the Meko Court view; published by `.github/workflows/pages.yml`) |
-| Demo video         | _Add the link once recorded (under 5 minutes; script below)_                                                               |
-| Presentation       | [presentation/deck.pdf](presentation/deck.pdf)                                                                             |
-| Setup instructions | [README: Quickstart](../../README.md#quickstart)                                                                |
+| Field              | Value                                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Project title      | ContextCourt                                                                                                                                                                          |
+| Theme              | 07, Best auditability: _Show Your Work_ (also eligible for Best use of shared memory)                                                                                                 |
+| Tagline            | Coding agents ask before they build. Every answer shows its work.                                                                                                                     |
+| Repository         | https://github.com/vsrupeshkumar/context-con                                                                                                                                          |
+| Demo link          | https://vsrupeshkumar.github.io/context-con/#/app/pulls, once this version is published (the UI with the Meko Court view; published by `.github/workflows/pages.yml`)                 |
+| Demo video         | _Add the link once recorded (under 5 minutes; script below)_                                                                                                                          |
+| Presentation       | [presentation/deck.pdf](presentation/deck.pdf)                                                                                                                                        |
+| Setup instructions | [README: Quickstart](../../README.md#quickstart)                                                                                                                                      |
 | Documentation      | [ARCHITECTURE.md](ARCHITECTURE.md), [AUDIT_REPORT.md](AUDIT_REPORT.md), [SCIENCE_REPORT.md](SCIENCE_REPORT.md), [INCIDENT.md](INCIDENT.md), [EVALUATION.md](EVALUATION.md), this file |
-| Built with         | Meko (MCP over Streamable HTTP), YugabyteDB (under Meko), TypeScript, Node 22, React + Vite, Vitest, Playwright            |
+| Built with         | Meko (MCP over Streamable HTTP), YugabyteDB (under Meko), TypeScript, Node 22, React + Vite, Vitest, Playwright                                                                       |
 
 ### Description
 
@@ -30,6 +30,10 @@ the plan touches, and a deterministic engine rules STOP, REVIEW, CLEAR or UNCHEC
 the decision side by side. An auditor agent saves the ruling as shared memory, promotes a STOP to the
 datapack's collective knowledge, and stores a receipt as an artifact. The next agent that tries the same
 plan is stopped by the first agent's ruling without ever having seen it.
+
+It works on finished changes too. Microsoft's Aspire project wrote in its agent's instructions not to touch generated files; 32 later
+agent pull requests did, and maintainers objected on 18. Held against that one decision, all 32 are stopped, and each is told
+which came before. These are real pull requests from a public dataset, replayed after the fact.
 
 In the refund incident, an agent still asks for approval from $5,000 after the rule moved to $2,500. The court stops it, names
 the amount where plan and rule part, lists which earlier plans the change touched and which it left alone, and tests the
@@ -51,21 +55,26 @@ contradiction.
 
 ### How Meko is used
 
-| Meko feature             | How ContextCourt uses it                                                                                                            |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Datapacks                | `contextcourt-decisions` and `contextcourt-science`, found by name or made once (`datapack_list`, `datapack_create`)                |
-| `memory_add`             | Each decision on record, verbatim, with source and dates (clerk); each STOP or REVIEW ruling (auditor)                              |
-| `memory_promote`         | A STOP ruling goes into the knowledge base and collective memory, so every agent's `context_search` finds it                        |
-| `context_search`         | The judge reads only the slice the plan touches, and earlier rulings, from memory and the knowledge base in one call                |
-| Conversations            | One per agent and purpose; reconnected by `session_id` on a re-run; every turn has a `seed`                                         |
-| Decision traces          | Each judge turn carries reasoning, its plan as actions, the receipt, decision and memory ids, Meko's match quality and token counts |
-| Artifacts                | The record manifest and every `pc_` receipt as JSON (`artifact_put`, `artifact_get`)                                                |
-| Audit from Meko alone    | `conversation_list`, `conversation_get`, `artifact_get`, `memory_get_by_id`, `memory_get_all`: every ruling rebuilt in a new process |
-| `memory_update`          | An ended decision's memory says it has ended, so search does not return it as current                                               |
-| Many agents, one context | Six agents (clerk, judge, auditor, `claude-code`, `cursor`, `codex`) share one datapack                                             |
-| Preflight                | `npm run meko:check` compares every call with Meko's live `tools/list` schemas, read-only, before any write                         |
+| Meko feature                 | How ContextCourt uses it                                                                                                             |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Datapacks                    | `contextcourt-decisions` and `contextcourt-science`, found by name or made once (`datapack_list`, `datapack_create`)                 |
+| `memory_add`                 | Each decision on record, verbatim, with source and dates (clerk); each STOP or REVIEW ruling (auditor)                               |
+| `memory_promote`             | A STOP ruling goes into the knowledge base and collective memory, so every agent's `context_search` finds it                         |
+| `context_search`             | The judge reads only the slice the plan touches, and earlier rulings, from memory and the knowledge base in one call                 |
+| Conversations                | One per agent and purpose; reconnected by `session_id` on a re-run; every turn has a `seed`                                          |
+| Decision traces              | Each judge turn carries reasoning, its plan as actions, the receipt, decision and memory ids, Meko's match quality and token counts  |
+| Artifacts                    | The record manifest and every `pc_` receipt as JSON (`artifact_put`, `artifact_get`)                                                 |
+| Shared history of a decision | A `pr_` receipt and turn for each pull request checked, read back so the next one is told what the decision stopped before           |
+| Audit from Meko alone        | `conversation_list`, `conversation_get`, `artifact_get`, `memory_get_by_id`, `memory_get_all`: every ruling rebuilt in a new process |
+| `memory_update`              | An ended decision's memory says it has ended, so search does not return it as current                                                |
+| Many agents, one context     | Six agents (clerk, judge, auditor, `claude-code`, `cursor`, `codex`) share one datapack                                              |
+| Preflight                    | `npm run meko:check` compares every call with Meko's live `tools/list` schemas, read-only, before any write                          |
 
 ### Metrics
+
+On real pull requests (AIDev, CC BY 4.0; repositories the checker was not tuned on): 5,408 checks, 104 pull requests stopped, 26 of
+them with a maintainer objecting on that same file, and 8 of 8 rules stopped where a maintainer had to say them again. This
+is not a precision figure ([method and limits](../../benchmarks/realprs/README.md)).
 
 From `npm run meko` (31 decisions, 14 plans) and `npm run meko:science` (36 dated decisions, 20 answers) on a
 **local Meko server**. It uses Meko's own search and stores in SQLite; Meko Cloud, on YugabyteDB, has not been
@@ -112,13 +121,13 @@ one-time 1,000 each.
 
 ## Against the judging criteria
 
-| Criterion (weight)        | Evidence                                                                                                                                                                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, replay, a read-only preflight; six agents, one datapack |
-| Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, never clears a labelled contradiction, and stops a second agent with the first agent's ruling                               |
-| Technical execution (20%) | Dependency-free MCP client with the full handshake and session handling, a stand-in that refuses what Meko refuses, safe re-runs, receipts that replay, reports generated from trace data, CI gates on the benchmarks        |
-| Innovation (15%)          | Recall: a changed decision finds the plans it breaks even when their rulings never read it; as-of-date rulings with a dated history show how the same answer was judged in every era                        |
-| Presentation (10%)        | The README, the audit and science reports, the Meko Court view with plain-words "why" panels and history timelines, this file, the demo video                                                                                |
+| Criterion (weight)        | Evidence                                                                                                                                                                                                                                                                               |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, replay, a read-only preflight; six agents, one datapack                                                           |
+| Impact (25%)              | Coding agents break decisions they never saw. In a public dataset, 32 pull requests broke a rule already in the agent's instructions. The check runs before the work, quotes both sides, never clears a labelled contradiction, and stops a second agent with the first agent's ruling |
+| Technical execution (20%) | Dependency-free MCP client with the full handshake and session handling, a stand-in that refuses what Meko refuses, safe re-runs, receipts that replay, reports generated from trace data, CI gates on the benchmarks                                                                  |
+| Innovation (15%)          | Recall: a changed decision finds the plans it breaks even when their rulings never read it; as-of-date rulings with a dated history show how the same answer was judged in every era                                                                                                   |
+| Presentation (10%)        | The README, the audit and science reports, the Meko Court view with plain-words "why" panels and history timelines, this file, the demo video                                                                                                                                          |
 
 Theme 07's expected outcomes:
 

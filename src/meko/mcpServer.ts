@@ -9,6 +9,7 @@ import { z } from 'zod';
 import type { Json } from './client';
 import { auditDocket, OUTCOME_WORDS } from './docket';
 import { checkOnePlan, openRecord, type GateOptions } from './gate';
+import { checkPullRequest } from './pullRequest';
 import { changeRecord, type Retrial } from './retrial';
 import { WITHHELD, readsLikeOrders, type Amendment } from './record';
 import { whyCase } from './why';
@@ -28,6 +29,20 @@ const TOOLS = [
         author: text('Your agent name, e.g. "cursor".'),
       },
       required: ['plan'],
+    },
+  },
+  {
+    name: 'contextcourt-check-pull-request',
+    description:
+      'Check a finished change against what the team already decided, before opening or updating a pull request. Give the output of git diff. STOP names the file or line and how often the same decision was broken before. UNCHECKED is not a pass.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        diff: text('The output of git diff against the base branch.'),
+        ref: text('The pull request or branch, e.g. "acme/app#12".'),
+        author: text('Your agent name, e.g. "cursor".'),
+      },
+      required: ['diff', 'ref'],
     },
   },
   {
@@ -62,6 +77,11 @@ const TOOLS = [
 ];
 
 const checkArgs = z.object({ plan: z.string().min(1), author: z.string().min(1).max(80).optional() });
+const prArgs = z.object({
+  diff: z.string().min(1),
+  ref: z.string().min(1).max(120),
+  author: z.string().min(1).max(80).optional(),
+});
 const whyArgs = z.object({ ruling: z.string().min(1).max(100) });
 const changeArgs = z.object({
   kind: z.enum(['add', 'withdraw', 'amend']),
@@ -134,6 +154,24 @@ async function callTool(o: GateOptions, name: unknown, args: unknown): Promise<{
       },
     };
   }
+  if (name === 'contextcourt-check-pull-request') {
+    const a = prArgs.parse(args);
+    const r = await checkPullRequest(o, { ...a, author: a.author ?? 'mcp-client' });
+    const safe = (t: string) => (readsLikeOrders(t) ? WITHHELD : t);
+    return {
+      text: r.message,
+      data: {
+        verdict: r.verdict,
+        receipt: r.receipt,
+        unread: r.unread,
+        tried: r.tried.map((t) => ({
+          ...t,
+          text: safe(t.text),
+          hits: t.hits.map((h) => ({ path: h.path, line: h.line && safe(h.line) })),
+        })),
+      },
+    };
+  }
   if (name === 'contextcourt-preview-change') {
     const change = toAmendment(changeArgs.parse(args));
     const { datapackId } = await openRecord(o);
@@ -181,7 +219,7 @@ export async function answerMcp(o: GateOptions, message: unknown): Promise<Json 
           ? params.protocolVersion
           : VERSIONS[0],
         capabilities: { tools: {} },
-        serverInfo: { name: 'contextcourt', version: '0.18.0' },
+        serverInfo: { name: 'contextcourt', version: '0.19.0' },
       });
     case 'ping':
       return reply({});

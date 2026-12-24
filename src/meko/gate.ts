@@ -84,10 +84,22 @@ export async function openRecord(o: GateOptions) {
   return { datapackId, record };
 }
 
-export async function checkOnePlan(
-  o: GateOptions,
-  plan: { text: string; author: string },
-): Promise<GateResult> {
+/** Checks under way, by server. Two of one plan at once would each find no ruling yet, and both would file one. */
+const underWay = new WeakMap<MekoTools, Map<string, Promise<GateResult>>>();
+
+/** The same plan, asked twice at the same moment, is one check with one ruling. Holds within this process. */
+export function checkOnePlan(o: GateOptions, plan: { text: string; author: string }): Promise<GateResult> {
+  const running = underWay.get(o.meko) ?? new Map<string, Promise<GateResult>>();
+  underWay.set(o.meko, running);
+  const key = JSON.stringify([o.datapack, plan.author, plan.text, o.now?.getTime() ?? null]);
+  const already = running.get(key);
+  if (already) return already;
+  const run = checkPlanOnce(o, plan).finally(() => running.delete(key));
+  running.set(key, run);
+  return run;
+}
+
+async function checkPlanOnce(o: GateOptions, plan: { text: string; author: string }): Promise<GateResult> {
   if (!plan.text.trim()) throw new Error('The plan is empty.');
   assertAgentName(plan.author);
   const now = o.now ?? new Date();
