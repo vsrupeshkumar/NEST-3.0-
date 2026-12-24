@@ -196,19 +196,19 @@ export function Home(props: {
             you why.
           </h1>
           <p className="hero-lede reveal d2">
-            ContextCourt stops a coding agent whose plan breaks something your team already decided. When a
-            decision changes, it finds the past plans that no longer hold.
+            ContextCourt stops a coding agent whose plan or pull request breaks something your team already
+            decided. When a decision changes, it finds the past plans that no longer hold.
           </p>
           <div className="hero-actions reveal d3">
-            <button className="button primary cta" onClick={props.onOpenMeko}>
-              <Icon name="meko" size={17} /> Ask why in the Meko Court
+            <a className="button primary cta" href="#/app/pulls">
+              <Icon name="cross-issue" size={17} /> See real pull requests
+            </a>
+            <button className="button ghost" onClick={props.onOpenMeko}>
+              <Icon name="meko" size={15} /> Ask why in the Meko Court
             </button>
             <a className="button ghost" href="#/app/incident">
               <Icon name="contradiction" size={15} /> Watch one rule change
             </a>
-            <button className="button ghost" onClick={props.onOpenApp}>
-              <Icon name="courtroom" size={15} /> Open the courtroom
-            </button>
             {props.onVerify && (
               <button className="button ghost" onClick={props.onVerify}>
                 <Icon name="proofs" size={15} /> Check it yourself

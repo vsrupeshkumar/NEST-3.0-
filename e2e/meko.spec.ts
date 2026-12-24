@@ -113,7 +113,7 @@ test('a visitor rules on their own plan and sees what a changed decision flips',
 
 test('every block is visible after going back to a view', async ({ page }) => {
   await enterApp(page, 'meko');
-  await page.getByRole('button', { name: 'Integrations', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Plan check', exact: true }).first().click();
   await page.goBack();
   const card = page.getByRole('heading', { name: 'Try your own plan' });
   await expect(card).toBeVisible();

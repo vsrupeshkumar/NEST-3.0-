@@ -1,6 +1,6 @@
 {
   "name": "contextcourt-ai",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "private": true,
   "description": "ContextCourt — a context court on Meko: agents decide, every ruling shows why, and replays from its trace.",
   "license": "MIT",
@@ -37,6 +37,7 @@
     "contextcourt": "vite-node scripts/contextcourt.ts",
     "meko:audit": "vite-node scripts/contextcourt.ts audit",
     "meko:science": "vite-node scripts/meko-science.ts",
+    "demo:prs": "vite-node scripts/real-prs.ts",
     "demo:judge": "vite-node benchmarks/contextcon/incident.ts",
     "bench:contextcon": "vite-node benchmarks/contextcon/report.ts --measure",
     "report:contextcon": "vite-node benchmarks/contextcon/report.ts --write",

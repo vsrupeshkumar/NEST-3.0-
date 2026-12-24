@@ -7,6 +7,7 @@ import './web.css';
 import './gate.css';
 import './meko.css';
 import './incident.css';
+import './pulls.css';
 
 async function boot() {
   // Restore the local engine's state saved in this browser before the first

@@ -100,6 +100,7 @@ describe('the MCP server', () => {
     const list = (await ask('tools/list')) as { result: { tools: Json[] } };
     expect(list.result.tools.map((t) => t.name)).toEqual([
       'contextcourt-check-plan',
+      'contextcourt-check-pull-request',
       'contextcourt-preview-change',
       'contextcourt-why',
       'contextcourt-audit',

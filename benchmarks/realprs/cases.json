@@ -1,0 +1,3872 @@
+[
+  {
+    "id": "generated",
+    "repo": "microsoft/aspire",
+    "stars": 5781,
+    "rule": {
+      "text": "Don't update files under `*/api/*.cs` (e.g. src/Aspire.Hosting/api/Aspire.Hosting.cs) as they are generated.",
+      "saidOn": null,
+      "number": 9748,
+      "at": "2025-06-07T00:25:42Z",
+      "inInstructionsFile": true
+    },
+    "later": 1029,
+    "counts": {
+      "STOP": 32,
+      "CLEAR": 997,
+      "UNCHECKED": 0
+    },
+    "kept": {
+      "number": 15731,
+      "title": "Show anonymous dashboard URLs in `aspire ps`",
+      "files": [
+        "src/Aspire.Hosting/Backchannel/DashboardUrlsHelper.cs",
+        "tests/Aspire.Cli.Tests/Commands/PsCommandTests.cs",
+        "tests/Aspire.Hosting.Tests/Backchannel/AuxiliaryBackchannelRpcTargetTests.cs",
+        "src/Aspire.Cli/Backchannel/IAppHostAuxiliaryBackchannel.cs",
+        "src/Aspire.Hosting/Backchannel/AuxiliaryBackchannelRpcTarget.cs",
+        "src/Aspire.Hosting/Backchannel/BackchannelDataTypes.cs",
+        "tests/Aspire.Hosting.Tests/Utils/TestDistributedApplicationBuilder.cs"
+      ]
+    },
+    "pulls": [
+      {
+        "number": 10253,
+        "title": "Rename IPublishingActivityProgressReporter to IPublishingActivityReporter",
+        "agent": "Copilot",
+        "at": "2025-07-03T20:57:57Z",
+        "merged": true,
+        "changed": 21,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzurePublishingContext.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Docker/DockerComposePublishingContext.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Backchannel/AppHostRpcTarget.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Backchannel/BackchannelDataTypes.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot - please revert the changes to this file. It will be automatically updated in a separate PR.",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-07-07T14:03:08Z"
+        }
+      },
+      {
+        "number": 10893,
+        "title": "Fix dashboard UI to show no message for cancelled commands and handle OperationCanceledException",
+        "agent": "Copilot",
+        "at": "2025-08-09T11:30:38Z",
+        "merged": true,
+        "changed": 6,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Dashboard/Model/DashboardCommandExecutor.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ResourceCommandAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ResourceCommandService.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Dashboard/DashboardServiceData.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot undo changes to this file, it is auto updated.",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-08-27T04:11:25Z"
+        }
+      },
+      {
+        "number": 10948,
+        "title": "Add WaitForStart methods to support waiting for resource start without health checks",
+        "agent": "Copilot",
+        "at": "2025-08-13T15:00:21Z",
+        "merged": true,
+        "changed": 5,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ResourceNotificationService.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/WaitAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ResourceBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Tests/WaitForTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot undo changes to this file, it is autoupdated by tooling.",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-08-13T16:40:12Z"
+        }
+      },
+      {
+        "number": 11050,
+        "title": "Add HostName, UserName, and Password properties to AzurePostgresFlexibleServerResource",
+        "agent": "Copilot",
+        "at": "2025-08-21T15:30:50Z",
+        "merged": false,
+        "changed": 6,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Azure.PostgreSQL/api/Aspire.Hosting.Azure.PostgreSQL.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure.PostgreSQL/AzurePostgresExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure.PostgreSQL/AzurePostgresFlexibleServerResource.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Azure.Tests/AzurePostgresExtensionsTests.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Azure.Tests/Snapshots/AzurePostgresExtensionsTests.AddAzurePostgresFlexibleServer_publishMode=False_useAcaInfrastructure=False#00.verified.bicep",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 11051,
+        "title": "Expose HostName, UserName, and Password reference properties for AzurePostgresFlexibleServerResource",
+        "agent": "Copilot",
+        "at": "2025-08-21T15:35:32Z",
+        "merged": true,
+        "changed": 18,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Azure.PostgreSQL/api/Aspire.Hosting.Azure.PostgreSQL.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure.PostgreSQL/AzurePostgresExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure.PostgreSQL/AzurePostgresFlexibleServerResource.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Azure.Tests/AzurePostgresExtensionsTests.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Azure.Tests/Snapshots/AzurePostgresExtensionsTests.AddAzurePostgresWithPasswordAuth_specifyUserName=False_specifyPassword=False_kvName=mykeyvault.verified.bicep",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot undo changes to this file, these are auto generated.",
+          "path": "src/Aspire.Hosting.Azure.PostgreSQL/api/Aspire.Hosting.Azure.PostgreSQL.cs",
+          "at": "2025-08-21T16:07:03Z"
+        }
+      },
+      {
+        "number": 11076,
+        "title": "Add WithVolume overloads for easier ownership and permissions configuration",
+        "agent": "Copilot",
+        "at": "2025-08-23T05:36:12Z",
+        "merged": false,
+        "changed": 18,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ContainerMountAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ContainerMountOptionsExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Containers.Tests/ContainerMountAnnotationTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure.AppContainers/ContainerAppContext.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot don't update this file, its automated. Update copilot-instructions to avoid updating files under the api folder",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-08-23T06:04:18Z"
+        }
+      },
+      {
+        "number": 11133,
+        "title": "Improve Redis IDistributedCache integration to support multiple instances",
+        "agent": "Copilot",
+        "at": "2025-08-27T07:45:32Z",
+        "merged": false,
+        "changed": 387,
+        "files": [
+          {
+            "path": "src/Components/Aspire.StackExchange.Redis.DistributedCaching/api/Aspire.StackExchange.Redis.DistributedCaching.cs",
+            "added": []
+          },
+          {
+            "path": "src/Components/Aspire.StackExchange.Redis.DistributedCaching/AspireRedisDistributedCacheExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.StackExchange.Redis.DistributedCaching.Tests/AspireRedisDistributedCacheExtensionsTests.cs",
+            "added": []
+          },
+          {
+            "path": "docs/getting-perf-traces.md",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Cli/KnownFeatures.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot Revert this change. We don't edit the api files until we ship the API.",
+          "path": "src/Components/Aspire.StackExchange.Redis.DistributedCaching/api/Aspire.StackExchange.Redis.DistributedCaching.cs",
+          "at": "2025-08-27T15:41:14Z"
+        }
+      },
+      {
+        "number": 11150,
+        "title": "Add subscription ID support to existing Azure resource scope",
+        "agent": "Copilot",
+        "at": "2025-08-28T08:10:11Z",
+        "merged": false,
+        "changed": 21,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Azure/api/Aspire.Hosting.Azure.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzureProvisioningResource.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/ExistingAzureResourceAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/ExistingAzureResourceExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/Provisioning/BicepUtilities.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Do not update this file, it will be auto updated.",
+          "path": "src/Aspire.Hosting.Azure/api/Aspire.Hosting.Azure.cs",
+          "at": "2025-08-28T20:56:04Z"
+        }
+      },
+      {
+        "number": 11204,
+        "title": "Fix Docker Swarm deployment labels serialization to use correct YAML structure",
+        "agent": "Copilot",
+        "at": "2025-09-01T22:58:18Z",
+        "merged": true,
+        "changed": 4,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Docker/api/Aspire.Hosting.Docker.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Docker/Resources/ServiceNodes/Swarm/LabelSpecs.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Docker.Tests/DockerComposeTests.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Docker.Tests/Snapshots/DockerComposeTests.DockerSwarmDeploymentLabelsSerializedCorrectly.verified.yaml",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't update this file, it is auto generated.",
+          "path": "src/Aspire.Hosting.Docker/api/Aspire.Hosting.Docker.cs",
+          "at": "2025-09-01T23:26:12Z"
+        }
+      },
+      {
+        "number": 11275,
+        "title": "Add WithStaticFiles extension methods to YARP resources",
+        "agent": "Copilot",
+        "at": "2025-09-07T06:27:10Z",
+        "merged": true,
+        "changed": 7,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Yarp/api/Aspire.Hosting.Yarp.cs",
+            "added": []
+          },
+          {
+            "path": "playground/yarp/Yarp.AppHost/Program.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/README.md",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/YarpResourceExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Yarp.Tests/AddYarpTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't update this file.",
+          "path": "src/Aspire.Hosting.Yarp/api/Aspire.Hosting.Yarp.cs",
+          "at": "2025-09-07T06:44:52Z"
+        }
+      },
+      {
+        "number": 11706,
+        "title": "Fix UpdateConfig property types for Docker Compose serialization",
+        "agent": "Copilot",
+        "at": "2025-09-29T05:51:18Z",
+        "merged": false,
+        "changed": 3,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Docker/api/Aspire.Hosting.Docker.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Docker/Resources/ServiceNodes/Swarm/UpdateConfig.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Docker.Tests/UpdateConfigTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot undo this change",
+          "path": "src/Aspire.Hosting.Docker/api/Aspire.Hosting.Docker.cs",
+          "at": "2025-09-29T07:32:34Z"
+        }
+      },
+      {
+        "number": 11778,
+        "title": "Remove ServiceDiscovery libraries moved to dotnet/extensions",
+        "agent": "Copilot",
+        "at": "2025-10-01T15:12:21Z",
+        "merged": true,
+        "changed": 159,
+        "files": [
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Abstractions/api/Microsoft.Extensions.ServiceDiscovery.Abstractions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Dns/api/Microsoft.Extensions.ServiceDiscovery.Dns.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Yarp/api/Microsoft.Extensions.ServiceDiscovery.Yarp.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery/api/Microsoft.Extensions.ServiceDiscovery.cs",
+            "added": []
+          },
+          {
+            "path": "Aspire.slnx",
+            "added": []
+          },
+          {
+            "path": "Directory.Packages.props",
+            "added": []
+          },
+          {
+            "path": "playground/AspireWithJavaScript/AspireJavaScript.ServiceDefaults/AspireJavaScript.ServiceDefaults.csproj",
+            "added": []
+          },
+          {
+            "path": "playground/AspireWithNode/AspireWithNode.ServiceDefaults/AspireWithNode.ServiceDefaults.csproj",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 11810,
+        "title": "Make ProjectDirectory publicly settable in DistributedApplicationOptions",
+        "agent": "Copilot",
+        "at": "2025-10-03T03:02:09Z",
+        "merged": true,
+        "changed": 4,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/DistributedApplicationOptions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Python.Tests/AddPythonAppTests.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Tests/DistributedApplicationOptionsTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot undo changes to this file.",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-10-03T04:27:37Z"
+        }
+      },
+      {
+        "number": 11811,
+        "title": "Remove Microsoft.Extensions.ServiceDiscovery projects and use NuGet packages v9.5.0",
+        "agent": "Copilot",
+        "at": "2025-10-03T04:25:16Z",
+        "merged": false,
+        "changed": 134,
+        "files": [
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Abstractions/api/Microsoft.Extensions.ServiceDiscovery.Abstractions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Dns/api/Microsoft.Extensions.ServiceDiscovery.Dns.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Yarp/api/Microsoft.Extensions.ServiceDiscovery.Yarp.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery/api/Microsoft.Extensions.ServiceDiscovery.cs",
+            "added": []
+          },
+          {
+            "path": "Aspire.slnx",
+            "added": []
+          },
+          {
+            "path": "Directory.Packages.props",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Abstractions/IHostNameFeature.cs",
+            "added": []
+          },
+          {
+            "path": "src/Microsoft.Extensions.ServiceDiscovery.Abstractions/IServiceEndpointBuilder.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 11814,
+        "title": "Invoke ParameterProcessor as a pre-requisite for all deployment steps",
+        "agent": "Copilot",
+        "at": "2025-10-03T05:42:37Z",
+        "merged": true,
+        "changed": 6,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzureDeployingContext.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzureEnvironmentResource.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Orchestrator/ParameterProcessor.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Publishing/Publisher.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot don't change this file.",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-10-03T06:24:56Z"
+        }
+      },
+      {
+        "number": 11845,
+        "title": "Add GetEndpoint APIs to expose DevTunnel endpoint references",
+        "agent": "Copilot",
+        "at": "2025-10-05T08:21:08Z",
+        "merged": true,
+        "changed": 5,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.DevTunnels/api/Aspire.Hosting.DevTunnels.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.DevTunnels/DevTunnelResourceBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.DevTunnels.Tests/DevTunnelResourceBuilderExtensionsTests.cs",
+            "added": []
+          },
+          {
+            "path": "playground/DevTunnels/DevTunnels.AppHost/AppHost.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/EndpointReference.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot don't update this file.",
+          "path": "src/Aspire.Hosting.DevTunnels/api/Aspire.Hosting.DevTunnels.cs",
+          "at": "2025-10-05T08:43:15Z"
+        }
+      },
+      {
+        "number": 11846,
+        "title": "Add runtime type validation for AddCluster API",
+        "agent": "Copilot",
+        "at": "2025-10-05T09:12:06Z",
+        "merged": true,
+        "changed": 4,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Yarp/api/Aspire.Hosting.Yarp.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/ConfigurationBuilder/IYarpConfigurationBuilder.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/ConfigurationBuilder/YarpConfigurationBuilder.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Yarp.Tests/YarpClusterTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 11881,
+        "title": "Introduce YarpNpmResource fluent API for Node static frontend scenarios",
+        "agent": "Copilot",
+        "at": "2025-10-07T08:01:25Z",
+        "merged": false,
+        "changed": 12,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Yarp/api/Aspire.Hosting.Yarp.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/NodeStaticBuildOptions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/NodeStaticBuildOptionsAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/YarpNpmResource.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Yarp/YarpNpmResourceExtensions.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't update this file.",
+          "path": "src/Aspire.Hosting.Yarp/api/Aspire.Hosting.Yarp.cs",
+          "at": "2025-10-07T08:24:41Z"
+        }
+      },
+      {
+        "number": 11892,
+        "title": "Fix AddPythonApp parameter ambiguity using OverloadResolutionPriority",
+        "agent": "Copilot",
+        "at": "2025-10-07T23:53:12Z",
+        "merged": true,
+        "changed": 9,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Python/api/Aspire.Hosting.Python.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/PythonAppResourceBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Python.Tests/AddPythonAppTests.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Python.Tests/PythonPublicApiTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/Aspire.Hosting.Python.csproj",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 11937,
+        "title": "Add `WithUvEnvironment` extension method to `Aspire.Hosting.Python`",
+        "agent": "Copilot",
+        "at": "2025-10-10T04:58:26Z",
+        "merged": true,
+        "changed": 12,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Python/api/Aspire.Hosting.Python.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/PythonAppResourceBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/PythonUvEnvironmentResource.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Python.Tests/AddPythonAppTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/AssemblyInfo.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't update this file.",
+          "path": "src/Aspire.Hosting.Python/api/Aspire.Hosting.Python.cs",
+          "at": "2025-10-10T06:12:01Z"
+        }
+      },
+      {
+        "number": 12220,
+        "title": "Flip RabbitMQ.Client v7 and MongoDB.Driver v3 to be the default packages",
+        "agent": "Copilot",
+        "at": "2025-10-20T19:51:42Z",
+        "merged": true,
+        "changed": 23,
+        "files": [
+          {
+            "path": "src/Components/Aspire.MongoDB.Driver.v2/api/Aspire.MongoDB.Driver.cs",
+            "added": []
+          },
+          {
+            "path": "src/Components/Aspire.RabbitMQ.Client.v6/api/Aspire.RabbitMQ.Client.cs",
+            "added": []
+          },
+          {
+            "path": "Aspire.slnx",
+            "added": []
+          },
+          {
+            "path": "playground/TestShop/BasketService/BasketService.csproj",
+            "added": []
+          },
+          {
+            "path": "playground/TestShop/OrderProcessor/OrderProcessor.csproj",
+            "added": []
+          },
+          {
+            "path": "playground/mongo/Mongo.ApiService/Mongo.ApiService.csproj",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 12416,
+        "title": "Rename ASPIREPUBLISHERS001 to sequential ASPIREPIPELINES001-003 diagnostic codes",
+        "agent": "Copilot",
+        "at": "2025-10-27T20:57:03Z",
+        "merged": true,
+        "changed": 65,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "playground/pipelines/Pipelines.AppHost/AppHost.cs",
+            "added": []
+          },
+          {
+            "path": "playground/pipelines/Pipelines.Library/DistributedApplicationPipelineExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "playground/publishers/Publishers.AppHost/DistributedApplicationBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "playground/publishers/Publishers.AppHost/Program.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 12418,
+        "title": "Remove PublishingContext and PublishingCallbackAnnotation from public API",
+        "agent": "Copilot",
+        "at": "2025-10-27T22:17:43Z",
+        "merged": true,
+        "changed": 8,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "playground/publishers/Publishers.AppHost/Program.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/PublishingCallbackAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Publishing/PublishingContext.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Publishing/PublishingOptions.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot Do not edit this file.",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-10-27T22:56:05Z"
+        }
+      },
+      {
+        "number": 13042,
+        "title": "Unify container image tagging during build",
+        "agent": "Copilot",
+        "at": "2025-11-18T23:18:39Z",
+        "merged": false,
+        "changed": 25,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzureEnvironmentResourceHelpers.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ProjectResource.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Publishing/ContainerRuntimeBase.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Publishing/DockerContainerRuntime.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 13057,
+        "title": "Add ClearDefaultRoleAssignments extension method to disable role assignments on Azure resources",
+        "agent": "Copilot",
+        "at": "2025-11-19T17:28:54Z",
+        "merged": true,
+        "changed": 3,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Azure/api/Aspire.Hosting.Azure.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzureResourceExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Azure.Tests/RoleAssignmentTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot - revert the changes in this file.",
+          "path": "src/Aspire.Hosting.Azure/api/Aspire.Hosting.Azure.cs",
+          "at": "2025-11-19T19:51:32Z"
+        }
+      },
+      {
+        "number": 13086,
+        "title": "Add Poetry package manager support for Python",
+        "agent": "Copilot",
+        "at": "2025-11-21T06:56:12Z",
+        "merged": false,
+        "changed": 5,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Python/api/Aspire.Hosting.Python.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/PoetryEnvironmentAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/PoetryInstallationManager.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Python/PythonAppResourceBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Python.Tests/AddPythonAppTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 13122,
+        "title": "Remove experimental status from WithEndpointProxySupport API",
+        "agent": "Copilot",
+        "at": "2025-11-22T15:09:59Z",
+        "merged": true,
+        "changed": 4,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ProxySupportAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ContainerResourceBuilderExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Tests/DistributedApplicationTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 13381,
+        "title": "Consolidate IPipelineOutputService into IFileSystemService",
+        "agent": "Copilot",
+        "at": "2025-12-08T06:55:42Z",
+        "merged": false,
+        "changed": 9,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Azure/AzureEnvironmentResource.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/DistributedApplicationBuilder.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Pipelines/IPipelineOutputService.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/Pipelines/PipelineOutputService.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "This is auto generated, don't edit it",
+          "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+          "at": "2025-12-08T08:06:07Z"
+        }
+      },
+      {
+        "number": 13436,
+        "title": "Update ContainerImageReference resolution, wire up push dependencies, and add flexible container registry resolution for docker-compose",
+        "agent": "Copilot",
+        "at": "2025-12-10T00:14:51Z",
+        "merged": true,
+        "changed": 13,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Docker/DockerComposeEnvironmentResource.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/DistributedApplicationModelExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "tests/Aspire.Hosting.Tests/DistributedApplicationModelExtensionsTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Docker/DockerComposeInfrastructure.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 13514,
+        "title": "Remove unused DefaultContainerRegistry property from DockerComposeEnvironmentResource",
+        "agent": "Copilot",
+        "at": "2025-12-11T23:17:50Z",
+        "merged": false,
+        "changed": 2,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting.Docker/api/Aspire.Hosting.Docker.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting.Docker/DockerComposeEnvironmentResource.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 13785,
+        "title": "Convert ResourceUrlAnnotation.DisplayOrder from field to property",
+        "agent": "Copilot",
+        "at": "2026-01-07T05:22:57Z",
+        "merged": false,
+        "changed": 3,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/ResourceUrlAnnotation.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/CompatibilitySuppressions.xml",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 14462,
+        "title": "Update API baseline for NetworkEndpointSnapshotList changes",
+        "agent": "Copilot",
+        "at": "2026-02-12T03:00:13Z",
+        "merged": false,
+        "changed": 2,
+        "files": [
+          {
+            "path": "src/Aspire.Hosting/api/Aspire.Hosting.cs",
+            "added": []
+          },
+          {
+            "path": "src/Aspire.Hosting/ApplicationModel/EndpointAnnotation.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      }
+    ]
+  },
+  {
+    "id": "scope",
+    "repo": "microsoft/typespec",
+    "stars": 5663,
+    "rule": {
+      "text": "we should not touch anything outside `packages/http-client-csharp` directory.\r\nPlease revert this change.",
+      "saidOn": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+      "number": 7984,
+      "at": "2025-07-24T03:05:55Z",
+      "inInstructionsFile": false
+    },
+    "later": 370,
+    "counts": {
+      "STOP": 43,
+      "CLEAR": 104,
+      "UNCHECKED": 223
+    },
+    "kept": {
+      "number": 10164,
+      "title": "Bump pipeline timeout for regen preview to 90 minutes",
+      "files": ["packages/http-client-csharp/eng/pipeline/publish.yml"]
+    },
+    "pulls": [
+      {
+        "number": 8169,
+        "title": "Update CreateMessage call to use new overload with Uri, method, classifier and preserve requestOptions parameter",
+        "agent": "Copilot",
+        "at": "2025-08-12T19:14:47Z",
+        "merged": true,
+        "changed": 389,
+        "files": [
+          {
+            "path": ".chronus/changes/add-test-case-2025-7-21-13-34-58.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/add-testcases-2025-7-11-10-18-2.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-fix-8199-2025-7-14-20-38-55.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-fix-8266-2025-7-27-13-17-8.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-fix-8288-2025-7-27-8-37-40.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/csharp-optional-props-fix-2025-7-22-14-0-27.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/ef-type-expression-union-and-literal-2025-7-18-21-2-43.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/emit-options-as-commnet-when-updating-tspconfig-2025-6-8-9-0-50.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/Abstractions/ClientPipelineApi.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/ClientPipelineProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/RestClientProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/Abstractions/ClientPipelineApiTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8293,
+        "title": "Implement dynamicModel decorator for C# emitter with TypeSpec.HttpClient.CSharp namespace",
+        "agent": "Copilot",
+        "at": "2025-08-26T22:35:56Z",
+        "merged": true,
+        "changed": 24,
+        "files": [
+          {
+            "path": ".gitignore",
+            "added": []
+          },
+          {
+            "path": "website/src/content/docs/docs/emitters/clients/http-client-csharp/reference/decorators.md",
+            "added": []
+          },
+          {
+            "path": "website/src/content/docs/docs/emitters/clients/http-client-csharp/reference/index.mdx",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/index.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/decorators.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/test/Unit/dynamic-model.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/lib/decorators.tsp",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8340,
+        "title": "Move spector and http-specs packages to stable version 0.1.0 with alpha dependency references",
+        "agent": "Copilot",
+        "at": "2025-09-01T06:29:39Z",
+        "merged": false,
+        "changed": 9,
+        "files": [
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-clientcore-test/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-test/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/spector/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/CHANGELOG.md",
+            "added": []
+          },
+          {
+            "path": "packages/spector/CHANGELOG.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Please do not update those version now",
+          "path": "packages/http-client-python/package.json",
+          "at": "2025-09-02T01:39:55Z"
+        }
+      },
+      {
+        "number": 8343,
+        "title": "Update spector and http-specs packages to preview version 0.1.0 for publish branch",
+        "agent": "Copilot",
+        "at": "2025-09-02T03:20:25Z",
+        "merged": false,
+        "changed": 10,
+        "files": [
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-clientcore-test/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-test/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/CHANGELOG.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/spector/CHANGELOG.md",
+            "added": []
+          },
+          {
+            "path": "packages/spector/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot, please use the branch of publish/fix-8260-2 and revert the change for changelog as the changelog will be auto generated.",
+          "path": ".chronus/changes/copilot-fix-8260-2-2025-8-3-6-38-8.md",
+          "at": "2025-09-04T09:28:04Z"
+        }
+      },
+      {
+        "number": 8457,
+        "title": "Upgrade @typespec/compiler to 1.4.0 and update all related dependencies to latest versions",
+        "agent": "Copilot",
+        "at": "2025-09-15T03:43:32Z",
+        "merged": false,
+        "changed": 5,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/dotnet-install.sh",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package-lock.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/.gitignore",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8491,
+        "title": "Add DurationKnownEncoding.milliseconds support to core TypeSpec compiler",
+        "agent": "Copilot",
+        "at": "2025-09-18T15:48:13Z",
+        "merged": true,
+        "changed": 22,
+        "files": [
+          {
+            "path": "packages/compiler/src/lib/decorators.ts",
+            "added": []
+          },
+          {
+            "path": "packages/compiler/test/decorators/decorators.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/emitter/src/common/schemas/time.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/emitter/src/type-utils.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-core/src/main/java/com/microsoft/typespec/http/client/generator/core/extension/model/codemodel/DurationSchema.java",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-core/src/main/java/com/microsoft/typespec/http/client/generator/core/mapper/PrimitiveMapper.java",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-core/src/main/java/com/microsoft/typespec/http/client/generator/core/model/clientmodel/ClassType.java",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-core/src/main/java/com/microsoft/typespec/http/client/generator/core/model/clientmodel/PrimitiveType.java",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/test/Unit/encode.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/Extensions/DurationKnownEncodingExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/InputTypes/DurationKnownEncoding.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/InputTypes/Serialization/SerializationFormat.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8729,
+        "title": "Add Spector scenarios for EncodeDuration with larger unit durations",
+        "agent": "Copilot",
+        "at": "2025-10-14T18:44:23Z",
+        "merged": true,
+        "changed": 6,
+        "files": [
+          {
+            "path": "packages/http-specs/specs/encode/duration/main.tsp",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/specs/encode/duration/mockapi.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-test/src/test/java/encode/duration/EncodeDurationTests.java",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/spec-summary.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-add-spector-scenario-encode-duration-2025-9-14-14-26-14.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/Http/Encode/Duration/EncodeDurationTest.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert these changes.",
+          "path": "packages/http-client-java/generator/http-client-generator-test/src/test/java/encode/duration/EncodeDurationTests.java",
+          "at": "2025-10-14T18:57:33Z"
+        }
+      },
+      {
+        "number": 8889,
+        "title": "Use dedicated \"plugins\" property in package.json for plugin loading",
+        "agent": "Copilot",
+        "at": "2025-10-31T20:16:36Z",
+        "merged": false,
+        "changed": 6,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/StartUp/GeneratorHandler.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/StartUp/GeneratorHandlerTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/.tspd/docs/usage.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/.tspd/docs/plugins.md",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert thsi change",
+          "path": "docs/samples/client/csharp/SampleService/package.json",
+          "at": "2025-11-01T19:35:01Z"
+        }
+      },
+      {
+        "number": 8893,
+        "title": "Pass JsonDocumentOptions to JsonDocument.Parse calls in MrwSerializationTypeDefinition",
+        "agent": "Copilot",
+        "at": "2025-11-01T00:13:20Z",
+        "merged": true,
+        "changed": 61,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/AnotherDynamicModel.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/DynamicModel.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/Friend.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/ListWithContinuationTokenHeaderResponseResponse.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/ListWithContinuationTokenResponse.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/ListWithNextLinkResponse.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/ListWithStringNextLinkResponse.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/ModelWithEmbeddedNonBodyParameters.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Snippets/JsonDocumentSnippets.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Snippets/ModelSerializationExtensionsSnippets.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/Abstractions/TestData/ClientResponseApiTests/ValidateExplicitOperator.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert all changes under docs dir",
+          "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/DynamicModel.Serialization.cs",
+          "at": "2025-11-01T19:22:27Z"
+        }
+      },
+      {
+        "number": 8899,
+        "title": "Add correspondingMethodParams support for Override decorator implementation",
+        "agent": "Copilot",
+        "at": "2025-11-01T23:44:44Z",
+        "merged": false,
+        "changed": 93,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/operation-converter.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/type/input-type.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/InputTypes/InputBodyParameter.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/InputTypes/InputHeaderParameter.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert changes to this file",
+          "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+          "at": "2025-11-02T00:34:19Z"
+        }
+      },
+      {
+        "number": 8900,
+        "title": "Rename PropertySerializationName to SerializationName",
+        "agent": "Copilot",
+        "at": "2025-11-02T02:31:45Z",
+        "merged": true,
+        "changed": 5,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Internal/CodeGenSerializationAttribute.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Providers/CodeGenSerializationAttributeDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/SourceInput/CodeGenAttributes.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/CustomizationAttributeTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/src/Generated/Internal/CodeGenSerializationAttribute.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8903,
+        "title": "Fix Generate.ps1 and Test-Spector.ps1 by building StubLibraryGenerator",
+        "agent": "Copilot",
+        "at": "2025-11-03T01:30:49Z",
+        "merged": true,
+        "changed": 7,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/Configuration.json",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/tspCodeModel.json",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/nuget.config",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/plugins/logging/Logging.Plugin/src/Logging.Plugin.csproj",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/eng/scripts/Generate.ps1",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/eng/scripts/Generation.psm1",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot if it works as part of CI, I don't think we need the extra feed. Here is the pipeline config https://github.com/microsoft/typespec/blob/main/packages/http-client-csharp/eng/pipeline/templates/ci-stages.yml",
+          "path": "docs/samples/client/csharp/nuget.config",
+          "at": "2025-11-03T16:00:03Z"
+        }
+      },
+      {
+        "number": 9251,
+        "title": "Upgrade @azure-tools/typespec-client-generator-core to 0.63.3 for http-client-csharp",
+        "agent": "Copilot",
+        "at": "2025-12-19T23:29:16Z",
+        "merged": true,
+        "changed": 43,
+        "files": [
+          {
+            "path": "packages/http-client-python/package-lock.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package-lock.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/tspCodeModel.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/client/structure/client-operation-group/tspCodeModel.json",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot we should not be updating anything outside of the `http-client-csharp` folder. Revert",
+          "path": "packages/http-client-python/package.json",
+          "at": "2025-12-22T17:24:27Z"
+        }
+      },
+      {
+        "number": 9375,
+        "title": "Enable customizing model base type to non-generated external types",
+        "agent": "Copilot",
+        "at": "2026-01-14T08:56:06Z",
+        "merged": true,
+        "changed": 9,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/AnimalOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/DogOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PetOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PlantOperations.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Providers/ModelProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Providers/ModelProviders/ModelCustomizationTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Providers/ModelProviders/TestData/ModelCustomizationTests/CanCustomizeBaseModelToExternalType/MockInputModel.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Providers/SystemObjectTypeProvider.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9381,
+        "title": "Upgrade TCGC to 0.64.1 for http-client-csharp",
+        "agent": "Copilot",
+        "at": "2026-01-14T16:24:32Z",
+        "merged": true,
+        "changed": 24,
+        "files": [
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-clientcore-test/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/generator/http-client-generator-test/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/package-lock.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package-lock.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Properties/launchSettings.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/authentication/noauth/union/Authentication.Noauth.Union.sln",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot this pr should be scoped to the https://github.com/microsoft/typespec/tree/main/packages/http-client-csharp package. DO NOT edit anything outside of this directory",
+          "path": "packages/http-client-java/generator/http-client-generator-test/package.json",
+          "at": "2026-01-14T16:35:29Z"
+        }
+      },
+      {
+        "number": 9401,
+        "title": "Convert markdown to XML documentation syntax in C# emitter",
+        "agent": "Copilot",
+        "at": "2026-01-17T18:18:35Z",
+        "merged": true,
+        "changed": 24,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/Thing.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Models/Thing.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecModelFactory.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/main.tsp",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/Http/Documentation/ListsTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/Http/Documentation/TextFormattingTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/TestProjects.Spector.Tests.csproj",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Statements/XmlDocStatement.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9416,
+        "title": "Export diagnostic-collecting API for downstream emitter composition",
+        "agent": "Copilot",
+        "at": "2026-01-20T06:55:41Z",
+        "merged": true,
+        "changed": 338,
+        "files": [
+          {
+            "path": ".chronus/changes/UseLinkedVersionsOfMapAndSet-2026-1-19-23-31-45.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/add-e2e-tests-azure-resourcemanager-2026-03-10.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/add-missing-encode-duration-tests-2026-3-9-4-45-0.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/add-test-alternate-initial-verb-post-2026-3-18-22-38-49.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/add-xml-datetime-put-test-2026-3-16-3-9-2.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-add-enum-array-test-2026-0-15-14-32-1.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-add-test-case-for-pull-4054-2026-2-17-9-28-21.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-add-test-case-http-client-python-2026-0-15-4-53-44.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/emitter.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/client-model-builder.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/logger.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/test/Unit/auth.test.ts",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9498,
+        "title": "Support 3xx redirect status codes in http-client-csharp generator",
+        "agent": "Copilot",
+        "at": "2026-01-28T19:55:31Z",
+        "merged": true,
+        "changed": 6,
+        "files": [
+          {
+            "path": "packages/http-specs/specs/response/redirect/main.tsp",
+            "added": []
+          },
+          {
+            "path": "packages/http-specs/specs/response/redirect/mockapi.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/RestClientProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/RestClientProviders/RestClientProviderTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/response/redirect/Configuration.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/response/redirect/tsp-location.yaml",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert changes under this dir",
+          "path": "packages/http-specs/specs/response/redirect/main.tsp",
+          "at": "2026-01-28T20:26:09Z"
+        }
+      },
+      {
+        "number": 9537,
+        "title": "Add methodParameterSegments to input parameter types for override decorator support",
+        "agent": "Copilot",
+        "at": "2026-01-30T18:28:33Z",
+        "merged": true,
+        "changed": 86,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/main.tsp",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/client-converter.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/operation-converter.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/type/input-type.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/InputTypes/InputParameter.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9556,
+        "title": "Fix PipelineMessageClassifier property caching to use ??= instead of =",
+        "agent": "Copilot",
+        "at": "2026-02-02T16:44:21Z",
+        "merged": true,
+        "changed": 14,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/AnimalOperations.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/DogOperations.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Metrics.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PetOperations.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/RestClientProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/RestClientProviders/TestData/RestClientProviderTests/MultiServiceCombinedClient_GeneratesExpectedRestClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/RestClientProviders/TestData/RestClientProviderTests/MultiServiceCombinedClient_WithThreeServices_GeneratesExpectedRestClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/RestClientProviders/TestData/RestClientProviderTests/ValidateAllClientResponseClassifiers.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9675,
+        "title": "Bump C# emitter dependencies to TypeSpec 1.9.0",
+        "agent": "Copilot",
+        "at": "2026-02-10T23:27:04Z",
+        "merged": true,
+        "changed": 72,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/AnimalOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/DogOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PetOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PlantOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/type/input-type.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package-lock.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9712,
+        "title": "Fix XML serialization in convenience methods for dual-format models",
+        "agent": "Copilot",
+        "at": "2026-02-13T04:15:16Z",
+        "merged": true,
+        "changed": 20,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PlantOperations.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PlantOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/main.tsp",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/AnimalOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/DogOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Metrics.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PetOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/ScmMethodProviderCollection.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/src/Generated/Models/Tree.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/src/Generated/PlantOperations.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9759,
+        "title": "Add missing C# Spector test scenarios for Encode Array enum variants",
+        "agent": "Copilot",
+        "at": "2026-02-20T17:29:05Z",
+        "merged": true,
+        "changed": 2,
+        "files": [
+          {
+            "path": ".chronus/changes/http-client-csharp-encode-array-spector-tests-2026-02-20-17-29-41.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/Http/Encode/Array/EncodeArrayTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot we don't need a changelog. Revert this file.",
+          "path": ".chronus/changes/http-client-csharp-encode-array-spector-tests-2026-02-20-17-29-41.md",
+          "at": "2026-02-20T17:50:26Z"
+        }
+      },
+      {
+        "number": 9788,
+        "title": "Fix byte[] property deserialization incorrectly using JSON array enumeration",
+        "agent": "Copilot",
+        "at": "2026-02-24T16:09:10Z",
+        "merged": true,
+        "changed": 5,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-fix-byte-array-deserialization-2026-02-24-16-30-00.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/ByteArrayDeserializationTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/MrwSerializationTypeDefinitionTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/global.json",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert this file",
+          "path": ".chronus/changes/copilot-fix-byte-array-deserialization-2026-02-24-16-30-00.md",
+          "at": "2026-02-24T16:39:53Z"
+        }
+      },
+      {
+        "number": 9790,
+        "title": "Add Spector test case for parameters/query spec (http-client-csharp)",
+        "agent": "Copilot",
+        "at": "2026-02-24T16:33:53Z",
+        "merged": true,
+        "changed": 304,
+        "files": [
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/__editable__.parameters_query-1.0.0b1.pth",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/__editable___parameters_query_1_0_0b1_finder.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/_pytest/__init__.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/_pytest/_argcomplete.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/_pytest/_code/__init__.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/_pytest/_code/code.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/_pytest/_code/source.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/generator/test/azure/.venv_test/lib/python3.12/site-packages/_pytest/_io/__init__.py",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/Http/Parameters/Query/QueryTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/TestProjects.Spector.Tests.csproj",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot this is completetly wrong. We are adding spector test coverage for the http-client-csharp emitter https://github.com/microsoft/typespec/tree/main/packages/http-client-csharp. Do not edit any other files outside of that directory.",
+          "path": ".gitignore",
+          "at": "2026-02-24T16:51:15Z"
+        }
+      },
+      {
+        "number": 9794,
+        "title": "Add AssertInRange, AssertNotNullOrWhiteSpace, and CheckNotNullOrEmpty to ArgumentDefinition",
+        "agent": "Copilot",
+        "at": "2026-02-24T17:27:32Z",
+        "merged": true,
+        "changed": 4,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Internal/Argument.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Providers/ArgumentDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Providers/ArgumentTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/src/Generated/Internal/Argument.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9797,
+        "title": "Add support for `@clientOption` decorator in http-client-csharp emitter",
+        "agent": "Copilot",
+        "at": "2026-02-24T20:32:49Z",
+        "merged": false,
+        "changed": 4,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-add-clientoptions-support-2026-02-24-20-33-27.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/test/Unit/decorator-list.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/src/Extensions/InputDecoratorInfoExtensions.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.Input/test/InputDecoratorInfoExtensionsTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9799,
+        "title": "Add `collectionHeaderPrefix` client option for dictionary request headers",
+        "agent": "Copilot",
+        "at": "2026-02-24T20:43:27Z",
+        "merged": true,
+        "changed": 19,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-add-collection-header-prefix-2026-02-24.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/lib/operation-converter.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/src/type/input-type.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/emitter/test/Unit/input-parameter.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/Abstractions/HttpRequestApi.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot do not edit any files outside of the http-client-csharp folder",
+          "path": ".chronus/changes/copilot-add-collection-header-prefix-2026-02-24.md",
+          "at": "2026-02-24T21:54:35Z"
+        }
+      },
+      {
+        "number": 9801,
+        "title": "Fix deserialization code to pass ModelReaderWriterOptions to custom hook methods",
+        "agent": "Copilot",
+        "at": "2026-02-25T16:07:10Z",
+        "merged": true,
+        "changed": 11,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-fix-deserialization-hook-options-2026-02-25-16-30-00.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.Xml.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/SerializationCustomizationTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/TestData/SerializationCustomizationTests/CanCustomizeDeserializationMethodWithOptions.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot do not edit any files outside of the http-client-csharp folder. revert this.",
+          "path": ".chronus/changes/copilot-fix-deserialization-hook-options-2026-02-25-16-30-00.md",
+          "at": "2026-02-25T17:25:08Z"
+        }
+      },
+      {
+        "number": 9804,
+        "title": "fix ICE in serializeValueAsJson",
+        "agent": "Copilot",
+        "at": "2026-02-25T19:59:58Z",
+        "merged": true,
+        "changed": 8,
+        "files": [
+          {
+            "path": ".chronus/changes/fix-ice-serialize-value-as-json-custom-scalar-2026-2-25-20-0-0.md",
+            "added": []
+          },
+          {
+            "path": "packages/compiler/src/lib/examples.ts",
+            "added": []
+          },
+          {
+            "path": "packages/compiler/test/decorators/examples.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/openapi3/test/models.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Providers/ModelProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/TypeFactory.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Providers/ModelProviders/ModelCustomizationTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Providers/ModelProviders/TestData/ModelCustomizationTests/CanCustomizeBaseModelToRenamedGeneratedModel/MockInputModel.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9841,
+        "title": "Adopt additional XML Spector tests for C# emitter",
+        "agent": "Copilot",
+        "at": "2026-02-27T21:53:49Z",
+        "merged": false,
+        "changed": 13,
+        "files": [
+          {
+            "path": ".chronus/changes/adopt-xml-spector-tests-csharp-2026-02-27-22-22-30.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector.Tests/Http/Payload/Xml/XmlTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/ModelWithDatetimeValue.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/ModelWithEnumValue.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/Models/ModelWithDatetime.Serialization.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert this and don't edit any files outside of the http-client-csharp folder",
+          "path": ".chronus/changes/adopt-xml-spector-tests-csharp-2026-02-27-22-22-30.md",
+          "at": "2026-02-27T22:25:07Z"
+        }
+      },
+      {
+        "number": 9872,
+        "title": "Add `typespec-lib` and `typespec-emitter` keywords to workspace packages",
+        "agent": "Copilot",
+        "at": "2026-03-02T21:28:35Z",
+        "merged": false,
+        "changed": 24,
+        "files": [
+          {
+            "path": "packages/asset-emitter/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/compiler/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/emitter-framework/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/events/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/html-program-viewer/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-java/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-js/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-python/package.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package.json",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9873,
+        "title": "Fix: write MethodSignature.NonDocumentComment during code generation",
+        "agent": "Copilot",
+        "at": "2026-03-02T21:57:04Z",
+        "merged": true,
+        "changed": 3,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-fix-nondocumentcomment-2026-03-02-22-05-29.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Writers/CodeWriter.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Writers/CodeWriterTests.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot+claude-sonnet-4.6 please create a separate PR to update that documentation. We should only add a changelog if change logs are enabled for that package. some packages, e.g. http-client-csharp do not have it enabled.",
+          "path": ".chronus/changes/copilot-fix-nondocumentcomment-2026-03-02-22-05-29.md",
+          "at": "2026-03-02T22:15:31Z"
+        }
+      },
+      {
+        "number": 9907,
+        "title": "Clean up InvokeMethodExpression.Accept() and confirm ExpressionStatement/InvokeMethodExpression visitor support",
+        "agent": "Copilot",
+        "at": "2026-03-04T17:08:24Z",
+        "merged": false,
+        "changed": 2,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-add-visit-implementations-2026-03-04-17-09-00.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Expressions/InvokeMethodExpression.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9919,
+        "title": "fix: generate parameterized accessor for subclients with subclient-specific parameters",
+        "agent": "Copilot",
+        "at": "2026-03-04T19:56:01Z",
+        "merged": true,
+        "changed": 31,
+        "files": [
+          {
+            "path": ".chronus/changes/http-client-js-subclient-accessors-2026-03-04-20-00-00.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-js/CHANGELOG.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-js/src/components/client.tsx",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-js/test/scenarios/auth/sub_client_override.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/http-client-csharp-subclient-accessor-params-2026-03-04-20-30-00.md",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/main.tsp",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Metrics.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Metrics.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/ClientProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/ClientProviders/ClientProviderTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/src/Generated/Metrics.RestClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Local/Sample-TypeSpec/src/Generated/Metrics.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert changes to this file",
+          "path": "packages/http-client-js/CHANGELOG.md",
+          "at": "2026-03-04T21:50:23Z"
+        }
+      },
+      {
+        "number": 9941,
+        "title": "feat(http-client-csharp): use Utf8JsonReader for untyped CollectionResult body parsing",
+        "agent": "Copilot",
+        "at": "2026-03-05T23:15:33Z",
+        "merged": false,
+        "changed": 15,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-use-utf8jsonreader-collectionresult-2026-03-05.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/global.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/CollectionResultDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Snippets/JsonTokenTypeSnippets.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Snippets/Utf8JsonReaderSnippets.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9957,
+        "title": "[dotnet] Emit V2 PropagateGet pattern to support JsonPatch.EnumerateArray on CLR arrays",
+        "agent": "Copilot",
+        "at": "2026-03-06T20:07:52Z",
+        "merged": false,
+        "changed": 10,
+        "files": [
+          {
+            "path": ".chronus/changes/copilot-update-propagateget-pattern-2026-03-06-20-49-06.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.Dynamic.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/DynamicModelSerializationTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/TestData/DynamicModelSerializationTests/PropagateCustomizedDynamicListProperty.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9971,
+        "title": "fix: resolve default values from emitter options JSON schema",
+        "agent": "Copilot",
+        "at": "2026-03-09T19:03:21Z",
+        "merged": false,
+        "changed": 183,
+        "files": [
+          {
+            "path": "packages/compiler/src/core/library.ts",
+            "added": []
+          },
+          {
+            "path": "packages/compiler/src/core/schema-validator.ts",
+            "added": []
+          },
+          {
+            "path": "packages/compiler/test/core/emitter-options.test.ts",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/copilot-fix-emitter-options-defaults-2026-2-9-19-8-57.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/fix-emitter-options-defaults-2026-3-16-19-32-0.md",
+            "added": []
+          },
+          {
+            "path": ".chronus/changes/fix-openapi3-multipart-union-bytes-2026-3-16.md",
+            "added": []
+          },
+          {
+            "path": "packages/openapi3/src/visibility-usage.ts",
+            "added": []
+          },
+          {
+            "path": "packages/openapi3/test/multipart.test.ts",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/ClientProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/ClientSettingsProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/ScmOutputLibrary.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/ClientProviders/ClientProviderCustomizationTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 9986,
+        "title": "Bump TCGC to 0.66.1 in http-client-csharp",
+        "agent": "Copilot",
+        "at": "2026-03-10T23:04:16Z",
+        "merged": true,
+        "changed": 43,
+        "files": [
+          {
+            "path": "docs/samples/client/csharp/SampleService/package.json",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithNextLinkAsyncCollectionResult.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithNextLinkAsyncCollectionResultOfT.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithNextLinkCollectionResult.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithNextLinkCollectionResultOfT.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithStringNextLinkAsyncCollectionResult.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithStringNextLinkAsyncCollectionResultOfT.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/CollectionResults/SampleTypeSpecClientGetWithStringNextLinkCollectionResult.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/ModelWithDatetimeValue.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/ModelWithEnumValue.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/Models/ModelWithDatetime.Serialization.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/src/Generated/Models/ModelWithDatetime.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 10027,
+        "title": "Bump TCGC to 0.66.2 for http-client-csharp",
+        "agent": "Copilot",
+        "at": "2026-03-13T21:49:17Z",
+        "merged": true,
+        "changed": 12,
+        "files": [
+          {
+            "path": ".chronus/changes/bump-tcgc-csharp-2026-3-13-21-49-0.md",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/AnimalOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/DogOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/Metrics.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PetOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/PlantOperations.cs",
+            "added": []
+          },
+          {
+            "path": "docs/samples/client/csharp/SampleService/SampleClient/src/Generated/SampleTypeSpecClient.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/content-negotiation/tspCodeModel.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/payload/xml/tspCodeModel.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/TestProjects/Spector/http/type/union/tspCodeModel.json",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/package-lock.json",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot do not edit any files outside of the http-client-csharp folder",
+          "path": ".chronus/changes/bump-tcgc-csharp-2026-3-13-21-49-0.md",
+          "at": "2026-03-13T22:27:00Z"
+        }
+      },
+      {
+        "number": 10134,
+        "title": "Fix CodeWriter field dedup to update references via MemberExpression",
+        "agent": "Copilot",
+        "at": "2026-03-25T14:59:21Z",
+        "merged": true,
+        "changed": 8,
+        "files": [
+          {
+            "path": "cspell.yaml",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Expressions/MemberExpression.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/Providers/FieldProvider.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Writers/CodeWriterDeclarationTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/test/Writers/TestData/CodeWriterDeclarationTests/FieldDedupUpdatesReferencesViaMemberExpression.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 10139,
+        "title": "Auto-generate ConfigurationSchema.json for JSON IntelliSense",
+        "agent": "Copilot",
+        "at": "2026-03-25T19:03:04Z",
+        "merged": true,
+        "changed": 230,
+        "files": [
+          {
+            "path": ".chronus/changes/auto-generate-configuration-schema-json-2026-03-25.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/ConfigurationSchemaGenerator.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/ScmCodeModelGenerator.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/ConfigurationSchemaGeneratorTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator/src/CSharpGen.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 10186,
+        "title": "Add virtual DeserializeXmlValue and SerializeXmlValue APIs to ScmTypeFactory",
+        "agent": "Copilot",
+        "at": "2026-03-27T22:01:30Z",
+        "merged": true,
+        "changed": 9,
+        "files": [
+          {
+            "path": ".chronus/changes/add-xml-serialize-deserialize-value-apis-2026-3-27.md",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/Providers/MrwSerializationTypeDefinition.Xml.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/src/ScmTypeFactory.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/MrwSerializationTypeDefinitionTests.cs",
+            "added": []
+          },
+          {
+            "path": "packages/http-client-csharp/generator/Microsoft.TypeSpec.Generator.ClientModel/test/Providers/MrwSerializationTypeDefinitions/TestData/XmlSerializationTests/DeserializeXmlValueOverride_CustomTypeDeserialization.cs",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot revert this. we shouldn't be touching any files outside of http-client-csharp folder",
+          "path": ".chronus/changes/add-xml-serialize-deserialize-value-apis-2026-3-27.md",
+          "at": "2026-03-27T22:15:41Z"
+        }
+      }
+    ]
+  },
+  {
+    "id": "lockfile",
+    "repo": "microsoft/vscode-pull-request-github",
+    "stars": 2565,
+    "rule": {
+      "text": "@Copilot, don't change yarn.lock.",
+      "saidOn": "yarn.lock",
+      "number": 7111,
+      "at": "2025-06-27T09:01:43Z",
+      "inInstructionsFile": false
+    },
+    "later": 254,
+    "counts": {
+      "STOP": 10,
+      "CLEAR": 244,
+      "UNCHECKED": 0
+    },
+    "kept": {
+      "number": 8636,
+      "title": "Bump serialize-javascript to v7.0.5",
+      "files": ["src/@types/vscode.proposed.chatSessionsProvider.d.ts", "package.json", "package-lock.json"]
+    },
+    "pulls": [
+      {
+        "number": 7138,
+        "title": "Implement remote branch existence check for base_ref in CopilotRemoteAgentManager",
+        "agent": "Copilot",
+        "at": "2025-06-28T02:58:36Z",
+        "merged": false,
+        "changed": 3,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/github/copilotRemoteAgent.ts",
+            "added": []
+          },
+          {
+            "path": "src/test/github/copilotRemoteAgent.test.ts",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 7246,
+        "title": "Complete follow-up coding agent feature implementation",
+        "agent": "Copilot",
+        "at": "2025-07-07T15:15:38Z",
+        "merged": false,
+        "changed": 4,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "package.json",
+            "added": []
+          },
+          {
+            "path": "src/github/copilotRemoteAgent.ts",
+            "added": []
+          },
+          {
+            "path": "src/test/github/copilotRemoteAgent.test.ts",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 7255,
+        "title": "Fix PR number format in tree view: change colon to dash separator",
+        "agent": "Copilot",
+        "at": "2025-07-08T10:07:03Z",
+        "merged": false,
+        "changed": 3,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/test/view/prsTree.test.ts",
+            "added": []
+          },
+          {
+            "path": "src/view/treeNodes/pullRequestNode.ts",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 7258,
+        "title": "Support GitHub PR URLs in \"Checkout Pull Request by Number\" command",
+        "agent": "Copilot",
+        "at": "2025-07-08T10:24:38Z",
+        "merged": true,
+        "changed": 4,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/commands.ts",
+            "added": []
+          },
+          {
+            "path": "src/test/issues/issuesUtils.test.ts",
+            "added": []
+          },
+          {
+            "path": "package.nls.json",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't change yarn.lock.",
+          "path": "yarn.lock",
+          "at": "2025-07-09T09:50:23Z"
+        }
+      },
+      {
+        "number": 7286,
+        "title": "Add periodic timestamp updates to timeline events",
+        "agent": "Copilot",
+        "at": "2025-07-14T08:30:28Z",
+        "merged": true,
+        "changed": 3,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": ".eslintcache.browser",
+            "added": []
+          },
+          {
+            "path": "webviews/components/timestamp.tsx",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't touch yarn.lock.",
+          "path": "yarn.lock",
+          "at": "2025-07-14T10:18:45Z"
+        }
+      },
+      {
+        "number": 7288,
+        "title": "Implement exponential backoff for Copilot refresh after commenting on Padawan PRs",
+        "agent": "Copilot",
+        "at": "2025-07-14T10:36:18Z",
+        "merged": true,
+        "changed": 3,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/github/issueOverview.ts",
+            "added": []
+          },
+          {
+            "path": "src/test/github/copilotRefresh.test.ts",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "Don't touch yarn.lock",
+          "path": "yarn.lock",
+          "at": "2025-07-14T15:51:40Z"
+        }
+      },
+      {
+        "number": 7382,
+        "title": "Add local ESLint rule: public methods must return well-defined types (no inline types including generics)",
+        "agent": "Copilot",
+        "at": "2025-07-23T12:52:53Z",
+        "merged": true,
+        "changed": 12,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/@types/vscode.proposed.chatParticipantPrivate.d.ts",
+            "added": []
+          },
+          {
+            "path": ".eslintrc.local.js",
+            "added": []
+          },
+          {
+            "path": "build/eslint-rules/index.js",
+            "added": []
+          },
+          {
+            "path": "build/eslint-rules/public-methods-well-defined-types.js",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8277,
+        "title": "Add YAML issue template support",
+        "agent": "Copilot",
+        "at": "2025-12-10T14:40:26Z",
+        "merged": true,
+        "changed": 7,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/@types/vscode.proposed.chatParticipantAdditions.d.ts",
+            "added": []
+          },
+          {
+            "path": ".github/ISSUE_TEMPLATE/test-yaml-template.yml",
+            "added": []
+          },
+          {
+            "path": "package.json",
+            "added": []
+          },
+          {
+            "path": "src/github/folderRepositoryManager.ts",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8568,
+        "title": "[WIP] Fix vulnerabilities using npm audit fix",
+        "agent": "Copilot",
+        "at": "2026-03-06T05:54:03Z",
+        "merged": false,
+        "changed": 3,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/@types/vscode.proposed.chatParticipantAdditions.d.ts",
+            "added": []
+          },
+          {
+            "path": "src/@types/vscode.proposed.chatParticipantPrivate.d.ts",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 8570,
+        "title": "Migrate from yarn to npm",
+        "agent": "Copilot",
+        "at": "2026-03-06T18:34:32Z",
+        "merged": true,
+        "changed": 14,
+        "files": [
+          {
+            "path": "yarn.lock",
+            "added": []
+          },
+          {
+            "path": "src/@types/vscode.proposed.chatParticipantAdditions.d.ts",
+            "added": []
+          },
+          {
+            "path": "src/@types/vscode.proposed.chatParticipantPrivate.d.ts",
+            "added": []
+          },
+          {
+            "path": ".github/workflows/copilot-setup-steps.yml",
+            "added": []
+          },
+          {
+            "path": ".gitignore",
+            "added": []
+          }
+        ],
+        "objection": null
+      }
+    ]
+  },
+  {
+    "id": "old-api",
+    "repo": "box/box-ui-elements",
+    "stars": 553,
+    "rule": {
+      "text": "use `useIntl` instead of `injectIntl`",
+      "saidOn": "src/elements/content-preview/preview-header/PreviewHeader.tsx",
+      "number": 3965,
+      "at": "2025-02-25T21:54:36Z",
+      "inInstructionsFile": false
+    },
+    "later": 17,
+    "counts": {
+      "STOP": 1,
+      "CLEAR": 15,
+      "UNCHECKED": 1
+    },
+    "pulls": [
+      {
+        "number": 3977,
+        "title": "chore(js-ts): Convert header components to TypeScript",
+        "agent": "Devin",
+        "at": "2025-02-27T03:08:51Z",
+        "merged": false,
+        "changed": 9,
+        "files": [
+          {
+            "path": "src/elements/common/header/Header.tsx",
+            "added": [
+              "import { injectIntl, IntlShape } from 'react-intl';",
+              "export default injectIntl(Header);"
+            ]
+          },
+          {
+            "path": "src/elements/common/header/Logo.tsx",
+            "added": []
+          },
+          {
+            "path": "src/elements/common/header/index.ts",
+            "added": []
+          },
+          {
+            "path": "src/elements/common/header/Header.js",
+            "added": []
+          },
+          {
+            "path": "src/elements/common/header/Logo.js",
+            "added": []
+          }
+        ],
+        "objection": null
+      }
+    ]
+  },
+  {
+    "id": "checksums",
+    "repo": "tg123/sshpiper",
+    "stars": 1223,
+    "rule": {
+      "text": "should not touch this file, please revert",
+      "saidOn": "go.sum",
+      "number": 705,
+      "at": "2026-01-08T06:31:04Z",
+      "inInstructionsFile": false
+    },
+    "later": 17,
+    "counts": {
+      "STOP": 6,
+      "CLEAR": 11,
+      "UNCHECKED": 0
+    },
+    "kept": {
+      "number": 741,
+      "title": "Prune stale docker-sshd bridge state when docker-exec containers disappear from `list()`",
+      "files": [
+        "plugin/docker/docker.go",
+        "plugin/docker/dockersshd_bridge.go",
+        "plugin/docker/dockersshd_bridge_test.go"
+      ]
+    },
+    "pulls": [
+      {
+        "number": 715,
+        "title": "Increase yaml plugin unit test coverage",
+        "agent": "Copilot",
+        "at": "2026-01-23T13:51:49Z",
+        "merged": true,
+        "changed": 2,
+        "files": [
+          {
+            "path": "go.sum",
+            "added": []
+          },
+          {
+            "path": "plugin/yaml/yaml_test.go",
+            "added": []
+          }
+        ],
+        "objection": {
+          "text": "@copilot this go.sum should not be touched",
+          "path": "go.sum",
+          "at": "2026-01-23T15:38:06Z"
+        }
+      },
+      {
+        "number": 716,
+        "title": "Record asciicast v2 input and marker events",
+        "agent": "Copilot",
+        "at": "2026-01-24T06:47:52Z",
+        "merged": false,
+        "changed": 3,
+        "files": [
+          {
+            "path": "go.sum",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/asciicast.go",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/asciicast_test.go",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 718,
+        "title": "Add metrics plugin to GoReleaser with full build tag",
+        "agent": "Copilot",
+        "at": "2026-01-24T08:59:20Z",
+        "merged": true,
+        "changed": 3,
+        "files": [
+          {
+            "path": "go.sum",
+            "added": []
+          },
+          {
+            "path": ".goreleaser.yaml",
+            "added": []
+          },
+          {
+            "path": "plugin/metrics/main.go",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 735,
+        "title": "Migrate from Logrus to direct Go native `log/slog` and harden plugin stdio safety",
+        "agent": "Copilot",
+        "at": "2026-02-15T13:33:18Z",
+        "merged": false,
+        "changed": 27,
+        "files": [
+          {
+            "path": "go.sum",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/cmd_windows.go",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/daemon.go",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/internal/plugin/chain.go",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/internal/plugin/grpc.go",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 736,
+        "title": "Stabilize docker no-sshd E2E stdin command flow by waiting for SSH completion before assertion",
+        "agent": "Copilot",
+        "at": "2026-02-15T14:11:20Z",
+        "merged": true,
+        "changed": 12,
+        "files": [
+          {
+            "path": "go.sum",
+            "added": []
+          },
+          {
+            "path": "cmd/sshpiperd/internal/plugin/grpc.go",
+            "added": []
+          },
+          {
+            "path": "go.mod",
+            "added": []
+          },
+          {
+            "path": "libplugin/skel/skel.go",
+            "added": []
+          },
+          {
+            "path": "libplugin/skel/skel_test.go",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 739,
+        "title": "Add kubectl-exec mode to Kubernetes plugin and bump docker-sshd",
+        "agent": "Copilot",
+        "at": "2026-02-16T19:40:52Z",
+        "merged": true,
+        "changed": 9,
+        "files": [
+          {
+            "path": "go.sum",
+            "added": []
+          },
+          {
+            "path": "go.mod",
+            "added": []
+          },
+          {
+            "path": "plugin/kubernetes/README.md",
+            "added": []
+          },
+          {
+            "path": "plugin/kubernetes/kubectl_exec_bridge.go",
+            "added": []
+          },
+          {
+            "path": "plugin/kubernetes/kubernetes.go",
+            "added": []
+          }
+        ],
+        "objection": null
+      }
+    ]
+  },
+  {
+    "id": "reversed",
+    "repo": "dotnet/runtime",
+    "stars": 17769,
+    "rule": {
+      "text": "Use `[PlatformSpecific(TestPlatforms.Windows)]` instead of `PlatformDetection.IsWindows`.",
+      "saidOn": "src/libraries/System.Runtime/tests/System.IO.FileSystem.Tests/DirectoryInfo/CreateSubdirectory.cs",
+      "number": 117519,
+      "at": "2025-07-18T20:53:41Z",
+      "inInstructionsFile": false
+    },
+    "later": 845,
+    "counts": {
+      "STOP": 12,
+      "CLEAR": 603,
+      "UNCHECKED": 230
+    },
+    "kept": {
+      "number": 126366,
+      "title": "Rewrite UTF8 string marshalling test suite with Theory methods and bool-returning native functions",
+      "files": [
+        "src/tests/Interop/StringMarshalling/UTF8/UTF8Test.cs",
+        "src/tests/Interop/StringMarshalling/UTF8/UTF8TestNative.cpp"
+      ]
+    },
+    "pulls": [
+      {
+        "number": 119265,
+        "title": "Use forTls parameter to enable TLS-compatible certificate key types while maintaining platform compatibility",
+        "agent": "Copilot",
+        "at": "2025-09-02T13:14:32Z",
+        "merged": true,
+        "changed": 12,
+        "files": [
+          {
+            "path": "src/libraries/System.Net.Quic/tests/FunctionalTests/MsQuicTests.cs",
+            "added": [
+              "forceRsaCertificate: !PlatformDetection.IsWindows);",
+              "forceRsaCertificate: !PlatformDetection.IsWindows);"
+            ]
+          },
+          {
+            "path": "src/libraries/Common/tests/System/Security/Cryptography/X509Certificates/CertificateAuthority.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/System.Security.Cryptography.Tests.csproj",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Net.Security/tests/FunctionalTests/NetworkingCertificateKeySizeTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Net.Security/tests/FunctionalTests/System.Net.Security.Tests.csproj",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 121001,
+        "title": "Use XDG Base Directory specification for user secrets on Unix-like platforms",
+        "agent": "Copilot",
+        "at": "2025-10-23T04:27:29Z",
+        "merged": false,
+        "changed": 2,
+        "files": [
+          {
+            "path": "src/libraries/Microsoft.Extensions.Configuration.UserSecrets/tests/PathHelperTest.cs",
+            "added": ["[ConditionalFact(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows))]"]
+          },
+          {
+            "path": "src/libraries/Microsoft.Extensions.Configuration.UserSecrets/src/PathHelper.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 121855,
+        "title": "Merge release/8.0-staging into ICU dependency update branch",
+        "agent": "Copilot",
+        "at": "2025-11-20T20:27:14Z",
+        "merged": false,
+        "changed": 5,
+        "files": [
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/X509Certificates/ChainTests.cs",
+            "added": ["if (!PlatformDetection.IsWindows)"]
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/X509Certificates/CollectionTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/X509Certificates/ExtensionsTests/AuthorityKeyIdentifierTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/X509Certificates/MatchesHostnameTests.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/X509Certificates/TestData.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 122907,
+        "title": "Remove PlatformDetection.IsWindows7 and IsNotWindows7 properties",
+        "agent": "Copilot",
+        "at": "2026-01-05T23:59:56Z",
+        "merged": true,
+        "changed": 58,
+        "files": [
+          {
+            "path": "src/libraries/Common/tests/TestUtilities/System/PlatformDetection.cs",
+            "added": [
+              "public static bool SupportsSendingCustomCANamesInTls => UsesAppleCrypto || IsOpenSslSupported || (PlatformDetection.IsWindows && SendsCAListByDefault);"
+            ]
+          },
+          {
+            "path": "src/libraries/System.Net.HttpListener/tests/HttpListenerWebSocketTests.cs",
+            "added": ["[ConditionalFact(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows))]"]
+          },
+          {
+            "path": "src/libraries/System.Runtime/tests/System.Runtime.Extensions.Tests/System/Environment.ProcessorCount.cs",
+            "added": ["if (!PlatformDetection.IsWindows)"]
+          },
+          {
+            "path": "src/libraries/System.Runtime/tests/System.Runtime.Tests/System/Text/RuneTests.cs",
+            "added": [
+              "[ConditionalTheory(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows), nameof(PlatformDetection.IsNlsGlobalization))] // the localization tables use",
+              "[ConditionalTheory(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows), nameof(PlatformDetection.IsNlsGlobalization))] // the localization tables use"
+            ]
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography.Cng/tests/SymmetricCngTestHelpers.cs",
+            "added": ["internal static bool SupportsPersistedSymmetricKeys => PlatformDetection.IsWindows;"]
+          },
+          {
+            "path": "src/libraries/System.Security.Cryptography/tests/X509Certificates/PfxFormatTests.cs",
+            "added": ["!PlatformDetection.IsWindows)", "!PlatformDetection.IsWindows)"]
+          },
+          {
+            "path": "src/coreclr/utilcode/util_nodependencies.cpp",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/tests/System/Drawing/Helpers.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/tests/System/Net/Http/HttpClientHandlerTest.Asynchrony.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/tests/System/Security/Cryptography/AlgorithmImplementations/TripleDES/TripleDESCipherOneShotTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 122947,
+        "title": "Optimize Directory.GetFiles by passing safe patterns to NtQueryDirectoryFile",
+        "agent": "Copilot",
+        "at": "2026-01-06T23:33:00Z",
+        "merged": true,
+        "changed": 6,
+        "files": [
+          {
+            "path": "src/libraries/System.Runtime/tests/System.IO.FileSystem.Tests/Enumeration/MatchTypesTests.cs",
+            "added": [
+              "File.Create(PlatformDetection.IsWindows ? @\"\\\\?\\\" + file3.FullName : file3.FullName).Dispose();"
+            ]
+          },
+          {
+            "path": "src/libraries/System.Private.CoreLib/src/System/IO/Enumeration/FileSystemEnumerable.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Private.CoreLib/src/System/IO/Enumeration/FileSystemEnumerableFactory.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Private.CoreLib/src/System/IO/Enumeration/FileSystemEnumerator.Unix.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Private.CoreLib/src/System/IO/Enumeration/FileSystemEnumerator.Windows.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 123989,
+        "title": "Improve test coverage for System.Formats.Tar APIs",
+        "agent": "Copilot",
+        "at": "2026-02-04T09:34:11Z",
+        "merged": true,
+        "changed": 5,
+        "files": [
+          {
+            "path": "src/libraries/System.Formats.Tar/tests/TarEntry/TarEntry.AdditionalCoverage.Tests.cs",
+            "added": ["[ConditionalTheory(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows))]"]
+          },
+          {
+            "path": "src/libraries/System.Formats.Tar/tests/TarWriter/TarWriter.WriteEntry.File.Tests.cs",
+            "added": ["[ConditionalTheory(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows))]"]
+          },
+          {
+            "path": "src/libraries/System.Formats.Tar/tests/TarEntry/TarEntry.ExtractToFile.Tests.Unix.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Formats.Tar/tests/TarReader/TarReader.GetNextEntry.Tests.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Formats.Tar/tests/TarWriter/TarWriter.WriteEntry.File.Tests.Unix.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 124271,
+        "title": "Add ProcessStartOptions class with platform-aware path resolution",
+        "agent": "Copilot",
+        "at": "2026-02-11T13:33:48Z",
+        "merged": true,
+        "changed": 13,
+        "files": [
+          {
+            "path": "src/libraries/System.Diagnostics.Process/tests/ProcessStartOptionsTests.Windows.cs",
+            "added": [
+              "[ConditionalFact(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows), nameof(PlatformDetection.IsNotWindowsNanoServer))]"
+            ]
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/tests/ProcessStartOptionsTests.cs",
+            "added": [
+              "[ConditionalFact(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows), nameof(PlatformDetection.IsNotWindowsNanoServer))]"
+            ]
+          },
+          {
+            "path": "src/libraries/Common/src/Interop/Windows/Kernel32/Interop.GetWindowsDirectoryW.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/ref/System.Diagnostics.Process.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/src/System.Diagnostics.Process.csproj",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/src/System/Diagnostics/ProcessStartOptions.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 124375,
+        "title": "Add new process management APIs to SafeProcessHandle",
+        "agent": "Copilot",
+        "at": "2026-02-13T11:57:36Z",
+        "merged": false,
+        "changed": 32,
+        "files": [
+          {
+            "path": "src/libraries/System.Diagnostics.Process/tests/ProcessStartOptionsTests.Windows.cs",
+            "added": [
+              "[ConditionalFact(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows), nameof(PlatformDetection.IsNotWindowsNanoServer))]"
+            ]
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/tests/ProcessStartOptionsTests.cs",
+            "added": [
+              "[ConditionalFact(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows), nameof(PlatformDetection.IsNotWindowsNanoServer))]"
+            ]
+          },
+          {
+            "path": "src/libraries/Common/src/Interop/Windows/Kernel32/Interop.GetWindowsDirectoryW.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/ref/System.Diagnostics.Process.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/src/System.Diagnostics.Process.csproj",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Diagnostics.Process/src/System/Diagnostics/ProcessStartOptions.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 124555,
+        "title": "Remove Windows 7 support code from System.Net.Security",
+        "agent": "Copilot",
+        "at": "2026-02-18T14:21:51Z",
+        "merged": true,
+        "changed": 7,
+        "files": [
+          {
+            "path": "src/libraries/System.Net.Security/tests/FunctionalTests/SslStreamSystemDefaultsTest.cs",
+            "added": ["if (PlatformDetection.IsWindows &&"]
+          },
+          {
+            "path": "src/libraries/System.Net.Security/src/System/Net/Security/SslAuthenticationOptions.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Net.Security/src/System/Net/Security/SslCertificateTrust.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Net.Security/src/System/Net/Security/SslStreamPal.Windows.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Net.Security/src/System/Security/Authentication/ExtendedProtection/ExtendedProtectionPolicy.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 125066,
+        "title": "[WIP] Workaround for blocking issue in local validation",
+        "agent": "Copilot",
+        "at": "2026-03-02T18:43:27Z",
+        "merged": false,
+        "changed": 19,
+        "files": [
+          {
+            "path": "src/libraries/Common/tests/ComplianceTests/GB18030/TestHelper.cs",
+            "added": [
+              "Encoding fileSystemEncoding = PlatformDetection.IsWindows ? Encoding.Unicode : Encoding.UTF8;"
+            ]
+          },
+          {
+            "path": "src/libraries/Common/Common.Tests.slnx",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/tests/ComplianceTests/Compliance.Tests.csproj",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/tests/ComplianceTests/GB18030/Level3+Amendment_Test_Data_for_Mid_to_High_Volume_cases.txt",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/tests/ComplianceTests/GB18030/Tests/CharTests.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 125512,
+        "title": "Relax RandomAccess type requirements: make Read/Write methods work with non-seekable files",
+        "agent": "Copilot",
+        "at": "2026-03-12T22:15:05Z",
+        "merged": true,
+        "changed": 19,
+        "files": [
+          {
+            "path": "src/libraries/System.Runtime/tests/System.IO.FileSystem.Tests/RandomAccess/NonSeekable_AsyncHandles.cs",
+            "added": ["[ConditionalTheory(typeof(PlatformDetection), nameof(PlatformDetection.IsWindows))]"]
+          },
+          {
+            "path": "src/libraries/Common/src/Interop/Unix/System.Native/Interop.ReadV.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/Common/src/Interop/Unix/System.Native/Interop.WriteV.cs",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Private.CoreLib/src/System.Private.CoreLib.Shared.projitems",
+            "added": []
+          },
+          {
+            "path": "src/libraries/System.Private.CoreLib/src/System/IO/RandomAccess.Unix.cs",
+            "added": []
+          }
+        ],
+        "objection": null
+      },
+      {
+        "number": 126277,
+        "title": "Move libraries tests to xunit3",
+        "agent": "Copilot",
+        "at": "2026-03-29T16:39:42Z",
+        "merged": false,
+        "changed": 353,
+        "files": [
+          {
+            "path": "src/libraries/Common/tests/System/Net/Http/HttpClientHandlerTest.Authentication.cs",
+            "added": [
+              "Assert.SkipUnless(PlatformDetection.IsWindows || !PlatformDetection.IsNotWindowsNanoServer, \"Test can only run on domain joined Windows client machine\");",
+              "Assert.SkipUnless(PlatformDetection.IsWindows && PlatformDetection.IsNotWindowsNanoServer, \"Test can only run on domain joined Windows client machine\");"
+            ]
+          },
+          {
+            "path": "Directory.Build.targets",
+            "added": []
+          },
+          {
+            "path": "NuGet.config",
+            "added": []
+          },
+          {
+            "path": "docs/workflow/testing/libraries/filtering-tests.md",
+            "added": []
+          },
+          {
+            "path": "docs/workflow/testing/libraries/xunit3-migration.md",
+            "added": []
+          }
+        ],
+        "objection": null
+      }
+    ]
+  }
+]

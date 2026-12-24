@@ -1,0 +1,382 @@
+/* Real pull requests. Colours are the verdict roles from meko.css. */
+.app-main[data-view='pulls'] {
+  max-width: 1180px;
+}
+.pr-view .card {
+  margin-top: 16px;
+}
+.pr-view .card h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+.pr-view .card p {
+  max-width: 74ch;
+}
+.pr-hero {
+  padding: 14px 4px 16px;
+}
+.pr-hero h1 {
+  margin: 0 0 10px;
+  max-width: 34ch;
+  font-size: clamp(28px, 3.2vw, 42px);
+  font-weight: 653;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+.pr-hero p {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.pr-cases {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.pr-case {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--cc-border-bold);
+  border-radius: 8px;
+  background: var(--surface, transparent);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pr-case strong {
+  font-size: 14px;
+  line-height: 1.25;
+}
+.pr-case span {
+  font-size: 12px;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.pr-case[aria-pressed='true'] {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.pr-view button:focus-visible,
+.pr-view textarea:focus-visible {
+  outline: 2px solid var(--cc-border-focused);
+  outline-offset: 2px;
+}
+
+/* The timeline: one mark a pull request, filled where a person had to step in. */
+.pr-time {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cc-border-bold);
+}
+.pr-time-words {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+.pr-marks {
+  position: relative;
+  border-bottom: 2px solid var(--ink);
+}
+.pr-mark-rule {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 3px;
+  height: 100%;
+  background: var(--ink);
+}
+.pr-marks button {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.pr-marks button::before,
+.pr-key i {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin: 5px;
+  border: 2px solid var(--v-stop);
+  border-radius: 50%;
+}
+.pr-marks .said::before,
+.pr-key .said {
+  background: var(--v-stop);
+}
+.pr-marks [aria-checked='true']::before {
+  box-shadow:
+    0 0 0 3px var(--surface, #fff),
+    0 0 0 5px var(--ink);
+}
+.pr-ends-of-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.pr-key {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The pathway. --at is the step reached, 0 to 4. */
+.pr-path-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 16px;
+}
+.pr-path-head h2 {
+  overflow-wrap: anywhere;
+}
+.pr-path-head .button {
+  flex: none;
+}
+.pr-rail {
+  position: relative;
+  margin-top: 12px;
+}
+.pr-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-rail::before,
+.pr-rail::after {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 10%;
+  height: 3px;
+  width: 80%;
+  background: var(--cc-border-bold);
+}
+.pr-rail::after {
+  background: var(--ink);
+  transform: scaleX(calc(var(--at) / 4));
+  transform-origin: left;
+  transition: transform 0.6s ease-in-out;
+}
+.pr-dot {
+  position: absolute;
+  z-index: 2;
+  top: 3px;
+  left: calc(10% + var(--at) * 20%);
+  width: 23px;
+  height: 23px;
+  margin-left: -11.5px;
+  border: 5px solid var(--surface, #fff);
+  outline: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--ink);
+  transition: left 0.6s ease-in-out;
+}
+.pr-steps li {
+  min-width: 0;
+}
+.pr-steps li button {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: 100%;
+  padding: 36px 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+}
+.pr-steps li button::before {
+  content: '';
+  position: absolute;
+  top: 7px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--cc-border-bold);
+}
+.pr-steps .done button::before {
+  background: var(--ink);
+}
+.pr-steps .on button,
+.pr-steps .done button {
+  color: var(--ink);
+}
+.pr-steps .on span {
+  font-weight: 680;
+}
+.pr-steps small {
+  min-height: 1.4em;
+  font-size: 12.5px;
+}
+.pr-rail.now-stop li:nth-of-type(4):is(.on, .done) small {
+  color: var(--v-stop-ink);
+  font-weight: 650;
+}
+.pr-rail.now-clear li:nth-of-type(4):is(.on, .done) small {
+  color: var(--v-clear-ink);
+  font-weight: 650;
+}
+.pr-step {
+  min-height: 190px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--cc-border-bold);
+}
+.pr-step blockquote {
+  margin: 0 0 12px;
+  max-width: 62ch;
+  font-size: 19px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.pr-files {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.pr-files li {
+  padding: 5px 10px;
+  border-left: 4px solid var(--cc-border-bold);
+  overflow-wrap: anywhere;
+}
+.pr-files .hit {
+  border-color: var(--v-stop);
+  background: var(--v-stop-bg);
+  color: var(--v-stop-ink);
+}
+.pr-files .fine {
+  border-color: var(--v-clear);
+}
+.pr-files code {
+  display: block;
+  margin-top: 2px;
+}
+.pr-ruling {
+  font-size: 17px;
+}
+.pr-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pr-ends {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: var(--v-review-bg);
+  color: var(--v-review-ink);
+}
+.pr-ends svg {
+  vertical-align: -4px;
+}
+.pr-try-in {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 14px;
+}
+.pr-try-in label {
+  display: grid;
+  gap: 5px;
+  align-content: start;
+  font-size: 14px;
+  font-weight: 620;
+}
+.pr-try-in textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.pr-try-out {
+  min-height: 28px;
+  margin-top: 12px;
+}
+.pr-measured th {
+  white-space: normal;
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.pr-measured td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pr-source {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+@media (max-width: 900px) {
+  .pr-cases {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pr-try-in {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 620px) {
+  .pr-path-head {
+    flex-direction: column;
+  }
+  .pr-steps {
+    grid-template-columns: 1fr;
+  }
+  .pr-rail::before,
+  .pr-rail::after {
+    top: 20px;
+    left: 11px;
+    width: 3px;
+    height: calc(100% - 40px);
+  }
+  .pr-rail::after {
+    transform: scaleY(calc(var(--at) / 4));
+    transform-origin: top;
+  }
+  .pr-dot {
+    top: calc(10% + var(--at) * 20%);
+    left: 12.5px;
+    margin-top: -11.5px;
+    transition: top 0.6s ease-in-out;
+  }
+  .pr-steps li button {
+    grid-template-columns: 1fr auto;
+    justify-items: start;
+    align-items: center;
+    height: 40px;
+    padding: 0 4px 0 36px;
+    text-align: left;
+  }
+  .pr-steps li button::before {
+    top: 13px;
+    left: 5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-dot,
+  .pr-rail::after {
+    transition: none;
+  }
+}
