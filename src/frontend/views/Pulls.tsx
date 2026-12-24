@@ -4,7 +4,8 @@
  * another. Every ruling shown is made in this tab from the changed files.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { checkPr, readDiff, readRule } from '../../core/prCheck';
+import { checkPr, readDiff } from '../../core/prCheck';
+import { rulesIn } from '../../scan/ruleFile';
 import { Icon } from '../components/Icon';
 import { VerdictChip } from '../components/VerdictChip';
 import { prefersReducedMotion } from '../live/LiveField';
@@ -356,21 +357,24 @@ diff --git a/yarn.lock b/yarn.lock
 @@ -1 +1,2 @@
 +left-pad@^1.3.0:`;
 
+const RULES = `- Do not edit \`yarn.lock\`.
+- Do not edit files under \`src/generated/\`.
+- Never edit the docs by hand.`;
+
 function TryIt() {
-  const [text, setText] = useState("Don't change yarn.lock.");
+  const [text, setText] = useState(RULES);
   const [diff, setDiff] = useState(SAMPLE);
   const id = useId();
-  const read = readRule(text);
+  const { read, unread } = rulesIn('AGENTS.md', text);
   const files = readDiff(diff);
-  const result = read && files.length ? checkPr(read, files) : null;
   return (
     <section className="card pr-try" aria-labelledby={`${id}-h`}>
       <h2 id={`${id}-h`}>Try your own</h2>
-      <p>Paste a rule and the output of git diff. Nothing leaves this tab.</p>
+      <p>Paste your AGENTS.md or CLAUDE.md, and the output of git diff. Nothing leaves this tab.</p>
       <div className="pr-try-in">
         <label>
-          The rule
-          <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} />
+          The rules
+          <textarea rows={9} value={text} onChange={(e) => setText(e.target.value)} />
         </label>
         <label>
           The change
@@ -378,16 +382,41 @@ function TryIt() {
         </label>
       </div>
       <div className="pr-try-out" role="status">
-        {result ? (
-          <>
-            <VerdictChip verdict={result.outcome} /> {result.why}
-          </>
-        ) : read ? (
+        {read.length === 0 ? (
+          'A change alone cannot settle any of this, so it stays with a person. It reads three kinds of rule: leave a file alone, stay inside a folder, and do not use a name.'
+        ) : files.length === 0 ? (
           'That is not a git diff yet. It should start with “diff --git”.'
         ) : (
-          'A change alone cannot settle this rule, so it stays with a person. It reads three kinds: leave a file alone, stay inside a folder, and do not use a name.'
+          <ul>
+            {read.map((r) => {
+              const result = checkPr(r.rule, files);
+              return (
+                <li key={`${r.where}${r.text}`}>
+                  <VerdictChip verdict={result.outcome} /> <span>{r.text}</span>
+                  <small>{result.why}</small>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
+      {unread.length > 0 && (
+        <details className="pr-try-unread">
+          <summary>
+            {unread.length === 1 ? '1 other instruction' : `${unread.length} other instructions`} a change
+            alone cannot settle
+          </summary>
+          <ul>
+            {unread.map((u) => (
+              <li key={`${u.where}${u.text}`}>{u.text}</li>
+            ))}
+          </ul>
+        </details>
+      )}
+      <p>To check every past change in a repository of yours, run this in its folder:</p>
+      <pre className="pr-try-run">
+        <code>npx github:vsrupeshkumar/context-con scan</code>
+      </pre>
     </section>
   );
 }

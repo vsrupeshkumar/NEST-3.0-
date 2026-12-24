@@ -310,10 +310,45 @@
   width: 100%;
   box-sizing: border-box;
   resize: vertical;
+  padding: 10px 12px;
+  border: 1px solid #8f9bb3;
+  border-radius: 10px;
+  font:
+    400 14px/1.5 ui-monospace,
+    monospace;
 }
 .pr-try-out {
   min-height: 28px;
   margin-top: 12px;
+}
+.pr-try-out ul,
+.pr-try-unread ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-try-out li,
+.pr-try-unread li {
+  overflow-wrap: anywhere;
+}
+.pr-try-out small {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.pr-try-unread {
+  margin-top: 14px;
+}
+.pr-try-unread ul {
+  margin-top: 8px;
+}
+.pr-try-run {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .pr-measured th {
   white-space: normal;

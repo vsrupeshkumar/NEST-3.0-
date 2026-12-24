@@ -1,14 +1,21 @@
 {
   "name": "contextcourt-ai",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "private": true,
   "description": "ContextCourt — a context court on Meko: agents decide, every ruling shows why, and replays from its trace.",
   "license": "MIT",
   "engines": {
     "node": ">=22.12.0"
   },
+  "bin": {
+    "contextcourt": "cli/contextcourt.mjs"
+  },
+  "files": [
+    "cli"
+  ],
   "scripts": {
     "build": "npm run build:frontend",
+    "build:cli": "vite build --config vite.cli.config.mts --logLevel warn",
     "build:frontend": "vite build",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
@@ -47,14 +54,11 @@
     "e2e": "playwright test",
     "release:notes": "node scripts/release-notes.mjs"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@fontsource-variable/dancing-script": "^5.3.0",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/playfair-display": "^5.3.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.63.0",
     "@types/node": "^24.19.4",
     "@types/react": "^18.3.3",
@@ -71,7 +75,8 @@
     "typescript": "^5.5.4",
     "vite": "^8.3.5",
     "vite-node": "^6.0.0",
-    "vitest": "^5.0.5"
+    "vitest": "^5.0.5",
+    "zod": "^4.6.7"
   },
   "overrides": {
     "encoding-sniffer": "^1.0.2",

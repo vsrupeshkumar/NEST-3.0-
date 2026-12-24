@@ -1,7 +1,14 @@
 /**
- * The ContextCourt command line. Needs MEKO_MCP_URL and MEKO_TOKEN; the datapack
- * is MEKO_DATAPACK, or contextcourt-decisions.
+ * The ContextCourt command line.
  *
+ * On any git repository, with no account and no network:
+ *
+ *   scan [dir] [--all] [--json] [--limit n]    the rules in AGENTS.md and the like, and which past changes broke them
+ *   guard [dir] --base <ref> [--markdown] [--github]    check this branch against the rules at the base; exit 2 on a break
+ *
+ * On a shared record. Needs MEKO_MCP_URL and MEKO_TOKEN; the datapack is MEKO_DATAPACK, or contextcourt-decisions.
+ *
+ *   scan [dir] --record         also put those rules on the shared record, beside the decisions already there
  *   record <file.json>          put decisions on file: [{ "id", "text", "source" }]
  *   check [file] [--author x]   check a plan from a file or stdin; exit 2 on STOP, 3 on REVIEW, 4 on UNCHECKED
  *   pr [diff] --ref x [--author x] [--markdown]    check a change (git diff, from a file or stdin); same exit codes
@@ -16,9 +23,10 @@
  */
 import { readFileSync } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { mekoFromEnv } from '../src/meko/client';
-import { putOnRecord } from '../src/meko/clerk';
+import { putOnRecord, readRecord } from '../src/meko/clerk';
 import { openDatapack } from '../src/meko/desk';
 import { OUTCOME_WORDS, auditDocket, docketTotals, readCourtTurns } from '../src/meko/docket';
 import { checkOnePlan, hookReply, openRecord, type GateOptions } from '../src/meko/gate';
@@ -27,6 +35,8 @@ import { checkPullRequest } from '../src/meko/pullRequest';
 import { resumeChecks, unfinished } from '../src/meko/resume';
 import { changeRecord } from '../src/meko/retrial';
 import { whyCase } from '../src/meko/why';
+import { guard, rulesAt, scanRepo } from '../src/scan/repo';
+import { RULE_ID, annotations, asDecisions, guardMarkdown, guardWords, scanWords } from '../src/scan/words';
 
 const say = (s: string) => process.stdout.write(`${s}\n`);
 const EXIT = { CLEAR: 0, STOP: 2, REVIEW: 3, UNCHECKED: 4 } as const;
@@ -43,8 +53,65 @@ const recordFile = z.array(
   }),
 );
 
+/** Takes `--flag value` and `--flag` out of the arguments, and refuses what is left over. */
+function options(args: string[], values: string[], flags: string[]) {
+  const { values: got, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: Object.fromEntries([
+      ...values.map((v) => [v, { type: 'string' as const }]),
+      ...flags.map((f) => [f, { type: 'boolean' as const }]),
+    ]),
+  });
+  if (positionals.length > 1) throw new Error(`One folder at a time: ${positionals.join(', ')}`);
+  return { ...got, dir: positionals[0] ?? '.' } as Record<string, string | boolean | undefined> & {
+    dir: string;
+  };
+}
+
+async function onRepo(command: string, args: string[]): Promise<number> {
+  if (command === 'guard') {
+    const o = options(args, ['base', 'head'], ['markdown', 'github']);
+    if (!o.base) throw new Error('Name what to compare with: --base origin/main');
+    const g = await guard(o.dir, String(o.base), String(o.head ?? 'HEAD'));
+    say(o.markdown ? guardMarkdown(g) : guardWords(g));
+    // On stderr, so the page the output goes to does not carry them.
+    if (o.github) for (const line of annotations(g)) process.stderr.write(`${line}\n`);
+    return g.broken.length ? EXIT.STOP : EXIT.CLEAR;
+  }
+  const o = options(args, ['limit'], ['all', 'json', 'record']);
+  const limit = o.limit === undefined ? undefined : Number(o.limit);
+  if (limit !== undefined && !(Number.isInteger(limit) && limit > 0))
+    throw new Error('--limit takes a whole number.');
+  if (o.record) return recordRules(o.dir);
+  const s = await scanRepo(o.dir, limit ? { limit } : {});
+  say(o.json ? JSON.stringify(s, null, 2) : scanWords(s, Boolean(o.all)));
+  return 0;
+}
+
+/** Files the repository's rules beside the decisions already on record, and takes off the rules it no longer has. */
+async function recordRules(dir: string): Promise<number> {
+  const meko = mekoFromEnv();
+  if (!meko) throw new Error('--record needs MEKO_MCP_URL and MEKO_TOKEN. Without it, scan needs neither.');
+  const { read } = await rulesAt(dir);
+  const rules = asDecisions(read);
+  if (!rules.length) throw new Error('There is no rule here to put on record.');
+  const { id } = await openDatapack(meko, process.env.MEKO_DATAPACK?.trim() || 'contextcourt-decisions');
+  const others = ((await readRecord(meko, id))?.decisions ?? []).filter((d) => !RULE_ID.test(d.id));
+  const r = await putOnRecord(meko, id, [...others, ...rules], new Date());
+  say(
+    r.alreadyOnFile
+      ? `Already on file: version ${r.number}.`
+      : `Version ${r.number} filed: ${r.added.length} added, ${r.changed.length} changed, ${r.removed.length} taken off.`,
+  );
+  if (rules.length < read.length)
+    say(`${read.length - rules.length} left out: they are in a nested folder and speak only for it.`);
+  return 0;
+}
+
 async function main(): Promise<number> {
   const [command, ...args] = process.argv.slice(2);
+  if (command === 'scan' || command === 'guard') return onRepo(command, args);
   const meko = mekoFromEnv();
   const datapack = process.env.MEKO_DATAPACK?.trim() || 'contextcourt-decisions';
   if (!meko) {
@@ -187,9 +254,12 @@ async function main(): Promise<number> {
     }
     default:
       process.stderr.write(
-        'Commands: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp. See docs/GATE.md.\n',
+        'On any git repository, with nothing to set up:\n' +
+          '  contextcourt scan [dir]                 which of your written rules past changes broke\n' +
+          '  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\n' +
+          'On a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n',
       );
-      return 1;
+      return command === undefined || command === 'help' || command === '--help' ? 0 : 1;
   }
 }
 

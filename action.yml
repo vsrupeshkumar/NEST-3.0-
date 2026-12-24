@@ -1,0 +1,26 @@
+name: ContextCourt
+description: Check a pull request against the rules already written in AGENTS.md, CLAUDE.md and the like. No model, no account, no network.
+branding:
+  icon: shield
+  color: blue
+inputs:
+  mode:
+    description: "block fails the check when a rule is broken. report only says so."
+    default: block
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CLI: ${{ github.action_path }}/cli/contextcourt.mjs
+        BASE: ${{ github.event.pull_request.base.sha }}
+        HEAD: ${{ github.event.pull_request.head.sha }}
+        MODE: ${{ inputs.mode }}
+      run: |
+        if [ -z "$BASE" ]; then echo "ContextCourt runs on pull_request events."; exit 1; fi
+        case "$MODE" in block | report) ;; *) echo "mode is block or report."; exit 1 ;; esac
+        code=0
+        node "$CLI" guard --base "$BASE" --head "$HEAD" --markdown --github >> "$GITHUB_STEP_SUMMARY" || code=$?
+        node "$CLI" guard --base "$BASE" --head "$HEAD" || true
+        if [ "$code" -eq 2 ] && [ "$MODE" = report ]; then exit 0; fi
+        exit "$code"

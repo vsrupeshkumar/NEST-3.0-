@@ -48,10 +48,20 @@ test('a visitor can check a change of their own', async ({ page }) => {
   await page.goto('/#/app/pulls');
   const out = page.locator('.pr-try-out');
   await expect(out).toContainText('Stop');
-  await page.getByRole('textbox', { name: 'The rule' }).fill("Don't touch package-lock.json.");
+  await page.getByRole('textbox', { name: 'The rules' }).fill("Don't touch package-lock.json.");
   await expect(out).toContainText('Clear');
-  await page.getByRole('textbox', { name: 'The rule' }).fill('Refunds need approval.');
+  await page.getByRole('textbox', { name: 'The rules' }).fill('Refunds need approval.');
   await expect(out).toContainText('stays with a person');
+
+  // A whole instruction file: each rule is ruled on by itself, and what was not read is listed.
+  await page
+    .getByRole('textbox', { name: 'The rules' })
+    .fill('# Rules\n\n- Do not edit `yarn.lock`.\n- Do not edit `go.sum`.\n- Always write good tests.');
+  await expect(out.getByRole('listitem')).toHaveCount(2);
+  await expect(out.getByRole('listitem').first()).toContainText('Stop');
+  await expect(out.getByRole('listitem').last()).toContainText('Clear');
+  await page.getByText('1 other instruction').click();
+  await expect(page.getByText('Always write good tests.', { exact: true })).toBeVisible();
 });
 
 test('with reduced motion the button takes one step at a time', async ({ page }) => {

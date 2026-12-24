@@ -1,5 +1,52 @@
 # The gate: check a coding agent's plan before it builds
 
+## 0. Start with the rules you already have
+
+No account and no key. In any git repository:
+
+```bash
+npx github:vsrupeshkumar/context-con scan          # which of your written rules past changes broke
+npx github:vsrupeshkumar/context-con guard --base origin/main     # this branch; exit 2 on a break
+```
+
+It reads AGENTS.md, CLAUDE.md and GEMINI.md in any folder, `.github/copilot-instructions.md`, and the Copilot, Cursor and Windsurf
+rule files. A file in a subfolder speaks for that folder only. Three kinds of rule are read:
+
+| Kind              | Example                                                    |
+| ----------------- | ---------------------------------------------------------- |
+| Leave it alone    | ``Do not edit files under `src/generated/`.``              |
+| Stay inside       | `Do not edit any files outside of the http-client folder.` |
+| Do not use a name | ``Use `useIntl` instead of `injectIntl`.``                 |
+
+Everything else that gives an order is counted as not checked (`--all` lists it). "Do not edit X **by hand**" is one of those: a tool may
+still rewrite X, and a diff does not say who did.
+
+To check every pull request:
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: vsrupeshkumar/context-con@main # pin a commit in real use
+        with:
+          mode: report # say so, but do not fail; leave out to block
+```
+
+It needs no secrets, so it works on pull requests from forks. The rules are read from the base branch: deleting a rule in the same
+pull request does not get past it. To change a rule, change it first, in a pull request of its own.
+
+To share the rules with every agent through Meko, set the variables below and run `scan --record`. Decisions from elsewhere stay as
+they are. If two repositories share a datapack, only the last one recorded keeps its rules there, so give each its own.
+
+## The shared record
+
 Three ways in, one check behind them (`src/meko/gate.ts`). Each reads the team's decisions from a Meko
 datapack, so every agent on the team is held to the same record.
 

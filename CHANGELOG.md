@@ -7,6 +7,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.20.0] - 2026-12-24
+
+### Added
+
+- **`contextcourt scan`**: reads the rules already written in AGENTS.md, CLAUDE.md, Copilot, Cursor, Windsurf and Gemini files, and
+  shows which past changes broke each one since it was written. Needs git and Node, and no account, key or network. Run it on any
+  repository with `npx github:vsrupeshkumar/context-con scan`.
+- **`contextcourt guard`** and a GitHub Action (`uses: vsrupeshkumar/context-con@main`): the same rules, held against a pull request.
+  The rules are read at the base, so a change cannot get past one by deleting it.
+- `scan --record` puts those rules on the shared record in Meko, beside the decisions already there.
+- "Try your own" on the pull requests page takes a whole instruction file.
+- [Office hours](docs/OFFICE_HOURS.md): who would need this, what could kill it, and what to test next.
+- AGENTS.md: this repository's own rules, checked by its own Action.
+
+### Changed
+
+- The command line is built into one file, `cli/contextcourt.mjs`. CI checks that it matches the source.
+
 ## [0.19.0] - 2026-12-24
 
 ### Added
@@ -406,6 +424,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.20.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.16.0...v0.17.0
