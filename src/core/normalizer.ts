@@ -421,7 +421,7 @@ export function normalizeValue(raw: string): string {
  * disagreement stays visible) but it is never a firm claim. "may" and
  * "could" are left out on purpose: "only managers may approve" is a rule.
  */
-const HEDGE =
+export const HEDGE =
   /\b(?:i\s+think|i\s+believe|i\s+guess|i\s+assume|i\s+suppose|i\s+feel\s+like|probably|possibly|perhaps|maybe|might|not\s+(?:sure|certain)|unsure|apparently|seems?\s+(?:like|to)|presumably|afaik|iirc)\b/i;
 
 /** Canonical environment names: a closed list, so no adjective can scope a claim by accident. */

@@ -32,11 +32,22 @@ import {
   generateCandidates,
   newVerificationMemo,
   subjectsCompatible,
+  supersessionInfo,
   verifyCandidate,
   type HonoredException,
 } from './contradiction';
-import { normalizeAll, normalizeEvidence, splitSentences, UNSPECIFIED_SUBJECT } from './normalizer';
-import { conditionCovers } from './conditions';
+import {
+  EXCEPTION_REVOKED,
+  HEDGE,
+  extractException,
+  normalizeAll,
+  normalizeEvidence,
+  splitSentences,
+  UNSPECIFIED_SUBJECT,
+} from './normalizer';
+import { clash, disagree, isHistory, readFrames, restated, type Clash, type Frame } from './clauses';
+import { conditionCovers, extractCondition, parseAmount } from './conditions';
+import { coversAmount, floorConflict, hasFloor, sameBound, type Witness } from './thresholds';
 import { digestPayload, sha256Hex } from './digest';
 import { sanitizeUntrusted } from '../security/injection';
 import { redactPii } from '../security/pii';
@@ -56,6 +67,8 @@ export interface PlanConflict {
   decisionSource: { system: string; objectId: string };
   /** Why it is a conflict (STOP) or why it could not be verified (REVIEW). */
   reason: string;
+  /** An amount at which the two rules give different answers, when there is one. */
+  witness?: Witness;
 }
 
 export interface PlanAgreement {
@@ -127,8 +140,6 @@ const SAME_WORD: ReadonlyArray<[RegExp, string]> = [
   [/^(?:€|eur|euros?)$/, 'eur'],
   [/^(?:£|gbp|pounds?)$/, 'gbp'],
   [/^(?:%|percent)$/, 'percent'],
-  // The engine compared the figure itself.
-  [/^\d/, '#'],
 ];
 const stem = (w: string) =>
   w
@@ -147,7 +158,20 @@ const wordsOf = (s: string): string[] =>
       ) ?? []
   )
     .filter((w) => !NEUTRAL.has(w))
-    .map((w) => SAME_WORD.find(([re]) => re.test(w))?.[1] ?? stem(w));
+    .map((w) =>
+      /^\d/.test(w) ? `#${parseAmount(w) ?? w}` : (SAME_WORD.find(([re]) => re.test(w))?.[1] ?? stem(w)),
+    );
+/** Ways to write a bound the engine compared as numbers: they add nothing to a sentence. */
+const BOUND_WORDS =
+  /\b(?:at\s+least|no\s+less\s+than|(?:at\s+)?or\s+(?:more|above|over|higher|up)|and\s+(?:above|up|over)|above|over|exceeding|greater\s+than|more\s+than|at\s+most|up\s+to|no\s+more\s+than|(?:at\s+)?or\s+(?:less|below|under|lower)|below|under|less\s+than)\b/gi;
+/** The sentence without the bound the engine compared itself; every other figure still counts. */
+const withoutBound = (p: Proposition): string => {
+  if (!p.condition) return p.originalText;
+  const phrase = extractCondition(p.originalText)?.phrase;
+  if (!phrase) return p.originalText;
+  const currency = phrase.match(/[$€£]|\b(?:usd|eur|gbp|dollars|euros|pounds)\b/i)?.[0] ?? '';
+  return p.originalText.replace(phrase, ` ${currency} `).replace(BOUND_WORDS, ' ');
+};
 /**
  * Whether the plan sentence says anything the decision does not, or says a word
  * of it more often. The engine compared one claim in it, so whatever goes beyond
@@ -173,7 +197,7 @@ const restates = (p: Proposition, d: Proposition) => {
   const [a, b] = [approver(p), approver(d)];
   return (
     !p.partial &&
-    !addsWords(p.originalText, d.originalText) &&
+    !addsWords(withoutBound(p), withoutBound(d)) &&
     (!LIMITER.test(p.originalText) || LIMITER.test(d.originalText)) &&
     (!a || !b || (a === b && !addsWords(moreApprovers(d), p.originalText)))
   );
@@ -213,12 +237,56 @@ function summaryFor(
   }
 }
 
+/** "Set the approval threshold for refunds to $5,000" states a threshold as surely as "is $5,000" does. */
+const SETS_THRESHOLD =
+  /\b(?:set|raise|lower|change|keep|move|bump|reduce|increase)\s+(?:the\s+)?(?:second[- ]|additional\s+)?(approval\s+(?:threshold|limit))\s+(?:for|of|on)\s+([^;:,]+?)\s+(?:to|at)\s+([$€£]?\s?\d[\d,.]*(?:\s?(?:k|m)\b)?)/i;
+const asStatement = (sentence: string): string | null => {
+  const m = SETS_THRESHOLD.exec(sentence);
+  return m && `The ${m[1]} for ${m[2]} is ${m[3]!.replace(/[.,]+$/, '')}.`;
+};
+
+const supersededRecord = (e: EvidenceRecord): boolean => {
+  const s = supersessionInfo(e.extractedText);
+  return s.selfSuperseded || s.ambiguous;
+};
+const CONDITIONAL = /^(?:once|when|if|unless|until|as\s+soon\s+as|provided)\b/i;
+/** A clause frame as the verification steps expect a claim, so every guard applies to it too. */
+const asClaim = (f: Frame, e: EvidenceRecord, n: number): Proposition => {
+  const exception = extractException(f.sentence);
+  return {
+    id: `clause_${e.id}_${f.start}_${n}`,
+    subject: 'clause',
+    predicate: `clause:${f.kind}`,
+    object: 'stated',
+    originalText: f.sentence,
+    condition: null,
+    evidenceId: e.id,
+    sourceSystem: e.sourceSystem,
+    sourceObjectId: e.sourceObjectId,
+    inferred: false,
+    ...(HEDGE.test(f.sentence) ? { hedged: true } : {}),
+    ...(CONDITIONAL.test(f.sentence) ? { conditional: true } : {}),
+    ...(exception ? { exception } : {}),
+  };
+};
+
 /** Check one plan against the record. Deterministic: same input, same result. */
 export function checkPlan(input: PlanCheckInput): PlanCheckResult {
   const now = input.now ?? new Date();
   const record = input.record.filter((e) => e.id !== input.plan.id);
   const vocabulary = input.vocabulary ?? 'team';
-  const planClaims = normalizeEvidence(input.plan, vocabulary);
+  const clauses = vocabulary === 'team';
+  const planClaims = normalizeEvidence(input.plan, vocabulary).filter(
+    // What the old rule said is not what the plan proposes.
+    (p) => !clauses || !isHistory(p.originalText),
+  );
+  if (clauses)
+    for (const s of splitSentences(input.plan.extractedText)) {
+      const stated = asStatement(s);
+      if (!stated || isHistory(s) || planClaims.some((p) => p.originalText === s)) continue;
+      for (const p of normalizeEvidence({ ...input.plan, extractedText: stated }))
+        planClaims.push({ ...p, originalText: s, ...(HEDGE.test(s) ? { hedged: true } : {}) });
+    }
   const recorded = normalizeAll(record, vocabulary);
   const decisionSources = new Set(recorded.map((p) => p.evidenceId)).size;
   const counts = { planClaims: planClaims.length, recordedClaims: recorded.length, decisionSources };
@@ -245,9 +313,13 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     };
   };
 
-  if (recorded.length === 0)
+  const planFrames = clauses ? readFrames(input.plan.extractedText, 'plan') : [];
+  const ruled = clauses
+    ? record.flatMap((e) => readFrames(e.extractedText, 'rule').map((frame) => ({ frame, e })))
+    : [];
+  if (recorded.length === 0 && ruled.length === 0)
     return unchecked('no_decisions', { unchecked: planClaims.map((p) => p.originalText) });
-  if (planClaims.length === 0) return unchecked('no_claims');
+  if (planClaims.length === 0 && planFrames.length === 0) return unchecked('no_claims');
 
   const evidenceById = new Map([input.plan, ...record].map((e) => [e.id, e]));
   const isPlan = (p: Proposition) => p.evidenceId === input.plan.id;
@@ -263,23 +335,49 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
 
   const candidates = generateCandidates([...planClaims, ...recorded]);
   const cross = candidates.filter((c) => isPlan(c.a) !== isPlan(c.b));
-  const pairedWithPlan = new Set(cross.map((c) => (isPlan(c.a) ? c.b.id : c.a.id)));
+  // Rules with different floors never deny each other, so they are paired apart.
+  const withFloor = recorded.filter(hasFloor);
+  const floors = planClaims.flatMap((plan) =>
+    withFloor.flatMap((decided) => {
+      const f = floorConflict(plan, decided);
+      // Another sentence of the plan may ask for the approval this one leaves out.
+      // Unless this one sets the threshold itself: then it is what gets built, whatever the other says.
+      const sets = plan.predicate.startsWith('value:');
+      return f && (sets || !planClaims.some((q) => q !== plan && coversAmount(q, f.witness.amount, decided)))
+        ? [{ plan, decided, f }]
+        : [];
+    }),
+  );
+  const pairedWithPlan = new Set([
+    ...cross.map((c) => (isPlan(c.a) ? c.b.id : c.a.id)),
+    ...floors.map((x) => x.decided.id),
+  ]);
 
   // Pass 1: the record contradicting itself. It only matters where the plan
   // builds on it, and a plan is never stopped on a decision the record disputes.
   const disputed = new Map<string, string>(); // proposition id → the other side's quote
-  for (const c of candidates) {
-    if (isPlan(c.a) || isPlan(c.b)) continue;
-    const relevant =
-      pairedWithPlan.has(c.a.id) ||
-      pairedWithPlan.has(c.b.id) ||
-      planClaims.some(
-        (p) =>
-          named(p) &&
-          ((named(c.a) && subjectsCompatible(p.subject, c.a.subject)) ||
-            (named(c.b) && subjectsCompatible(p.subject, c.b.subject))),
-      );
-    if (!relevant) continue;
+  const bearsOnPlan = new Map<string, boolean>();
+  const bears = (d: Proposition): boolean => {
+    let known = bearsOnPlan.get(d.id);
+    if (known === undefined) {
+      known =
+        pairedWithPlan.has(d.id) ||
+        (named(d) && planClaims.some((p) => named(p) && subjectsCompatible(p.subject, d.subject)));
+      bearsOnPlan.set(d.id, known);
+    }
+    return known;
+  };
+  const within: Array<{ a: Proposition; b: Proposition }> = [
+    ...candidates.filter((c) => !isPlan(c.a) && !isPlan(c.b)),
+    ...withFloor.flatMap((a, i) =>
+      withFloor
+        .slice(i + 1)
+        .filter((b) => (bears(a) || bears(b)) && (floorConflict(a, b) ?? floorConflict(b, a))?.certain)
+        .map((b) => ({ a, b })),
+    ),
+  ];
+  for (const c of within) {
+    if (!bears(c.a) && !bears(c.b)) continue;
     const v = verifyCandidate(c.a, c.b, evidenceById, now, memo);
     if (v.status !== 'VERIFIED_CONTRADICTION') continue;
     disputes.push({
@@ -322,6 +420,91 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     });
   }
 
+  for (const { plan, decided, f } of floors) {
+    touched.add(plan.id);
+    const v = verifyCandidate(f.plan, f.decided, evidenceById, now, memo);
+    if (v.exception && !seen.has(`x|${v.exception.evidenceId}|${v.exception.rule.evidenceId}`)) {
+      seen.add(`x|${v.exception.evidenceId}|${v.exception.rule.evidenceId}`);
+      exceptions.push(v.exception);
+    }
+    if (v.status === 'ACCESS_RESTRICTED') opposed.add(plan.id);
+    if (v.status !== 'VERIFIED_CONTRADICTION' && v.status !== 'POTENTIAL_CONTRADICTION') continue;
+    const key = `${plan.id}|${decided.evidenceId}|${decided.originalText}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const contested = disputed.get(decided.id);
+    const verified = v.status === 'VERIFIED_CONTRADICTION' && f.certain && contested === undefined;
+    conflicts.push({
+      level: verified ? 'STOP' : 'REVIEW',
+      type: 'incompatible_requirements',
+      planQuote: plan.originalText,
+      decisionQuote: decided.originalText,
+      decisionEvidenceId: decided.evidenceId,
+      decisionSource: { system: decided.sourceSystem, objectId: decided.sourceObjectId },
+      reason:
+        contested !== undefined
+          ? `the record itself disputes this decision (“${contested}”); settle it before stopping work on it`
+          : v.status === 'VERIFIED_CONTRADICTION'
+            ? f.reason
+            : (v.steps.find((s) => !s.passed)?.detail ?? f.reason),
+      witness: f.witness,
+    });
+  }
+
+  // Pass 3: clauses no claim pattern reads, held against what each decision says in words.
+  const read = new Set<string>(); // plan sentences a clause accounts for in full
+  const readable = (e: EvidenceRecord) => e.verification !== 'access-restricted' && e.staleness !== 'stale';
+  const contestedBy = new Map<Frame, string>();
+  ruled.forEach((x, i) => {
+    for (const y of ruled.slice(i + 1)) {
+      if (x.e === y.e || !readable(x.e) || !readable(y.e)) continue;
+      if (!disagree(x.frame, y.frame)) continue;
+      const touches = (f: Frame) => planFrames.some((p) => clash(f, p) || restated(f, p));
+      if (!touches(x.frame) && !touches(y.frame)) continue;
+      const v = verifyCandidate(asClaim(x.frame, x.e, i), asClaim(y.frame, y.e, i), evidenceById, now, memo);
+      if (v.status !== 'VERIFIED_CONTRADICTION') continue;
+      contestedBy.set(x.frame, y.frame.sentence);
+      contestedBy.set(y.frame, x.frame.sentence);
+      const pair = [x.e.id, y.e.id].sort().join('|');
+      if (!disputes.some((d) => [...d.evidenceIds].sort().join('|') === pair))
+        disputes.push({ quotes: [x.frame.sentence, y.frame.sentence], evidenceIds: [x.e.id, y.e.id] });
+    }
+  });
+  planFrames.forEach((p, i) => {
+    for (const { frame: d, e } of ruled) {
+      const c: Clash | null = clash(d, p);
+      if (!c || conflicts.some((x) => x.planQuote === p.sentence && x.decisionEvidenceId === e.id)) continue;
+      const plan = asClaim(p, input.plan, i);
+      const decided = asClaim(d, e, i);
+      const v = verifyCandidate(plan, decided, evidenceById, now, memo);
+      if (v.exception) {
+        if (p.whole) read.add(p.sentence);
+        const key = `x|${v.exception.evidenceId}|${v.exception.rule.evidenceId}`;
+        if (!seen.has(key)) exceptions.push(v.exception);
+        seen.add(key);
+      }
+      if (v.status === 'ACCESS_RESTRICTED')
+        for (const q of planClaims) if (q.originalText === p.sentence) opposed.add(q.id);
+      if (v.status !== 'VERIFIED_CONTRADICTION' && v.status !== 'POTENTIAL_CONTRADICTION') continue;
+      const contested = contestedBy.get(d);
+      const verified = v.status === 'VERIFIED_CONTRADICTION' && c.level === 'STOP' && contested === undefined;
+      conflicts.push({
+        level: verified ? 'STOP' : 'REVIEW',
+        type: v.reclassifiedAs ?? 'direct_semantic_contradiction',
+        planQuote: p.sentence,
+        decisionQuote: d.sentence,
+        decisionEvidenceId: e.id,
+        decisionSource: { system: e.sourceSystem, objectId: e.sourceObjectId },
+        reason:
+          contested !== undefined
+            ? `the record itself disputes this decision (“${contested}”); settle it before stopping work on it`
+            : v.status === 'VERIFIED_CONTRADICTION'
+              ? c.reason
+              : (v.steps.find((s) => !s.passed)?.detail ?? c.reason),
+      });
+    }
+  });
+
   // Agreement: the plan states what a decision states, about a named subject,
   // inside the decision's range. A claim the record stops is never "followed".
   const stopped = new Set(conflicts.filter((c) => c.level === 'STOP').map((c) => c.planQuote));
@@ -336,6 +519,7 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
         compareObjects(d, p) === 'same' &&
         (d.environment ?? null) === (p.environment ?? null) &&
         conditionCovers(d.condition, p.condition) &&
+        sameBound(p, d) &&
         compareScope(p.subject, d.subject, p.environment ?? null) === 'same' &&
         (p.predicate !== 'forbidden' || compareActs(p, d) === 'same') &&
         !p.conditional &&
@@ -351,6 +535,29 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     }
   }
 
+  const against = new Set(conflicts.map((c) => c.planQuote));
+  for (const p of planFrames) {
+    if (against.has(p.sentence) || followed.some((f) => f.planQuote === p.sentence)) continue;
+    if (HEDGE.test(p.sentence) || CONDITIONAL.test(p.sentence) || extractException(p.sentence)) continue;
+    const match = ruled.find(
+      ({ frame: d, e }) =>
+        readable(e) &&
+        !HEDGE.test(d.sentence) &&
+        !EXCEPTION_REVOKED.test(d.sentence) &&
+        !supersededRecord(e) &&
+        restated(d, p),
+    );
+    if (!match) continue;
+    read.add(p.sentence);
+    for (const q of planClaims) if (q.originalText === p.sentence) touched.add(q.id);
+    followed.push({
+      planQuote: p.sentence,
+      decisionQuote: match.frame.sentence,
+      decisionEvidenceId: match.e.id,
+    });
+  }
+  const unreadNow = unread.filter((s) => !read.has(s));
+
   const uncheckedClaims = planClaims
     .filter((p) => !touched.has(p.id) || opposed.has(p.id))
     .map((p) => p.originalText);
@@ -362,7 +569,9 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
     ? 'STOP'
     : conflicts.length > 0 || disputes.length > 0
       ? 'REVIEW'
-      : (followed.length > 0 || exceptions.length > 0) && unread.length === 0 && uncheckedClaims.length === 0
+      : (followed.length > 0 || exceptions.length > 0) &&
+          unreadNow.length === 0 &&
+          uncheckedClaims.length === 0
         ? 'CLEAR'
         : 'UNCHECKED';
   const reason: UncheckedReason | null =
@@ -370,8 +579,18 @@ export function checkPlan(input: PlanCheckInput): PlanCheckResult {
       ? null
       : followed.length > 0 || exceptions.length > 0
         ? 'partly_read'
-        : 'no_overlap';
-  const result = { ...base, conflicts, followed, unchecked: uncheckedClaims, exceptions, disputes };
+        : planClaims.length === 0
+          ? 'no_claims'
+          : 'no_overlap';
+  const result = {
+    ...base,
+    conflicts,
+    followed,
+    unchecked: uncheckedClaims,
+    unread: unreadNow,
+    exceptions,
+    disputes,
+  };
   return {
     ...result,
     verdict,

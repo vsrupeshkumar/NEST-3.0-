@@ -23,13 +23,21 @@ const OWNER = 'The release notes service is owned by @hana.';
 
 describe('CLEAR means every sentence was read and agrees', () => {
   it('does not clear a plan because one sentence of it agrees', () => {
-    const r = check(
+    // Up to 0.17 the second sentence could not be read, so this was UNCHECKED. It breaks the rule.
+    const broken = check(
       `${OWNER} We will keep session tokens in localStorage.`,
       OWNER,
       'Never store session tokens in localStorage.',
     );
+    expect(broken.verdict).toBe('STOP');
+
+    const r = check(
+      `${OWNER} Session tokens could live somewhere handier.`,
+      OWNER,
+      'Never store session tokens in localStorage.',
+    );
     expect(r.verdict).toBe('UNCHECKED');
-    expect(r.unread).toEqual(['We will keep session tokens in localStorage.']);
+    expect(r.unread).toEqual(['Session tokens could live somewhere handier.']);
     expect(r.summary).toMatch(/could not be read.*not a pass/);
   });
 

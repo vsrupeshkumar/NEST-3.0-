@@ -38,6 +38,7 @@ import {
   type Amendment,
   type DecisionOnRecord,
 } from './record';
+import { impactOf, type Impact } from './impact';
 import { changedIds, retryCase, type Retried } from './retry';
 
 export interface PastCase {
@@ -112,6 +113,8 @@ export interface Retrial {
   changed: string[];
   tried: number;
   flips: Flip[];
+  /** Every past case, with what the change does to it: a flip, the same verdict for another reason, or nothing. */
+  impact: Impact[];
   /** Flips that searching what each ruling read would have found. */
   foundByLookup: number;
   /** Rulings that could not be tried again because their case file is gone or old. */
@@ -156,12 +159,14 @@ export async function changeRecord(
         ).map(safeDecision);
   const byHash = new Map(versions.map((v) => [v.hash, v]));
 
+  const impact: Impact[] = [];
   const flips: Array<{ flip: Flip; retried: Retried; past: PastCase }> = [];
   for (const past of cases) {
     const { file } = past;
     // Everything that changed since that ruling, not only this change.
     const changed = changedIds((byHash.get(file.record_version) ?? head).decisions, next);
     const retried = await retryCase(file, changed, next, now);
+    impact.push(impactOf(file, retried));
     if (retried.verdict === file.verdict) continue;
     const read = new Set(file.record.map((d) => d.id));
     flips.push({
@@ -199,6 +204,7 @@ export async function changeRecord(
     changed: [...changedIds(head.decisions, next)],
     tried: cases.length,
     flips: flips.map((f) => f.flip),
+    impact,
     foundByLookup: flips.filter((f) => f.flip.readIt).length,
     unreadable,
   };

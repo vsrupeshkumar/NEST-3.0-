@@ -75,11 +75,21 @@ const caseFileSchema = z.object({
       decisionEvidenceId: z.string(),
       decisionSource: z.object({ system: z.string(), objectId: z.string() }),
       reason: z.string(),
+      witness: z
+        .object({
+          amount: z.number(),
+          unit: z.string().optional(),
+          decisionApplies: z.boolean(),
+          planApplies: z.boolean(),
+        })
+        .optional(),
     }),
   ),
   followed: z.array(
     z.object({ planQuote: z.string(), decisionQuote: z.string(), decisionEvidenceId: z.string() }),
   ),
+  /** Decisions on record that contradict each other about this plan. Kept since 0.18. */
+  disputes: z.array(z.object({ quotes: z.array(z.string()), evidenceIds: z.array(z.string()) })).optional(),
   but_for: z
     .object({
       set: z.array(z.string()),
@@ -188,6 +198,7 @@ export async function buildCaseFile(c: CaseInput): Promise<CaseFile> {
     })),
     conflicts: result.conflicts,
     followed: result.followed,
+    disputes: result.disputes.map((d) => ({ quotes: [...d.quotes], evidenceIds: [...d.evidenceIds] })),
     but_for: cause && butForOnFile(cause),
   };
 }
