@@ -1,5 +1,6 @@
 /* Real pull requests. Colours are the verdict roles from meko.css. */
-.app-main[data-view='pulls'] {
+.app-main[data-view='pulls'],
+.app-main[data-view='safety'] {
   max-width: 1180px;
 }
 .pr-view .card {
@@ -414,4 +415,9 @@
   .pr-rail::after {
     transition: none;
   }
+}
+
+/* A letter wraps; a command does not. */
+.sf-query code {
+  white-space: pre-wrap;
 }

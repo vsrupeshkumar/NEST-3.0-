@@ -36,10 +36,12 @@ const WebView = lazy(() => import('./views/Web').then((m) => ({ default: m.WebVi
 const MekoCourt = lazy(() => import('./views/MekoCourt').then((m) => ({ default: m.MekoCourt })));
 const Incident = lazy(() => import('./views/Incident').then((m) => ({ default: m.Incident })));
 const Pulls = lazy(() => import('./views/Pulls').then((m) => ({ default: m.Pulls })));
+const Safety = lazy(() => import('./views/Safety').then((m) => ({ default: m.Safety })));
 const Study = lazy(() => import('./views/Study').then((m) => ({ default: m.Study })));
 const Film = lazy(() => import('./film/Film').then((m) => ({ default: m.Film })));
 
 const APP_NAV: NavItem[] = [
+  { id: 'safety', label: 'Safety cases' },
   { id: 'pulls', label: 'Pull requests' },
   { id: 'incident', label: 'Incident' },
   { id: 'meko', label: 'Meko Court' },
@@ -394,6 +396,7 @@ function Shell({ routeView, routeItem, onItem, onRoute, onWatchFilm, onVerify, o
             {active === 'meko' && <MekoCourt />}
             {active === 'study' && <Study />}
             {active === 'incident' && <Incident caseId={routeItem} onCase={(id) => onItem?.(id)} />}
+            {active === 'safety' && <Safety caseId={routeItem} onCase={(id) => onItem?.(id)} />}
             {active === 'pulls' && <Pulls caseId={routeItem} onCase={(id) => onItem?.(id)} />}
             {active === 'overview' && <Overview onHandoff={openHandoff} autoRun={autoRun} />}
             {active === 'web' && <WebView onOpenOperate={() => navigate('operate')} />}

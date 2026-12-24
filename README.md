@@ -13,7 +13,35 @@ Built on [Meko](https://mekodata.ai), the context layer from YugabyteDB.
 
 </div>
 
-![The landing page: "Your agents decided. We show you why."](docs/images/readme/landing.webp)
+![The landing page: "Your cases passed. We show what hid."](docs/images/readme/landing.webp)
+
+## NEST 3.0: hidden errors in drug safety cases
+
+**Problem statement 01:** _Use AI to find hidden quality issues in safety case data early, so they can be corrected before a case is finalised._
+
+A safety case can pass every standard check while its own narrative says something else: "admitted to the medical ward" in the text, and no
+hospital stay in the fields. ContextCourt compares the two.
+
+1. **Ten specialist agents** each ask one question: seriousness, events, outcome, dates, medicines, action taken, patient, lab results, peers, duplicates.
+2. **A challenger** throws out what was denied, long ago, planned, or about a relative, and says why.
+3. **A trained judge** gives each remaining finding a chance of being a real error.
+4. **A person** sees both sides, corrects the field, or sends the drafted question to the reporter. Nothing is changed for them.
+
+|                       | Hidden errors caught | Correct cases raised by mistake |
+| --------------------- | -------------------- | ------------------------------- |
+| Standard field checks | 0 of 30              | 0 of 30                         |
+| Specialists alone     | 21 of 30             | 22 of 30                        |
+| **The whole swarm**   | **19 of 30**         | **9 of 30**                     |
+
+_60 made-up cases, written by AI writers who never saw the detector and locked before the one run on them. 60 is few, and it has not been
+tried on real narratives, because those are not public. [Method, figures on real FDA reports, and limits](benchmarks/safety/README.md)._
+
+**See it:** `npm ci && npm run build && npm run preview`, then open http://localhost:4173/#/app/safety.
+**The abstract:** [slides](docs/nest/NEST3-PS01-abstract.pptx) · [PDF](docs/nest/NEST3-PS01-abstract.pdf)
+
+Everything below is the engine it is built on: the same idea, first made for coding agents.
+
+## The engine: a context court for coding agents
 
 **Try it on your own repository.** No account, no key, nothing sent anywhere:
 
@@ -58,7 +86,7 @@ claim it.
 | **34 / 34** rulings rebuilt           | from Meko alone, by a separate process                       |
 | **57 / 57** dead checks finished      | from their traces, after being killed at every possible call |
 | **0** labelled contradictions cleared | in any run or benchmark                                      |
-| **1168 / 1168** unit tests            | and 39 browser tests                                         |
+| **1195 / 1195** unit tests            | and 42 browser tests                                         |
 
 _Measured on a local Meko server, on plans and decisions we wrote ourselves. On loosely worded plans the engine still often
 answers UNCHECKED: see [the weak spot](#the-weak-spot)._
@@ -653,7 +681,7 @@ for your decision. **Download report** saves the results as JSON. Covered by `se
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Use of Meko (30%)         | Datapacks, `memory_add`, `memory_promote`, `context_search` across memory and the knowledge base, conversations, artifacts, decision traces with reasoning and plan, an audit rebuilt from the datapack alone; six agents share one datapack ([how](#how-contextcourt-uses-meko)) |
 | Impact (25%)              | Coding agents break decisions they never saw. The check runs before the work, quotes both sides, and a second agent is stopped by the first agent's ruling ([problem](#the-problem))                                                                                              |
-| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 1168 / 1168 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                          |
+| Technical execution (20%) | Dependency-free MCP client, a stand-in that refuses what Meko refuses, a read-only preflight against live schemas, 1195 / 1195 tests, safe re-runs, receipts that replay ([architecture](#architecture))                                                                          |
 | Innovation (15%)          | Absence-aware [recall](#when-a-decision-changes-recall): a changed decision finds the plans it breaks even when their rulings never read it; dated history shows how the same answer was ruled in every era ([science](#answers-that-changed-over-time))                          |
 | Presentation (10%)        | This README with its [diagrams](#how-a-plan-moves-through-the-court), the [audit report](docs/contextcon/AUDIT_REPORT.md), the [science report](docs/contextcon/SCIENCE_REPORT.md), the Meko Court view, the [submission](docs/contextcon/SUBMISSION.md) with the demo script     |
 
@@ -682,14 +710,14 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 | Check                 | Result                                                                                                      |
 | --------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Unit tests            | **1168 / 1168** (107 files) · coverage thresholds in CI                                                     |
-| Browser               | 39 Playwright tests in CI, 0 page errors                                                                    |
+| Unit tests            | **1195 / 1195** (108 files) · coverage thresholds in CI                                                     |
+| Browser               | 42 Playwright tests in CI, 0 page errors                                                                    |
 | Meko court            | `tests/unit/meko-court.test.ts`, `tests/unit/meko-preflight.test.ts`: stand-in, re-runs, provenance, replay |
 | Plan check, 284 plans | STOP precision 1.000 on every split; 0 contradictions cleared                                               |
 | Supply chain          | `npm audit`: 0 high or critical                                                                             |
 
 **Five-minute check:** `npm ci && npm test && npm run meko && npm run preview` gives
-1168 / 1168 tests including the benchmark gates, a fresh audit report, and the clickable UI.
+1195 / 1195 tests including the benchmark gates, a fresh audit report, and the clickable UI.
 
 <details>
 <summary><b>Where things are</b></summary>
@@ -727,10 +755,11 @@ npm run bench && npm run bench:plan       # the detection and plan-check benchma
 
 ## Releases
 
-Current: **v0.21.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
+Current: **v0.22.0**. Every release and what changed: [`CHANGELOG.md`](CHANGELOG.md).
 
 | Version | Date       | Headline                                                                              |
 | ------- | ---------- | ------------------------------------------------------------------------------------- |
+| 0.22.0  | 2026-12-24 | NEST 3.0: hidden errors in drug safety cases, found by a swarm of agents              |
 | 0.21.0  | 2026-12-24 | `init`: hold Claude Code to your written rules before each edit and command           |
 | 0.20.0  | 2026-12-24 | `scan` and a GitHub Action: hold any repository to the rules it already wrote         |
 | 0.19.0  | 2026-12-24 | Real pull requests, checked against what maintainers had already said                 |

@@ -1,0 +1,34 @@
+{
+  "trainedOn": {
+    "cases": 260,
+    "findings": 200
+  },
+  "weights": {
+    "bias": -2.331,
+    "strength": 3.98,
+    "unsure": 0,
+    "backed": 0.164,
+    "quoted": 0.73,
+    "kind:seriousness": -0.549,
+    "agent:seriousness": 0.317,
+    "kind:missing-event": -0.073,
+    "agent:events": -0.108,
+    "kind:coding": -0.035,
+    "kind:dose": 1.165,
+    "agent:dose": 0.037,
+    "agent:peers": -0.73,
+    "kind:drug": -0.992,
+    "kind:timeline": 0.166,
+    "agent:timeline": 0.166,
+    "kind:outcome": -0.191,
+    "agent:outcome": -0.191,
+    "kind:action": 0.309,
+    "agent:action": 0.309,
+    "kind:patient": 0.294,
+    "agent:patient": 0.294,
+    "kind:lab": -0.095,
+    "agent:lab": -0.095
+  },
+  "stop": 0.85,
+  "review": 0.6
+}

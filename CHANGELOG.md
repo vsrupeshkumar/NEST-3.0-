@@ -7,6 +7,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.22.0] - 2026-12-24
+
+### Added
+
+- For NEST 3.0, problem statement 01: **safety cases** (`#/app/safety`). Ten specialist agents compare a case's narrative with its coded fields, a challenger throws out what the
+  narrative explains, and a trained judge rates the rest. A person decides. It runs in the page and nothing is sent anywhere.
+- Six made-up cases to step through, a correction that is checked again, a drafted question for the reporter, and a box for a case of your own.
+- [What was measured](benchmarks/safety/README.md): on 60 held-out cases it caught 19 of 30 hidden errors and raised 9 of 30 correct cases by
+  mistake. Standard field checks caught none. `npm run verify:safety` works every figure out again.
+- The five-slide abstract, in `docs/nest/`.
+
+### Changed
+
+- The page now opens on safety cases, and the landing page's first screen is about them. The Meko Court and the pull requests are one tab away.
+
 ## [0.21.0] - 2026-12-24
 
 ### Added
@@ -444,6 +459,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.22.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.18.0...v0.19.0
