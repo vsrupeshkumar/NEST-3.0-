@@ -166,6 +166,8 @@ export type FieldVariant = keyof typeof PALETTES;
 /* ------------------------------------------------------------------------ */
 
 export interface LiveStats {
+  /** The safety swarm on its held-out cases, as "29 of 40". */
+  blind?: string | undefined;
   /** Benchmark numbers computed in this browser; undefined until measured. */
   fpr?: number;
   f1?: number;
@@ -209,9 +211,9 @@ export interface Annotation {
 /** The four floating labels over the hero field, one per stage of the loop. */
 export function heroAnnotations(s: LiveStats): Annotation[] {
   return [
-    { label: 'Weigh 01: decision vs plan', value: '2 sources' },
-    { label: 'Verify 02: downgrade-only', value: `FPR ${f3(s.fpr)}` },
-    { label: 'Probe 03: unseen pairs', value: `F1 ${f3(s.probeF1)}` },
+    { label: 'Weigh 01: narrative vs fields', value: '2 sources' },
+    { label: 'Blind test 02: hidden errors', value: s.blind ?? '…' },
+    { label: 'Court engine 03: unseen', value: `F1 ${f3(s.probeF1)}` },
     { label: 'Approve 04: second person', value: `${n0(s.pending)} pending` },
   ];
 }

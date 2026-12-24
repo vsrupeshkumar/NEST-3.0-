@@ -1,5 +1,6 @@
 /* Real pull requests. Colours are the verdict roles from meko.css. */
-.app-main[data-view='pulls'] {
+.app-main[data-view='pulls'],
+.app-main[data-view='safety'] {
   max-width: 1180px;
 }
 .pr-view .card {
@@ -414,4 +415,81 @@
   .pr-rail::after {
     transition: none;
   }
+}
+
+/* A letter wraps; a command does not. */
+.sf-query code {
+  white-space: pre-wrap;
+}
+
+/* The worklist: one line to a case, opened in place. */
+.sf-work-do,
+.sf-say {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sf-work-said {
+  margin: 12px 0;
+}
+.sf-work-said:empty {
+  margin: 0;
+}
+.sf-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.sf-list > li {
+  border-top: 1px solid var(--line, #d9e0ee);
+}
+.sf-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sf-line > span:nth-child(2) {
+  flex: 1 1 240px;
+}
+.sf-line small {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.sf-line:hover strong {
+  text-decoration: underline;
+}
+.sf-open {
+  padding: 4px 4px 18px;
+}
+.sf-say {
+  margin-top: 8px;
+}
+.sf-say [aria-pressed='true'] {
+  background: var(--v-review-bg);
+  color: var(--v-review-ink);
+}
+.sf-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.sf-more {
+  margin: 0 0 14px;
+}
+.sf-more summary {
+  min-height: 44px;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
 }

@@ -1,3 +1,6 @@
 
 # Frozen by hash: benchmarks/contextcon/fixtures/FROZEN.sha256
 benchmarks/contextcon/fixtures/*.json
+# Frozen by hash: benchmarks/safety/frozen.json. results.json is written by scripts/safety/measure.ts
+benchmarks/safety/blind/*.json
+benchmarks/safety/results.json

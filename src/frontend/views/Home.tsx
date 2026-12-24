@@ -17,6 +17,7 @@ import { CountUp, RotatingWord, useTravel } from '../live/Motion';
 import { FieldAnnotations, LiveField, LiveTicker } from '../live/LiveField';
 import { heroAnnotations, heroTicker, type LiveStats } from '../live/field';
 import { version } from '../../../package.json';
+import safety from '../../../benchmarks/safety/results.json';
 import { madeOn, RUNS } from '../meko/runs';
 import { VerdictChip } from '../components/VerdictChip';
 import {
@@ -169,6 +170,7 @@ export function Home(props: {
   const now = useTravel(LOOP.length);
   // Only measured values feed the live layer; anything not measured yet shows "…".
   const live: LiveStats = {
+    blind: `${safety.blind.allPublished.withLargeReader.caught} of ${safety.blind.allPublished.withLargeReader.wrong}`,
     fpr: bench?.overall.fpr,
     f1: bench?.overall.f1,
     probeF1: bench?.probe.f1,
@@ -183,25 +185,26 @@ export function Home(props: {
         <div>
           <span className="hero-chip reveal">
             <i aria-hidden="true" />
-            Context court on Meko · ContextCon
+            NEST 3.0 · Hidden errors in safety cases
           </span>
           <h1 className="reveal d1">
-            Your agents{' '}
+            Your cases{' '}
             <em>
-              <RotatingWord words={['decided.', 'planned.', 'answered.', 'shipped.']} />
+              <RotatingWord words={['passed.', 'closed.', 'agreed.', 'cleared.']} />
             </em>
             <br />
             We show
             <br />
-            you why.
+            what hid.
           </h1>
           <p className="hero-lede reveal d2">
-            ContextCourt stops a coding agent whose plan or pull request breaks something your team already
-            decided. When a decision changes, it finds the past plans that no longer hold.
+            A drug safety case can pass every standard check while its own narrative says something else. A
+            swarm of agents finds that before the case is finalised, quotes both sides, and leaves the
+            decision to you.
           </p>
           <div className="hero-actions reveal d3">
-            <a className="button primary cta" href="#/app/pulls">
-              <Icon name="cross-issue" size={17} /> See real pull requests
+            <a className="button primary cta" href="#/app/safety">
+              <Icon name="evidence" size={17} /> Check a safety case
             </a>
             <button className="button ghost" onClick={props.onOpenMeko}>
               <Icon name="meko" size={15} /> Ask why in the Meko Court
@@ -221,9 +224,7 @@ export function Home(props: {
               <Icon name="code" size={15} /> GitHub
             </a>
           </div>
-          <div className="hero-note reveal d3">
-            No sign-in for the court · real engine in this tab · answer in 2 minutes
-          </div>
+          <div className="hero-note reveal d3">No sign-in · made-up cases · everything runs in this tab</div>
         </div>
         <div className="hero-art reveal d2" aria-hidden="true">
           <Art name="coin" />
@@ -246,9 +247,9 @@ export function Home(props: {
               <b>2 sources</b>
             </div>
             <div className="tag-foot" style={{ opacity: 1, fontSize: 13 }}>
-              Decision record in Meko
+              Reporter’s narrative
               <br />
-              Agent plan
+              Coded fields
             </div>
           </div>
         </div>

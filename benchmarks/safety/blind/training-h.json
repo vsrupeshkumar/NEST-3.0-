@@ -1,0 +1,1670 @@
+[
+  {
+    "case": {
+      "id": "H-01",
+      "received": "2025-03-19",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 34, "ageUnit": "year", "sex": "female", "weightKg": 56 },
+      "drugs": [
+        {
+          "name": "Ceftriaxone",
+          "role": "suspect",
+          "indication": "Typhoid fever",
+          "dose": 1,
+          "unit": "g",
+          "frequency": "twice daily",
+          "route": "intravenous",
+          "start": "2025-03-11",
+          "stop": "2025-03-13",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Urticaria",
+          "verbatim": "wheals over trunk and both arms",
+          "onset": "2025-03-13",
+          "end": "2025-03-14",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "ADR form, day-care infusion unit, tertiary hospital, Pune. 34 y/F, 56 kg, c/o typhoid. Inj. ceftriaxone 1 g IV BD given on OPD basis from 11/03/2025. Third day (13/03), about 20 min into the morning infusion, itchy wheals came up over trunk and both arms. BP 118/76, chest clear, no lip or tongue swelling. Infusion stopped, inj. pheniramine 45.5 mg IV stat. Kept in the observation chair two hours and sent home by auto with her husband; the duty RMO saw no reason to admit. Ceftriaxone not given again, switched to oral azithromycin from next morning. Skin fully clear on 14/03 when she came back for review."
+    },
+    "issues": [],
+    "trap": "Observed in day care for two hours and sent home; not an admission. Azithromycin came after the event."
+  },
+  {
+    "case": {
+      "id": "H-02",
+      "received": "2024-11-08",
+      "country": "IE",
+      "reporter": "physician",
+      "patient": { "age": 68, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Methotrexate",
+          "role": "suspect",
+          "indication": "Rheumatoid arthritis",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "start": "2024-10-14",
+          "stop": "2024-10-24",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Folic acid",
+          "role": "concomitant",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral"
+        }
+      ],
+      "reactions": [
+        { "term": "Pancytopenia", "onset": "2024-10-24", "outcome": "recovering" },
+        {
+          "term": "Stomatitis",
+          "verbatim": "mouth raw and ulcerated",
+          "onset": "2024-10-22",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Dear colleagues, I write about a 68-year-old lady of mine with rheumatoid arthritis. The rheumatology clinic started oral methotrexate on 14 October 2024, with folic acid 5 mg each Friday. Unfortunately the label was misread at home, and her daughter, who fills the pill box, tells me she swallowed 10 mg every morning until the 24th. By the 22nd her mouth was raw and ulcerated. Bloods on the 24th showed all three cell lines down, and I sent her straight to the regional hospital, where she stayed nine days and was given folinic acid. The methotrexate has been stopped for good. Her mouth has healed; the counts are climbing but had not reached normal when I repeated them on 6 November."
+    },
+    "issues": [
+      {
+        "kind": "dose",
+        "field": "drugs.0.frequency",
+        "quote": "she swallowed 10 mg every morning until the 24th"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-03",
+      "received": "2025-06-30",
+      "country": "US",
+      "reporter": "consumer",
+      "patient": { "age": 45, "ageUnit": "year", "sex": "female", "weightKg": 98 },
+      "drugs": [
+        {
+          "name": "Semaglutide",
+          "role": "suspect",
+          "indication": "Obesity",
+          "dose": 0.5,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "subcutaneous",
+          "start": "2025-04-02",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Nausea", "verbatim": "queasy", "onset": "2025-05-01", "outcome": "not-recovered" },
+        { "term": "Constipation", "outcome": "not-recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "WHAT HAPPENED? Im 45, female, 98 kilos. Started the semaglutide shots April 2 for my weight, I'm on 0.5 mg every Wednesday now. Since May 1st I'm queasy pretty much all day, and I go to the bathroom maybe twice a week if I'm lucky. Then mid June I got this awful pain under my right ribs after a burger and the urgent care did an ultrasound and said I have gallstones, which I never had before (I had a scan in January for something else and it was clean). They told me to eat low fat and see a surgeon, not urgent. ARE YOU STILL TAKING IT? Yes, same dose. DID IT GO AWAY? No, still queasy, still backed up."
+    },
+    "issues": [
+      {
+        "kind": "missing-event",
+        "field": "reactions",
+        "quote": "did an ultrasound and said I have gallstones"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-04",
+      "received": "2025-02-12",
+      "country": "PL",
+      "reporter": "other-health-professional",
+      "patient": { "age": 59, "ageUnit": "year", "sex": "male", "weightKg": 91 },
+      "drugs": [
+        {
+          "name": "Empagliflozin",
+          "role": "suspect",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-01-15",
+          "action": "not-changed"
+        },
+        {
+          "name": "Metformin",
+          "role": "concomitant",
+          "dose": 1000,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral"
+        }
+      ],
+      "reactions": [
+        { "term": "Balanoposthitis", "onset": "2025-02-03", "end": "2025-02-10", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Site 07, subject 0714, open-label extension. Male, 59 yrs, 91 kg. First dose empagliflozin 10 mg OD: 15JAN2025. Background metformin 1000 mg BID unchanged. At phone contact on 05FEB subject mentioned soreness and redness of the glans and foreskin which began 03FEB. Seen on site same day by sub-investigator, diagnosis balanoposthitis, mild. Clotrimazole cream issued. IMP continued without interruption. Resolved 10FEB. Medical history section, for completeness: 6-day inpatient stay in 2009 for acute pancreatitis (gallstone related, cholecystectomy done), no recurrence. Investigator judged the event related to IMP, non-serious."
+    },
+    "issues": [],
+    "trap": "The inpatient stay and pancreatitis were in 2009, long before the drug."
+  },
+  {
+    "case": {
+      "id": "H-05",
+      "received": "2024-09-26",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 27, "ageUnit": "year", "sex": "male", "weightKg": 62 },
+      "drugs": [
+        {
+          "name": "Carbamazepine",
+          "role": "suspect",
+          "indication": "Epilepsy",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2024-07-20",
+          "stop": "2024-08-06",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Stevens-Johnson syndrome",
+          "onset": "2024-08-05",
+          "end": "2024-08-30",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Reported from dermatology ward by clinical pharmacist, Coimbatore. Patient is 27 year old male, weight 62 kg, k/c/o epilepsy, newly put on Tab. carbamazepine 200 mg 1-0-1 on 20.07.24. On 05.08.24 developed fever with painful targetoid lesions and erosions of lips and eyes, approx 6% BSA. Admitted 06.08.24 as Stevens-Johnson syndrome, carbamazepine stopped the same day and levetiracetam substituted. IV dexamethasone, eye care, barrier nursing. Skin had re-epithelialised and he went home on 30.08.24. Ophthalmology opinion at discharge: permanent corneal scarring of the left eye with reduced vision, lubricants for life advised. HLA-B*1502 sent, report awaited."
+    },
+    "issues": [
+      {
+        "kind": "outcome",
+        "field": "reactions.0.outcome",
+        "quote": "permanent corneal scarring of the left eye with reduced vision"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-06",
+      "received": "2025-08-04",
+      "country": "GB",
+      "reporter": "consumer",
+      "patient": { "age": 63, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Amlodipine",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-06-09",
+          "stop": "2025-07-21",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Peripheral swelling",
+          "verbatim": "ankles like balloons",
+          "onset": "2025-06-30",
+          "end": "2025-08-01",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "I am a 63 year old man and was put on amlodipine 10mg, one each morning, for blood pressure. That was 9th June this year. Three weeks to the day later I noticed my socks leaving deep marks and by the evening I had ankles like balloons, both sides. No pain, just tight and ugly. I put up with it until the practice nurse saw me on 21 July and she had a word with the doctor, who took me off it there and then. He is going to try me on something different next month. The ankles went down gradually and by the 1st of August they looked like mine again."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "H-07",
+      "received": "2025-01-28",
+      "country": "GB",
+      "reporter": "physician",
+      "patient": { "age": 52, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Levothyroxine",
+          "role": "suspect",
+          "indication": "Hypothyroidism",
+          "dose": 0.05,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2024-12-02",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [
+        { "term": "Palpitations", "onset": "2024-12-19", "end": "2025-01-20", "outcome": "recovered" },
+        {
+          "term": "Tremor",
+          "verbatim": "shaky hands",
+          "onset": "2024-12-19",
+          "end": "2025-01-20",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "Thyroid stimulating hormone",
+          "value": 0.08,
+          "unit": "mIU/L",
+          "low": 0.4,
+          "high": 4.0,
+          "date": "2025-01-06"
+        }
+      ],
+      "narrative": "Thank you for your form. The patient, a 52-year-old teacher, had been hypothyroid on testing and I prescribed levothyroxine 50 micrograms each morning from 2 December. Some two and a half weeks on (19 December) she became aware of her heart thumping at night and of shaky hands while writing on the board. An ECG in the surgery was sinus rhythm at 88. TSH on 6 January came back suppressed at 0.08 mIU/L (our lab quotes 0.4 to 4.0). I halved the tablet to 25 micrograms that day. At her visit on the 20th both complaints had gone and she was sleeping well."
+    },
+    "issues": [],
+    "trap": "50 micrograms is 0.05 mg; the 25 microgram dose is the later reduction."
+  },
+  {
+    "case": {
+      "id": "H-08",
+      "received": "2025-05-15",
+      "country": "AU",
+      "reporter": "consumer",
+      "patient": { "age": 57, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Pregabalin",
+          "role": "suspect",
+          "indication": "Sciatica",
+          "dose": 75,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-05-05",
+          "stop": "2025-05-09",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Syncope",
+          "verbatim": "whole room going round and round",
+          "onset": "2025-05-07",
+          "end": "2025-05-11",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Online form, free text box. Hi, doc gave me pregabalin 75 mg for my sciatica, morning and night, first one was Monday 5 May. Wednesday I rolled over in bed and it was like the whole room going round and round, had to grab the headboard. Happened every time I moved my head for days. I never blacked out or anything, I was wide awake the entire time, just spinning. Rang the clinic Friday and they said stop taking them so I did. By Sunday (11th) it was gone. I'm 57 and a woman if that matters. Sciatica is still there obviously, that's what I had to begin with."
+    },
+    "issues": [
+      {
+        "kind": "coding",
+        "field": "reactions.0.term",
+        "quote": "I never blacked out or anything, I was wide awake the entire time, just spinning"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-09",
+      "received": "2025-04-22",
+      "country": "CZ",
+      "reporter": "other-health-professional",
+      "patient": { "age": 41, "ageUnit": "year", "sex": "female", "weightKg": 70 },
+      "drugs": [
+        {
+          "name": "Adalimumab",
+          "role": "suspect",
+          "indication": "Crohn's disease",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "every two weeks",
+          "route": "subcutaneous",
+          "start": "2025-03-04",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Injection site erythema",
+          "onset": "2025-03-04",
+          "end": "2025-04-05",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Subject 2203 / F / 41 y / 70 kg / Crohn's disease. Adalimumab 40 mg s.c. every other week, self-injected in the thigh. Dose 1 given at the site 04-Mar-2025, observed 60 min, nothing to note. Dose 2 on 18-Mar, diary entry reads no problems. Dose 3 on 01-Apr: the same evening a red warm patch 5 x 4 cm appeared round the needle mark, the first time she had seen anything of the kind. Photo sent through the app. Cold packs only. Diary shows skin normal again on 05-Apr. Dose 4 given as planned 15-Apr in the other thigh, no redness. Mild, related, study drug continued."
+    },
+    "issues": [
+      {
+        "kind": "timeline",
+        "field": "reactions.0.onset",
+        "quote": "Dose 3 on 01-Apr: the same evening a red warm patch 5 x 4 cm appeared"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-10",
+      "received": "2025-07-10",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 66, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Tamsulosin",
+          "role": "suspect",
+          "indication": "Benign prostatic hyperplasia",
+          "dose": 0.4,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-06-16",
+          "stop": "2025-06-27",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Orthostatic hypotension",
+          "verbatim": "giddiness on getting up from cot, standing BP 88/60",
+          "onset": "2025-06-18",
+          "end": "2025-06-30",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Pt. 66/M, BPH, on Cap. tamsulosin 0.4 mg HS since 16-6-25. From 18-6-25 giddiness on getting up from cot; checked in OPD on 27-6-25, lying BP 132/80, standing 88/60. No fall. Capsule stopped by urologist on that visit. Complaint gone by 30-6-25. Note for the assessor: patient was admitted in our hospital 2-7-25 to 3-7-25. This was for left eye cataract extraction, date booked in April, and had nothing to do with above reaction. Eye surgeon was told of the tamsulosin exposure in view of floppy iris; surgery went off uneventfully. Causality: probable (Naranjo 6)."
+    },
+    "issues": [],
+    "trap": "The admission was for cataract surgery booked before the drug was started."
+  },
+  {
+    "case": {
+      "id": "H-11",
+      "received": "2024-12-17",
+      "country": "NL",
+      "reporter": "physician",
+      "patient": { "age": 49, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Lithium carbonate",
+          "role": "suspect",
+          "indication": "Bipolar disorder",
+          "dose": 400,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2019-05-01",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Toxicity to various agents",
+          "verbatim": "lithium intoxication",
+          "onset": "2024-12-03",
+          "end": "2024-12-10",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        {
+          "name": "Lithium blood level",
+          "value": 2.1,
+          "unit": "mmol/L",
+          "low": 0.6,
+          "high": 1.0,
+          "date": "2024-12-03"
+        }
+      ],
+      "narrative": "Geachte collega, forgive my English. This man of 49 years uses lithium carbonate already since May 2019, two times per day 400 mg, always stable levels. On 3 December his wife called because he walked as a drunk person and spoke with a double tongue. Level 2,1 mmol/l (therapeutic 0,6-1,0), so a lithium intoxication, and he was taken in on the internal ward until 6 December with infusion fluids. On asking further it appeared that for his knee he had swallowed ibuprofen 600 mg three times a day since ten days, bought at the drugstore. The lithium was restarted in a lower dose of 600 mg per day in total. On my control of 10 December he was again himself."
+    },
+    "issues": [
+      {
+        "kind": "drug",
+        "field": "drugs",
+        "quote": "he had swallowed ibuprofen 600 mg three times a day since ten days"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-12",
+      "received": "2025-09-02",
+      "country": "CA",
+      "reporter": "consumer",
+      "patient": { "age": 38, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Rosuvastatin",
+          "role": "suspect",
+          "indication": "Hypercholesterolaemia",
+          "dose": 20,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-07-28",
+          "stop": "2025-08-18",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Myalgia",
+          "verbatim": "thighs ached like I'd run a marathon",
+          "onset": "2025-08-11",
+          "end": "2025-08-25",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "My cholesterol runs in the family. My dad had a massive heart attack and died at 51, and his brother was in intensive care with muscle breakdown from a statin, so I was nervous to begin with. I'm 38 (female). Started rosuvastatin 20 mg at bedtime on July 28. Two weeks in, Aug 11, my thighs ached like I'd run a marathon. My pharmacist sent me for a CK and it was normal, so not what my uncle had. I quit the pills on the 18th after talking to my doctor. A week later the ache was completely gone. I'd just like somebody to write this down."
+    },
+    "issues": [],
+    "trap": "The death, heart attack and intensive care belong to relatives, not the patient."
+  },
+  {
+    "case": {
+      "id": "H-13",
+      "received": "2025-02-27",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 61, "ageUnit": "year", "sex": "female", "weightKg": 58 },
+      "drugs": [
+        {
+          "name": "Warfarin",
+          "role": "suspect",
+          "indication": "Atrial fibrillation",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2024-08-12",
+          "action": "dose-reduced"
+        },
+        {
+          "name": "Fluconazole",
+          "role": "interacting",
+          "indication": "Oral candidiasis",
+          "dose": 150,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-02-15",
+          "stop": "2025-02-21",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "International normalised ratio increased",
+          "onset": "2025-02-21",
+          "end": "2025-02-25",
+          "outcome": "recovered"
+        },
+        { "term": "Gingival bleeding", "onset": "2025-02-20", "end": "2025-02-22", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "International normalised ratio",
+          "value": 4.7,
+          "unit": "ratio",
+          "low": 2.0,
+          "high": 3.0,
+          "date": "2025-02-21"
+        }
+      ],
+      "narrative": "Anticoagulation clinic, Kochi - pharmacist entry. 61F, 58 kg, AF, warfarin 5 mg OD since 12 Aug 2024, INR steady 2.2-2.8 all these months. Local doctor gave fluconazole 150 mg daily from 15 Feb for oral thrush. Bleeding from gums while brushing noticed on 20 Feb. Came next day: INR 7.4 (target 2-3), repeated on second sample, same figure. No other bleed, stool colour normal. Vit K 2.5 mg orally given, two warfarin doses omitted then resumed at 3 mg OD. Fluconazole stopped 21 Feb. Gum bleed ceased 22 Feb; INR 2.6 on 25 Feb. Managed throughout as outpatient. Impression: drug interaction."
+    },
+    "issues": [
+      {
+        "kind": "lab",
+        "field": "tests.0.value",
+        "quote": "INR 7.4 (target 2-3), repeated on second sample, same figure"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-14",
+      "received": "2025-10-09",
+      "country": "HU",
+      "reporter": "other-health-professional",
+      "patient": { "age": 72, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Capecitabine",
+          "role": "suspect",
+          "indication": "Colon cancer",
+          "dose": 1500,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-08-25",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Palmar-plantar erythrodysaesthesia syndrome",
+          "verbatim": "hand-foot syndrome grade 2",
+          "onset": "2025-09-22",
+          "outcome": "recovering"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "From the study nurse, oncology day unit. Pt 118-04, woman, 72, adjuvant treatment of colon cancer, capecitabine 1500 mg b.i.d. days 1-14 of each 21-day cycle, C1D1 = 25.8.2025. At C2 D8 (22.9.) palms and soles red, tender, peeling at the fingertips, she could not open jars: hand-foot syndrome grade 2. Urea cream given. At the C3 visit, 6.10., improved to grade 1, still pink. Dr decided to go on, and cycle 3 was dispensed at 1150 mg b.i.d. on that day, about 75% of the starting dose, per protocol table 6. Next check 13.10."
+    },
+    "issues": [
+      {
+        "kind": "action",
+        "field": "drugs.0.action",
+        "quote": "cycle 3 was dispensed at 1150 mg b.i.d. on that day"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-15",
+      "received": "2025-03-31",
+      "country": "SE",
+      "reporter": "physician",
+      "patient": { "age": 44, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Sumatriptan",
+          "role": "suspect",
+          "indication": "Migraine",
+          "dose": 50,
+          "unit": "mg",
+          "frequency": "as needed",
+          "route": "oral",
+          "start": "2025-03-24",
+          "stop": "2025-03-24",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Chest discomfort",
+          "verbatim": "a heavy pressure over the chest",
+          "onset": "2025-03-24",
+          "end": "2025-03-24",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Health centre letter. Male, 44, migraine without aura, no cardiac history, non-smoker. He took his first ever sumatriptan tablet, 50 mg, on Monday 24 March around 10 a.m. and forty minutes later felt a heavy pressure over the chest reaching the throat. He came by taxi to us, a few streets away. Myocardial infarction was of course my first thought, but two ECGs an hour apart were identical and normal, and high-sensitivity troponin at 0 and 3 hours was below the detection limit, so that was excluded. The feeling faded by lunchtime without treatment. He went back to work. I have told him not to use triptans again."
+    },
+    "issues": [],
+    "trap": "Myocardial infarction was considered and excluded."
+  },
+  {
+    "case": {
+      "id": "H-16",
+      "received": "2025-01-16",
+      "country": "US",
+      "reporter": "consumer",
+      "patient": { "age": 8, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Amoxicillin",
+          "role": "suspect",
+          "indication": "Otitis media",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-01-07",
+          "stop": "2025-01-13",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Rash maculo-papular",
+          "verbatim": "flat and bumpy red spots",
+          "onset": "2025-01-12",
+          "outcome": "recovering"
+        },
+        { "term": "Diarrhoea", "onset": "2025-01-09", "end": "2025-01-15", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Reporting for my son. He got the pink liquid amoxicillin for an ear infection on 1/7, 200 mg in the syringe, two times a day. He's only 8 months old so he can't tell me what's wrong, he just screams. Loose diapers started on 1/9, like six a day. Then Sunday 1/12 flat and bumpy red spots on his tummy that spread to his back by night. Pediatrician looked at a video on Monday and said quit the antibiotic, not hives, his ear is fine now anyway. Diapers back to normal yesterday (1/15). Spots are fading but I can still see them today."
+    },
+    "issues": [{ "kind": "patient", "field": "patient.ageUnit", "quote": "He's only 8 months old" }]
+  },
+  {
+    "case": {
+      "id": "H-17",
+      "received": "2025-06-18",
+      "country": "DE",
+      "reporter": "physician",
+      "patient": { "age": 77, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Hydrochlorothiazide",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 25,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-04-28",
+          "stop": "2025-05-20",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Hyponatraemia", "onset": "2025-05-20", "end": "2025-06-12", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        {
+          "name": "Blood sodium",
+          "value": 121,
+          "unit": "mmol/L",
+          "low": 135,
+          "high": 145,
+          "date": "2025-05-20"
+        }
+      ],
+      "narrative": "Follow-up letter to my first notification of 23.05.2025, which this one replaces. 77-year-old widow, HCT 25 mg in the morning since 28.04. On 20.05. sodium 121 mmol/l (135-145) in a routine control. I had her admitted that afternoon and the thiazide was ended. In my first letter I wrote that the hyponatraemia persisted, which was correct: 126 mmol/l on 22.05. In the meantime she was discharged on 28.05. with 133, and my own control on 12.06. gave 139 mmol/l. The matter can therefore be regarded as closed. Blood pressure now treated with candesartan, started 02.06."
+    },
+    "issues": [],
+    "trap": "First letter said it persisted; the follow-up reports normal sodium on 12 June. Candesartan started after the event."
+  },
+  {
+    "case": {
+      "id": "H-18",
+      "received": "2024-10-21",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 23, "ageUnit": "year", "sex": "female", "weightKg": 47 },
+      "drugs": [
+        {
+          "name": "Dapsone",
+          "role": "suspect",
+          "indication": "Leprosy",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2024-09-02",
+          "stop": "2024-10-07",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Methaemoglobinaemia", "onset": "2024-10-07", "end": "2024-10-12", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Suspected ADR, medical college hospital, Bhubaneswar. 23 yr F, 47 kg, Hansen's disease, dapsone 100 mg OD from 02/09/2024. Brought to casualty 07/10/2024 with bluish lips, breathless, SpO2 78% not improving on oxygen, blood chocolate coloured. MetHb 41%. Shifted to MICU, intubated; treating physician recorded that she would not have survived the night without methylene blue. Extubated 09/10. Dapsone stopped at admission. MetHb 1.8% on 12/10. During the stay Hb also dropped from 11.6 to 6.9 with bite cells and retics 9%, labelled by haematology as haemolytic anaemia due to the same drug, one unit PRBC given, Hb 10.8 at discharge 16/10. G6PD normal."
+    },
+    "issues": [
+      {
+        "kind": "seriousness",
+        "field": "criteria.lifeThreatening",
+        "quote": "she would not have survived the night without methylene blue"
+      },
+      {
+        "kind": "missing-event",
+        "field": "reactions",
+        "quote": "labelled by haematology as haemolytic anaemia due to the same drug"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-19",
+      "received": "2025-05-29",
+      "country": "ES",
+      "reporter": "other-health-professional",
+      "patient": { "age": 36, "ageUnit": "year", "sex": "male", "weightKg": 79 },
+      "drugs": [
+        {
+          "name": "Montelukast",
+          "role": "suspect",
+          "indication": "Asthma",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-05-06",
+          "stop": "2025-05-20",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Budesonide",
+          "role": "concomitant",
+          "indication": "Asthma",
+          "dose": 200,
+          "unit": "ug",
+          "frequency": "twice daily",
+          "route": "inhalation"
+        }
+      ],
+      "reactions": [
+        { "term": "Nightmare", "onset": "2025-05-10", "end": "2025-05-23", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Pac. 05-011, varón 36 a, 79 kg, asthma arm B. Montelukast 10 mg at night, first intake 6 May 2025; budesonide inhaler 200 mcg x2/day as before. Visit 3 (20 May): says that since the night of the 10th he has horrible dreams, vivid, nearly every night, wakes his partner by shouting. Mood questionnaire scored 2, no low mood, no ideas of self-harm when asked directly. PI took him off montelukast at that visit and he remains in follow-up. Phone call 27 May: last bad dream was on the 23rd. AE closed. Grade 2, probable."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "H-20",
+      "received": "2025-08-20",
+      "country": "US",
+      "reporter": "consumer",
+      "patient": { "age": 70, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Gabapentin",
+          "role": "suspect",
+          "indication": "Post herpetic neuralgia",
+          "dose": 300,
+          "unit": "mg",
+          "frequency": "three times daily",
+          "route": "oral",
+          "start": "2025-07-01",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Somnolence",
+          "verbatim": "falling asleep in my soup",
+          "onset": "2025-07-04",
+          "end": "2025-08-05",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "70 yr old retired mailman here. Shingles left me with nerve pain so on July 1 the VA doc put me on gabapentin, 300 mg three times a day. By the 4th I was falling asleep in my soup, no exaggeration, my wife took the car keys. I called and they cut me down on July 29 to 100 mg three times a day. That's what I take now and what the bottle says if anybody checks. About a week after the cut, say Aug 5, I was staying awake through the ballgame again. Pain is about the same as it was. Not looking for anything, just reporting."
+    },
+    "issues": [],
+    "trap": "Both doses are told: 300 mg when it happened, 100 mg after the reduction."
+  },
+  {
+    "case": {
+      "id": "H-21",
+      "received": "2025-04-11",
+      "country": "GB",
+      "reporter": "consumer",
+      "patient": { "age": 80, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Zopiclone",
+          "role": "suspect",
+          "indication": "Insomnia",
+          "dose": 3.75,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-03-27",
+          "stop": "2025-04-03",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Dysgeusia",
+          "verbatim": "everything tasted of pennies",
+          "onset": "2025-03-28",
+          "end": "2025-04-05",
+          "outcome": "recovered"
+        },
+        {
+          "term": "Confusional state",
+          "verbatim": "didn't know which house she was in",
+          "onset": "2025-04-02",
+          "end": "2025-04-04",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Filling this in for my mum, she's 80. Couldn't sleep after the move so the out-of-hours GP gave her zopiclone from 27th March, one at bedtime. The box says 7.5mg and she had a whole one each night, I checked the strip myself. Next morning she said everything tasted of pennies, tea included, and it stayed like that all week. On the 2nd of April I found her at 3am on the landing and she didn't know which house she was in. I threw them out on the 3rd. By the 4th she was sharp as ever and the metal taste went the day after that."
+    },
+    "issues": [
+      {
+        "kind": "dose",
+        "field": "drugs.0.dose",
+        "quote": "The box says 7.5mg and she had a whole one each night"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-22",
+      "received": "2025-07-25",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 73, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Glimepiride",
+          "role": "suspect",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 2,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-07-05",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [
+        { "term": "Hypoglycaemia", "onset": "2025-07-14", "end": "2025-07-14", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "Blood glucose",
+          "value": 2.5,
+          "unit": "mmol/L",
+          "low": 3.9,
+          "high": 7.8,
+          "date": "2025-07-14"
+        }
+      ],
+      "narrative": "73/M, T2DM, started on glimepiride 2 mg before breakfast on 5th July 25. On 14th July, observing a fast, he skipped the morning meal but took the tablet. Around 11.30 am sweating and trembling at the temple; volunteers brought him to our pharmacy counter next door. Glucometer: 45 mg/dL. Diagnosed as hypoglycaemia by the duty doctor. Oral glucose 20 g given and he took one plate idli, reading after 25 minutes 118 mg/dL and he was comfortable. Walked home with grandson. Doctor brought down glimepiride to 1 mg and counselled him regarding fasting days. No further episodes till date of this report (24th July)."
+    },
+    "issues": [],
+    "trap": "45 mg/dL is the same as 2.5 mmol/L."
+  },
+  {
+    "case": {
+      "id": "H-23",
+      "received": "2025-11-03",
+      "country": "NZ",
+      "reporter": "consumer",
+      "patient": { "age": 31, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Sodium valproate",
+          "role": "suspect",
+          "indication": "Epilepsy",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-05-19",
+          "stop": "2025-09-22",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Alopecia",
+          "verbatim": "hair coming out in handfuls",
+          "onset": "2025-08-04",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Kia ora. I have epilepsy, 31, female, and was on sodium valproate 500 twice a day (milligrams) from 19 May. Start of August, the 4th I think as it was my sister's birthday, my hair coming out in handfuls in the shower. The neurologist agreed it was likely the tablets and swapped me to lamotrigine on 22 September, no more valproate since. I was told it would settle quickly. Well it's now November and it is still falling out just as badly, I've got a patch at the crown I cover with a scarf. No seizures at all, so that part is good."
+    },
+    "issues": [
+      { "kind": "outcome", "field": "reactions.0.outcome", "quote": "it is still falling out just as badly" }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-24",
+      "received": "2025-09-18",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 55, "ageUnit": "year", "sex": "male", "weightKg": 71 },
+      "drugs": [
+        {
+          "name": "Amikacin",
+          "role": "suspect",
+          "indication": "Pyelonephritis",
+          "dose": 750,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "intravenous",
+          "start": "2025-08-20",
+          "stop": "2025-08-27",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Acute kidney injury", "onset": "2025-08-29", "end": "2025-09-15", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        {
+          "name": "Blood creatinine",
+          "value": 3.9,
+          "unit": "mg/dL",
+          "low": 0.7,
+          "high": 1.3,
+          "date": "2025-08-29"
+        }
+      ],
+      "narrative": "IP pharmacy, Lucknow. Male 55 yrs / 71 kg, acute pyelonephritis, Klebsiella sensitive to amikacin. Inj. amikacin 750 mg IV OD begun 20 Aug 2025; baseline creatinine 0.9. Discharge had been planned for 28 Aug. Last vial was administered on the morning of 29 Aug, when creatinine was reported as 3.9 mg/dL (0.7-1.3) and urine output had come down to 400 ml/24 h. Nephrology: aminoglycoside-induced AKI; drug stopped, stay extended to 12 Sep. No dialysis. At OPD review of 15 Sep creatinine is 2.2, coming down slowly but not yet to baseline, to repeat after two weeks. Pyelonephritis itself was cured."
+    },
+    "issues": [
+      {
+        "kind": "timeline",
+        "field": "drugs.0.stop",
+        "quote": "Last vial was administered on the morning of 29 Aug"
+      },
+      {
+        "kind": "outcome",
+        "field": "reactions.0.outcome",
+        "quote": "creatinine is 2.2, coming down slowly but not yet to baseline"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-25",
+      "received": "2025-03-07",
+      "country": "BE",
+      "reporter": "physician",
+      "patient": { "age": 64, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Amoxicillin and clavulanic acid",
+          "role": "suspect",
+          "indication": "Sinusitis",
+          "dose": 875,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-01-06",
+          "stop": "2025-01-13",
+          "action": "not-applicable"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Hepatitis cholestatic",
+          "verbatim": "jaundice, dark urine and itching",
+          "onset": "2025-02-05",
+          "outcome": "recovering"
+        }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        {
+          "name": "Blood bilirubin",
+          "value": 7.8,
+          "unit": "mg/dL",
+          "low": 0.3,
+          "high": 1.2,
+          "date": "2025-02-07"
+        }
+      ],
+      "narrative": "Dear Sir or Madam, a 64-year-old farmer had a course of amoxicillin-clavulanate 875 mg twice a day for sinusitis from 6 to 13 January. He finished the box and thought no more of it. More than three weeks afterwards, on 5 February, came jaundice, dark urine and itching. Bilirubin on the 7th was 7.8 mg/dl (upper limit 1.2). Hepatitis A, B, C and E serology negative, bile ducts not dilated on ultrasound. The gastroenterologist, who followed him in his consulting room and not on the ward, concluded a cholestatic hepatitis from the antibiotic and we both consider this medically significant. This week bilirubin 2.4 and the itch is nearly gone."
+    },
+    "issues": [],
+    "trap": "Onset three weeks after the course ended is told and is typical; the drug was already finished; not admitted."
+  },
+  {
+    "case": {
+      "id": "H-26",
+      "received": "2025-06-05",
+      "country": "FR",
+      "reporter": "physician",
+      "patient": { "age": 74, "ageUnit": "year", "sex": "female", "weightKg": 51 },
+      "drugs": [
+        {
+          "name": "Alendronic acid",
+          "role": "suspect",
+          "indication": "Osteoporosis",
+          "dose": 70,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "start": "2025-04-07",
+          "stop": "2025-05-13",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Duodenal ulcer",
+          "verbatim": "ulcer seen at endoscopy",
+          "onset": "2025-05-10",
+          "end": "2025-06-02",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "narrative": "Madam, Sir, I declare the following effect at my patient of 74 years, 51 kg, treated for osteoporosis by alendronic acid 70 mg, one tablet the Monday, since 7 April 2025. The 10 May she presents a burning behind the sternum and cannot swallow solid without pain. She admits to go back to bed just after the tablet. Fibroscopy the 13 May in ambulatory: linear ulcer of 2 cm at the lower third of the oesophagus, stomach and duodenum strictly normal. Alendronate stopped the same day, esomeprazole one month. I judge the case medically important. Control fibroscopy 2 June: complete healing, she eats of everything."
+    },
+    "issues": [
+      {
+        "kind": "coding",
+        "field": "reactions.0.term",
+        "quote": "linear ulcer of 2 cm at the lower third of the oesophagus, stomach and duodenum strictly normal"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-27",
+      "received": "2025-10-30",
+      "country": "IE",
+      "reporter": "consumer",
+      "patient": { "age": 71, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Ramipril",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-08-11",
+          "stop": "2025-10-01",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Cough",
+          "verbatim": "dry tickly cough",
+          "onset": "2025-09-08",
+          "end": "2025-10-20",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "To whom it may concern. My blood pressure tablet is, or was, ramipril 5mg once a day, begun on the 11th of August. Four weeks later to the day I got a dry tickly cough that would not leave me, worst at Mass where everybody turns to look at you. The GP sent me for a chest x-ray, clear. She changed me to losartan and I had my last ramipril on the 1st of October. The cough was gone by the 20th. Your form asks for my age. I am 72, but only since last Saturday, so I was 71 when all of this was going on. I'm a man. God bless."
+    },
+    "issues": [],
+    "trap": "He was 71 at the time of the event and has turned 72 since. Losartan replaced ramipril after the cough began."
+  },
+  {
+    "case": {
+      "id": "H-28",
+      "received": "2025-01-09",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 42, "ageUnit": "year", "sex": "male", "weightKg": 54 },
+      "drugs": [
+        {
+          "name": "Metformin",
+          "role": "suspect",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2022-03-01",
+          "action": "not-changed"
+        },
+        {
+          "name": "Isoniazid",
+          "role": "concomitant",
+          "indication": "Pulmonary tuberculosis",
+          "dose": 300,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2024-10-28",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Neuropathy peripheral",
+          "verbatim": "burning and pins-needles in both feet",
+          "onset": "2024-12-16",
+          "outcome": "recovering"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "DOTS centre attached pharmacy, Nagpur. 42 yr old male, 54 kg. Diabetic on metformin 500 mg BD since March 2022, HbA1c 6.4%. Pulm. TB detected, now in isoniazid preventive-dose-free full regimen, INH 300 mg OD from 28-Oct-2024; pyridoxine was by oversight not issued. Since 16-Dec-2024 burning and pins-needles in both feet, ankle jerks sluggish. Vitamin B12 level normal. Chest physician attributes the neuropathy to isoniazid and has written that metformin has no part in it. Pyridoxine 100 mg OD added on 30-Dec, INH and metformin both going on at same dose. On 08-Jan burning is less by about half."
+    },
+    "issues": [
+      {
+        "kind": "drug",
+        "field": "drugs.1.role",
+        "quote": "Chest physician attributes the neuropathy to isoniazid and has written that metformin has no part in it"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-29",
+      "received": "2025-02-20",
+      "country": "IT",
+      "reporter": "physician",
+      "patient": { "age": 29, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Isotretinoin",
+          "role": "suspect",
+          "indication": "Acne",
+          "dose": 30,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2024-12-10",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Cheilitis",
+          "verbatim": "lips dry and split",
+          "onset": "2024-12-20",
+          "outcome": "not-recovered"
+        },
+        { "term": "Epistaxis", "onset": "2025-01-14", "end": "2025-01-14", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Egregi colleghi, a brief signalling of two known effects. Woman, 29 years, nodular acne, isotretinoin 30 mg/day with the evening meal since 10/12/2024, pregnancy test negative every month. From 20/12 lips dry and split at the corners in spite of balm every hour. On 14/01/2025 a single nosebleed from the right side, over in ten minutes with pressure. Transaminases and triglycerides of February in the norm. The acne is much better and she does not want to give up the capsules, so we proceed with the same quantity until May. The cheilitis continues and she accepts it."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "H-30",
+      "received": "2025-05-08",
+      "country": "RO",
+      "reporter": "other-health-professional",
+      "patient": { "age": 67, "ageUnit": "year", "sex": "male", "weightKg": 83 },
+      "drugs": [
+        {
+          "name": "Linezolid",
+          "role": "suspect",
+          "indication": "Osteomyelitis",
+          "dose": 600,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-04-01",
+          "stop": "2025-04-22",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Thrombocytopenia", "onset": "2025-04-22", "end": "2025-05-06", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        {
+          "name": "Platelet count",
+          "value": 420,
+          "unit": "10*9/L",
+          "low": 150,
+          "high": 400,
+          "date": "2025-04-22"
+        }
+      ],
+      "narrative": "AE form page 2, comments by research nurse. Subj. 31-009, M, 67 y, 83 kg, chronic osteomyelitis of the tibia. Linezolid 600 mg p.o. q12h from 01 April 2025. Week 3 safety bloods, drawn 22 April, phoned through by central lab as critical: platelets 42 x10^9/L (150-400), had been 236 at screening. Smear checked, no clumps. No bruises, no bleeding. Linezolid ended the same day, switched to oral doxycycline. PI ticked 'medically important' because of the count; subject stayed at home and came for bloods twice a week: 97 on 29 April, 211 on 6 May. Event closed."
+    },
+    "issues": [{ "kind": "lab", "field": "tests.0.value", "quote": "platelets 42 x10^9/L (150-400)" }]
+  },
+  {
+    "case": {
+      "id": "H-31",
+      "received": "2025-04-02",
+      "country": "DK",
+      "reporter": "physician",
+      "patient": { "age": 58, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Sertraline",
+          "role": "suspect",
+          "indication": "Depression",
+          "dose": 50,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-02-17",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Hyperhidrosis",
+          "verbatim": "soaked nightdress",
+          "onset": "2025-02-26",
+          "outcome": "not-recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "From general practice, Aarhus area. Woman, 58, moderate depression; sertraline 50 mg daily was commenced on 17/2-25. Since 26/2 she sweats heavily, mostly at night, with a soaked nightdress two or three times a week. No fever, weight stable, CRP and TSH normal. She rang in March and said she had stopped the tablets. When we went through it at the consultation it turned out that she had only meant to: she had laid the box away one evening and taken her tablet the next morning as usual, not one dose missed. As her mood is lifting she prefers to carry on with 50 mg. The sweating is unchanged as of 31/3."
+    },
+    "issues": [],
+    "trap": "She said she had stopped, but on checking she never missed a dose and continues."
+  },
+  {
+    "case": {
+      "id": "H-32",
+      "received": "2025-07-14",
+      "country": "US",
+      "reporter": "consumer",
+      "patient": { "age": 50, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Bupropion",
+          "role": "suspect",
+          "indication": "Smoking cessation therapy",
+          "dose": 150,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-06-10",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Tinnitus",
+          "verbatim": "high pitch whine in both ears",
+          "onset": "2025-06-20",
+          "outcome": "not-recovered"
+        },
+        { "term": "Dry mouth", "onset": "2025-06-13", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Product: bupropion SR 150 mg. How often: 2x/day. Why: to quit smoking. Started: 06/10/2025. Your age/sex: 50 M. Tell us what happened: dry mouth from day 3, whatever, gum fixed it and that's gone. But since June 20 there's a high pitch whine in both ears, never lets up, worse at night. Nobody else hears it. Got so fed up I flushed the rest of the bottle on July 2 and haven't touched one since. Whine is still there today though. Yes I told my doctor, he shrugged. Still not smoking, 5 weeks. Can you contact me? Email only."
+    },
+    "issues": [
+      {
+        "kind": "action",
+        "field": "drugs.0.action",
+        "quote": "I flushed the rest of the bottle on July 2 and haven't touched one since"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-33",
+      "received": "2024-12-05",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 19, "ageUnit": "year", "sex": "female", "weightKg": 84 },
+      "drugs": [
+        {
+          "name": "Artesunate",
+          "role": "suspect",
+          "indication": "Plasmodium falciparum infection",
+          "dose": 115,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "intravenous",
+          "start": "2024-11-12",
+          "stop": "2024-11-15",
+          "action": "not-applicable"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Haemolysis",
+          "verbatim": "delayed haemolysis after artesunate",
+          "onset": "2024-11-26",
+          "end": "2024-12-04",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Clinical pharmacy, district hospital, Jharkhand. Girl student of 19 yrs, falciparum malaria. She is thin built, 48 kg on the ward scale, so inj. artesunate was calculated at 2.4 mg per kg = 115 mg per dose. First dose 12-Nov-24, thereafter daily up to 15-Nov-24, course completed, parasite clear, went home 17-Nov. Came again 26-Nov with dark urine and pallor: LDH 1480, haptoglobin undetectable, smear negative for MP. Readmitted, diagnosis delayed haemolysis after artesunate. Hydration, folic acid, no transfusion required. LDH normal and urine clear by 04-Dec, discharged."
+    },
+    "issues": [
+      {
+        "kind": "patient",
+        "field": "patient.weightKg",
+        "quote": "She is thin built, 48 kg on the ward scale"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-34",
+      "received": "2025-08-29",
+      "country": "GR",
+      "reporter": "other-health-professional",
+      "patient": { "age": 33, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Labetalol",
+          "role": "suspect",
+          "indication": "Gestational hypertension",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-05-26",
+          "stop": "2025-08-14",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Paraesthesia",
+          "verbatim": "scalp crawling and tingling",
+          "onset": "2025-05-28",
+          "end": "2025-06-07",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Pregnancy registry, midwife's follow-up sheet. Mother 33 y, raised pressure in pregnancy, labetalol 100 mg x 2 from 26 May 2025, week 27. Two days after beginning: scalp crawling and tingling, worst after a hot shower, disappeared by itself on 7 June with treatment going on. Baby girl born at term on 14 August, 3240 g, Apgar 9/10; labetalol ended that day as the pressure was normal. At the first check the paediatrician heard a soft murmur and asked for an echocardiogram, which showed a structurally normal heart, murmur no longer heard on 21 August. No malformation. Usual two nights in the maternity for the birth."
+    },
+    "issues": [],
+    "trap": "The murmur was innocent and the heart normal, so no congenital anomaly; the stay was for a normal birth; the drug was stopped later because it was no longer needed."
+  },
+  {
+    "case": {
+      "id": "H-35",
+      "received": "2025-05-21",
+      "country": "PT",
+      "reporter": "physician",
+      "patient": { "age": 69, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Ciprofloxacin",
+          "role": "suspect",
+          "indication": "Prostatitis",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-04-22",
+          "stop": "2025-05-05",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Tendonitis",
+          "verbatim": "right Achilles tendinitis",
+          "onset": "2025-05-04",
+          "outcome": "recovering"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Exmos. Senhores, I follow a gentleman of 69 years, still active in his vineyard, whom I treated for prostatitis with ciprofloxacin 500 mg 12/12 h beginning on 22 April. On 4 May pain and thickening of the right Achilles tendon when descending the stairs; ultrasound confirmed tendinitis with no rupture. I suspended the antibiotic on the 5th, eleven days before the planned end. He rests and uses a heel lift, and yesterday he walked already with little pain. His wife adds that in the second week of tablets he saw people in the kitchen who were not there and talked to them; this ceased two days after the last tablet. He has no psychiatric antecedents and is lucid."
+    },
+    "issues": [
+      {
+        "kind": "missing-event",
+        "field": "reactions",
+        "quote": "he saw people in the kitchen who were not there and talked to them"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-36",
+      "received": "2025-09-25",
+      "country": "GB",
+      "reporter": "consumer",
+      "patient": { "age": 47, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Oxybutynin",
+          "role": "suspect",
+          "indication": "Hypertonic bladder",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-08-29",
+          "stop": "2025-09-15",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Vision blurred",
+          "verbatim": "couldn't read my phone",
+          "onset": "2025-09-01",
+          "end": "2025-09-17",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "About me: woman, 47, MS since my twenties, full time wheelchair user for eleven years and registered disabled. None of that is down to this medicine, I'm just explaining as people always ask. The continence nurse started me on oxybutynin 5mg twice a day on 29 August for an overactive bladder. From 1 September I couldn't read my phone, letters all fuzzy, and my optician found nothing wrong with my eyes or my optic nerve, so not an MS flare either. Took the last tablet on the 15th on the nurse's advice. Two days on I could read again. My legs are exactly as they were before."
+    },
+    "issues": [],
+    "trap": "The disability dates from years before and is unchanged; an MS relapse was ruled out."
+  },
+  {
+    "case": {
+      "id": "H-37",
+      "received": "2025-03-13",
+      "country": "BG",
+      "reporter": "other-health-professional",
+      "patient": { "age": 53, "ageUnit": "year", "sex": "female", "weightKg": 66 },
+      "drugs": [
+        {
+          "name": "Clozapine",
+          "role": "suspect",
+          "indication": "Schizophrenia",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-01-20",
+          "stop": "2025-03-02",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Ileus paralytic", "onset": "2025-03-02", "end": "2025-03-08", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        {
+          "name": "White blood cell count",
+          "value": 6.1,
+          "unit": "10*9/L",
+          "low": 4.0,
+          "high": 10.0,
+          "date": "2025-03-03"
+        }
+      ],
+      "narrative": "Late entry, coordinator site 12. Subject 12-027 (female, 53, 66 kg). Clozapine titrated up from 20 January 2025; for the last three weeks she was on 300 mg, single dose at bedtime. Not opened bowels for six days, then on 2 March vomiting and a drum-tight belly. The sister took her to the surgical emergency, X-ray gave dilated loops with no mechanical block, conclusion paralytic ileus. They put down a nasogastric tube and she lay on the surgical ward from 2 to 8 March. Clozapine stopped on arrival. WBC 6.1 on 3 March, normal. Bowel working, tube out, home on the 8th. Monitor informed by phone 10 March."
+    },
+    "issues": [
+      {
+        "kind": "seriousness",
+        "field": "criteria.hospitalisation",
+        "quote": "she lay on the surgical ward from 2 to 8 March"
+      },
+      {
+        "kind": "dose",
+        "field": "drugs.0.dose",
+        "quote": "for the last three weeks she was on 300 mg, single dose at bedtime"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "H-38",
+      "received": "2025-06-25",
+      "country": "IN",
+      "reporter": "pharmacist",
+      "patient": { "age": 70, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Dabigatran etexilate",
+          "role": "suspect",
+          "indication": "Atrial fibrillation",
+          "dose": 110,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-04-30",
+          "stop": "2025-06-16",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Dyspepsia",
+          "verbatim": "burning in upper abdomen",
+          "onset": "2025-05-04",
+          "end": "2025-05-18",
+          "outcome": "recovered"
+        },
+        { "term": "Cerebral haemorrhage", "onset": "2025-06-16", "outcome": "fatal" }
+      ],
+      "serious": true,
+      "criteria": { "death": true, "hospitalisation": true },
+      "narrative": "Death case, forwarded by ADR monitoring centre, Hyderabad. 70 y/M, non-valvular AF, Cap. dabigatran 110 mg BD w.e.f. 30/04/25. Burning in upper abdomen from 04/05/25; told to take capsule with food and pantoprazole added 06/05/25, complaint fully settled by 18/05/25 and he did not mention it again. On 16/06/25 evening sudden headache, vomiting, right-side weakness. CT brain: large left intracerebral bleed with midline shift. Admitted neuro ICU, dabigatran withheld, idarucizumab given within two hours. GCS fell to 3. Declared dead 18/06/25 at 04.10 hrs, cause of death certified as cerebral haemorrhage. No history of fall. PM not done, family declined."
+    },
+    "issues": [],
+    "trap": "He died of the haemorrhage, but the dyspepsia had truly recovered a month before. Pantoprazole was given to treat it."
+  },
+  {
+    "case": {
+      "id": "H-39",
+      "received": "2025-10-15",
+      "country": "CA",
+      "reporter": "consumer",
+      "patient": { "age": 26, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Nitrofurantoin",
+          "role": "suspect",
+          "indication": "Cystitis",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-10-08",
+          "stop": "2025-10-12",
+          "action": "not-applicable"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Chromaturia",
+          "verbatim": "pee the colour of cola",
+          "onset": "2025-10-09",
+          "end": "2025-10-13",
+          "outcome": "recovered"
+        },
+        { "term": "Headache", "onset": "2025-10-10", "end": "2025-10-11", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "26F. Walk-in clinic gave me nitrofurantoin for a bladder infection, 100 mg caps, one with breakfast one with supper, Oct 8 to Oct 12, and I finished them all like you're supposed to. Oct 9 I had pee the colour of cola and totally panicked. The pharmacist on the phone said it's harmless and comes from the drug, but it isn't on the leaflet I was handed so I'm letting you know. It was yellow again the day after my last pill. I also had a headache on the 10th that hung around till the next day. Infection's cleared up. That's all, thanks."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "H-40",
+      "received": "2025-11-20",
+      "country": "AT",
+      "reporter": "physician",
+      "patient": { "age": 62, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Allopurinol",
+          "role": "suspect",
+          "indication": "Gout",
+          "dose": 300,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-09-29",
+          "stop": "2025-10-17",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Bisoprolol",
+          "role": "concomitant",
+          "indication": "Hypertension",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Rash",
+          "verbatim": "red blotchy rash on chest and back",
+          "onset": "2025-10-15",
+          "end": "2025-10-27",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "Eosinophil count",
+          "value": 0.3,
+          "unit": "10*9/L",
+          "low": 0.0,
+          "high": 0.5,
+          "date": "2025-10-17"
+        }
+      ],
+      "narrative": "Sehr geehrte Damen und Herren, 62-year-old innkeeper, gout, allopurinol 300 mg daily from Michaelmas, i.e. 29 September, besides his long-standing bisoprolol 5 mg. On 15 October a red blotchy rash on chest and back. When I saw him two days later I feared DRESS and wrote him a hospital referral, to be used only if fever or facial swelling appeared. Neither did. Eosinophils 0.3 G/l, liver and kidney values normal, lymph nodes not enlarged, therefore no DRESS. Allopurinol was discontinued on that visit, the 17th, bisoprolol left as it was. The referral was never used and he handed it back to me on 27 October with clean skin."
+    },
+    "issues": [],
+    "trap": "The hospital referral was only a precaution and never used, and DRESS was ruled out."
+  }
+]

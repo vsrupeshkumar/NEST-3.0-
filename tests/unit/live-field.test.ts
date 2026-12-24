@@ -119,6 +119,7 @@ describe('live field: ticker and annotations never invent numbers', () => {
 
   it('shows exactly the measured values once known', () => {
     const s = {
+      blind: '19 of 30',
       fpr: 0,
       f1: 0.9286,
       probeF1: 0.909,
@@ -136,7 +137,7 @@ describe('live field: ticker and annotations never invent numbers', () => {
     expect(items).toContain('Awaiting review 1');
     expect(heroAnnotations(s).map((a) => a.value)).toEqual([
       '2 sources',
-      'FPR 0.000',
+      '19 of 30',
       'F1 0.909',
       '1 pending',
     ]);

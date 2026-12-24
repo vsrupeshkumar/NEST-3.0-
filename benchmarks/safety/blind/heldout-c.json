@@ -1,0 +1,1104 @@
+[
+  {
+    "case": {
+      "id": "C-01",
+      "received": "2026-03-14",
+      "country": "GB",
+      "reporter": "consumer",
+      "patient": { "age": 58, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Adalimumab",
+          "role": "suspect",
+          "indication": "Rheumatoid arthritis",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "every two weeks",
+          "route": "subcutaneous",
+          "start": "2026-01-05",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Injection site erythema", "verbatim": "spot on thigh was red", "onset": "2026-03-03", "end": "2026-03-06", "outcome": "recovered" },
+        { "term": "Injection site pruritus", "verbatim": "spot on thigh was itchy", "onset": "2026-03-03", "end": "2026-03-06", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Call to the patient support line, 14 March 2026. A 58-year-old woman uses adalimumab 40 mg under the skin every two weeks for rheumatoid arthritis; her first pen was on 5 January 2026. The day after her pen of 2 March, the spot on her thigh where she had injected was red and itchy. She held a cold pack on it and it was completely gone on 6 March. She will be going into hospital on 20 April for a knee replacement. That was booked last autumn, before she ever had the pens, and has nothing to do with the skin reaction. She wanted to know whether to skip the pen before the operation and was told to ask her surgeon. For now she goes on with adalimumab as before. She takes no other medicines."
+    },
+    "issues": [],
+    "trap": "The hospital stay is a planned knee operation, booked before the drug."
+  },
+  {
+    "case": {
+      "id": "C-02",
+      "received": "2025-10-02",
+      "country": "GB",
+      "reporter": "physician",
+      "patient": { "age": 41, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Carbimazole",
+          "role": "suspect",
+          "indication": "Graves' disease",
+          "dose": 20,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-06-10",
+          "stop": "2025-07-21",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Agranulocytosis", "verbatim": "agranulocytosis", "onset": "2025-07-21", "end": "2025-07-30", "outcome": "recovered" },
+        { "term": "Pyrexia", "verbatim": "fever", "onset": "2025-07-21", "end": "2025-07-25", "outcome": "recovered" },
+        { "term": "Oropharyngeal pain", "verbatim": "sore throat", "onset": "2025-07-21", "end": "2025-07-25", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        { "name": "Neutrophil count", "value": 0.1, "unit": "10^9/L", "low": 2, "high": 7.5, "date": "2025-07-21" }
+      ],
+      "narrative": "Published case. A 41-year-old woman with Graves' disease was started on oral carbimazole 20 mg once daily on 10 June 2025. Six weeks into treatment, on 21 July, she developed a fever and a sore throat and presented the same day. The neutrophil count was 0.1 × 10^9/L (reference range 2.0–7.5). Agranulocytosis was diagnosed and carbimazole was stopped at once. She was nursed in isolation on the haematology ward for nine days and received piperacillin-tazobactam and filgrastim. Fever and throat pain had settled on 25 July, and the neutrophil count was back in the reference range on 30 July, when she went home. Radioiodine is planned as definitive treatment. She had taken no other medicines before the event. The authors stress that patients must be told to seek a blood count at the first sign of a sore throat."
+    },
+    "issues": [
+      { "kind": "seriousness", "field": "criteria.hospitalisation", "quote": "She was nursed in isolation on the haematology ward for nine days" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-03",
+      "received": "2026-05-19",
+      "country": "PL",
+      "reporter": "physician",
+      "patient": { "age": 52, "ageUnit": "year", "sex": "female", "weightKg": 71 },
+      "drugs": [
+        {
+          "name": "Empagliflozin",
+          "role": "suspect",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-02-23",
+          "action": "not-changed"
+        },
+        {
+          "name": "Metformin",
+          "role": "concomitant",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 1000,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Vulvovaginal candidiasis", "verbatim": "genital thrush, itching and white discharge", "onset": "2026-04-20", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "SITE NOTE. Subject 0233, visit 5 (week 12), 18-May-2026. Female, 52 y, 71 kg, T2DM. Open-label empagliflozin 10 mg PO QD, first dose 23-Feb-2026. Background metformin 1000 mg PO BID, unchanged throughout. AE: genital thrush with itching and white discharge, onset 20-Apr-2026, swab grew Candida albicans. One week of clotrimazole cream from the GP made little difference. At today's visit the itching and discharge are as bad as on the first day; second course prescribed. Investigator: grade 2, non-serious, related to study drug. IP continued without interruption. No new con meds other than the antifungal cream. Next visit 15-Jun-2026."
+    },
+    "issues": [
+      { "kind": "outcome", "field": "reactions.0.outcome", "quote": "the itching and discharge are as bad as on the first day" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-04",
+      "received": "2026-02-12",
+      "country": "IE",
+      "reporter": "pharmacist",
+      "patient": { "age": 72, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Ramipril",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-11-11",
+          "stop": "2026-01-19",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Atorvastatin",
+          "role": "concomitant",
+          "dose": 20,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Cough", "verbatim": "dry cough", "onset": "2025-12-02", "end": "2026-02-09", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "72F. Ramipril 5 mg PO OD, hypertension, start 11-Nov-2025. Dry cough from 02-Dec-2025, worse lying down. CXR 12-Jan-2026 clear. Ramipril stopped 19-Jan-2026. Cough gone 09-Feb-2026. BP to be rechecked before anything new is prescribed. Con med: atorvastatin 20 mg PO OD, no change. Non-serious. Reporter causality: probable."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "C-05",
+      "received": "2026-03-03",
+      "country": "PT",
+      "reporter": "physician",
+      "patient": { "age": 36, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Levothyroxine",
+          "role": "suspect",
+          "indication": "Hypothyroidism",
+          "dose": 75,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-01-08",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [
+        { "term": "Palpitations", "verbatim": "strong palpitations", "onset": "2026-01-22", "outcome": "recovered" },
+        { "term": "Tremor", "verbatim": "trembling of the hands", "onset": "2026-01-22", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "(Translated from Portuguese.) The patient, of the feminine sex and with 36 years, does treatment for hypothyroidism with levothyroxine 75 micrograms one time per day, by the mouth, in fasting, since the 8 of January of 2026. From the 22 of January she refers strong palpitations and trembling of the hands, mainly in the end of the morning. She did not make other medication. The electrocardiogram was normal. The doctor lowered the dose to 50 micrograms in the 2 of February. In the return consultation, on the 27 of February, the palpitations and the trembling had disappeared by complete and the patient was satisfied."
+    },
+    "issues": [
+      { "kind": "dose", "field": "drugs.0.unit", "quote": "levothyroxine 75 micrograms one time per day" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-06",
+      "received": "2026-10-20",
+      "country": "GB",
+      "reporter": "pharmacist",
+      "patient": { "age": 6, "ageUnit": "year", "sex": "male", "weightKg": 21 },
+      "drugs": [
+        {
+          "name": "Amoxicillin",
+          "role": "suspect",
+          "indication": "Otitis media",
+          "dose": 250,
+          "unit": "mg",
+          "frequency": "three times daily",
+          "route": "oral",
+          "start": "2026-10-09",
+          "stop": "2026-10-13",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Rash pruritic", "verbatim": "blotchy itchy rash on tummy and back", "onset": "2026-10-13", "end": "2026-10-17", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Mum came to the counter about her son, 6 years old, 21 kg. He was put on amoxicillin suspension 250 mg three times a day for an ear infection on 9 October 2026. On the fifth day, 13 October, he woke up with a blotchy, itchy rash over his tummy and back. She took him straight to the children's emergency department, where they had a good look at him, told her to stop the amoxicillin, and sent him home after about an hour. He did not need to be admitted, and there was no swelling and no trouble breathing. We supplied cetirizine syrup for the itch. She says the rash had all gone on 17 October. He is on nothing else regularly. Penicillin reaction added to his pharmacy record."
+    },
+    "issues": [],
+    "trap": "Seen in the emergency department but sent home, not admitted."
+  },
+  {
+    "case": {
+      "id": "C-07",
+      "received": "2026-06-17",
+      "country": "AU",
+      "reporter": "consumer",
+      "patient": { "age": 45, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Salbutamol",
+          "role": "suspect",
+          "indication": "Asthma",
+          "dose": 200,
+          "unit": "mcg",
+          "frequency": "up to four times daily",
+          "route": "inhalation",
+          "start": "2026-06-03",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Tremor", "verbatim": "hands shake", "onset": "2026-06-05", "outcome": "not-recovered" },
+        { "term": "Palpitations", "verbatim": "heart pounding", "onset": "2026-06-05", "outcome": "not-recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Inbound call, asthma support programme. Caller is a man of 45 who was given a salbutamol inhaler on 3 June 2026. He takes 200 micrograms (two puffs) up to four times a day. Since 5 June his hands shake and he feels his heart pounding for around twenty minutes after each use. He sounded frightened, because his father died of a heart attack at 52, and he asked twice whether the inhaler could do the same to him. His GP has done an ECG, which was normal, and told him to carry on with the inhaler and breathe through a spacer. The shaking and pounding still come every time. No other medicines. Call transferred to the programme nurse for inhaler technique."
+    },
+    "issues": [],
+    "trap": "The death was the caller's father, years ago, not the patient."
+  },
+  {
+    "case": {
+      "id": "C-08",
+      "received": "2026-03-10",
+      "country": "NZ",
+      "reporter": "physician",
+      "patient": { "age": 29, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Sertraline",
+          "role": "suspect",
+          "indication": "Generalised anxiety disorder",
+          "dose": 50,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-01-14",
+          "action": "not-changed"
+        },
+        {
+          "name": "Ethinylestradiol/levonorgestrel",
+          "role": "concomitant",
+          "indication": "Contraception",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Nausea", "verbatim": "nausea", "onset": "2026-01-16", "end": "2026-01-30", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Dear colleagues, I am writing about a 29-year-old woman whom I started on sertraline 50 mg by mouth every morning on 14 January 2026 for generalised anxiety. Nausea came on on 16 January and had worn off entirely on 30 January, as one would expect. What I had not met before is this: since early February her partner hears her grinding her teeth loudly in her sleep, something she never did until these tablets, and her dentist has now made her a night guard. The anxiety is so much better that we have agreed to go on with sertraline at 50 mg. Apart from a combined contraceptive pill (ethinylestradiol with levonorgestrel) she takes nothing. I would be glad to hear whether you have had similar reports. With kind regards."
+    },
+    "issues": [
+      { "kind": "missing-event", "field": "reactions", "quote": "grinding her teeth loudly in her sleep" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-09",
+      "received": "2026-09-01",
+      "country": "CA",
+      "reporter": "other-health-professional",
+      "patient": { "age": 81, "ageUnit": "year", "sex": "male", "weightKg": 64 },
+      "drugs": [
+        {
+          "name": "Quetiapine",
+          "role": "suspect",
+          "indication": "Agitation",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "at bedtime",
+          "route": "oral",
+          "start": "2026-08-01",
+          "action": "dose-reduced"
+        },
+        {
+          "name": "Donepezil",
+          "role": "concomitant",
+          "indication": "Dementia Alzheimer's type",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Somnolence", "verbatim": "very sleepy in the day, dozing through meals", "onset": "2026-08-17", "end": "2026-08-26", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Reported by the charge nurse of a care home. Resident is a man of 81, 64 kg, with Alzheimer's dementia. Quetiapine tablets were begun on 1 August 2026 at 50 mg at bedtime for agitation, and put up to 100 mg at bedtime on 15 August because he was still up most of the night. From 17 August he was very sleepy in the day, dozing through meals and visits. The physician took the quetiapine back down to 50 mg at bedtime on 21 August. By 26 August he was fully awake in the daytime again and joining the singing group. He did not fall or hurt himself at any point. His donepezil 10 mg once a day stayed the same throughout. He has no other regular medicines."
+    },
+    "issues": [],
+    "trap": "The dose went 50, 100, then 50 mg; the field holds the dose at the time of the event."
+  },
+  {
+    "case": {
+      "id": "C-10",
+      "received": "2025-12-15",
+      "country": "NL",
+      "reporter": "physician",
+      "patient": { "age": 63, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Allopurinol",
+          "role": "suspect",
+          "indication": "Gout",
+          "dose": 300,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-04-09",
+          "stop": "2025-09-19",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Bisoprolol",
+          "role": "concomitant",
+          "indication": "Hypertension",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Rash morbilliform", "verbatim": "widespread morbilliform rash", "onset": "2025-09-18", "end": "2025-09-29", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Case description. A 63-year-old man with recurrent gout took his first tablet of allopurinol 300 mg on 4 September 2025 and continued with one tablet daily. Two weeks later, on 18 September, a widespread morbilliform rash appeared over the trunk and thighs. He had no fever, the mucous membranes were spared, and eosinophil count and liver enzymes were normal. Allopurinol was withdrawn on 19 September and a corticosteroid cream was applied. The skin had cleared completely on 29 September. He was managed as an outpatient throughout. Bisoprolol 5 mg once daily, taken for hypertension for more than ten years, was continued. Rechallenge was not attempted. Discussion: the starting dose was higher than current guidelines advise, which may have favoured the reaction."
+    },
+    "issues": [
+      { "kind": "timeline", "field": "drugs.0.start", "quote": "took his first tablet of allopurinol 300 mg on 4 September 2025" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-11",
+      "received": "2026-04-09",
+      "country": "GB",
+      "reporter": "consumer",
+      "patient": { "age": 66, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Tiotropium",
+          "role": "suspect",
+          "indication": "Chronic obstructive pulmonary disease",
+          "dose": 18,
+          "unit": "mcg",
+          "frequency": "once daily",
+          "route": "inhalation",
+          "start": "2026-03-12",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Dry mouth", "verbatim": "mouth like sandpaper", "onset": "2026-03-15", "outcome": "not-recovered" },
+        { "term": "Skin burning sensation", "verbatim": "burns when I have a wee", "onset": "2026-04-02", "outcome": "not-recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "COPD support programme, routine four-week call made 9 April 2026. Gentleman aged 66, started tiotropium 18 micrograms, one capsule inhaled each morning, on 12 March. Asked how he was getting on, he said his breathing on the stairs was better, but \"my mouth has been like sandpaper since the 15th of March, and since last Thursday, the 2nd, it burns when I have a wee\". His surgery dipped the urine and found no infection. Both things are still bothering him today. He has not missed a dose and wants to stay on it. No other medicines. Agent advised sips of water, and to go back to the surgery if he finds it hard to pass urine at all."
+    },
+    "issues": [
+      { "kind": "coding", "field": "reactions.1.term", "quote": "it burns when I have a wee" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-12",
+      "received": "2026-07-22",
+      "country": "ZA",
+      "reporter": "physician",
+      "patient": { "age": 54, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Doxycycline",
+          "role": "suspect",
+          "indication": "Lower respiratory tract infection",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-07-06",
+          "stop": "2026-07-10",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Omeprazole",
+          "role": "concomitant",
+          "indication": "Prophylaxis against gastrointestinal ulcer",
+          "dose": 20,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Odynophagia", "verbatim": "sharp pain behind the breastbone on swallowing", "onset": "2026-07-09", "end": "2026-07-16", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Reporting a probable doxycycline reaction in a 54-year-old man. Background: he spent eleven days in hospital in 2011 with a perforated duodenal ulcer and has taken omeprazole 20 mg once daily since. On 6 July 2026 I prescribed doxycycline 100 mg twice daily by mouth for a chest infection. On the evening of 8 July he swallowed a capsule dry and lay down straight away. From the next morning, 9 July, he had a sharp pain behind the breastbone each time he swallowed. I saw him in the rooms on 10 July, stopped the doxycycline and advised soft food. Omeprazole continued as before. He was well enough to stay at work. On 16 July he telephoned to say he was swallowing without any pain. The chest had cleared by then too, and no further antibiotic was needed."
+    },
+    "issues": [],
+    "trap": "The hospital stay was in 2011, for an old ulcer; this event was handled in the office."
+  },
+  {
+    "case": {
+      "id": "C-13",
+      "received": "2026-03-02",
+      "country": "US",
+      "reporter": "physician",
+      "patient": { "age": 38, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Sumatriptan",
+          "role": "suspect",
+          "indication": "Migraine",
+          "dose": 50,
+          "unit": "mg",
+          "frequency": "single dose",
+          "route": "oral",
+          "start": "2026-02-22",
+          "stop": "2026-02-22",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Chest discomfort", "verbatim": "tight band around the chest", "onset": "2026-02-22", "end": "2026-02-22", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        { "name": "Troponin T", "value": 5, "unit": "ng/L", "low": 0, "high": 14, "date": "2026-02-22" }
+      ],
+      "narrative": "ED physician report. 38-year-old female took one sumatriptan 50 mg tablet for a migraine on the afternoon of 02/22/2026, her first ever. About 30 minutes later she felt a tight band around the chest and came in by cab. Vitals normal. ECG normal. Troponin T was 5 ng/L (normal up to 14) on arrival and the same three hours later. Myocardial infarction was ruled out. The tightness had gone within two hours without treatment, and she was discharged from the ED that evening; no admission. She takes no other medication. She was told not to use sumatriptan again and will discuss other options with her neurologist."
+    },
+    "issues": [],
+    "trap": "The heart attack was ruled out, so it is not a missing event."
+  },
+  {
+    "case": {
+      "id": "C-14",
+      "received": "2026-02-20",
+      "country": "SE",
+      "reporter": "physician",
+      "patient": { "age": 70, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Simvastatin",
+          "role": "suspect",
+          "indication": "Hypercholesterolaemia",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "stop": "2025-12-08",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Rhabdomyolysis", "verbatim": "rhabdomyolysis", "onset": "2025-12-08", "end": "2026-01-05", "outcome": "recovered" },
+        { "term": "Muscular weakness", "verbatim": "weakness in both thighs", "onset": "2025-12-08", "end": "2026-01-05", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Creatine kinase", "value": 28400, "unit": "U/L", "low": 30, "high": 170, "date": "2025-12-08" }
+      ],
+      "narrative": "From the literature. A 70-year-old woman had tolerated simvastatin 40 mg every evening for six years. On 2 December 2025 her dentist prescribed clarithromycin 500 mg twice daily for one week for a tooth abscess. On 8 December, still on the antibiotic, she could no longer climb her stairs because of weakness in both thighs. Creatine kinase was 28,400 U/L (reference 30–170). Rhabdomyolysis was diagnosed and she was admitted for intravenous fluids. Simvastatin was stopped on admission. Renal function stayed normal and she was discharged on 14 December. On 5 January 2026 she had regained full strength and the creatine kinase was normal. The authors remind readers that strong CYP3A4 inhibitors can raise simvastatin exposure many times over."
+    },
+    "issues": [
+      { "kind": "drug", "field": "drugs", "quote": "clarithromycin 500 mg twice daily" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-15",
+      "received": "2026-01-20",
+      "country": "BE",
+      "reporter": "pharmacist",
+      "patient": { "age": 49, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Terbinafine",
+          "role": "suspect",
+          "indication": "Onychomycosis",
+          "dose": 250,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-09-29",
+          "stop": "2025-11-10",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Ageusia", "verbatim": "could not taste anything", "onset": "2025-10-27", "end": "2026-01-12", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Pharmacist's record, put together from three conversations with the same customer. Woman, 49, terbinafine tablets 250 mg once a day since 29/09/2025 for a fungal toenail, no other medicines. 10/11/2025: tells me she has not been able to taste anything since 27 October. I rang her doctor, who had her stop the tablets that same day. 01/12/2025: three weeks off treatment and nothing has changed, everything still tastes of cardboard, she is upset. 19/01/2026: comes in smiling. Taste crept back over Christmas, sweet things first, and since 12 January she calls it completely normal. Reported because I had not realised how long this can last."
+    },
+    "issues": [],
+    "trap": "Taste was still lost on 1 December, but had come back fully by January."
+  },
+  {
+    "case": {
+      "id": "C-16",
+      "received": "2026-07-07",
+      "country": "DK",
+      "reporter": "other-health-professional",
+      "patient": { "age": 43, "ageUnit": "year", "sex": "female", "weightKg": 104 },
+      "drugs": [
+        {
+          "name": "Liraglutide",
+          "role": "suspect",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 1.2,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "subcutaneous",
+          "start": "2026-06-15",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Constipation", "verbatim": "constipated", "onset": "2026-06-22", "outcome": "recovering" },
+        { "term": "Eructation", "verbatim": "burping a lot", "onset": "2026-06-22", "end": "2026-07-01", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Diabetes support programme, nurse call no. 2, 7 July 2026. Female, 43 yrs, 104 kg, type 2 diabetes. Liraglutide 1.2 mg injected under the skin once a day since 15 June 2026. Reports being constipated and burping a lot from 22 June. The burping stopped on 1 July. The constipation is easing with bran and more water but is not quite over. She has kept injecting the full 1.2 mg every day and does not want to give it up, since her sugars are the best in years. Not on any tablets. Nurse advice: fluids, fibre, walk after meals, see GP if no bowel movement for four days."
+    },
+    "issues": [
+      { "kind": "action", "field": "drugs.0.action", "quote": "She has kept injecting the full 1.2 mg every day" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-17",
+      "received": "2026-02-27",
+      "country": "DE",
+      "reporter": "physician",
+      "patient": { "age": 47, "ageUnit": "year", "sex": "male", "weightKg": 82 },
+      "drugs": [
+        {
+          "name": "Zolpidem",
+          "role": "suspect",
+          "indication": "Insomnia",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "at bedtime",
+          "route": "oral",
+          "start": "2026-02-10",
+          "stop": "2026-02-16",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Finasteride",
+          "role": "concomitant",
+          "indication": "Benign prostatic hyperplasia",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Somnambulism", "verbatim": "sleepwalking", "onset": "2026-02-13", "end": "2026-02-15", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "To the drug commission. My patient, a retired teacher in his 75th year (74 years old, 82 kg), had slept badly for months, and on 10 February 2026 I prescribed zolpidem 5 mg by mouth at bedtime. In the night of 13 February his wife found him in the kitchen, sound asleep, cracking eggs into a cold pan. She led him back to bed. On the night of 15 February she met him sleepwalking at the garden door in his slippers. Nothing happened to him either time. He had never sleepwalked in his life. I stopped the zolpidem on 16 February and there has been no further episode since. He goes on taking finasteride 5 mg daily for his prostate. I consider the connection certain."
+    },
+    "issues": [
+      { "kind": "patient", "field": "patient.age", "quote": "74 years old, 82 kg" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-18",
+      "received": "2026-05-18",
+      "country": "CN",
+      "reporter": "pharmacist",
+      "patient": { "age": 34, "ageUnit": "year", "sex": "female", "weightKg": 52 },
+      "drugs": [
+        {
+          "name": "Metronidazole",
+          "role": "suspect",
+          "indication": "Vaginosis bacterial",
+          "dose": 400,
+          "unit": "mg",
+          "frequency": "three times daily",
+          "route": "oral",
+          "start": "2026-05-06",
+          "stop": "2026-05-12",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Dysgeusia", "verbatim": "metal taste in mouth", "onset": "2026-05-07", "end": "2026-05-14", "outcome": "recovered" },
+        { "term": "Decreased appetite", "verbatim": "appetite reduced", "onset": "2026-05-07", "end": "2026-05-14", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Translated text. Patient, female, 34 years old, body weight 52 kg. Because of bacterial vaginosis, she take metronidazole tablets 0.4 g each time, 3 times each day, oral, begin 2026.05.06. In 2026.05.07 appear metal taste in mouth, together with appetite reduced. No vomit, no rash. Pharmacist explain this is common and patient agree to continue. Dose is not adjusted, and the 7-day course is finished as planned in 2026.05.12. In 2026.05.14 taste and appetite both return to normal, without special treatment. Patient does not use other drugs in same period, and does not drink alcohol. Relation evaluation: probably related."
+    },
+    "issues": [],
+    "trap": "0.4 g in the narrative is the same as 400 mg in the field."
+  },
+  {
+    "case": {
+      "id": "C-19",
+      "received": "2025-08-11",
+      "country": "IT",
+      "reporter": "physician",
+      "patient": { "age": 33, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Lamotrigine",
+          "role": "suspect",
+          "indication": "Bipolar disorder",
+          "dose": 25,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-03-03",
+          "stop": "2025-03-26",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Toxic epidermal necrolysis", "verbatim": "toxic epidermal necrolysis", "onset": "2025-03-24", "outcome": "fatal" },
+        { "term": "Sepsis", "verbatim": "sepsis", "onset": "2025-04-02", "outcome": "fatal" }
+      ],
+      "serious": true,
+      "criteria": { "death": true, "hospitalisation": true },
+      "narrative": "Abstracted from a journal article. The patient, a 33-year-old man with bipolar disorder and no known allergies, began lamotrigine 25 mg by mouth once daily on 3 March 2025. Three weeks later, on 24 March, painful red patches spread over his chest and blistered. He was admitted to a burns unit on 26 March, by which time the epidermis had detached over 45% of the body surface. Skin biopsy confirmed toxic epidermal necrolysis. Lamotrigine, his only medicine, was stopped on the day of admission, and supportive care with ciclosporin was given. Sepsis set in on 2 April. He died on 5 April 2025; the authors give the cause of death as sepsis complicating toxic epidermal necrolysis. No post-mortem examination was done."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "C-20",
+      "received": "2026-02-09",
+      "country": "ES",
+      "reporter": "pharmacist",
+      "patient": { "age": 79, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Hydrochlorothiazide",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 25,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-01-06",
+          "stop": "2026-01-27",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Hyponatraemia", "verbatim": "severe hyponatraemia", "onset": "2026-01-27", "end": "2026-02-02", "outcome": "recovered" },
+        { "term": "Confusional state", "verbatim": "confused", "onset": "2026-01-27", "end": "2026-02-02", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Blood sodium", "value": 138, "unit": "mmol/L", "low": 135, "high": 145, "date": "2026-01-27" }
+      ],
+      "narrative": "Hospital pharmacy, internal ADR form. 79-year-old woman living alone, hypertension. Hydrochlorothiazide 25 mg tablets once daily, new since 6 January 2026; no other medication. On 27 January a neighbour found her confused, asking for her late husband. In the emergency room her serum sodium was 118 mmol/L (ref. 135 to 145). Head CT: nothing acute. Admitted to internal medicine with severe hyponatraemia. Hydrochlorothiazide stopped the same day, cautious correction with saline and fluid restriction. By 2 February sodium was back within range and she was fully orientated. Discharged 3 February. Thiazide marked as 'to be avoided' in her record."
+    },
+    "issues": [
+      { "kind": "lab", "field": "tests.0.value", "quote": "serum sodium was 118 mmol/L" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-21",
+      "received": "2026-09-16",
+      "country": "GB",
+      "reporter": "consumer",
+      "patient": { "age": 31, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Ferrous sulfate",
+          "role": "suspect",
+          "indication": "Iron deficiency anaemia",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-09-02",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Constipation", "verbatim": "bunged up", "onset": "2026-09-05", "outcome": "not-recovered" },
+        { "term": "Faeces discoloured", "verbatim": "poo has gone black", "onset": "2026-09-05", "outcome": "not-recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Hiya, yeah, so it's about these iron tablets, ferrous sulfate, 200 mg, I take one twice a day. I'm 31. The doctor gave me them because my iron was low after I had my little one, and I started on the 2nd of September. Now my sister had the exact same ones last year and she came out in this awful rash, all up her neck, and ended up in hospital for two nights with it, so I was dreading it, but no, I've had nothing like that, my skin's fine. What I have got is I'm really bunged up, that's since the 5th, and my poo has gone black, same day. The midwife said the black is only the iron and not to worry. It's still the same now, no better, but I haven't stopped them, I'm still taking them like it says on the box. No, nothing else, no other tablets. I just thought somebody ought to write it down."
+    },
+    "issues": [],
+    "trap": "The rash and the hospital stay were the sister's, not the caller's."
+  },
+  {
+    "case": {
+      "id": "C-22",
+      "received": "2026-08-12",
+      "country": "RO",
+      "reporter": "physician",
+      "patient": { "age": 57, "ageUnit": "year", "sex": "male", "weightKg": 86 },
+      "drugs": [
+        {
+          "name": "Methotrexate",
+          "role": "suspect",
+          "indication": "Rheumatoid arthritis",
+          "dose": 15,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "start": "2026-07-13",
+          "action": "not-changed"
+        },
+        {
+          "name": "Folic acid",
+          "role": "concomitant",
+          "indication": "Prophylaxis",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Nausea", "verbatim": "nausea day after dose", "onset": "2026-07-14", "outcome": "not-recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Site 07 / subject 07-019 / unscheduled visit 11 Aug 2026. Male, 57 y, body weight 68 kg on today's scale (68 kg at screening). Indication RA. Methotrexate 15 mg PO once weekly (Mondays), 1st dose 13 Jul 2026; folic acid 5 mg once weekly on Fridays. Nausea on the day after each dose, 1st time 14 Jul 2026, grade 1, continuing. Oral exam today: three painful ulcers inside the lower lip, noticed by subject on 8 Aug 2026, not present at baseline. Haematology and LFT within normal limits. PI decision: keep methotrexate at 15 mg, recheck in one week. No hospital care needed. No other con meds."
+    },
+    "issues": [
+      { "kind": "patient", "field": "patient.weightKg", "quote": "body weight 68 kg on today's scale" },
+      { "kind": "missing-event", "field": "reactions", "quote": "three painful ulcers inside the lower lip" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-23",
+      "received": "2026-03-26",
+      "country": "FR",
+      "reporter": "physician",
+      "patient": { "age": 68, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Pregabalin",
+          "role": "suspect",
+          "indication": "Neuropathic pain",
+          "dose": 75,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-02-02",
+          "stop": "2026-03-09",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Paracetamol",
+          "role": "concomitant",
+          "indication": "Pain",
+          "dose": 1,
+          "unit": "g",
+          "frequency": "three times daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Oedema peripheral", "verbatim": "oedemas of the two feet and ankles", "onset": "2026-02-23", "end": "2026-03-20", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Translation of a declaration received in French. Man of 68 years, treated since the 2 February 2026 by pregabalin 75 mg, one capsule the morning and one the evening, by oral way, for neuropathic pains. Associated treatment: paracetamol 1 g three times per day, always in course. The 23 February the patient presents oedemas of the two feet and of the ankles, soft, without pain nor redness. Neither dyspnoea nor argument for a cardiac insufficiency; normal echography of the heart. The pregabalin is arrested the 9 March. The oedemas have regressed in totality the 20 March. The patient was followed only in consultation at the cabinet. Conclusion of the declarer: evocative chronology, imputability plausible."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "C-24",
+      "received": "2026-07-23",
+      "country": "CH",
+      "reporter": "physician",
+      "patient": { "age": 39, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Ferric carboxymaltose",
+          "role": "suspect",
+          "indication": "Iron deficiency",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "single dose",
+          "route": "intravenous",
+          "start": "2026-02-17",
+          "stop": "2026-02-17",
+          "action": "not-applicable"
+        }
+      ],
+      "reactions": [
+        { "term": "Infusion site discolouration", "verbatim": "brown stain at the cannula site", "onset": "2026-02-17", "outcome": "recovering" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Dear Sir or Madam, on 17 February 2026 a 39-year-old patient of mine received a single intravenous infusion of ferric carboxymaltose 1,000 mg for iron deficiency. She noticed nothing during the drip, but the same evening there was a brown stain the size of a playing card on the inside of her left forearm, around the cannula site. There was no pain, no swelling and no fever. I have photographed it at every visit. On 20 July, five months on, the stain is exactly as dark and as large as in the first picture. The dermatologist offers laser treatment, which she is thinking over. She takes no regular medicines. I should like the possibility of lasting marks to be mentioned to patients before every infusion."
+    },
+    "issues": [
+      { "kind": "dose", "field": "drugs.0.dose", "quote": "ferric carboxymaltose 1,000 mg" },
+      { "kind": "outcome", "field": "reactions.0.outcome", "quote": "the stain is exactly as dark and as large as in the first picture" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-25",
+      "received": "2026-03-16",
+      "country": "GR",
+      "reporter": "physician",
+      "patient": { "age": 68, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Naproxen",
+          "role": "suspect",
+          "indication": "Back pain",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-01-05",
+          "stop": "2026-01-21",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Prednisolone",
+          "role": "concomitant",
+          "indication": "Polymyalgia rheumatica",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-11-10",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Gastric ulcer haemorrhage", "verbatim": "bleeding ulcer of the stomach", "onset": "2026-01-21", "end": "2026-03-09", "outcome": "recovered" },
+        { "term": "Haematemesis", "verbatim": "vomited fresh blood", "onset": "2026-01-21", "end": "2026-01-21", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Surgical unit report. A 68-year-old man on prednisolone 10 mg once daily since 10 November 2025 for polymyalgia rheumatica was given naproxen 500 mg twice daily on 5 January 2026 for back pain, without a stomach-protecting drug. On 21 January he vomited fresh blood and was admitted. Endoscopy the same day showed a bleeding ulcer of the stomach, which was clipped, and the bleeding stopped there and then. Naproxen was stopped on 21 January; prednisolone was kept at 10 mg because it could not be withdrawn abruptly. He went home on 26 January, and a control endoscopy on 9 March showed that the ulcer had healed. The surgeon regards naproxen and prednisolone as equally to blame for the ulcer."
+    },
+    "issues": [
+      { "kind": "drug", "field": "drugs.1.role", "quote": "The surgeon regards naproxen and prednisolone as equally to blame for the ulcer." }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-26",
+      "received": "2026-05-21",
+      "country": "GB",
+      "reporter": "pharmacist",
+      "patient": { "age": 62, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Ezetimibe",
+          "role": "suspect",
+          "indication": "Hypercholesterolaemia",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-05-04",
+          "action": "not-changed"
+        },
+        {
+          "name": "Candesartan",
+          "role": "concomitant",
+          "indication": "Hypertension",
+          "dose": 8,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Headache", "verbatim": "dull headache", "onset": "2026-05-06", "outcome": "recovering" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "New medicine service, second conversation, 20 May 2026. Lady of 62, high cholesterol and blood pressure. She had simvastatin back in 2019 and gave it up within a month because her calves ached; the aching went away when she stopped and has never returned. This time the surgery chose ezetimibe 10 mg once a day by mouth, first tablet 4 May 2026. Dull headache across the forehead since 6 May, every day in the first week, now only now and then, and milder. She feels it is on its way out and is happy to keep taking ezetimibe as prescribed. Candesartan 8 mg once a day carries on as before; blood pressure in the pharmacy 128/76. Nothing else on her record. Will ring her again in June."
+    },
+    "issues": [],
+    "trap": "Simvastatin and the aching calves were in 2019 and long over."
+  },
+  {
+    "case": {
+      "id": "C-27",
+      "received": "2026-05-25",
+      "country": "MX",
+      "reporter": "physician",
+      "patient": { "age": 44, "ageUnit": "year", "sex": "female", "weightKg": 70 },
+      "drugs": [
+        {
+          "name": "Ceftriaxone",
+          "role": "suspect",
+          "indication": "Pyelonephritis",
+          "dose": 2,
+          "unit": "g",
+          "frequency": "single dose",
+          "route": "intravenous",
+          "start": "2026-05-12",
+          "stop": "2026-05-12",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Anaphylactic shock", "verbatim": "anaphylactic shock", "onset": "2026-05-13", "end": "2026-05-14", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Translation from Spanish. Woman of 44 years, weight 70 kg, without known allergies nor habitual medication. The day 12 of May of 2026 she receives in urgencies a dose of ceftriaxone 2 g by intravenous way for a pyelonephritis. To the 10 minutes of beginning the infusion she enters in anaphylactic shock, with generalised hives and arterial tension of 60/30. The infusion is cut. It is administered adrenaline 0.5 mg intramuscular two times, liquids and oxygen. In the words of the doctor of guard, the patient was at the edge of dying in those minutes. She remained admitted two nights in observation. The day 14 of May she goes home totally recovered. It is recommended to avoid the ceftriaxone and to make study of allergy."
+    },
+    "issues": [
+      { "kind": "timeline", "field": "reactions.0.onset", "quote": "To the 10 minutes of beginning the infusion she enters in anaphylactic shock" },
+      { "kind": "seriousness", "field": "criteria.lifeThreatening", "quote": "the patient was at the edge of dying in those minutes" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-28",
+      "received": "2026-08-20",
+      "country": "NO",
+      "reporter": "other-health-professional",
+      "patient": { "age": 30, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "Levetiracetam",
+          "role": "suspect",
+          "indication": "Epilepsy",
+          "dose": 750,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "action": "not-changed"
+        },
+        {
+          "name": "Folic acid",
+          "role": "concomitant",
+          "indication": "Prophylaxis of neural tube defect",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Maternal exposure during pregnancy", "verbatim": "levetiracetam taken during pregnancy" },
+        { "term": "Irritability", "verbatim": "short-tempered and irritable", "onset": "2026-03-10", "end": "2026-04-30", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Pregnancy registry, closing form filled in by the midwife. Mother aged 30, epilepsy, free of seizures. Levetiracetam taken during pregnancy, 750 mg by mouth twice daily from before conception to term, dose never altered. Folic acid 5 mg once daily, also throughout. Between 10 March and 30 April 2026 she was short-tempered and irritable, which she put down to the levetiracetam; it passed without any change to the treatment. The 20-week scan raised a question about the baby's heart, but a specialist scan a week later found it to be normal. A boy was born at 39 weeks on 3 August 2026, normal delivery, 3,480 g. The paediatrician examined him and found no malformation. At the two-week check both were doing well."
+    },
+    "issues": [],
+    "trap": "The heart defect was only a question on a scan; the baby was born healthy."
+  },
+  {
+    "case": {
+      "id": "C-29",
+      "received": "2026-06-11",
+      "country": "GB",
+      "reporter": "pharmacist",
+      "patient": { "age": 88, "ageUnit": "year", "sex": "female", "weightKg": 47 },
+      "drugs": [
+        {
+          "name": "Digoxin",
+          "role": "suspect",
+          "indication": "Atrial fibrillation",
+          "dose": 250,
+          "unit": "mcg",
+          "frequency": "once daily",
+          "route": "oral",
+          "stop": "2026-06-03",
+          "action": "withdrawn"
+        },
+        {
+          "name": "Furosemide",
+          "role": "concomitant",
+          "indication": "Oedema",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Toxicity to various agents", "verbatim": "digoxin toxicity", "onset": "2026-05-31", "end": "2026-06-07", "outcome": "recovered" },
+        { "term": "Vomiting", "verbatim": "vomiting", "onset": "2026-05-31", "end": "2026-06-05", "outcome": "recovered" },
+        { "term": "Xanthopsia", "verbatim": "everything looked yellow", "onset": "2026-05-31", "end": "2026-06-07", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Digoxin level", "value": 3.8, "unit": "nmol/L", "low": 0.8, "high": 2, "date": "2026-06-03" }
+      ],
+      "narrative": "Ward pharmacist, cardiology. 88-yr-old lady, 47 kg, AF. On digoxin 250 micrograms OD for years, never adjusted for her size, plus furosemide 40 mg OD for swollen legs. Brought in 3/6/26: vomiting since 31/5 and says everything has looked yellow since that day too. Digoxin level 3.8 ng/mL on arrival (target 0.8 to 2.0). Diagnosis digoxin toxicity. Digoxin stopped 3/6, not to be restarted. Admitted for cardiac monitoring; no arrhythmia seen, so no antibody fragments given. Vomiting stopped 5/6. Colour vision normal again and toxicity judged resolved 7/6. Home 8/6 on furosemide as before. GP letter sent."
+    },
+    "issues": [
+      { "kind": "lab", "field": "tests.0.unit", "quote": "Digoxin level 3.8 ng/mL on arrival" }
+    ]
+  },
+  {
+    "case": {
+      "id": "C-30",
+      "received": "2025-09-05",
+      "country": "IN",
+      "reporter": "physician",
+      "patient": { "age": 59, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "Warfarin",
+          "role": "interacting",
+          "indication": "Atrial fibrillation",
+          "dose": 4,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "action": "dose-reduced"
+        },
+        {
+          "name": "Fluconazole",
+          "role": "interacting",
+          "indication": "Oesophageal candidiasis",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-04-08",
+          "stop": "2025-04-15",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Drug interaction", "verbatim": "interaction between warfarin and fluconazole", "onset": "2025-04-15", "outcome": "recovered" },
+        { "term": "International normalised ratio increased", "verbatim": "INR 9.2", "onset": "2025-04-15", "end": "2025-04-18", "outcome": "recovered" },
+        { "term": "Epistaxis", "verbatim": "nosebleed", "onset": "2025-04-15", "end": "2025-04-15", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "International normalised ratio", "value": 9.2, "unit": "ratio", "low": 2, "high": 3, "date": "2025-04-15" }
+      ],
+      "narrative": "Conference abstract. We report an interaction between warfarin and fluconazole. A 59-year-old man with atrial fibrillation had been stable for two years on oral warfarin 4 mg once daily (target INR 2 to 3). Fluconazole 200 mg by mouth once daily was added on 8 April 2025 for oesophageal candidiasis. A week later, on 15 April, he came to us with a nosebleed that had gone on for an hour. The INR was 9.2. The nose was packed, the bleeding ceased that day, and he was given vitamin K 2 mg by mouth and kept in hospital overnight. Fluconazole was discontinued on 15 April and warfarin was lowered to 3 mg once daily. On 18 April the INR was 2.6. He had no further bleeding. Clinicians should check the INR within days of adding an azole."
+    },
+    "issues": []
+  }
+]

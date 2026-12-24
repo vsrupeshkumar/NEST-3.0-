@@ -1,0 +1,88 @@
+{
+  "trainedOn": {
+    "cases": 220,
+    "fields": 3713
+  },
+  "groups": {
+    "criteria.death": {
+      "bias": -1.789,
+      "slope": 1.134
+    },
+    "criteria.death held": {
+      "bias": -3.578,
+      "slope": 0.566
+    },
+    "criteria.harm": {
+      "bias": -3.262,
+      "slope": 0.325
+    },
+    "criteria.harm held": {
+      "bias": -4.038,
+      "slope": 0.24
+    },
+    "criteria.hospitalisation": {
+      "bias": -1.62,
+      "slope": 0.894
+    },
+    "criteria.hospitalisation held": {
+      "bias": -4.5,
+      "slope": 0.187
+    },
+    "date": {
+      "bias": -3.892,
+      "slope": 0
+    },
+    "drugs": {
+      "bias": -2.305,
+      "slope": 0.701
+    },
+    "drugs.action": {
+      "bias": -2.52,
+      "slope": 1.826
+    },
+    "drugs.dose": {
+      "bias": -4,
+      "slope": 0.775
+    },
+    "drugs.role": {
+      "bias": -0.195,
+      "slope": 1.002
+    },
+    "drugs.role held": {
+      "bias": -5.217,
+      "slope": 0
+    },
+    "drugs.route": {
+      "bias": -5.475,
+      "slope": 0.955
+    },
+    "number": {
+      "bias": -3.905,
+      "slope": 1.079
+    },
+    "patient.sex": {
+      "bias": -3.543,
+      "slope": 1.264
+    },
+    "reactions": {
+      "bias": -2.483,
+      "slope": 0.121
+    },
+    "reactions.outcome": {
+      "bias": -3.563,
+      "slope": 1.875
+    },
+    "reactions.term": {
+      "bias": -4.711,
+      "slope": 0.901
+    }
+  },
+  "rules": {
+    "bias": -0.135,
+    "reader": 1.186,
+    "found": 0,
+    "chance": 4.201
+  },
+  "stop": 0.45,
+  "review": 0.2
+}

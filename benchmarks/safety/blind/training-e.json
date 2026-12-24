@@ -1,0 +1,1507 @@
+[
+  {
+    "case": {
+      "id": "E-01",
+      "received": "2026-02-11",
+      "country": "GB",
+      "reporter": "physician",
+      "patient": { "age": 76, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "bendroflumethiazide",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 2.5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-01-12",
+          "stop": "2026-01-29",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Hyponatraemia", "onset": "2026-01-29", "end": "2026-02-03", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Sodium", "value": 119, "unit": "mmol/L", "low": 133, "high": 146, "date": "2026-01-29" },
+        { "name": "Sodium", "value": 136, "unit": "mmol/L", "low": 133, "high": 146, "date": "2026-02-03" }
+      ],
+      "narrative": "Discharge summary. 76-year-old woman admitted 29/01/2026 with hyponatraemia. Bendroflumethiazide 2.5 mg orally each morning had been started for hypertension on 12/01/2026. Admission sodium 119 mmol/L (reference 133-146). The thiazide was stopped on the day of admission and fluids were restricted. Sodium on 03/02/2026 was 136 mmol/L and the hyponatraemia was considered resolved. She was on no other regular medication. Discharged home."
+    },
+    "issues": []
+  },
+  {
+    "case": {
+      "id": "E-02",
+      "received": "2026-03-19",
+      "country": "DE",
+      "reporter": "physician",
+      "patient": { "age": 58, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "rivaroxaban",
+          "role": "suspect",
+          "indication": "Deep vein thrombosis",
+          "dose": 20,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-02-02",
+          "stop": "2026-03-08",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Gastrointestinal haemorrhage",
+          "onset": "2026-03-08",
+          "outcome": "recovered",
+          "end": "2026-03-12"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge letter. Mr, aged 58, on rivaroxaban 20 mg once daily with food since 2 February 2026 for a calf deep vein thrombosis, was admitted on 8 March with black stools and a gastrointestinal bleed. He arrived in haemorrhagic shock with a blood pressure of 70/40 and the intensive care consultant recorded that without immediate transfusion he would have died. Rivaroxaban was stopped on admission. Bleeding had fully resolved by 12 March."
+    },
+    "issues": [
+      {
+        "kind": "seriousness",
+        "field": "criteria.lifeThreatening",
+        "quote": "without immediate transfusion he would have died"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-03",
+      "received": "2026-04-07",
+      "country": "ES",
+      "reporter": "physician",
+      "patient": { "age": 41, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "adalimumab",
+          "role": "suspect",
+          "indication": "Crohn's disease",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "every 2 weeks",
+          "route": "subcutaneous",
+          "start": "2025-11-10",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Injection site erythema",
+          "onset": "2026-03-30",
+          "end": "2026-04-02",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Clinical trial site note, open-label extension. Female participant, 41 years. Adalimumab 40 mg subcutaneously every other week since 10-Nov-2025 for Crohn's disease. On 30-Mar-2026 she reported a red patch at the injection site, gone by 02-Apr-2026. Investigator assessment: mild, non-serious, related; dosing continues unchanged. She has an elective admission for bunion surgery booked for May, arranged before enrolment. No concomitant medication."
+    },
+    "issues": [],
+    "trap": "the admission is planned and unrelated"
+  },
+  {
+    "case": {
+      "id": "E-04",
+      "received": "2026-05-22",
+      "country": "IN",
+      "reporter": "physician",
+      "patient": { "age": 29, "ageUnit": "year", "sex": "male", "weightKg": 68 },
+      "drugs": [
+        {
+          "name": "isoniazid",
+          "role": "suspect",
+          "indication": "Latent tuberculosis",
+          "dose": 300,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-03-16",
+          "stop": "2026-05-11",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [{ "term": "Hepatitis", "onset": "2026-05-11", "outcome": "recovering" }],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        {
+          "name": "Alanine aminotransferase",
+          "value": 612,
+          "unit": "U/L",
+          "low": 7,
+          "high": 56,
+          "date": "2026-05-11"
+        }
+      ],
+      "narrative": "Discharge letter: 29 y/o man, 68 kg, admitted 11 May 2026 with drug-induced hepatitis. Isoniazid 300 mg daily by mouth had been given for latent tuberculosis since 16 March. ALT on admission 612 U/L (7-56). Isoniazid was withdrawn the same day. During the second week of treatment he had also developed numbness and tingling in both feet, which he still has at discharge. Liver tests are falling and the hepatitis is improving."
+    },
+    "issues": [
+      {
+        "kind": "missing-event",
+        "field": "reactions",
+        "quote": "he had also developed numbness and tingling in both feet"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-05",
+      "received": "2026-06-15",
+      "country": "FR",
+      "reporter": "physician",
+      "patient": { "age": 67, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "amiodarone",
+          "role": "suspect",
+          "indication": "Atrial fibrillation",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-01-20",
+          "stop": "2026-04-14",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [{ "term": "Hyperthyroidism", "onset": "2026-04-10", "outcome": "recovering" }],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        {
+          "name": "Thyroid stimulating hormone",
+          "value": 0.02,
+          "unit": "mIU/L",
+          "low": 0.4,
+          "high": 4.5,
+          "date": "2026-04-10"
+        }
+      ],
+      "narrative": "Published case. A 67-year-old man had taken amiodarone 200 mg daily for atrial fibrillation since 20 January 2025; an initial loading course is not at issue. On 10 April 2026 he presented as an outpatient with weight loss and tremor of thyrotoxicosis; TSH was 0.02 mIU/L (0.4-4.5). Amiodarone-induced hyperthyroidism was diagnosed and judged medically important by the authors. The drug was discontinued on 14 April. At last follow-up thyroid function was improving but not yet normal. His brother had died of thyroid cancer years earlier."
+    },
+    "issues": [],
+    "trap": "the death was a relative years earlier"
+  },
+  {
+    "case": {
+      "id": "E-06",
+      "received": "2026-03-02",
+      "country": "US",
+      "reporter": "physician",
+      "patient": { "age": 63, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "gentamicin",
+          "role": "suspect",
+          "indication": "Endocarditis",
+          "dose": 240,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "intravenous",
+          "start": "2026-01-06",
+          "stop": "2026-01-27",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Dizziness",
+          "verbatim": "cannot hear on the left, everything muffled",
+          "onset": "2026-01-24",
+          "outcome": "not-recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "disability": true },
+      "narrative": "Discharge letter. 63-year-old lady treated for enterococcal endocarditis with gentamicin 240 mg IV once daily from 6 January to 27 January 2026. From 24 January she complained of loss of hearing in the left ear; audiometry confirmed sensorineural deafness. There was no vertigo or light-headedness. Gentamicin was stopped on the 27th. At discharge the hearing loss persisted and ENT regard it as a permanent disability."
+    },
+    "issues": [{ "kind": "coding", "field": "reactions.0.term", "quote": "loss of hearing in the left ear" }]
+  },
+  {
+    "case": {
+      "id": "E-07",
+      "received": "2026-07-09",
+      "country": "NL",
+      "reporter": "physician",
+      "patient": { "age": 5, "ageUnit": "year", "sex": "male", "weightKg": 18 },
+      "drugs": [
+        {
+          "name": "carbamazepine",
+          "role": "suspect",
+          "indication": "Focal epilepsy",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-06-01",
+          "stop": "2026-06-17",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Rash maculo-papular", "onset": "2026-06-16", "end": "2026-06-26", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Paediatric outpatient letter. Boy of five, weight 18 kg. Carbamazepine suspension 5 mL (100 mg/5 mL) twice daily by mouth from 1 June 2026 for focal epilepsy. A maculopapular rash appeared on 16 June and the medicine was stopped the next day, 17 June. Stevens-Johnson syndrome was considered and excluded: no blistering, no mucosal involvement, no fever. He was not admitted. Rash had cleared completely by 26 June."
+    },
+    "issues": [],
+    "trap": "5 mL of 100 mg/5 mL is 100 mg; SJS excluded"
+  },
+  {
+    "case": {
+      "id": "E-08",
+      "received": "2026-08-18",
+      "country": "AU",
+      "reporter": "physician",
+      "patient": { "age": 82, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "digoxin",
+          "role": "suspect",
+          "indication": "Atrial fibrillation",
+          "dose": 125,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-06-04",
+          "stop": "2026-08-02",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Bradycardia", "onset": "2026-08-02", "end": "2026-08-06", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge summary. Mrs, 82. Digoxin 125 micrograms orally once a day since 4 June 2026 for atrial fibrillation. Admitted 2 August with a heart rate of 38. Digoxin was stopped on admission. Sinus rate recovered and bradycardia had resolved by 6 August, when she went home. No other medication."
+    },
+    "issues": [
+      { "kind": "dose", "field": "drugs.0.unit", "quote": "Digoxin 125 micrograms orally once a day" }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-09",
+      "received": "2026-09-25",
+      "country": "IT",
+      "reporter": "physician",
+      "patient": { "age": 54, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "pembrolizumab",
+          "role": "suspect",
+          "indication": "Malignant melanoma",
+          "dose": 200,
+          "unit": "mg",
+          "frequency": "every 3 weeks",
+          "route": "intravenous",
+          "start": "2026-06-03",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [{ "term": "Hypothyroidism", "onset": "2026-08-26", "outcome": "not-recovered" }],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "Thyroid stimulating hormone",
+          "value": 18.4,
+          "unit": "mIU/L",
+          "low": 0.4,
+          "high": 4,
+          "date": "2026-08-26"
+        }
+      ],
+      "narrative": "Trial site note. Subject is a 54-year-old male with melanoma, first infusion of pembrolizumab 200 mg IV on 03-Jun-2026, repeated every three weeks. Routine bloods 26-Aug-2026, twelve weeks after the first dose: TSH 18.4 mIU/L (0.4-4.0), hypothyroidism recorded from that day. Not admitted; grade 2, non-serious. Thyroxine replacement will be considered at the next visit and has not been started. Pembrolizumab continues. Hypothyroidism ongoing."
+    },
+    "issues": [],
+    "trap": "twelve weeks matches the dates; replacement not yet started"
+  },
+  {
+    "case": {
+      "id": "E-10",
+      "received": "2026-04-28",
+      "country": "CA",
+      "reporter": "physician",
+      "patient": { "age": 47, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "duloxetine",
+          "role": "suspect",
+          "indication": "Fibromyalgia",
+          "dose": 60,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-04-02",
+          "stop": "2026-04-20",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Urinary retention", "onset": "2026-04-03", "end": "2026-04-23", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Clinic letter. 47 year old woman started duloxetine 60 mg daily on 2 April 2026 for fibromyalgia. She tolerated the first fortnight without any trouble. Urinary retention began on 18 April, sixteen days into treatment, and was managed with a single in-and-out catheter in clinic. Duloxetine stopped 20 April. Voiding normal by 23 April."
+    },
+    "issues": [
+      {
+        "kind": "timeline",
+        "field": "reactions.0.onset",
+        "quote": "Urinary retention began on 18 April, sixteen days into treatment"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-11",
+      "received": "2026-10-12",
+      "country": "SE",
+      "reporter": "physician",
+      "patient": { "age": 71, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "ramipril",
+          "role": "suspect",
+          "indication": "Cardiac failure",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-08-14",
+          "action": "dose-reduced"
+        },
+        {
+          "name": "spironolactone",
+          "role": "interacting",
+          "indication": "Cardiac failure",
+          "dose": 25,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-09-10",
+          "stop": "2026-09-28",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Hyperkalaemia", "onset": "2026-09-28", "end": "2026-10-02", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Potassium", "value": 6.8, "unit": "mmol/L", "low": 3.5, "high": 5.3, "date": "2026-09-28" }
+      ],
+      "narrative": "Discharge letter. 71-year-old man with heart failure, on ramipril 5 mg daily since 14 August 2026; spironolactone 25 mg daily added 10 September. Admitted 28 September with potassium 6.8 mmol/L (3.5-5.3), attributed to the combination. Spironolactone was stopped on admission. Ramipril was held for two days and restarted at 2.5 mg daily, the dose he goes home on. Potassium normal and the episode resolved on 2 October."
+    },
+    "issues": [],
+    "trap": "5 mg is the original dose; reduction to 2.5 mg is told"
+  },
+  {
+    "case": {
+      "id": "E-12",
+      "received": "2026-11-04",
+      "country": "GB",
+      "reporter": "physician",
+      "patient": { "age": 36, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "propylthiouracil",
+          "role": "suspect",
+          "indication": "Basedow's disease",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "three times daily",
+          "route": "oral",
+          "start": "2026-09-07",
+          "stop": "2026-10-19",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Agranulocytosis", "onset": "2026-10-19", "outcome": "recovered", "end": "2026-10-27" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        {
+          "name": "Neutrophil count",
+          "value": 0.1,
+          "unit": "10^9/L",
+          "low": 2,
+          "high": 7.5,
+          "date": "2026-10-19"
+        }
+      ],
+      "narrative": "Discharge summary, haematology. A 36-year-old woman with Graves disease, treated with propylthiouracil 100 mg three times daily from 7 September 2026, was admitted on 19 October with sore throat and fever due to agranulocytosis; neutrophils 0.1 x10^9/L (2.0-7.5). Propylthiouracil was permanently stopped. She has also continued her propranolol 40 mg twice daily, started by her GP in August, which she takes home today. Neutrophil count recovered by 27 October."
+    },
+    "issues": [
+      {
+        "kind": "drug",
+        "field": "drugs",
+        "quote": "She has also continued her propranolol 40 mg twice daily"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-13",
+      "received": "2026-01-30",
+      "country": "JP",
+      "reporter": "physician",
+      "patient": { "age": 69, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "levofloxacin",
+          "role": "suspect",
+          "indication": "Pneumonia",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-01-08",
+          "stop": "2026-01-12",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Tendon rupture",
+          "verbatim": "snapped Achilles tendon",
+          "onset": "2026-01-12",
+          "outcome": "not-recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Published case report. A man aged 69 received oral levofloxacin 500 mg once daily for community-acquired pneumonia from 8 January 2026. On the fifth day, 12 January, his right Achilles tendon ruptured while climbing stairs; he was admitted for surgical repair and levofloxacin was stopped that day. He had also been in hospital in 2019 for a hernia. At the time of writing he was still unable to bear weight and the rupture had not healed."
+    },
+    "issues": [],
+    "trap": "fifth day matches; older admission is history"
+  },
+  {
+    "case": {
+      "id": "E-14",
+      "received": "2026-06-30",
+      "country": "BR",
+      "reporter": "physician",
+      "patient": { "age": 44, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "topiramate",
+          "role": "suspect",
+          "indication": "Migraine",
+          "dose": 50,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-05-11",
+          "stop": "2026-06-08",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Nephrolithiasis", "onset": "2026-06-08", "outcome": "recovered", "end": "2026-06-14" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge letter. 44-year-old female admitted 8 June 2026 with renal colic from a kidney stone. Topiramate 50 mg twice daily had been taken since 11 May for migraine prophylaxis and was stopped on admission. The stone was still lodged in the ureter at discharge on 10 June. At the urology review on 14 June she remained in intermittent pain and imaging showed the calculus unmoved; a procedure is being arranged."
+    },
+    "issues": [
+      {
+        "kind": "outcome",
+        "field": "reactions.0.outcome",
+        "quote": "she remained in intermittent pain and imaging showed the calculus unmoved"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-15",
+      "received": "2026-08-05",
+      "country": "ZA",
+      "reporter": "physician",
+      "patient": { "age": 33, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "efavirenz",
+          "role": "suspect",
+          "indication": "HIV infection",
+          "dose": 600,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-07-01",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Abnormal dreams",
+          "verbatim": "very vivid dreams",
+          "onset": "2026-07-02",
+          "end": "2026-07-30",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Clinic note. 33-year-old man, HIV positive, began efavirenz 600 mg at night on 1 July 2026. He described very vivid dreams starting the following night. He was asked about low mood and suicidal thoughts and denied both; no psychiatric admission needed. By 30 July the dreams had stopped entirely while he continued efavirenz at the same dose. No other drugs."
+    },
+    "issues": [],
+    "trap": "psychiatric symptoms asked about and denied"
+  },
+  {
+    "case": {
+      "id": "E-16",
+      "received": "2026-09-08",
+      "country": "PL",
+      "reporter": "physician",
+      "patient": { "age": 60, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "cisplatin",
+          "role": "suspect",
+          "indication": "Lung neoplasm malignant",
+          "dose": 140,
+          "unit": "mg",
+          "frequency": "every 3 weeks",
+          "route": "intravenous",
+          "start": "2026-07-13",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [{ "term": "Acute kidney injury", "onset": "2026-08-07", "outcome": "recovering" }],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Creatinine", "value": 242, "unit": "umol/L", "low": 64, "high": 104, "date": "2026-08-07" }
+      ],
+      "narrative": "Discharge summary. Male, 60, receiving cisplatin 140 mg intravenously every three weeks for lung cancer, cycle 1 on 13 July 2026. Admitted 7 August with acute kidney injury, creatinine 242 umol/L (64-104). Creatinine was falling with hydration and kidney function improving at discharge. Oncology have permanently discontinued cisplatin and will switch regimen; no further doses are to be given."
+    },
+    "issues": [
+      {
+        "kind": "action",
+        "field": "drugs.0.action",
+        "quote": "Oncology have permanently discontinued cisplatin"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-17",
+      "received": "2026-10-27",
+      "country": "US",
+      "reporter": "physician",
+      "patient": { "age": 8, "ageUnit": "month", "sex": "female", "weightKg": 8.2 },
+      "drugs": [
+        {
+          "name": "cefalexin",
+          "role": "suspect",
+          "indication": "Cellulitis",
+          "dose": 125,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-10-12",
+          "stop": "2026-10-15",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Diarrhoea", "onset": "2026-10-14", "end": "2026-10-18", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Paediatric discharge-clinic note. Infant girl, 35 weeks old, 8200 g. Cefalexin 125 mg by mouth every 12 hours from 12 October 2026 for cellulitis of the hand. Loose watery stools from 14 October; antibiotic stopped on the 15th. No dehydration and no need for admission. Stools normal again from 18 October. She takes no other medicine."
+    },
+    "issues": [],
+    "trap": "35 weeks is about 8 months; 8200 g is 8.2 kg; every 12 hours is twice daily"
+  },
+  {
+    "case": {
+      "id": "E-18",
+      "received": "2026-11-16",
+      "country": "IE",
+      "reporter": "physician",
+      "patient": { "age": 57, "ageUnit": "year", "sex": "female", "weightKg": 72 },
+      "drugs": [
+        {
+          "name": "clozapine",
+          "role": "suspect",
+          "indication": "Schizophrenia",
+          "dose": 150,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-10-05",
+          "stop": "2026-10-26",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [{ "term": "Myocarditis", "onset": "2026-10-25", "outcome": "recovering" }],
+      "serious": true,
+      "criteria": { "hospitalisation": true, "lifeThreatening": true },
+      "narrative": "Discharge letter. This 75-year-old woman (weight 72 kg) was titrated onto clozapine for schizophrenia from 5 October 2026, reaching 150 mg twice daily. She was admitted on 25 October with myocarditis, which the cardiology team described as immediately life-threatening. Clozapine was stopped on 26 October. Ejection fraction is improving at the time of discharge."
+    },
+    "issues": [{ "kind": "patient", "field": "patient.age", "quote": "This 75-year-old woman" }]
+  },
+  {
+    "case": {
+      "id": "E-19",
+      "received": "2026-02-24",
+      "country": "DK",
+      "reporter": "physician",
+      "patient": { "age": 65, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "empagliflozin",
+          "role": "suspect",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-01-19",
+          "stop": "2026-02-09",
+          "action": "withdrawn"
+        },
+        {
+          "name": "metformin",
+          "role": "concomitant",
+          "indication": "Type 2 diabetes mellitus",
+          "dose": 1,
+          "unit": "g",
+          "frequency": "twice daily",
+          "route": "oral"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Diabetic ketoacidosis",
+          "onset": "2026-02-09",
+          "end": "2026-02-12",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Blood ketones", "value": 5.6, "unit": "mmol/L", "high": 0.6, "date": "2026-02-09" }
+      ],
+      "narrative": "Discharge summary. 65-year-old man with type 2 diabetes on long-term metformin 1000 mg twice daily; empagliflozin 10 mg every morning added 19 January 2026. Admitted 9 February in diabetic ketoacidosis with blood ketones 5.6 mmol/L (normal below 0.6). Empagliflozin stopped permanently. Ketoacidosis resolved by 12 February. Metformin was restarted before he left at his usual dose."
+    },
+    "issues": [],
+    "trap": "1000 mg equals 1 g; metformin restarted unchanged"
+  },
+  {
+    "case": {
+      "id": "E-20",
+      "received": "2026-04-14",
+      "country": "KR",
+      "reporter": "physician",
+      "patient": { "age": 52, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "allopurinol",
+          "role": "suspect",
+          "indication": "Hyperuricaemia",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-02-16",
+          "stop": "2026-03-20",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Toxic epidermal necrolysis",
+          "onset": "2026-03-19",
+          "outcome": "fatal",
+          "end": "2026-04-02"
+        }
+      ],
+      "serious": true,
+      "criteria": { "death": true, "hospitalisation": true },
+      "tests": [
+        {
+          "name": "Creatinine",
+          "value": 0.8,
+          "unit": "mg/dL",
+          "low": 0.5,
+          "high": 1.1,
+          "date": "2026-03-20"
+        },
+        { "name": "C-reactive protein", "value": 1.8, "unit": "mg/L", "high": 5, "date": "2026-03-20" }
+      ],
+      "narrative": "Published case. A 52-year-old woman started allopurinol 100 mg daily on 16 February 2026 for hyperuricaemia. Skin detachment began on 19 March; she was admitted on 20 March with toxic epidermal necrolysis and the drug was withdrawn. Admission creatinine was 0.8 mg/dL (0.5-1.1) and C-reactive protein was markedly raised at 180 mg/L (normal under 5). She died of the reaction on 2 April 2026."
+    },
+    "issues": [
+      {
+        "kind": "lab",
+        "field": "tests.1.value",
+        "quote": "C-reactive protein was markedly raised at 180 mg/L"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-21",
+      "received": "2026-05-11",
+      "country": "NZ",
+      "reporter": "physician",
+      "patient": { "age": 74, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "warfarin",
+          "role": "suspect",
+          "indication": "Atrial fibrillation",
+          "dose": 4,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2024-08-01",
+          "action": "not-changed"
+        },
+        {
+          "name": "miconazole",
+          "role": "interacting",
+          "indication": "Oral candidiasis",
+          "frequency": "four times daily",
+          "route": "oromucosal",
+          "start": "2026-04-13",
+          "stop": "2026-04-22",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Haematuria", "onset": "2026-04-21", "end": "2026-04-24", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "International normalised ratio",
+          "value": 6.2,
+          "unit": "ratio",
+          "low": 2,
+          "high": 3,
+          "date": "2026-04-22"
+        }
+      ],
+      "narrative": "GP-to-hospital liaison letter. 74 yr old man, warfarin 4 mg once daily since August 2024 for AF. Miconazole oral gel four times a day from 13 April 2026 for oral thrush. Blood in urine from 21 April; INR 6.2 on 22 April (target 2-3). Miconazole stopped that day. One warfarin dose was omitted and then 4 mg daily resumed unchanged. He was seen in the emergency department for two hours and sent home, not admitted. Haematuria resolved 24 April."
+    },
+    "issues": [],
+    "trap": "one missed dose then same dose; ED visit without admission"
+  },
+  {
+    "case": {
+      "id": "E-22",
+      "received": "2026-07-27",
+      "country": "CH",
+      "reporter": "physician",
+      "patient": { "age": 26, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "metoclopramide",
+          "role": "suspect",
+          "indication": "Migraine",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once",
+          "route": "intravenous",
+          "start": "2026-07-20",
+          "stop": "2026-07-20",
+          "action": "not-applicable"
+        }
+      ],
+      "reactions": [
+        { "term": "Akathisia", "onset": "2026-07-20", "end": "2026-07-20", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Emergency observation note. Woman aged 26 attending with migraine on 20 July 2026 was given metoclopramide 10 mg intramuscularly, one dose. Within twenty minutes she became intensely restless and could not stay on the trolley; akathisia diagnosed. It settled the same day and she went home that evening."
+    },
+    "issues": [{ "kind": "dose", "field": "drugs.0.route", "quote": "metoclopramide 10 mg intramuscularly" }]
+  },
+  {
+    "case": {
+      "id": "E-23",
+      "received": "2026-09-15",
+      "country": "AT",
+      "reporter": "physician",
+      "patient": { "age": 49, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "natalizumab",
+          "role": "suspect",
+          "indication": "Multiple sclerosis",
+          "dose": 300,
+          "unit": "mg",
+          "frequency": "every 4 weeks",
+          "route": "intravenous",
+          "start": "2026-03-02",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Herpes zoster", "onset": "2026-08-17", "end": "2026-09-07", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Trial site note. Male subject, 49 years, natalizumab 300 mg IV every 4 weeks since 02-Mar-2026 for multiple sclerosis. Herpes zoster on the left trunk from 17-Aug-2026. MRI on 20-Aug showed no sign of progressive multifocal leukoencephalopathy and this was ruled out. Outpatient antiviral course only; rash healed and event closed 07-Sep-2026. Infusions continue at the same dose and interval. His mother died during the study period of old age."
+    },
+    "issues": [],
+    "trap": "PML ruled out; relative died"
+  },
+  {
+    "case": {
+      "id": "E-24",
+      "received": "2026-10-02",
+      "country": "FI",
+      "reporter": "physician",
+      "patient": { "age": 38, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "sumatriptan",
+          "role": "suspect",
+          "indication": "Migraine",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "once",
+          "route": "oral",
+          "start": "2026-09-18",
+          "stop": "2026-09-18",
+          "action": "not-applicable"
+        },
+        {
+          "name": "sertraline",
+          "role": "concomitant",
+          "indication": "Depression",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-05-01",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Serotonin syndrome", "onset": "2026-09-18", "end": "2026-09-20", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge letter. Ms, 38, takes sertraline 100 mg daily since May 2025. On 18 September 2026 she took one 100 mg sumatriptan tablet and within two hours developed clonus, sweating and agitation. Admitted with serotonin syndrome, which the toxicology team attributed to the interaction between sertraline and sumatriptan, both implicated. Resolved by 20 September. Sertraline was continued at 100 mg."
+    },
+    "issues": [
+      {
+        "kind": "drug",
+        "field": "drugs.1.role",
+        "quote": "attributed to the interaction between sertraline and sumatriptan, both implicated"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-25",
+      "received": "2026-12-07",
+      "country": "BE",
+      "reporter": "physician",
+      "patient": { "age": 79, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "zolpidem",
+          "role": "suspect",
+          "indication": "Insomnia",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-11-09",
+          "stop": "2026-11-13",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Fall", "onset": "2026-11-12", "end": "2026-11-12", "outcome": "recovered" },
+        { "term": "Wrist fracture", "onset": "2026-11-12", "outcome": "recovering" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Geriatric day-clinic letter. 79-year-old woman, zolpidem 5 mg at bedtime from 9 November 2026. In the night of 12 November she fell on the way to the toilet and fractured her left wrist. Plaster applied in the emergency room; she did not require hospital admission. Zolpidem stopped on 13 November. No head injury. At review on 4 December the fracture was healing but still in a cast."
+    },
+    "issues": [],
+    "trap": "did not require admission"
+  },
+  {
+    "case": {
+      "id": "E-26",
+      "received": "2026-03-24",
+      "country": "MX",
+      "reporter": "physician",
+      "patient": { "age": 62, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "simvastatin",
+          "role": "suspect",
+          "indication": "Hypercholesterolaemia",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2025-10-06",
+          "stop": "2026-03-09",
+          "action": "withdrawn"
+        },
+        {
+          "name": "clarithromycin",
+          "role": "interacting",
+          "indication": "Bronchitis",
+          "dose": 500,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-03-02",
+          "stop": "2026-03-09",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [{ "term": "Rhabdomyolysis", "onset": "2026-03-09", "outcome": "recovering" }],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        {
+          "name": "Creatine kinase",
+          "value": 14200,
+          "unit": "U/L",
+          "low": 40,
+          "high": 320,
+          "date": "2026-03-09"
+        }
+      ],
+      "narrative": "Discharge letter. 62-year-old man on simvastatin 40 mg nightly since 6 October 2025, given clarithromycin 500 mg twice daily from 2 March 2026 for bronchitis. Admitted to the medical ward on 9 March with rhabdomyolysis, CK 14,200 U/L (40-320), and stayed six nights. Both drugs were stopped on admission. CK was down to 900 at discharge and muscle strength improving."
+    },
+    "issues": [
+      {
+        "kind": "seriousness",
+        "field": "criteria.hospitalisation",
+        "quote": "Admitted to the medical ward on 9 March"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-27",
+      "received": "2026-05-18",
+      "country": "NO",
+      "reporter": "physician",
+      "patient": { "age": 45, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "ibuprofen",
+          "role": "suspect",
+          "indication": "Back pain",
+          "dose": 600,
+          "unit": "mg",
+          "frequency": "three times daily",
+          "route": "oral",
+          "start": "2026-04-27",
+          "stop": "2026-05-06",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Gastric ulcer", "onset": "2026-05-06", "outcome": "recovered", "end": "2026-05-15" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "tests": [
+        { "name": "Haemoglobin", "value": 13.9, "unit": "g/dL", "low": 13, "high": 17, "date": "2026-05-06" }
+      ],
+      "narrative": "Discharge summary. 45-year-old man admitted 6 May 2026 with epigastric pain; endoscopy showed a gastric ulcer, not bleeding. He had taken ibuprofen 600 mg three times daily since 27 April for back pain; this was stopped on admission. Haemoglobin 139 g/L (130-170). Repeat endoscopy on 15 May confirmed the ulcer had healed."
+    },
+    "issues": [],
+    "trap": "139 g/L is the same as 13.9 g/dL"
+  },
+  {
+    "case": {
+      "id": "E-28",
+      "received": "2026-06-22",
+      "country": "PT",
+      "reporter": "physician",
+      "patient": { "age": 31, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "nitrofurantoin",
+          "role": "suspect",
+          "indication": "Cystitis",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2026-06-01",
+          "stop": "2026-06-05",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Dyspnoea", "onset": "2026-06-04", "end": "2026-06-09", "outcome": "recovered" },
+        { "term": "Pyrexia", "onset": "2026-06-04", "end": "2026-06-06", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Outpatient letter. Female, 31. Nitrofurantoin 100 mg twice daily for cystitis from 1 June 2026. On 4 June breathlessness and fever; on the same day an itchy rash spread over her arms. Drug stopped 5 June. Fever gone 6 June, breathing normal 9 June, and the rash had also faded by then. Not admitted."
+    },
+    "issues": [
+      { "kind": "missing-event", "field": "reactions", "quote": "an itchy rash spread over her arms" }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-29",
+      "received": "2026-07-31",
+      "country": "CZ",
+      "reporter": "physician",
+      "patient": { "age": 55, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "methotrexate",
+          "role": "suspect",
+          "indication": "Psoriatic arthropathy",
+          "dose": 15,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "start": "2026-05-04",
+          "stop": "2026-07-06",
+          "action": "withdrawn"
+        },
+        {
+          "name": "folic acid",
+          "role": "concomitant",
+          "dose": 5,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "start": "2026-05-05",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [
+        { "term": "Pancytopenia", "onset": "2026-07-06", "end": "2026-07-24", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge summary. Female patient, 55, with psoriatic arthritis. Methotrexate 15 mg weekly on Mondays (six 2.5 mg tablets) since 4 May 2026, folic acid 5 mg each Tuesday from 5 May. Admitted 6 July with pancytopenia; methotrexate stopped and not to be restarted. Folic acid continues weekly. At discharge on 14 July counts were improving; the haematology review on 24 July found them completely normal."
+    },
+    "issues": [],
+    "trap": "improving at discharge, later recovered"
+  },
+  {
+    "case": {
+      "id": "E-30",
+      "received": "2026-08-28",
+      "country": "GR",
+      "reporter": "physician",
+      "patient": { "age": 68, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "amlodipine",
+          "role": "suspect",
+          "indication": "Hypertension",
+          "dose": 10,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-07-06",
+          "action": "not-changed"
+        }
+      ],
+      "reactions": [{ "term": "Oedema peripheral", "onset": "2026-07-20", "outcome": "recovering" }],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Clinic letter. Gentleman of 68 started amlodipine 10 mg daily on 6 July 2026. Ankle swelling from 20 July. On 24 August we reduced amlodipine to 5 mg daily, and by telephone on 27 August the swelling is already less, though not gone."
+    },
+    "issues": [
+      { "kind": "action", "field": "drugs.0.action", "quote": "we reduced amlodipine to 5 mg daily" }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-31",
+      "received": "2026-09-21",
+      "country": "IL",
+      "reporter": "physician",
+      "patient": { "age": 23, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "isotretinoin",
+          "role": "suspect",
+          "indication": "Acne",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-06-08",
+          "stop": "2026-08-31",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Depressed mood", "onset": "2026-08-17", "end": "2026-09-18", "outcome": "recovered" }
+      ],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Dermatology letter. 23-year-old man on isotretinoin 40 mg daily from 8 June 2026 for nodular acne. Low mood reported from 17 August; no suicidal ideation, no self-harm, psychiatry admission not needed. Isotretinoin stopped 31 August. By 18 September mood was back to normal. He broke his collarbone playing rugby in 2021, long before treatment."
+    },
+    "issues": [],
+    "trap": "old fracture; serious features denied"
+  },
+  {
+    "case": {
+      "id": "E-32",
+      "received": "2026-10-30",
+      "country": "HU",
+      "reporter": "physician",
+      "patient": { "age": 70, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "alendronic acid",
+          "role": "suspect",
+          "indication": "Osteoporosis",
+          "dose": 70,
+          "unit": "mg",
+          "frequency": "once weekly",
+          "route": "oral",
+          "start": "2026-09-07",
+          "stop": "2026-10-05",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Dyspepsia",
+          "verbatim": "food sticks and it is painful to swallow",
+          "onset": "2026-09-30",
+          "end": "2026-10-23",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge letter. 70-year-old woman, weekly alendronic acid 70 mg since 7 September 2026. Admitted 5 October with painful swallowing from 30 September. Endoscopy showed deep circumferential oesophageal ulceration, and the discharge diagnosis is oesophageal ulcer. Alendronic acid stopped. Symptoms had resolved fully by 23 October."
+    },
+    "issues": [
+      {
+        "kind": "coding",
+        "field": "reactions.0.term",
+        "quote": "the discharge diagnosis is oesophageal ulcer"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-33",
+      "received": "2026-11-23",
+      "country": "SG",
+      "reporter": "physician",
+      "patient": { "age": 50, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "ceftriaxone",
+          "role": "suspect",
+          "indication": "Cellulitis",
+          "dose": 2,
+          "unit": "g",
+          "frequency": "once daily",
+          "route": "intravenous",
+          "start": "2026-11-02",
+          "stop": "2026-11-02",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Anaphylactic reaction",
+          "onset": "2026-11-02",
+          "end": "2026-11-02",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "lifeThreatening": true, "hospitalisation": true },
+      "narrative": "Discharge summary. 50-year-old man received his first dose of ceftriaxone 2000 mg IV on 2 November 2026 for cellulitis. Five minutes into the infusion he developed stridor and his blood pressure fell to 60 systolic: life-threatening anaphylactic reaction. Infusion stopped, adrenaline given, reaction resolved the same day. Kept overnight as an inpatient for observation. Ceftriaxone not to be given again."
+    },
+    "issues": [],
+    "trap": "2000 mg equals 2 g"
+  },
+  {
+    "case": {
+      "id": "E-34",
+      "received": "2026-04-30",
+      "country": "TR",
+      "reporter": "physician",
+      "patient": { "age": 19, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "minocycline",
+          "role": "suspect",
+          "indication": "Acne",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-03-23",
+          "stop": "2026-04-17",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Idiopathic intracranial hypertension", "onset": "2026-04-15", "outcome": "recovering" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Published case. A 19-year-old woman began minocycline 100 mg daily for acne on 23 February 2026. On 15 April she developed headache and visual blurring and was admitted with idiopathic intracranial hypertension. Minocycline was withdrawn on 17 April. Papilloedema was regressing at follow-up."
+    },
+    "issues": [
+      {
+        "kind": "timeline",
+        "field": "drugs.0.start",
+        "quote": "began minocycline 100 mg daily for acne on 23 February 2026"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-35",
+      "received": "2026-06-05",
+      "country": "RO",
+      "reporter": "physician",
+      "patient": { "age": 64, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "enoxaparin",
+          "role": "suspect",
+          "indication": "Deep vein thrombosis prophylaxis",
+          "dose": 40,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "subcutaneous",
+          "start": "2026-05-11",
+          "stop": "2026-05-19",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Heparin-induced thrombocytopenia",
+          "onset": "2026-05-19",
+          "end": "2026-05-29",
+          "outcome": "recovered"
+        }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "tests": [
+        {
+          "name": "Platelet count",
+          "value": 68,
+          "unit": "10^9/L",
+          "low": 150,
+          "high": 400,
+          "date": "2026-05-19"
+        }
+      ],
+      "narrative": "Discharge letter. 64-year-old lady admitted on 10 May 2026 for a planned knee replacement. Enoxaparin 40 mg subcutaneously daily from 11 May as prophylaxis. Platelets 68 x10^9/L (150-400) on 19 May: heparin-induced thrombocytopenia, assessed as an important medical event. Enoxaparin stopped that day. It did not prolong her admission; she went home on the planned date, and platelets were normal on 29 May."
+    },
+    "issues": [],
+    "trap": "admission was planned and not prolonged"
+  },
+  {
+    "case": {
+      "id": "E-36",
+      "received": "2026-08-21",
+      "country": "CL",
+      "reporter": "physician",
+      "patient": { "age": 43, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "lithium carbonate",
+          "role": "suspect",
+          "indication": "Bipolar disorder",
+          "dose": 400,
+          "unit": "mg",
+          "frequency": "twice daily",
+          "route": "oral",
+          "start": "2025-09-01",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [{ "term": "Tremor", "onset": "2026-07-27", "end": "2026-08-14", "outcome": "recovered" }],
+      "serious": false,
+      "criteria": {},
+      "tests": [
+        {
+          "name": "Lithium level",
+          "value": 0.7,
+          "unit": "mmol/L",
+          "low": 0.4,
+          "high": 1,
+          "date": "2026-07-29"
+        }
+      ],
+      "narrative": "Psychiatry outpatient note. Man, 43, lithium carbonate 400 mg twice daily since 1 September 2025 for bipolar disorder. Coarse hand tremor from 27 July 2026. Level on 29 July was 1.7 mmol/L, above our range of 0.4-1.0. Evening dose dropped, leaving 400 mg each morning. Tremor gone by 14 August. Managed entirely as an outpatient."
+    },
+    "issues": [
+      {
+        "kind": "lab",
+        "field": "tests.0.value",
+        "quote": "Level on 29 July was 1.7 mmol/L, above our range of 0.4-1.0"
+      }
+    ]
+  },
+  {
+    "case": {
+      "id": "E-37",
+      "received": "2026-09-29",
+      "country": "SK",
+      "reporter": "physician",
+      "patient": { "age": 59, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "oxaliplatin",
+          "role": "suspect",
+          "indication": "Colon cancer",
+          "dose": 150,
+          "unit": "mg",
+          "frequency": "every 2 weeks",
+          "route": "intravenous",
+          "start": "2026-06-01",
+          "action": "dose-reduced"
+        }
+      ],
+      "reactions": [{ "term": "Neuropathy peripheral", "onset": "2026-08-10", "outcome": "not-recovered" }],
+      "serious": false,
+      "criteria": {},
+      "narrative": "Trial site note. Subject female, 59. Oxaliplatin 150 mg IV fortnightly from 01 Jun 2026 for colon cancer. Peripheral neuropathy from 10 Aug 2026, initially intermittent. From the 24 Aug cycle the dose was lowered to 110 mg. At the visit of 28 Sep numbness persisted unchanged. No admission at any point. Grade 2, non-serious."
+    },
+    "issues": [],
+    "trap": "later reduction is told; start dose kept"
+  },
+  {
+    "case": {
+      "id": "E-38",
+      "received": "2026-12-14",
+      "country": "LT",
+      "reporter": "physician",
+      "patient": { "age": 34, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "lamotrigine",
+          "role": "suspect",
+          "indication": "Epilepsy",
+          "dose": 25,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-11-02",
+          "stop": "2026-11-20",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        {
+          "term": "Stevens-Johnson syndrome",
+          "onset": "2026-11-19",
+          "outcome": "recovered",
+          "end": "2026-12-04"
+        }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge letter. This 34-year-old woman started lamotrigine 25 mg once daily on 2 November 2026 for epilepsy. She was admitted on 20 November with Stevens-Johnson syndrome that had begun the previous day, and lamotrigine was withdrawn. Skin and mouth had fully healed by 4 December."
+    },
+    "issues": [{ "kind": "patient", "field": "patient.sex", "quote": "This 34-year-old woman" }]
+  },
+  {
+    "case": {
+      "id": "E-39",
+      "received": "2026-03-13",
+      "country": "EE",
+      "reporter": "physician",
+      "patient": { "age": 66, "ageUnit": "year", "sex": "male" },
+      "drugs": [
+        {
+          "name": "tamsulosin",
+          "role": "suspect",
+          "indication": "Benign prostatic hyperplasia",
+          "dose": 0.4,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-02-02",
+          "stop": "2026-02-04",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Syncope", "onset": "2026-02-03", "end": "2026-02-03", "outcome": "recovered" }
+      ],
+      "serious": true,
+      "criteria": { "otherImportant": true },
+      "narrative": "Cardiology discharge-from-clinic letter. 66-year-old man took his first tamsulosin 400 micrograms capsule on 2 February 2026. Getting up the next night he lost consciousness for about half a minute. ECG and echocardiogram normal; arrhythmia and stroke were excluded. Syncope judged a medically important event. He stopped the capsules on 4 February and has had no further episode. He was never admitted."
+    },
+    "issues": [],
+    "trap": "400 micrograms equals 0.4 mg; stroke excluded"
+  },
+  {
+    "case": {
+      "id": "E-40",
+      "received": "2026-07-06",
+      "country": "AR",
+      "reporter": "physician",
+      "patient": { "age": 48, "ageUnit": "year", "sex": "female" },
+      "drugs": [
+        {
+          "name": "azathioprine",
+          "role": "suspect",
+          "indication": "Autoimmune hepatitis",
+          "dose": 100,
+          "unit": "mg",
+          "frequency": "once daily",
+          "route": "oral",
+          "start": "2026-05-25",
+          "stop": "2026-06-12",
+          "action": "withdrawn"
+        }
+      ],
+      "reactions": [
+        { "term": "Pancreatitis acute", "onset": "2026-06-12", "end": "2026-06-19", "outcome": "recovering" }
+      ],
+      "serious": true,
+      "criteria": { "hospitalisation": true },
+      "narrative": "Discharge summary. 48-year-old woman, azathioprine 100 mg daily from 25 May 2026 for autoimmune hepatitis, admitted 12 June with acute pancreatitis. Azathioprine was stopped. By 19 June she was pain free, eating normally, amylase normal; the pancreatitis had completely resolved and she was discharged."
+    },
+    "issues": [
+      {
+        "kind": "outcome",
+        "field": "reactions.0.outcome",
+        "quote": "the pancreatitis had completely resolved"
+      }
+    ]
+  }
+]

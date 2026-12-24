@@ -7,6 +7,7 @@
  *   guard [dir] --base <ref> [--markdown] [--github]    check this branch against the rules at the base; exit 2 on a break
  *   init [dir]                  add the hook and the workflow to a repository; never writes over anything
  *   hook                        Claude Code PreToolUse hook (event on stdin): stops an edit or a command that breaks a rule
+ *   cases <file> [--json]       check drug safety cases (E2B(R2) XML or JSON) before they are finalised; exit codes as for check
  *
  * On a shared record. Needs MEKO_MCP_URL and MEKO_TOKEN; the datapack is MEKO_DATAPACK, or contextcourt-decisions.
  *
@@ -21,7 +22,7 @@
  *   change  add|amend <id> <text>, change  withdraw <id>    make the change and file the retrials
  *   recall                      try every past plan again on the record as it stands, and file what flipped
  *   hook                        the same hook on ExitPlanMode: checks the plan
- *   mcp                         MCP server on stdio
+ *   mcp                         MCP server on stdio; without a record it still checks safety cases
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -39,6 +40,7 @@ import { checkPullRequest } from '../src/meko/pullRequest';
 import { resumeChecks, unfinished } from '../src/meko/resume';
 import { changeRecord } from '../src/meko/retrial';
 import { whyCase } from '../src/meko/why';
+import { checkFile, reportWords } from '../src/safety/report';
 import { ACTS, actReply } from '../src/scan/act';
 import { init } from '../src/scan/init';
 import { REPORT_MARK, reportHtml } from '../src/scan/report';
@@ -156,9 +158,31 @@ async function recordRules(dir: string): Promise<number> {
   return 0;
 }
 
+async function serve(o: GateOptions | null): Promise<number> {
+  // One at a time: two checks of one plan must not race to file it.
+  for await (const line of createInterface({ input: process.stdin })) {
+    if (!line.trim()) continue;
+    let r: unknown;
+    try {
+      r = await answerMcp(o, JSON.parse(line));
+    } catch {
+      r = { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Not JSON' } };
+    }
+    if (r) say(JSON.stringify(r));
+  }
+  return 0;
+}
+
 async function main(): Promise<number> {
   const [command, ...args] = process.argv.slice(2);
   if (command === 'scan' || command === 'guard' || command === 'init') return onRepo(command, args);
+  if (command === 'cases') {
+    const json = args.includes('--json');
+    const from = args.find((a) => !a.startsWith('--'));
+    const r = checkFile(readFileSync(from ?? 0, 'utf8'), new Date().toISOString().slice(0, 10));
+    say(json ? JSON.stringify(r, null, 2) : reportWords(r));
+    return EXIT[r.verdict];
+  }
   let event: unknown;
   if (command === 'hook') {
     try {
@@ -184,6 +208,7 @@ async function main(): Promise<number> {
   }
   const meko = mekoFromEnv();
   const datapack = process.env.MEKO_DATAPACK?.trim() || 'contextcourt-decisions';
+  if (command === 'mcp') return serve(meko && { meko, datapack });
   if (!meko) {
     const why = 'Set MEKO_MCP_URL and MEKO_TOKEN.';
     // The hook must never break the session it runs in.
@@ -302,26 +327,13 @@ async function main(): Promise<number> {
       );
       return process.exit(0);
     }
-    case 'mcp': {
-      // One at a time: two checks of one plan must not race to file it.
-      for await (const line of createInterface({ input: process.stdin })) {
-        if (!line.trim()) continue;
-        let r: unknown;
-        try {
-          r = await answerMcp(o, JSON.parse(line));
-        } catch {
-          r = { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Not JSON' } };
-        }
-        if (r) say(JSON.stringify(r));
-      }
-      return 0;
-    }
     default:
       process.stderr.write(
         'On any git repository, with nothing to set up:\n' +
           '  contextcourt scan [dir]                 which of your written rules past changes broke\n' +
           '  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\n' +
           '  contextcourt init [dir]                 hold Claude Code and pull requests to them from now on\n' +
+          '  contextcourt cases <file>               check drug safety cases before they are finalised\n' +
           'On a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n',
       );
       return command === undefined || command === 'help' || command === '--help' ? 0 : 1;

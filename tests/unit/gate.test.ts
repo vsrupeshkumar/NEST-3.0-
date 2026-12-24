@@ -71,7 +71,7 @@ describe('guard', () => {
     ];
     for (const h of hashes) {
       const r = guard(parseHash(h, VIEWS), false);
-      if (r.stage === 'app') expect(r.view).toBe('meko');
+      if (r.stage === 'app') expect(r.view).toBe(DEFAULT_VIEW);
     }
   });
 });

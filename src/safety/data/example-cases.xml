@@ -1,0 +1,1012 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Made-up cases. No real person or report. -->
+<ichicsr lang="en">
+<safetyreport>
+<safetyreportid>I-01</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250318</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>61</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>ankles like balloons</primarysourcereaction><reactionmeddrapt>Oedema peripheral</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250220</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>amlodipine</medicinalproduct><drugstructuredosagenumb>10</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Hypertension</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250203</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>AGENT: Thanks for holding. Which medicine is it about?
+CALLER: Amlodipine, the ten milligram, one every morning for my blood pressure. Began on the 3rd of February.
+AGENT: And what's been happening?
+CALLER: Ankles like balloons. Since, ooh, the 20th? I can't do my sandals up. Sorry about the noise, I'm ringing from the hospital car park.
+AGENT: Oh, have you been admitted?
+CALLER: Me? No, no. My sister's in having her hip done and I'm her lift. I've not seen anybody about the ankles bar the chemist, and he said carry on with the tablets till my review.
+AGENT: So you're still taking them.
+CALLER: Yes, and they're still puffy as we speak.
+AGENT: Can I take your age?
+CALLER: Sixty-one.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-02</safetyreportid>
+<occurcountry>IE</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250630</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>83</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>black tarry stools</primarysourcereaction><reactionmeddrapt>Melaena</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250613</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250618</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>apixaban</medicinalproduct><drugstructuredosagenumb>5</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Atrial fibrillation</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20241112</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250613</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>I look after my dad, who is 83 and has an irregular heartbeat. The cardiologist put him on apixaban 5 mg morning and night on 12 November last. He never had a bother with it until Friday 13 June, when I was helping him in the bathroom and saw that everything was black and sticky as road tar. I gave him no more tablets after that night. The GP came out on the Saturday, took one look and rang ahead, and they kept him on St Anne's ward until the Wednesday, with a camera down on the Monday that found nothing they could point to. By the 18th his motions were a normal colour. He is home and cross about the food he was given. They have told us not to restart the apixaban.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-03</safetyreportid>
+<occurcountry>PT</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20241007</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>34</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>58</patientweight>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Drug reaction with eosinophilia and systemic symptoms</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20240607</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20240719</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20240609</testdate><testname>Alanine aminotransferase</testname><testresult>412</testresult><testunit>U/L</testunit><lowtestrange>7</lowtestrange><hightestrange>35</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>lamotrigine</medicinalproduct><drugstructuredosagenumb>50</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Bipolar II disorder</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20240506</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20240608</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Case presentation. A 34-year-old woman (58 kg) with bipolar II disorder was commenced on lamotrigine 25 mg daily on 6 May 2024; as per the usual titration schedule the dose was raised to 50 mg daily after a fortnight, and this was the dose at presentation. On day 33 of treatment (7 June) she developed the full picture of DRESS, with a RegiSCAR score of 6. Lamotrigine was discontinued the next day and she was admitted to the dermatology unit. ALT on 9 June was 412 U/L (reference 7-35). Viral hepatitis serology was negative. Prednisolone was given with a slow taper, and all manifestations had cleared at follow-up on 19 July 2024. Discussion. The latency observed here falls within the two to eight weeks generally described for aromatic anticonvulsants.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-04</safetyreportid>
+<occurcountry>DE</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250122</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>57</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Pancytopenia</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250108</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250108</testdate><testname>Neutrophil count</testname><testresult>0.7</testresult><testunit>10^9/L</testunit><lowtestrange>1.8</lowtestrange><hightestrange>7.5</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>methotrexate</medicinalproduct><drugstructuredosagenumb>15</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Rheumatoid arthritis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20241202</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250108</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>folic acid</medicinalproduct><drugstructuredosagenumb>5</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>803</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute></drug>
+<summary><narrativeincludeclinical>DISCHARGE LETTER - RHEUMATOLOGY
+Dates of stay: 08.01.2025 to 17.01.2025
+Diagnosis: methotrexate-associated pancytopenia.
+This 57-year-old gentleman with rheumatoid arthritis had been established on methotrexate 15 mg by mouth every Monday since 02.12.2024, with folic acid 5 mg on Fridays. Adherence was checked against the blister packs and no extra tablets were missing. Routine monitoring on 08.01.2025 showed depression of all three cell lines, neutrophils 0.7 x 10^9/L (1.8-7.5). Methotrexate was stopped on arrival and calcium folinate given. On leaving us the counts were climbing though not yet normal. We suggest twice-weekly bloods and will discuss an alternative agent in clinic.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-05</safetyreportid>
+<occurcountry>US</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250811</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>45</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>ringing</primarysourcereaction><reactionmeddrapt>Ear pain</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250715</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>bupropion</medicinalproduct><drugstructuredosagenumb>150</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Smoking cessation therapy</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250707</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>[Call recording transcribed, inbound line 2]
+Rep: Go ahead, sir.
+Caller: So I'm quitting smoking, forty-five years old, figured it was time. Doc gives me the bupropion, one-fifty, twice a day. July seventh I started.
+Rep: Okay.
+Caller: Eight days in I notice this high whine, like an old TV set left on in the next room. Both sides. There's no TV. It's in my head.
+Rep: Any soreness, any discharge?
+Caller: Nope, nothing hurts. It's just the noise. Three in the morning it's the loudest thing in the house.
+Rep: Has it eased at all?
+Caller: Not one bit. But I haven't touched a cigarette, so I'm staying on it.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-06</safetyreportid>
+<occurcountry>CA</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250429</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>8</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>27</patientweight>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>hardly touches his lunch</primarysourcereaction><reactionmeddrapt>Decreased appetite</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250312</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>methylphenidate</medicinalproduct><drugstructuredosagenumb>18</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Attention deficit hyperactivity disorder</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250310</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>My grandson lives with me and he is 8. He weighs 59 and a half pounds, I put him on the bathroom scale this morning before writing. Since March 10 he has one methylphenidate 18 mg long acting capsule with breakfast for his ADHD. School is going so much better. The trouble is his lunch box: from the Wednesday of that same week it comes home almost full, and he picks at supper too. The nurse practitioner says to keep giving it, try a bigger breakfast, and come back in May. So nothing has changed with the medicine and nothing has changed with the eating either. I would like to know if other families see this.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-07</safetyreportid>
+<occurcountry>FR</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250214</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>69</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Pulmonary toxicity</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20241118</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>amiodarone</medicinalproduct><drugstructuredosagenumb>200</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Ventricular tachycardia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20230116</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20241120</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>bisoprolol</medicinalproduct><drugstructuredosagenumb>2.5</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute></drug>
+<summary><narrativeincludeclinical>We describe a woman aged 69 years receiving amiodarone 200 mg/day since 16 January 2023 for ventricular tachycardia, alongside bisoprolol 2.5 mg/day. She was hospitalised on 18 November 2024, when computed tomography and lavage established amiodarone pulmonary toxicity. The drug was withdrawn two days later and corticosteroids were introduced. Bisoprolol was maintained. Although the ground-glass changes regressed, permanent basal fibrosis was evident on imaging at ten weeks and she now depends on ambulatory oxygen for anything beyond walking across a room, a state her respiratory physicians consider definitive. Clinicians should keep a low threshold for imaging in long-term users, since early recognition may limit irreversible damage.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-08</safetyreportid>
+<occurcountry>AU</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>1</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250520</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>52</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Diabetic ketoacidosis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250428</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250501</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250428</testdate><testname>Blood glucose</testname><testresult>11.2</testresult><testunit>mmol/L</testunit><lowtestrange>4</lowtestrange><hightestrange>7.8</hightestrange></test>
+<test><testdateformat>102</testdateformat><testdate>20250428</testdate><testname>Blood pH</testname><testresult>7.04</testresult><testunit>pH</testunit><lowtestrange>7.35</lowtestrange><hightestrange>7.45</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>empagliflozin</medicinalproduct><drugstructuredosagenumb>10</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Type 2 diabetes mellitus</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250120</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250428</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>metformin</medicinalproduct><drugstructuredosagenumb>1000</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute></drug>
+<summary><narrativeincludeclinical>Endocrinology discharge summary. Admitted via ED 28/4/25, discharged 2/5/25. 52M, T2DM. Euglycaemic ketoacidosis on empagliflozin 10 mg mane (commenced 20/1/25). Glucose on arrival a mere 202 mg/dL, which delayed recognition; venous pH 7.04. Managed in ICU as immediately life-threatening. Insulin/dextrose infusion, ketones cleared 1/5. Empagliflozin ceased on day of admission, not to be rechallenged with any SGLT2 inhibitor. Metformin 1 g BD held over the stay and recommenced at discharge. Sepsis screen clear; myocardial infarction considered in ED and excluded on serial troponins. Sick-day plan given to pt and wife.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-09</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250903</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>77</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>shouting in her sleep, awful dreams</primarysourcereaction><reactionmeddrapt>Nightmare</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250702</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>donepezil</medicinalproduct><drugstructuredosagenumb>10</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Dementia Alzheimer's type</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250519</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Mum (77, Alzheimer's) has been on donepezil since 19 May, going up from 5 to 10 mg at bedtime at the end of June. From about the 2nd of July she was shouting out in her sleep and telling me over breakfast about dreadful dreams with water in them. I rang the memory clinic and the nurse there cut her back to the 5 mg tablet from 21 July. The dreams went within the week and have not come back. She is brighter, she did the crossword yesterday, or at least some of it. We are staying on the five for good, the consultant agrees. I promised the nurse I would send this in.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-10</safetyreportid>
+<occurcountry>NZ</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20241216</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>39</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>pins and needles in both feet</primarysourcereaction><reactionmeddrapt>Paraesthesia</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20241104</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>isoniazid</medicinalproduct><drugstructuredosagenumb>300</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Latent tuberculosis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20240909</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20241125</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Operator: You mentioned tingling?
+Caller: Pins and needles, both feet. Fourth of November I first wrote it in my diary.
+Operator: On which medicine?
+Caller: Isoniazid, 300 a day, for the sleeping kind of TB. Began 9 September. The TB nurse stopped it on 25 November.
+Operator: Has it caused anything with your liver?
+Caller: No, they checked that every month, all fine. It was my father whose liver packed up on TB tablets, he died of it in 1998, that's why I was so jumpy.
+Operator: I'm sorry. And the feet now?
+Caller: Getting better. I'd say two toes left that fizz. I'm 39, I'd like to be running by summer.
+Operator: Did you need a doctor's visit or time in hospital?
+Caller: Only the nurse, over the phone.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-11</safetyreportid>
+<occurcountry>IT</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250708</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>46</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>64</patientweight>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Agranulocytosis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250616</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250627</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250616</testdate><testname>Neutrophil count</testname><testresult>1</testresult><testunit>10^9/L</testunit><lowtestrange>1.8</lowtestrange><hightestrange>7.5</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>carbimazole</medicinalproduct><drugstructuredosagenumb>20</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Basedow's disease</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250505</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250616</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Dear Colleague, I inform you on the stay of our patient, lady of 46 years, 64 kg, in our department of internal medicine from 16 to 28 June 2025. She was in therapy for Graves disease with carbimazole 20 mg one time per day, from the 5 May. At the control of 16 June the neutrophils resulted 0.10 x 10^9/L (normal values 1.8 - 7.5), therefore agranulocytosis. The carbimazole was suspended in the same day and filgrastim was practised for five days, with isolation in single room. Good response: on 27 June the granulocytes were again in the norm. She never presented infection. Will be evaluated for radioiodine in the month of September. With cordial greetings.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-12</safetyreportid>
+<occurcountry>US</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251021</receivedate>
+<primarysource><qualification>2</qualification></primarysource>
+<patient>
+<patientonsetage>72</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Rhabdomyolysis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20251002</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20251002</testdate><testname>Blood creatine phosphokinase</testname><testresult>24600</testresult><testunit>U/L</testunit><lowtestrange>30</lowtestrange><hightestrange>200</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>simvastatin</medicinalproduct><drugstructuredosagenumb>40</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Hyperlipidaemia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20210315</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20251002</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>A 72-year-old man on long-standing simvastatin 40 mg nightly (since March 15, 2021) presented on October 2, 2025 with rhabdomyolysis, CK 24,600 U/L (reference interval 30-200). Medication reconciliation revealed that an urgent care clinic had prescribed clarithromycin 500 mg twice daily eight days earlier for a chest infection. Both agents were stopped at admission and aggressive intravenous hydration was given; renal function was preserved throughout. CK had fallen to 1,900 U/L when he left for a rehabilitation facility on October 9. Strong CYP3A4 inhibition raises simvastatin exposure many-fold, and this combination is contraindicated. The authors note that neither the clinic nor the dispensing pharmacy had received an interaction alert.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-13</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250305</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>66</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Constipation</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250120</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250210</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>ferrous sulfate</medicinalproduct><drugstructuredosagenumb>200</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Iron deficiency anaemia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250113</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Orthopaedic discharge summary, for GP information and yellow card.
+66F. Elective right total knee replacement 24 Feb 2025, booked since last summer; uneventful, home on day 3. In pre-assessment she volunteered that the ferrous sulfate 200 mg OD you began on 13 January for iron deficiency had left her badly constipated from a week in. She managed this herself with prunes and extra fluids and reported it had settled completely by 10 February, still on the iron. We have made no change to it. Hb on the day satisfactory. I am reporting the constipation at the patient's own request; it had no bearing on her operation or length of stay.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-14</safetyreportid>
+<occurcountry>ZA</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251110</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>29</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>room tilts</primarysourcereaction><reactionmeddrapt>Dizziness</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250902</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>efavirenz</medicinalproduct><drugstructuredosagenumb>600</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>HIV infection</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250901</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Call taken 10/11. Caller is the patient's partner, she is next to him and answers some questions.
+He: She takes efavirenz, six hundred at night, since the first of September.
+Q: What did she notice?
+He: The next evening the room was tilting on her. She holds the wall.
+She (in background): It's less now!
+He: Less, yes. But in the second week also came a rash, red bumps on the chest and the arms, very itchy. She put calamine. That is finished.
+Q: Did the clinic stop the tablets?
+He: No, they said go on.
+Q: How old is she?
+He: Twenty-nine.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-15</safetyreportid>
+<occurcountry>SE</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250612</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>74</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Hyponatraemia</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250512</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250517</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250512</testdate><testname>Blood sodium</testname><testresult>118</testresult><testunit>mmol/L</testunit><lowtestrange>136</lowtestrange><hightestrange>145</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>hydrochlorothiazide</medicinalproduct><drugstructuredosagenumb>25</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Hypertension</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250407</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250512</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>candesartan</medicinalproduct><drugstructuredosagenumb>16</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute></drug>
+<summary><narrativeincludeclinical>Nephrology, summary at discharge 2025-05-18.
+Man, 74 y. Hydrochlorothiazide 25 mg x 1 added 2025-04-07 to candesartan 16 mg x 1. Sent in by the health centre 2025-05-12 after a routine sample: S-Na 118 mmol/L (136-145). Thiazide discontinued the same day, fluid restriction. Na 124 on the 13th, 131 on the 15th, 137 on the 17th. Candesartan unchanged. History: subarachnoid haemorrhage 2009 with six weeks of inpatient care, no residual deficit; appendicectomy as a child. CT head this time without new findings. Follow-up sodium at the health centre in one week. Thiazides to be avoided in future.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-16</safetyreportid>
+<occurcountry>IN</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>1</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250227</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>41</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Toxic epidermal necrolysis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250113</reactionstartdate><reactionoutcome>5</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>phenytoin</medicinalproduct><drugstructuredosagenumb>300</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Epilepsy</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20241230</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250124</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Toxic epidermal necrolysis due to phenytoin: a case from a tertiary burns centre. A previously well 41-year-old male labourer was started on oral phenytoin 300 mg at night on 30th December 2024 for newly diagnosed epilepsy. Skin tenderness and blistering, the first manifestation of TEN, began on the twenty-fifth day of therapy. Phenytoin was stopped that same day, 24th January 2025, and he was transferred to us with 45% of body surface area detached. Despite cyclosporine and supportive care in the burns unit he died on 4th February from the disease. SCORTEN on arrival was 4. HLA-B*15:02 testing was not available before treatment.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-17</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250825</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>80</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>not herself, muddled</primarysourcereaction><reactionmeddrapt>Confusional state</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250714</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250809</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>oxybutynin</medicinalproduct><drugstructuredosagenumb>5</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Urge incontinence</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250602</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250804</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>levothyroxine</medicinalproduct><drugstructuredosagenumb>0.075</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute></drug>
+<summary><narrativeincludeclinical>To whom it may concern. I am the daughter-in-law and I do the pill organiser for my husband's mother, aged 80. From 2 June she had oxybutynin 5 mg twice a day for her bladder. The only other thing she takes is levothyroxine, 75 micrograms, for years and years. In the week of 14 July she became muddled: kettle in the fridge, asking for her late husband. We thought the worst. The doctor called at the flat, ruled out a stroke and a urine infection, and wanted to send her in, but she refused and in the end it wasn't needed. He took her off the oxybutynin on 4 August. By the 9th she was beating me at cards again. The doctor told me this was an important reaction and I ought to write to you.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-18</safetyreportid>
+<occurcountry>ES</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250506</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>36</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Myocarditis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250411</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250411</testdate><testname>Troponin T</testname><testresult>640</testresult><testunit>ng/L</testunit><lowtestrange>0</lowtestrange><hightestrange>14</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>clozapine</medicinalproduct><drugstructuredosagenumb>200</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Schizophrenia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250324</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250411</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>CARDIOLOGY DISCHARGE REPORT. Woman of 36 years with treatment-resistant schizophrenia, transferred from the psychiatric unit on 11/04/2025. Clozapine had been initiated there on 24/03/2025 and titrated to 200 mg at night. Troponin T 640 ng/L (&lt;14). Magnetic resonance consistent with acute myocarditis. She required bed monitoring but remained haemodynamically stable at all times. Clozapine withdrawn on arrival. Discharged on 22/04 in improvement, with ejection fraction 48% and pending a repeat study in six weeks. Pregnancy test before the resonance was negative. Rechallenge is considered contraindicated.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-19</safetyreportid>
+<occurcountry>US</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250929</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>55</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>queasy</primarysourcereaction><reactionmeddrapt>Nausea</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250908</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250922</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>semaglutide</medicinalproduct><drugstructuredosagenumb>0.5</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>803</drugintervaldosagedefinition><drugadministrationroute>058</drugadministrationroute><drugindication>Type 2 diabetes mellitus</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250713</drugstartdate><actiondrug>2</actiondrug></drug>
+<summary><narrativeincludeclinical>Representative: How long have you been on the semaglutide pen?
+Caller: First shot was Sunday, July 13. Quarter milligram for four weeks, then a half, and I was fine on the half.
+Representative: And then?
+Caller: Then on September 7 they bumped me to one milligram for my diabetes and by Monday I was queasy as a cat on a boat. All day long.
+Representative: Did you call your doctor?
+Caller: I did, and she put me back to the half. Took that yesterday and the Sunday before.
+Representative: How's the nausea?
+Caller: Gone. Last Monday I woke up and wanted eggs.
+Representative: Your age, please, ma'am?
+Caller: Fifty-five.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-20</safetyreportid>
+<occurcountry>NL</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250402</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>63</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Tendon rupture</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250226</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>ciprofloxacin</medicinalproduct><drugstructuredosagenumb>500</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Prostatitis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250217</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250226</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>prednisolone</medicinalproduct><drugstructuredosagenumb>15</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Polymyalgia rheumatica</drugindication></drug>
+<summary><narrativeincludeclinical>Achilles tendon rupture nine days into a fluoroquinolone course. A recreational cyclist, 63 years of age, was treated for prostatitis with ciprofloxacin 500 mg b.i.d. from 17 February 2025. He had also been using prednisolone 15 mg daily since the previous autumn for polymyalgia rheumatica, a detail that emerged only on direct questioning. On 26 February, while stepping off a kerb, he felt a snap in the left heel; ultrasound showed a complete tear. The antibiotic was stopped at once. He was treated in the outpatient clinic with a boot and was walking with one crutch at five weeks. Corticosteroid co-treatment and age above 60 years are both established risk factors.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-21</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250130</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>88</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>itching all over</primarysourcereaction><reactionmeddrapt>Pruritus</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20241211</reactionstartdate><reactionoutcome>6</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>morphine</medicinalproduct><drugstructuredosagenumb>10</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Cancer pain</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20241209</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>I cared for my uncle at home until he died on 12 January at the age of 88. It was his lung cancer, we had known since the summer, and the palliative doctor was quite clear that no medicine had any part in it. I am writing about something much smaller. When he went on the slow release morphine, 10 mg every twelve hours, on 9 December, he started itching two days later, arms, back, everywhere, no spots to see. The hospice nurse suggested a cooling cream and the morphine was left as it was. He stopped mentioning the itch around Christmas, but he was sleeping most of the day by then, so I honestly cannot tell you whether it went. I just thought somebody should write it down.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-22</safetyreportid>
+<occurcountry>BE</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250731</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>59</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Acute kidney injury</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250703</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250703</testdate><testname>Blood creatinine</testname><testresult>310</testresult><testunit>umol/L</testunit><lowtestrange>45</lowtestrange><hightestrange>90</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>vancomycin</medicinalproduct><drugstructuredosagenumb>1</drugstructuredosagenumb><drugstructuredosageunit>002</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Osteomyelitis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250623</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250703</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Nephrology consult and discharge note
+Patient: female, 59 y, orthopaedic ward, vertebral osteomyelitis.
+Vancomycin 1 g every 12 h, infused over 90 minutes through a PICC line, from 23/06/2025. Trough on 02/07 well above target. 03/07: creatinine 310 umol/L (45-90), baseline 62. Diagnosis: acute kidney injury, vancomycin. Infusions stopped 03/07 and replaced after clearance by another agent. Stay prolonged by nine days because of the kidney problem. No dialysis at any time. Last creatinine, 24/07: 64, i.e. back to where she began. Discharged 25/07. No nephrology follow-up needed unless re-exposed.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-23</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251201</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>24</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Oesophageal ulcer</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20251115</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>doxycycline</medicinalproduct><drugstructuredosagenumb>100</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Acne</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20251006</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20251117</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Handler: Can I confirm the medicine?
+Caller: Doxycycline, for my skin. 100 mg a day, from the 6th of October.
+Handler: And the problem was an ulcer?
+Caller: In my gullet, yeah. Mid-November, the 15th, every swallow was like a drawing pin. They did the camera test as a day case on the 17th and there it was, a proper ulcer. Told me to bin the capsules there and then.
+Handler: Were you taking them with water?
+Caller: A sip, lying down. I know, I know.
+Handler: How's it now?
+Caller: Still there, I'm afraid. I'm on soup. It burns every time and the second camera last Thursday showed it hadn't closed up at all.
+Handler: And you're twenty-four?
+Caller: Yep.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-24</safetyreportid>
+<occurcountry>JP</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250605</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>70</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>55</patientweight>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Type 1 diabetes mellitus</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250331</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250331</testdate><testname>Glycosylated haemoglobin</testname><testresult>8.1</testresult><testunit>%</testunit><lowtestrange>4.6</lowtestrange><hightestrange>6.2</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>pembrolizumab</medicinalproduct><drugstructuredosagenumb>200</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugadministrationroute>040</drugadministrationroute><drugindication>Non-small cell lung cancer</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250108</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250312</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Fulminant-type diabetes after immune checkpoint inhibition. The patient, a 70-year-old man weighing 55 kg, received pembrolizumab 200 mg intravenously every three weeks for non-small cell lung cancer. Cycles were given on 8 January, 29 January, 19 February and 12 March 2025. On 31 March, that is 19 days after the most recent infusion and 82 days after the first, he was found to have new insulin-deficient diabetes with undetectable C-peptide and HbA1c 8.1% (4.6-6.2). He was admitted for eleven days and basal-bolus insulin was established. Pembrolizumab was not resumed. The diabetes persists and lifelong insulin is anticipated, although his general condition is good and the tumour remains in partial response.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-25</safetyreportid>
+<occurcountry>US</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251013</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>67</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>lips and tongue blew up</primarysourcereaction><reactionmeddrapt>Angioedema</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250926</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250928</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>lisinopril</medicinalproduct><drugstructuredosagenumb>20</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Hypertension</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250818</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250926</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>My wife is 67 and I handle her meds because of her eyesight. New blood pressure pill, lisinopril 20 mg, one a day, first one August 18. September 26 we're at our granddaughter's recital and her lips and tongue start to swell. By the time the ambulance pulled up she couldn't get a word out and was turning gray. The ER doc told me flat out that another ten minutes and I would have lost her, and they put a tube in her throat right there in the bay. She was in the ICU overnight and home on the 28th with the swelling gone. No more lisinopril, that ended the day it happened, and it's now written on a card in her purse.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-26</safetyreportid>
+<occurcountry>CH</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250326</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>31</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Hyperhidrosis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250205</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>sertraline</medicinalproduct><drugstructuredosagenumb>50</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Panic disorder</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250127</drugstartdate><actiondrug>4</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>ethinylestradiol/levonorgestrel</medicinalproduct><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Contraception</drugindication></drug>
+<summary><narrativeincludeclinical>Psychiatry outpatient letter. I saw this 31-year-old teacher on 24 March for review of her panic disorder. She has taken sertraline 50 mg each morning since 27 January, with good effect on the attacks. From 5 February onwards she has had drenching sweats by day, enough to change her blouse between lessons, and they continue. Thyroid function was normal. She takes the combined pill (ethinylestradiol/levonorgestrel) and nothing else. We discussed switching to another agent or halving the dose, but she prefers to leave things exactly as they are until the school year ends, and I have agreed. She does not regard herself as impaired in her work.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-27</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250528</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>48</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Posterior reversible encephalopathy syndrome</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250501</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250510</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>ciclosporin</medicinalproduct><drugstructuredosagenumb>150</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Psoriasis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250210</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250501</drugenddate><actiondrug>2</actiondrug></drug>
+<summary><narrativeincludeclinical>NEUROLOGY - discharge summary
+Adm 01/05/25, disch 12/05/25. 48-year-old man, severe psoriasis, ciclosporin 150 mg BD since 10/02/25 under dermatology.
+MRI: posterior reversible encephalopathy syndrome. Ciclosporin was discontinued altogether on admission after discussion with the dermatology registrar, who will look at a biologic instead.
+Progress: repeat MRI 10/05 clear, neurological examination normal the same day. During the admission he also developed a deep vein thrombosis of the left calf (Doppler 06/05), for which he goes home on a three-month course of anticoagulation.
+Driving: advised to contact the licensing agency.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-28</safetyreportid>
+<occurcountry>IE</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250804</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>11</patientonsetage>
+<patientonsetageunit>802</patientonsetageunit>
+<patientweight>9.2</patientweight>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>runny nappies</primarysourcereaction><reactionmeddrapt>Diarrhoea</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250723</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250730</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>amoxicillin</medicinalproduct><drugstructuredosagenumb>125</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>3</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Otitis media</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250721</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250728</drugenddate><actiondrug>6</actiondrug></drug>
+<summary><narrativeincludeclinical>My little girl will be one at the end of the month. She was given amoxicillin for an ear infection on 21 July, the 125 mg in 5 ml syrup, one 5 ml spoon three times a day, and we finished the full seven days on the 28th as told. From the Wednesday, the 23rd, we had very runny nappies, five or six a day. She drank well all through it and stayed cheerful. The public health nurse weighed her at 9.2 kilos, the same as before, and was not worried. It dried up by itself on the 30th, two days after the last spoon. No other medicine was given. I only want to know if she can have it again.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-29</safetyreportid>
+<occurcountry>BR</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250917</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>53</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Stevens-Johnson syndrome</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250805</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250829</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>allopurinol</medicinalproduct><drugstructuredosagenumb>300</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Gout</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250714</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250806</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>losartan</medicinalproduct><drugstructuredosagenumb>50</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Hypertension</drugindication><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Case 2. Man, 53 years, hypertensive on losartan 50 mg daily for about ten years, prescribed allopurinol 300 mg daily for gout on 14 July 2025. Stevens-Johnson syndrome appeared on 5 August and he was hospitalised the day after, when allopurinol was suspended. Losartan was continued without interruption during the whole illness. Skin biopsy was confirmatory. Complete re-epithelialisation was documented on 29 August. Using the ALDEN algorithm, the authors attribute the reaction to allopurinol (score 7, very probable); losartan scored minus 1 and was exonerated. Starting at the full 300 mg rather than 100 mg may have contributed to the risk.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-30</safetyreportid>
+<occurcountry>CA</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251124</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>43</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Libido decreased</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250630</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>finasteride</medicinalproduct><drugstructuredosagenumb>1</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Androgenetic alopecia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250414</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20251020</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>INTAKE: Good morning, medical information.
+CALLER: Yeah, uh, is this private? Okay. Hair loss pill. Finasteride, one milligram, daily since April 14.
+INTAKE: Take your time.
+CALLER: My sex drive went. End of June, I noticed it, June 30 was our anniversary, so. You know.
+INTAKE: Did you stop?
+CALLER: October 20. Read some stuff online, got nervous.
+INTAKE: Any change since?
+CALLER: It's coming back. Slowly. Not a hundred percent.
+INTAKE: Any low mood, or thoughts of harming yourself? I ask everyone.
+CALLER: No. God, no. Fed up, not depressed.
+INTAKE: Other medication?
+CALLER: None. I'm forty-three and healthy as a horse.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-31</safetyreportid>
+<occurcountry>DK</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250415</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>65</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Hypocalcaemia</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250312</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250312</testdate><testname>Blood calcium ionised</testname><testresult>0.82</testresult><testunit>mg/dL</testunit><lowtestrange>1.15</lowtestrange><hightestrange>1.33</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>denosumab</medicinalproduct><drugstructuredosagenumb>60</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugadministrationroute>058</drugadministrationroute><drugindication>Osteoporosis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250303</drugstartdate><actiondrug>5</actiondrug></drug>
+<summary><narrativeincludeclinical>Epicrisis, Dept of Endocrinology. 56-year-old woman with osteoporosis following premature menopause. First injection of denosumab 60 mg s.c. on 3 March 2025. On 12 March admitted because of low calcium: ionised Ca 0.82 mmol/L (1.15-1.33). Treated with calcium gluconate i.v. and calcitriol. Vitamin D turned out to be severely deficient and had not been measured beforehand. Calcium normal when discharged on 19 March. Whether the next injection in September will be given has not been decided; the osteoporosis clinic will take this up with her in the summer.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-32</safetyreportid>
+<occurcountry>PL</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250715</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>50</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Autoimmune hepatitis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250310</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250623</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250310</testdate><testname>Alanine aminotransferase</testname><testresult>890</testresult><testunit>U/L</testunit><lowtestrange>0</lowtestrange><hightestrange>35</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>nitrofurantoin</medicinalproduct><drugstructuredosagenumb>100</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Urinary tract infection prophylaxis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20240812</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250310</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Drug-induced autoimmune-like hepatitis is an uncommon complication of long-term nitrofurantoin. Our patient, 50 years old, took 100 mg every evening as prophylaxis against urinary tract infection from 12 August 2024. At a visit on 10 March 2025 ALT was 890 U/L (upper limit 35), with antinuclear antibodies 1:640; histology showed interface hepatitis. Nitrofurantoin was withdrawn that day. In April the enzymes were still five times normal and the hepatitis was reported to the regional centre as unresolved. Budesonide was then added, and on 23 June 2025 transaminases and immunoglobulins were entirely normal, so that we regard the episode as resolved. She was managed as an outpatient throughout and has not relapsed off budesonide.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-33</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250205</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>71</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>the betting</primarysourcereaction><reactionmeddrapt>Somnolence</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20241001</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>pramipexole</medicinalproduct><drugstructuredosagenumb>0.5</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>3</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Parkinson's disease</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20240617</drugstartdate><actiondrug>2</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>co-careldopa</medicinalproduct><drugadministrationroute>048</drugadministrationroute><drugindication>Parkinson's disease</drugindication><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>My husband is 71 with Parkinson's. Pramipexole was added to his co-careldopa on 17 June last year and by the autumn he was on 0.7 mg three times a day. In January I opened a bank letter. Since the beginning of October he had been betting online through the night, thousands of pounds, on Korean baseball of all things. This is a man who never bought a raffle ticket. He says it was like an itch he had to scratch. The Parkinson's nurse knew at once what it was and has brought the pramipexole down to 0.35 mg three times a day; the co-careldopa is as before. He still looks at the sites but he has given me the cards, and it is getting less. She called it a medically important reaction and gave me this address.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-34</safetyreportid>
+<occurcountry>US</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251008</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>38</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Fixed eruption</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250923</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20251006</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>fluconazole</medicinalproduct><drugstructuredosagenumb>150</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugadministrationroute>048</drugadministrationroute><drugindication>Vulvovaginal candidiasis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250922</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250922</drugenddate><actiondrug>6</actiondrug></drug>
+<summary><narrativeincludeclinical>Letter to the editor: We read with interest the recent series on fixed drug eruption and add one observation. A 38-year-old woman took a single 150-mg fluconazole capsule on September 22, 2025 for vaginal candidiasis. The next day a solitary dusky oval plaque appeared on the dorsum of her right hand. In 2019 a lesion at the identical site had followed the same antifungal and had been taken for an insect bite. Topical clobetasol was applied, and only faint pigment was left by October 6, which we consider resolution. No mucosal lesions, no systemic involvement, no hospital care. She declined patch testing. Single-dose therapy evidently suffices to trigger recurrence in a sensitized host.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-35</safetyreportid>
+<occurcountry>AU</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>1</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251210</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>58</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>blacked out</primarysourcereaction><reactionmeddrapt>Syncope</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20251126</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>tamsulosin</medicinalproduct><drugstructuredosagenumb>0.4</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Benign prostatic hyperplasia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250915</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20251128</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Q. What were you using it for, sir?
+A. Prostate. Tamsulosin, 0.4 of a milligram, one a night. GP wrote the script in September but I sat on it for ages. Took the first capsule on Melbourne Cup day, fourth of November.
+Q. And the blackout?
+A. Wednesday the 26th, got up for a leak about 2 am and next thing I'm looking at the skirting board. Out for a few seconds, the wife reckons.
+Q. Were you hurt?
+A. Not a scratch. Landed on the laundry basket.
+Q. Has it happened since?
+A. No, good as gold. Doc pulled me off them on the Friday.
+Q. And you're how old?
+A. Fifty-eight.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-36</safetyreportid>
+<occurcountry>NO</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>1</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250113</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>62</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>91</patientweight>
+<patientsex>1</patientsex>
+<reaction><reactionmeddrapt>Anaphylactic reaction</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20241128</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20241128</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>oxaliplatin</medicinalproduct><drugadministrationroute>040</drugadministrationroute><drugindication>Colorectal cancer</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20240905</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20241128</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>capecitabine</medicinalproduct><drugadministrationroute>048</drugadministrationroute><drugindication>Colorectal cancer</drugindication><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Oncology day unit, summary to referring surgeon. Male, 62, 91 kg, adjuvant treatment for colorectal cancer. Oxaliplatin 130 mg/m2 every third week with oral capecitabine, first cycle 5 September 2024. During the fifth infusion on 28 November he had an anaphylactic reaction, grade 4, judged life-threatening by the anaesthetist who attended. Adrenaline was given twice; he was fully restored within the hour and kept under observation in the day unit until closing time, then driven home by his son. He was not admitted to a ward. No more oxaliplatin will be given. Capecitabine carries on alone for the remaining cycles, at the same dose.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-37</safetyreportid>
+<occurcountry>KR</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>1</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250819</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>44</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><reactionmeddrapt>Acute hepatic failure</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250526</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>propylthiouracil</medicinalproduct><drugstructuredosagenumb>100</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>3</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Hyperthyroidism</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250317</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250526</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Acute liver failure requiring transplantation: a report and short review. A 44-year-old woman had been given propylthiouracil 100 mg three times a day since 17 March 2025 for hyperthyroidism. She was admitted on 26 May in acute hepatic failure, in a condition considered life-threatening, and the antithyroid drug was ceased. Living-donor transplantation was carried out on 1 June. Graft function was satisfactory at first; however, the patient could not be saved and passed away on 19 June, the hepatic failure being recorded as the cause. Explant histology showed massive necrosis. We argue that baseline and monthly transaminases should be considered in every patient started on this agent.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-38</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250513</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>19</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>lips cracked and peeling</primarysourcereaction><reactionmeddrapt>Lip dry</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250226</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<reaction><primarysourcereaction>nosebleeds</primarysourcereaction><reactionmeddrapt>Epistaxis</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250320</reactionstartdate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>isotretinoin</medicinalproduct><drugstructuredosagenumb>40</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Acne</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250217</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Our daughter is 19 and away at university, she knows I am sending this. She has isotretinoin 40 mg a day for acne, begun on 17 February. Nine days later her lips were cracking and peeling and they have been that way ever since, whatever balm she tries. From 20 March there were nosebleeds as well, most mornings for a couple of weeks, which stopped once she put Vaseline in her nostrils at night. The dermatologist has kept the dose where it is with two months to go. Her skin, I must say, is lovely.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-39</safetyreportid>
+<occurcountry>US</occurcountry>
+<serious>1</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>1</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20250624</receivedate>
+<primarysource><qualification>3</qualification></primarysource>
+<patient>
+<patientonsetage>76</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>1</patientsex>
+<reaction><primarysourcereaction>digoxin toxicity</primarysourcereaction><reactionmeddrapt>Toxicity to various agents</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250609</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20250612</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<test><testdateformat>102</testdateformat><testdate>20250609</testdate><testname>Blood potassium</testname><testresult>2.9</testresult><testunit>mmol/L</testunit><lowtestrange>3.5</lowtestrange><hightestrange>5.1</hightestrange></test>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>digoxin</medicinalproduct><drugstructuredosagenumb>0.25</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Atrial fibrillation</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20220201</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20250609</drugenddate><actiondrug>1</actiondrug></drug>
+<drug><drugcharacterization>2</drugcharacterization><medicinalproduct>furosemide</medicinalproduct><drugstructuredosagenumb>40</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>1</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute></drug>
+<summary><narrativeincludeclinical>DISCHARGE SUMMARY, CARDIOLOGY. 76 y/o M, chronic AF, home meds digoxin 0.25 mg daily (since Feb 2022) and furosemide 40 mg daily. Admitted 06/09/2025 with digoxin toxicity, dig level 3.8 ng/mL. K 5.9 mmol/L on arrival (ref 3.5-5.1), treated as part of the toxicity picture. Digoxin immune Fab given in ED, digoxin discontinued. Rhythm back to baseline and level uninterpretable post-Fab as expected; clinically clear of toxicity 06/12, discharged 06/13. Rate control now to be decided at clinic visit in 2 wks. Furosemide resumed at home dose.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>I-40</safetyreportid>
+<occurcountry>GB</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20251105</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>49</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>fizzy drinks taste like metal</primarysourcereaction><reactionmeddrapt>Dysgeusia</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20250825</reactionstartdate><reactionoutcome>3</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>topiramate</medicinalproduct><drugstructuredosagenumb>50</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Migraine prophylaxis</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20250811</drugstartdate><actiondrug>4</actiondrug></drug>
+<summary><narrativeincludeclinical>Adviser: What's prompted the call today?
+Caller: Fizzy drinks. They taste like I'm licking a gate.
+Adviser: [laughs] Right. And you're taking...?
+Caller: Topiramate for migraine. Fifty morning, fifty night. Since the 11th of August, and the taste went funny a fortnight after.
+Adviser: Is it any better?
+Caller: No, same as ever. I've switched to tea. I'm not stopping, I've had one migraine since August and I used to have six a month.
+Adviser: Were those migraines worse after starting?
+Caller: No, that's what it's for, it's worked. I had them for thirty years before.
+Adviser: Lovely. And I've got you down as forty-nine?
+Caller: For another week, yes.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>NS-1045</safetyreportid>
+<occurcountry>India</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20260921</receivedate>
+<primarysource><qualification>1</qualification></primarysource>
+<patient>
+<patientonsetage>67</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>58.4</patientweight>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>generalised rash</primarysourcereaction><reactionmeddrapt>Rash</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20260905</reactionstartdate><reactionenddateformat>102</reactionenddateformat><reactionenddate>20260918</reactionenddate><reactionoutcome>1</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>carbamazepine</medicinalproduct><drugstructuredosagenumb>200</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugindication>Trigeminal neuralgia</drugindication><drugstartdateformat>102</drugstartdateformat><drugstartdate>20260820</drugstartdate><drugenddateformat>102</drugenddateformat><drugenddate>20260906</drugenddate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>Female patient, 67 years, 58.4 kg, trigeminal neuralgia. Carbamazepine 200 mg twice daily by mouth from 20 August 2026. Generalised rash on 5 September 2026, no fever, no mucosal involvement. Carbamazepine withdrawn on 6 September. Rash resolved by 18 September 2026.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+<safetyreport>
+<safetyreportid>NS-1038</safetyreportid>
+<occurcountry>India</occurcountry>
+<serious>2</serious>
+<seriousnessdeath>2</seriousnessdeath>
+<seriousnesslifethreatening>2</seriousnesslifethreatening>
+<seriousnesshospitalization>2</seriousnesshospitalization>
+<seriousnessdisabling>2</seriousnessdisabling>
+<seriousnesscongenitalanomali>2</seriousnesscongenitalanomali>
+<seriousnessother>2</seriousnessother>
+<receivedateformat>102</receivedateformat><receivedate>20260914</receivedate>
+<primarysource><qualification>5</qualification></primarysource>
+<patient>
+<patientonsetage>67</patientonsetage>
+<patientonsetageunit>801</patientonsetageunit>
+<patientweight>58</patientweight>
+<patientsex>2</patientsex>
+<reaction><primarysourcereaction>red rash all over</primarysourcereaction><reactionmeddrapt>Rash</reactionmeddrapt><reactionstartdateformat>102</reactionstartdateformat><reactionstartdate>20260905</reactionstartdate><reactionoutcome>2</reactionoutcome></reaction>
+<drug><drugcharacterization>1</drugcharacterization><medicinalproduct>carbamazepine</medicinalproduct><drugstructuredosagenumb>200</drugstructuredosagenumb><drugstructuredosageunit>003</drugstructuredosageunit><drugseparatedosagenumb>2</drugseparatedosagenumb><drugintervaldosageunitnumb>1</drugintervaldosageunitnumb><drugintervaldosagedefinition>804</drugintervaldosagedefinition><drugadministrationroute>048</drugadministrationroute><drugstartdateformat>102</drugstartdateformat><drugstartdate>20260820</drugstartdate><actiondrug>1</actiondrug></drug>
+<summary><narrativeincludeclinical>The daughter wrote in about her mother, 67, who took carbamazepine 200 mg twice daily for nerve pain in the face from 20 August 2026. On 5 September a red rash came up all over her body. The tablets were stopped the next day and it is fading now.</narrativeincludeclinical></summary>
+</patient>
+</safetyreport>
+</ichicsr>

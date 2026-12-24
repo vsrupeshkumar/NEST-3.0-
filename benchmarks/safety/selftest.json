@@ -1,0 +1,170 @@
+{
+  "totals": [
+    {
+      "group": "published",
+      "sets": 4,
+      "insideRange": 3,
+      "saidLeft": 34.3,
+      "trulyLeft": 29
+    },
+    {
+      "group": "written",
+      "sets": 6,
+      "insideRange": 3,
+      "saidLeft": 26.7,
+      "trulyLeft": 51
+    }
+  ],
+  "sets": [
+    {
+      "group": "published",
+      "set": "training-real-1",
+      "planted": 80,
+      "plantedFoundPct": 56.3,
+      "realErrors": 23,
+      "realFoundPct": 78.3,
+      "saidLeft": 14,
+      "saidBetween": [
+        4.3,
+        23.7
+      ],
+      "trulyLeft": 5,
+      "insideRange": true
+    },
+    {
+      "group": "published",
+      "set": "training-real-2",
+      "planted": 79,
+      "plantedFoundPct": 77.2,
+      "realErrors": 22,
+      "realFoundPct": 77.3,
+      "saidLeft": 5,
+      "saidBetween": [
+        0.3,
+        9.8
+      ],
+      "trulyLeft": 5,
+      "insideRange": true
+    },
+    {
+      "group": "published",
+      "set": "heldout-real-3",
+      "planted": 79,
+      "plantedFoundPct": 62,
+      "realErrors": 23,
+      "realFoundPct": 73.9,
+      "saidLeft": 10.4,
+      "saidBetween": [
+        2.6,
+        18.2
+      ],
+      "trulyLeft": 6,
+      "insideRange": true
+    },
+    {
+      "group": "published",
+      "set": "heldout-real-4",
+      "planted": 79,
+      "plantedFoundPct": 67.1,
+      "realErrors": 23,
+      "realFoundPct": 43.5,
+      "saidLeft": 4.9,
+      "saidBetween": [
+        0.1,
+        9.8
+      ],
+      "trulyLeft": 13,
+      "insideRange": false
+    },
+    {
+      "group": "written",
+      "set": "training-h",
+      "planted": 76,
+      "plantedFoundPct": 67.1,
+      "realErrors": 23,
+      "realFoundPct": 73.9,
+      "saidLeft": 8.3,
+      "saidBetween": [
+        1.6,
+        15
+      ],
+      "trulyLeft": 6,
+      "insideRange": true
+    },
+    {
+      "group": "written",
+      "set": "training-i",
+      "planted": 61,
+      "plantedFoundPct": 75.4,
+      "realErrors": 25,
+      "realFoundPct": 88,
+      "saidLeft": 7.2,
+      "saidBetween": [
+        1,
+        13.3
+      ],
+      "trulyLeft": 3,
+      "insideRange": true
+    },
+    {
+      "group": "written",
+      "set": "heldout-c",
+      "planted": 59,
+      "plantedFoundPct": 76.3,
+      "realErrors": 18,
+      "realFoundPct": 50,
+      "saidLeft": 2.8,
+      "saidBetween": [
+        0,
+        6.3
+      ],
+      "trulyLeft": 9,
+      "insideRange": false
+    },
+    {
+      "group": "written",
+      "set": "heldout-d",
+      "planted": 58,
+      "plantedFoundPct": 75.9,
+      "realErrors": 18,
+      "realFoundPct": 72.2,
+      "saidLeft": 4.1,
+      "saidBetween": [
+        0,
+        8.5
+      ],
+      "trulyLeft": 5,
+      "insideRange": true
+    },
+    {
+      "group": "written",
+      "set": "heldout-j",
+      "planted": 60,
+      "plantedFoundPct": 71.7,
+      "realErrors": 20,
+      "realFoundPct": 45,
+      "saidLeft": 3.6,
+      "saidBetween": [
+        0,
+        7.6
+      ],
+      "trulyLeft": 11,
+      "insideRange": false
+    },
+    {
+      "group": "written",
+      "set": "heldout-k",
+      "planted": 56,
+      "plantedFoundPct": 82.1,
+      "realErrors": 20,
+      "realFoundPct": 15,
+      "saidLeft": 0.7,
+      "saidBetween": [
+        0,
+        2.2
+      ],
+      "trulyLeft": 17,
+      "insideRange": false
+    }
+  ]
+}
