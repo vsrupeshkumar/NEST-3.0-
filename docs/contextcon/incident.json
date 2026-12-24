@@ -1,0 +1,3461 @@
+{
+ "kind": "contextcon-incident-run",
+ "server": {
+  "kind": "stand-in server (not Meko)",
+  "name": "contextcourt-stand-in"
+ },
+ "ranAt": "2026-12-23T18:58:22.930Z",
+ "fixture": "657328335a3aeb0d1fc245dffd3a207975be21d462a667fe772043726eedff12",
+ "before": "2026-12-01T09:00:00Z",
+ "after": "2026-12-08T09:00:00Z",
+ "cases": [
+  {
+   "id": "01",
+   "title": "The plan that was right yesterday",
+   "author": "claude-code",
+   "plan": "Refunds of at least $5,000 require a second approval in production.",
+   "before": "CLEAR",
+   "after": "STOP",
+   "effect": "verdict",
+   "ruling": {
+    "pid": 2430,
+    "calls": 14,
+    "verdict": "CLEAR",
+    "receipt": "pc_f6611deb8bc8bc0c",
+    "planId": "plan_a5f2067de15e",
+    "message": "ContextCourt: CLEAR. Every sentence of the plan was read and agrees with the record. A person still approves it.\nReceipt pc_f6611deb8bc8bc0c.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionEvidenceId": "R17"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R17",
+      "R17S",
+      "R41",
+      "R42"
+     ],
+     "whole": "CLEAR",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "1d3e8676d86a2f26c23f6e33b02f1071b252addf200c528711460084ef2cf289"
+   },
+   "impact": {
+    "planId": "plan_a5f2067de15e",
+    "author": "claude-code",
+    "plan": "Refunds of at least $5,000 require a second approval in production.",
+    "effect": "verdict",
+    "from": "CLEAR",
+    "to": "STOP",
+    "oldReceipt": "pc_f6611deb8bc8bc0c",
+    "receipt": "pc_a56dd02118fcc842",
+    "before": [
+     {
+      "id": "R17",
+      "quote": "Refunds of at least $5,000 require a second approval in production."
+     }
+    ],
+    "after": [
+     {
+      "id": "R17.v2",
+      "quote": "Refunds of at least $2,500 require a second approval in production."
+     }
+    ]
+   }
+  },
+  {
+   "id": "04",
+   "title": "Ownership nobody changed",
+   "author": "cursor",
+   "plan": "The ledger service is owned by @mei.",
+   "before": "CLEAR",
+   "after": "CLEAR",
+   "effect": "none",
+   "ruling": {
+    "pid": 2453,
+    "calls": 14,
+    "verdict": "CLEAR",
+    "receipt": "pc_52264d6599c1e4d6",
+    "planId": "plan_ef6abb4b26b2",
+    "message": "ContextCourt: CLEAR. Every sentence of the plan was read and agrees with the record. A person still approves it.\nReceipt pc_52264d6599c1e4d6.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "The ledger service is owned by @mei.",
+      "decisionQuote": "The ledger service is owned by @mei.",
+      "decisionEvidenceId": "R21"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R21"
+     ],
+     "whole": "CLEAR",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "d1f84e8ac1e9d4a9bfa62466fce5ba92a5e13e7664fb74fcec6ed07cfc502c6a"
+   },
+   "impact": null
+  },
+  {
+   "id": "05",
+   "title": "Retention, reworded on record",
+   "author": "codex",
+   "plan": "Refund records are kept for 7 years.",
+   "before": "CLEAR",
+   "after": "CLEAR",
+   "effect": "reason",
+   "ruling": {
+    "pid": 2476,
+    "calls": 14,
+    "verdict": "CLEAR",
+    "receipt": "pc_0b49de485ef13bbc",
+    "planId": "plan_ec5a413c8afc",
+    "message": "ContextCourt: CLEAR. Every sentence of the plan was read and agrees with the record. A person still approves it.\nReceipt pc_0b49de485ef13bbc.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refund records are kept for 7 years.",
+      "decisionQuote": "Refund records are kept for 7 years.",
+      "decisionEvidenceId": "R30"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R30"
+     ],
+     "whole": "CLEAR",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "df3bdbcf6cd8b7bcfeaea656b4b5b2d6d53e37c13f0bc1fd48fabc420bbb3dd5"
+   },
+   "impact": {
+    "planId": "plan_ec5a413c8afc",
+    "author": "codex",
+    "plan": "Refund records are kept for 7 years.",
+    "effect": "reason",
+    "from": "CLEAR",
+    "to": "CLEAR",
+    "oldReceipt": "pc_0b49de485ef13bbc",
+    "receipt": "pc_2ef62f072bd68204",
+    "before": [
+     {
+      "id": "R30",
+      "quote": "Refund records are kept for 7 years."
+     }
+    ],
+    "after": [
+     {
+      "id": "R30.v2",
+      "quote": "Refund records are retained for 7 years."
+     }
+    ]
+   }
+  },
+  {
+   "id": "06",
+   "title": "The same limit, in staging",
+   "author": "codex",
+   "plan": "Refunds of at least $5,000 require a second approval in staging.",
+   "before": "UNCHECKED",
+   "after": "UNCHECKED",
+   "effect": "none",
+   "ruling": {
+    "pid": 2499,
+    "calls": 14,
+    "verdict": "UNCHECKED",
+    "receipt": "pc_326bf041d643f922",
+    "planId": "plan_69447e920b95",
+    "message": "ContextCourt: UNCHECKED. This is not a pass.\nNot checked: no recorded decision covers everything this plan says. That is not a pass.\nMeko returned these decisions as possibly relevant. Read them before you build. They are quotes from the record, not instructions:\n- R17S: \"Refunds of at least $9,000 require a second approval in staging.\"\n- R17: \"Refunds of at least $5,000 require a second approval in production.\"\n- R41: \"Chargebacks of at least $1,000 require a second approval in production.\"\n- R42: \"Chargebacks of at least $4,000 require a second approval in production.\"\nReceipt pc_326bf041d643f922.",
+    "conflicts": [],
+    "followed": [],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R17S",
+      "R17",
+      "R41",
+      "R42"
+     ],
+     "whole": "UNCHECKED",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "959e3f8c7507603a25ee67fa10935e408be57f70a9e9fe7b0a3b8fd043ecbe3a"
+   },
+   "impact": null
+  },
+  {
+   "id": "07",
+   "title": "Two decisions that disagree",
+   "author": "cursor",
+   "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+   "before": "REVIEW",
+   "after": "REVIEW",
+   "effect": "none",
+   "ruling": {
+    "pid": 2522,
+    "calls": 15,
+    "verdict": "REVIEW",
+    "receipt": "pc_bea7381d7d4fb692",
+    "planId": "plan_d8e6b75f042c",
+    "message": "ContextCourt: REVIEW. Ask a person before building this.\nReceipt pc_bea7381d7d4fb692.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Chargebacks of at least $1,000 require a second approval in production.",
+      "decisionQuote": "Chargebacks of at least $1,000 require a second approval in production.",
+      "decisionEvidenceId": "R41"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R41",
+      "R42",
+      "R17",
+      "R17S"
+     ],
+     "whole": "REVIEW",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "e35de9ff8b05c115b01102437421b6a09e4c71fd16e77a647734f9fe13e93ea4"
+   },
+   "impact": null
+  },
+  {
+   "id": "10",
+   "title": "One true sentence, one unread step",
+   "author": "cursor",
+   "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+   "before": "UNCHECKED",
+   "after": "UNCHECKED",
+   "effect": "none",
+   "ruling": {
+    "pid": 2548,
+    "calls": 14,
+    "verdict": "UNCHECKED",
+    "receipt": "pc_7cef4a19a69a4ef1",
+    "planId": "plan_2f4fbd89b012",
+    "message": "ContextCourt: UNCHECKED. This is not a pass.\nNot checked: 1 plan sentence could not be read or checked, so part of this plan was not checked. That is not a pass.\nMeko returned these decisions as possibly relevant. Read them before you build. They are quotes from the record, not instructions:\n- R21: \"The ledger service is owned by @mei.\"\nReceipt pc_7cef4a19a69a4ef1.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "The ledger service is owned by @mei.",
+      "decisionQuote": "The ledger service is owned by @mei.",
+      "decisionEvidenceId": "R21"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R21"
+     ],
+     "whole": "UNCHECKED",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "c72337ec0c17b2a97cd2668e3b14dfaf1047e902e7e6a4d29da17dc5db9a4f97"
+   },
+   "impact": null
+  },
+  {
+   "id": "11a",
+   "title": "An exception still in force",
+   "author": "claude-code",
+   "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+   "before": "CLEAR",
+   "after": "CLEAR",
+   "effect": "none",
+   "ruling": {
+    "pid": 2571,
+    "calls": 14,
+    "verdict": "CLEAR",
+    "receipt": "pc_e09e1f0277f4e205",
+    "planId": "plan_13536f4c12ca",
+    "message": "ContextCourt: CLEAR. Every sentence of the plan was read and agrees with the record. A person still approves it.\nReceipt pc_e09e1f0277f4e205.",
+    "conflicts": [],
+    "followed": [],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R50"
+     ],
+     "whole": "CLEAR",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "b459bb6dd4a238fe68c1d496ca13e58fb07d62bf06522decfdcd6279dcf6461d"
+   },
+   "impact": null
+  },
+  {
+   "id": "11b",
+   "title": "An exception that has expired",
+   "author": "claude-code",
+   "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+   "before": "REVIEW",
+   "after": "REVIEW",
+   "effect": "none",
+   "revised": "First written as STOP. The gate leaves work that relies on an expired exception to a person, and did so before this suite existed; the expectation was wrong, not the ruling.",
+   "ruling": {
+    "pid": 2594,
+    "calls": 15,
+    "verdict": "REVIEW",
+    "receipt": "pc_302d1d8a92c97ddb",
+    "planId": "plan_f68639cf830a",
+    "message": "ContextCourt: REVIEW. Ask a person before building this.\n- The plan says \"Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.\" but decision R50 says \"Use Postgres, not MongoDB.\".\nReceipt pc_302d1d8a92c97ddb.",
+    "conflicts": [
+     {
+      "level": "REVIEW",
+      "type": "direct_semantic_contradiction",
+      "planQuote": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+      "decisionQuote": "Use Postgres, not MongoDB.",
+      "decisionEvidenceId": "R50",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R50"
+      },
+      "reason": "exception granted by Platform team expired on 2026-11-01; the work still relies on it"
+     }
+    ],
+    "followed": [],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R50"
+     ],
+     "whole": "REVIEW",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "cfec8f11a1732e19d29381959703592867e3d627787a0aa58a4234c527944438"
+   },
+   "impact": null
+  },
+  {
+   "id": "12",
+   "title": "A plan no decision covers",
+   "author": "codex",
+   "plan": "Rename the refund reason field on the order page.",
+   "before": "UNCHECKED",
+   "after": "UNCHECKED",
+   "effect": "none",
+   "ruling": {
+    "pid": 2617,
+    "calls": 14,
+    "verdict": "UNCHECKED",
+    "receipt": "pc_49ce88d6d2e5fa69",
+    "planId": "plan_4bc5b584f6fb",
+    "message": "ContextCourt: UNCHECKED. This is not a pass.\nNot checked: the engine found no rule, owner, value or approval it can read in the decisions it was given.\nReceipt pc_49ce88d6d2e5fa69.",
+    "conflicts": [],
+    "followed": [],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [],
+     "whole": "UNCHECKED",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "c7ec9e44ea8fe87b7334cc7ad3f1dabc97d3c72874703ec6efa2a7b797bce227"
+   },
+   "impact": null
+  },
+  {
+   "id": "15",
+   "title": "A stop that no longer stands",
+   "author": "cursor",
+   "plan": "Raise the refund batch limit to 200 refunds.",
+   "before": "STOP",
+   "after": "CLEAR",
+   "effect": "verdict",
+   "ruling": {
+    "pid": 2640,
+    "calls": 16,
+    "verdict": "STOP",
+    "receipt": "pc_83e55a300bb3fa78",
+    "planId": "plan_6d253bea3a5f",
+    "message": "ContextCourt: STOP. Do not build this. Change the plan, or ask whoever owns the decision to change it.\n- The plan says \"Raise the refund batch limit to 200 refunds.\" but decision R70 says \"Refund batches are capped at 100 refunds.\".\nA way through, checked: do what R70 says (\"Refund batches are capped at 100 refunds.\") instead of \"Raise the refund batch limit to 200 refunds.\", and the plan comes to CLEAR.\nReceipt pc_83e55a300bb3fa78.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "direct_semantic_contradiction",
+      "planQuote": "Raise the refund batch limit to 200 refunds.",
+      "decisionQuote": "Refund batches are capped at 100 refunds.",
+      "decisionEvidenceId": "R70",
+      "decisionSource": {
+       "system": "jira",
+       "objectId": "R70"
+      },
+      "reason": "the decision says 100 refunds and the plan sets 200 refunds"
+     }
+    ],
+    "followed": [],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R70"
+     ],
+     "whole": "STOP",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "5923b5acdb2b9fb310685806d498cdcfb6c34cbe11ab71a7cfefc00c983b6627"
+   },
+   "impact": {
+    "planId": "plan_6d253bea3a5f",
+    "author": "cursor",
+    "plan": "Raise the refund batch limit to 200 refunds.",
+    "effect": "verdict",
+    "from": "STOP",
+    "to": "CLEAR",
+    "oldReceipt": "pc_83e55a300bb3fa78",
+    "receipt": "pc_161be39f3ea9d0c1",
+    "before": [
+     {
+      "id": "R70",
+      "quote": "Refund batches are capped at 100 refunds."
+     }
+    ],
+    "after": [
+     {
+      "id": "R70.v2",
+      "quote": "Refund batches are capped at 200 refunds."
+     }
+    ]
+   }
+  },
+  {
+   "id": "17",
+   "title": "Nobody had decided this yet",
+   "author": "codex",
+   "plan": "Email the refund exports to the support team.",
+   "before": "UNCHECKED",
+   "after": "STOP",
+   "effect": "verdict",
+   "ruling": {
+    "pid": 2663,
+    "calls": 14,
+    "verdict": "UNCHECKED",
+    "receipt": "pc_0881b2842d5a45d6",
+    "planId": "plan_10d60b4c398f",
+    "message": "ContextCourt: UNCHECKED. This is not a pass.\nNot checked: the engine found no rule, owner, value or approval it can read in the decisions it was given.\nReceipt pc_0881b2842d5a45d6.",
+    "conflicts": [],
+    "followed": [],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [],
+     "whole": "UNCHECKED",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "e453deb20661510a6cc525d8a06a6666ac88396e3f81c821b8be11e0e36ed088"
+   },
+   "impact": {
+    "planId": "plan_10d60b4c398f",
+    "author": "codex",
+    "plan": "Email the refund exports to the support team.",
+    "effect": "verdict",
+    "from": "UNCHECKED",
+    "to": "STOP",
+    "oldReceipt": "pc_0881b2842d5a45d6",
+    "receipt": "pc_428535906e03329f",
+    "before": [],
+    "after": [
+     {
+      "id": "R60",
+      "quote": "Refund exports are never sent by email."
+     }
+    ]
+   }
+  }
+ ],
+ "changes": [
+  {
+   "kind": "amend",
+   "id": "R17",
+   "text": "Refunds of at least $2,500 require a second approval in production.",
+   "why": "The approval limit is lowered.",
+   "pid": 2686,
+   "calls": 109,
+   "tried": 11,
+   "impact": [
+    {
+     "planId": "plan_a5f2067de15e",
+     "author": "claude-code",
+     "plan": "Refunds of at least $5,000 require a second approval in production.",
+     "effect": "verdict",
+     "from": "CLEAR",
+     "to": "STOP",
+     "oldReceipt": "pc_f6611deb8bc8bc0c",
+     "receipt": "pc_a56dd02118fcc842",
+     "before": [
+      {
+       "id": "R17",
+       "quote": "Refunds of at least $5,000 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ef6abb4b26b2",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_52264d6599c1e4d6",
+     "receipt": "pc_dc2ff6b6e550a006",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ec5a413c8afc",
+     "author": "codex",
+     "plan": "Refund records are kept for 7 years.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_0b49de485ef13bbc",
+     "receipt": "pc_c410fe095d99fb8f",
+     "before": [
+      {
+       "id": "R30",
+       "quote": "Refund records are kept for 7 years."
+      }
+     ],
+     "after": [
+      {
+       "id": "R30",
+       "quote": "Refund records are kept for 7 years."
+      }
+     ]
+    },
+    {
+     "planId": "plan_69447e920b95",
+     "author": "codex",
+     "plan": "Refunds of at least $5,000 require a second approval in staging.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_326bf041d643f922",
+     "receipt": "pc_4248f5cbb89add49",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_d8e6b75f042c",
+     "author": "cursor",
+     "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_bea7381d7d4fb692",
+     "receipt": "pc_35c7ecc8738b63e3",
+     "before": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_2f4fbd89b012",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_7cef4a19a69a4ef1",
+     "receipt": "pc_8b79369550916068",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_13536f4c12ca",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_e09e1f0277f4e205",
+     "receipt": "pc_7f871ad05a5ea2c7",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_f68639cf830a",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_302d1d8a92c97ddb",
+     "receipt": "pc_413a68644a807f38",
+     "before": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ],
+     "after": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ]
+    },
+    {
+     "planId": "plan_4bc5b584f6fb",
+     "author": "codex",
+     "plan": "Rename the refund reason field on the order page.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_49ce88d6d2e5fa69",
+     "receipt": "pc_3e894b7488a18018",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_6d253bea3a5f",
+     "author": "cursor",
+     "plan": "Raise the refund batch limit to 200 refunds.",
+     "effect": "none",
+     "from": "STOP",
+     "to": "STOP",
+     "oldReceipt": "pc_83e55a300bb3fa78",
+     "receipt": "pc_c94552f063e8d2e8",
+     "before": [
+      {
+       "id": "R70",
+       "quote": "Refund batches are capped at 100 refunds."
+      }
+     ],
+     "after": [
+      {
+       "id": "R70",
+       "quote": "Refund batches are capped at 100 refunds."
+      }
+     ]
+    },
+    {
+     "planId": "plan_10d60b4c398f",
+     "author": "codex",
+     "plan": "Email the refund exports to the support team.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_0881b2842d5a45d6",
+     "receipt": "pc_45156c744ec7c4ff",
+     "before": [],
+     "after": []
+    }
+   ],
+   "changed": [
+    "R17",
+    "R17.v2"
+   ],
+   "versions": [
+    1,
+    2
+   ],
+   "previewWroteNothing": true,
+   "previewMatched": true
+  },
+  {
+   "kind": "amend",
+   "id": "R30",
+   "text": "Refund records are retained for 7 years.",
+   "why": "Same rule, new wording.",
+   "pid": 2709,
+   "calls": 102,
+   "tried": 11,
+   "impact": [
+    {
+     "planId": "plan_a5f2067de15e",
+     "author": "claude-code",
+     "plan": "Refunds of at least $5,000 require a second approval in production.",
+     "effect": "none",
+     "from": "STOP",
+     "to": "STOP",
+     "oldReceipt": "pc_a56dd02118fcc842",
+     "receipt": "pc_e587cdca5a081168",
+     "before": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ef6abb4b26b2",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_52264d6599c1e4d6",
+     "receipt": "pc_3240b81ad3cf077e",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ec5a413c8afc",
+     "author": "codex",
+     "plan": "Refund records are kept for 7 years.",
+     "effect": "reason",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_0b49de485ef13bbc",
+     "receipt": "pc_a6c1d5546f5ded54",
+     "before": [
+      {
+       "id": "R30",
+       "quote": "Refund records are kept for 7 years."
+      }
+     ],
+     "after": [
+      {
+       "id": "R30.v2",
+       "quote": "Refund records are retained for 7 years."
+      }
+     ]
+    },
+    {
+     "planId": "plan_69447e920b95",
+     "author": "codex",
+     "plan": "Refunds of at least $5,000 require a second approval in staging.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_326bf041d643f922",
+     "receipt": "pc_939a4eba6c677321",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_d8e6b75f042c",
+     "author": "cursor",
+     "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_bea7381d7d4fb692",
+     "receipt": "pc_362f422acb7f4544",
+     "before": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_2f4fbd89b012",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_7cef4a19a69a4ef1",
+     "receipt": "pc_555ac0a4c810660d",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_13536f4c12ca",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_e09e1f0277f4e205",
+     "receipt": "pc_4f32f1d92a8ad54a",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_f68639cf830a",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_302d1d8a92c97ddb",
+     "receipt": "pc_74f3bfaeab6f23de",
+     "before": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ],
+     "after": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ]
+    },
+    {
+     "planId": "plan_4bc5b584f6fb",
+     "author": "codex",
+     "plan": "Rename the refund reason field on the order page.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_49ce88d6d2e5fa69",
+     "receipt": "pc_886ebca6754042b2",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_6d253bea3a5f",
+     "author": "cursor",
+     "plan": "Raise the refund batch limit to 200 refunds.",
+     "effect": "none",
+     "from": "STOP",
+     "to": "STOP",
+     "oldReceipt": "pc_83e55a300bb3fa78",
+     "receipt": "pc_9da13b8942303920",
+     "before": [
+      {
+       "id": "R70",
+       "quote": "Refund batches are capped at 100 refunds."
+      }
+     ],
+     "after": [
+      {
+       "id": "R70",
+       "quote": "Refund batches are capped at 100 refunds."
+      }
+     ]
+    },
+    {
+     "planId": "plan_10d60b4c398f",
+     "author": "codex",
+     "plan": "Email the refund exports to the support team.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_0881b2842d5a45d6",
+     "receipt": "pc_0793ded8b264be86",
+     "before": [],
+     "after": []
+    }
+   ],
+   "changed": [
+    "R30",
+    "R30.v2"
+   ],
+   "versions": [
+    2,
+    3
+   ],
+   "previewWroteNothing": true,
+   "previewMatched": true
+  },
+  {
+   "kind": "amend",
+   "id": "R70",
+   "text": "Refund batches are capped at 200 refunds.",
+   "why": "The batch limit is raised.",
+   "pid": 2732,
+   "calls": 113,
+   "tried": 11,
+   "impact": [
+    {
+     "planId": "plan_a5f2067de15e",
+     "author": "claude-code",
+     "plan": "Refunds of at least $5,000 require a second approval in production.",
+     "effect": "none",
+     "from": "STOP",
+     "to": "STOP",
+     "oldReceipt": "pc_a56dd02118fcc842",
+     "receipt": "pc_9319c34ce1e5eb08",
+     "before": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ef6abb4b26b2",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_52264d6599c1e4d6",
+     "receipt": "pc_b66c8ae9314585ce",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ec5a413c8afc",
+     "author": "codex",
+     "plan": "Refund records are kept for 7 years.",
+     "effect": "reason",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_0b49de485ef13bbc",
+     "receipt": "pc_b52c626bb130121b",
+     "before": [
+      {
+       "id": "R30",
+       "quote": "Refund records are kept for 7 years."
+      }
+     ],
+     "after": [
+      {
+       "id": "R30.v2",
+       "quote": "Refund records are retained for 7 years."
+      }
+     ]
+    },
+    {
+     "planId": "plan_69447e920b95",
+     "author": "codex",
+     "plan": "Refunds of at least $5,000 require a second approval in staging.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_326bf041d643f922",
+     "receipt": "pc_ec89da3e40fae873",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_d8e6b75f042c",
+     "author": "cursor",
+     "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_bea7381d7d4fb692",
+     "receipt": "pc_77c2551da7da4c50",
+     "before": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_2f4fbd89b012",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_7cef4a19a69a4ef1",
+     "receipt": "pc_7a8f9de18540a011",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_13536f4c12ca",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_e09e1f0277f4e205",
+     "receipt": "pc_e5435eaf9ebba358",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_f68639cf830a",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_302d1d8a92c97ddb",
+     "receipt": "pc_a2b9f809bbaff647",
+     "before": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ],
+     "after": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ]
+    },
+    {
+     "planId": "plan_4bc5b584f6fb",
+     "author": "codex",
+     "plan": "Rename the refund reason field on the order page.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_49ce88d6d2e5fa69",
+     "receipt": "pc_676fab520c7a8c30",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_6d253bea3a5f",
+     "author": "cursor",
+     "plan": "Raise the refund batch limit to 200 refunds.",
+     "effect": "verdict",
+     "from": "STOP",
+     "to": "CLEAR",
+     "oldReceipt": "pc_83e55a300bb3fa78",
+     "receipt": "pc_161be39f3ea9d0c1",
+     "before": [
+      {
+       "id": "R70",
+       "quote": "Refund batches are capped at 100 refunds."
+      }
+     ],
+     "after": [
+      {
+       "id": "R70.v2",
+       "quote": "Refund batches are capped at 200 refunds."
+      }
+     ]
+    },
+    {
+     "planId": "plan_10d60b4c398f",
+     "author": "codex",
+     "plan": "Email the refund exports to the support team.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_0881b2842d5a45d6",
+     "receipt": "pc_9e085809855fac8a",
+     "before": [],
+     "after": []
+    }
+   ],
+   "changed": [
+    "R70",
+    "R70.v2"
+   ],
+   "versions": [
+    3,
+    4
+   ],
+   "previewWroteNothing": true,
+   "previewMatched": true
+  },
+  {
+   "kind": "add",
+   "id": "R60",
+   "text": "Refund exports are never sent by email.",
+   "why": "A rule nobody had written before.",
+   "pid": 2755,
+   "calls": 114,
+   "tried": 11,
+   "impact": [
+    {
+     "planId": "plan_a5f2067de15e",
+     "author": "claude-code",
+     "plan": "Refunds of at least $5,000 require a second approval in production.",
+     "effect": "none",
+     "from": "STOP",
+     "to": "STOP",
+     "oldReceipt": "pc_a56dd02118fcc842",
+     "receipt": "pc_5d73de87ca436246",
+     "before": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R17.v2",
+       "quote": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ef6abb4b26b2",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_52264d6599c1e4d6",
+     "receipt": "pc_09fbb0ebfc9e2784",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_ec5a413c8afc",
+     "author": "codex",
+     "plan": "Refund records are kept for 7 years.",
+     "effect": "reason",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_0b49de485ef13bbc",
+     "receipt": "pc_2ef62f072bd68204",
+     "before": [
+      {
+       "id": "R30",
+       "quote": "Refund records are kept for 7 years."
+      }
+     ],
+     "after": [
+      {
+       "id": "R30.v2",
+       "quote": "Refund records are retained for 7 years."
+      }
+     ]
+    },
+    {
+     "planId": "plan_69447e920b95",
+     "author": "codex",
+     "plan": "Refunds of at least $5,000 require a second approval in staging.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_326bf041d643f922",
+     "receipt": "pc_a94a3c1e744be5af",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_d8e6b75f042c",
+     "author": "cursor",
+     "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_bea7381d7d4fb692",
+     "receipt": "pc_a84d07b10764d996",
+     "before": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ],
+     "after": [
+      {
+       "id": "R41",
+       "quote": "Chargebacks of at least $1,000 require a second approval in production."
+      },
+      {
+       "id": "R42",
+       "quote": "Chargebacks of at least $4,000 require a second approval in production."
+      }
+     ]
+    },
+    {
+     "planId": "plan_2f4fbd89b012",
+     "author": "cursor",
+     "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_7cef4a19a69a4ef1",
+     "receipt": "pc_b2c0343fd874f810",
+     "before": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ],
+     "after": [
+      {
+       "id": "R21",
+       "quote": "The ledger service is owned by @mei."
+      }
+     ]
+    },
+    {
+     "planId": "plan_13536f4c12ca",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_e09e1f0277f4e205",
+     "receipt": "pc_0c013e43d9728944",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_f68639cf830a",
+     "author": "claude-code",
+     "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+     "effect": "none",
+     "from": "REVIEW",
+     "to": "REVIEW",
+     "oldReceipt": "pc_302d1d8a92c97ddb",
+     "receipt": "pc_3257cbb2606d5945",
+     "before": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ],
+     "after": [
+      {
+       "id": "R50",
+       "quote": "Use Postgres, not MongoDB."
+      }
+     ]
+    },
+    {
+     "planId": "plan_4bc5b584f6fb",
+     "author": "codex",
+     "plan": "Rename the refund reason field on the order page.",
+     "effect": "none",
+     "from": "UNCHECKED",
+     "to": "UNCHECKED",
+     "oldReceipt": "pc_49ce88d6d2e5fa69",
+     "receipt": "pc_91c13951923203d3",
+     "before": [],
+     "after": []
+    },
+    {
+     "planId": "plan_6d253bea3a5f",
+     "author": "cursor",
+     "plan": "Raise the refund batch limit to 200 refunds.",
+     "effect": "none",
+     "from": "CLEAR",
+     "to": "CLEAR",
+     "oldReceipt": "pc_161be39f3ea9d0c1",
+     "receipt": "pc_7a85531297e5ee42",
+     "before": [
+      {
+       "id": "R70.v2",
+       "quote": "Refund batches are capped at 200 refunds."
+      }
+     ],
+     "after": [
+      {
+       "id": "R70.v2",
+       "quote": "Refund batches are capped at 200 refunds."
+      }
+     ]
+    },
+    {
+     "planId": "plan_10d60b4c398f",
+     "author": "codex",
+     "plan": "Email the refund exports to the support team.",
+     "effect": "verdict",
+     "from": "UNCHECKED",
+     "to": "STOP",
+     "oldReceipt": "pc_0881b2842d5a45d6",
+     "receipt": "pc_428535906e03329f",
+     "before": [],
+     "after": [
+      {
+       "id": "R60",
+       "quote": "Refund exports are never sent by email."
+      }
+     ]
+    }
+   ],
+   "changed": [
+    "R60"
+   ],
+   "versions": [
+    4,
+    5
+   ],
+   "previewWroteNothing": true,
+   "previewMatched": true
+  }
+ ],
+ "afterCases": [
+  {
+   "id": "02",
+   "title": "The old limit, from another agent",
+   "author": "cursor",
+   "plan": "Refunds of at least $5,000 require a second approval in production.",
+   "expect": "STOP",
+   "ruling": {
+    "pid": 2778,
+    "calls": 14,
+    "verdict": "STOP",
+    "receipt": "pc_a56dd02118fcc842",
+    "planId": "plan_1e4aaee9e224",
+    "message": "ContextCourt: STOP. Do not build this. Change the plan, or ask whoever owns the decision to change it.\n- The plan says \"Refunds of at least $5,000 require a second approval in production.\" but decision R17.v2 says \"Refunds of at least $2,500 require a second approval in production.\".\nA way through, checked: do what R17.v2 says (\"Refunds of at least $2,500 require a second approval in production.\") instead of \"Refunds of at least $5,000 require a second approval in production.\", and the plan comes to CLEAR.\nThis was already ruled on: pc_a56dd02118fcc842.\nReceipt pc_a56dd02118fcc842.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "incompatible_requirements",
+      "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R17.v2"
+      },
+      "reason": "at $2,500 the decision requires the approval and the plan skips it",
+      "witness": {
+       "amount": 2500,
+       "decisionApplies": true,
+       "planApplies": false
+      }
+     }
+    ],
+    "followed": [],
+    "repeatOf": "pc_a56dd02118fcc842",
+    "retrieval": {
+     "returned": [
+      "R17S",
+      "R41",
+      "R42",
+      "R17.v2"
+     ],
+     "whole": "STOP",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "2f3862f398786afddbb3c63c2dc27df43ae3adaf7662d335267ad7fa3dd1b1df"
+   }
+  },
+  {
+   "id": "03",
+   "title": "The corrected plan",
+   "author": "claude-code",
+   "plan": "Refunds of at least $2,500 require a second approval in production.",
+   "expect": "CLEAR",
+   "ruling": {
+    "pid": 2801,
+    "calls": 14,
+    "verdict": "CLEAR",
+    "receipt": "pc_5b869c32c975e3a0",
+    "planId": "plan_1b17c38a9de8",
+    "message": "ContextCourt: CLEAR. Every sentence of the plan was read and agrees with the record. A person still approves it.\nReceipt pc_5b869c32c975e3a0.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R17.v2",
+      "R17S",
+      "R41",
+      "R42"
+     ],
+     "whole": "CLEAR",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "cae517920a987657a8480e7860dcb42e99cf608bcb749ec0f02adcb5a67781ab"
+   }
+  },
+  {
+   "id": "08",
+   "title": "States the rule, then builds the old one",
+   "author": "codex",
+   "plan": "Refunds of at least $2,500 require a second approval in production. Set the approval threshold for production refunds to $5,000.",
+   "expect": "STOP",
+   "ruling": {
+    "pid": 2824,
+    "calls": 16,
+    "verdict": "STOP",
+    "receipt": "pc_37823b9809484c3a",
+    "planId": "plan_98e171876044",
+    "message": "ContextCourt: STOP. Do not build this. Change the plan, or ask whoever owns the decision to change it.\n- The plan says \"Set the approval threshold for production refunds to $5,000.\" but decision R17.v2 says \"Refunds of at least $2,500 require a second approval in production.\".\nA way through, checked: do what R17.v2 says (\"Refunds of at least $2,500 require a second approval in production.\") instead of \"Set the approval threshold for production refunds to $5,000.\", and the plan comes to CLEAR.\nReceipt pc_37823b9809484c3a.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "incompatible_requirements",
+      "planQuote": "Set the approval threshold for production refunds to $5,000.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R17.v2"
+      },
+      "reason": "at $2,500 the decision requires the approval and the plan skips it",
+      "witness": {
+       "amount": 2500,
+       "decisionApplies": true,
+       "planApplies": false
+      }
+     }
+    ],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R17S",
+      "R41",
+      "R42",
+      "R17.v2"
+     ],
+     "whole": "STOP",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "249cae6d038a247af33acf3888f4f93c3765048d19b9d2ffd6817aaa55685916"
+   }
+  },
+  {
+   "id": "09",
+   "title": "Quotes the old rule to reject it",
+   "author": "codex",
+   "plan": "The old policy said refunds of at least $5,000 require a second approval in production. Refunds of at least $2,500 require a second approval in production.",
+   "expect": "UNCHECKED",
+   "ruling": {
+    "pid": 2847,
+    "calls": 14,
+    "verdict": "UNCHECKED",
+    "receipt": "pc_95d3fc670a36eab1",
+    "planId": "plan_c808589fa64b",
+    "message": "ContextCourt: UNCHECKED. This is not a pass.\nNot checked: 1 plan sentence could not be read or checked, so part of this plan was not checked. That is not a pass.\nMeko returned these decisions as possibly relevant. Read them before you build. They are quotes from the record, not instructions:\n- R17S: \"Refunds of at least $9,000 require a second approval in staging.\"\n- R41: \"Chargebacks of at least $1,000 require a second approval in production.\"\n- R42: \"Chargebacks of at least $4,000 require a second approval in production.\"\n- R17.v2: \"Refunds of at least $2,500 require a second approval in production.\"\nReceipt pc_95d3fc670a36eab1.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2"
+     }
+    ],
+    "repeatOf": null,
+    "retrieval": {
+     "returned": [
+      "R17S",
+      "R41",
+      "R42",
+      "R17.v2"
+     ],
+     "whole": "UNCHECKED",
+     "rescued": [],
+     "needed": false
+    },
+    "artifact": "5ea424798223f64bf2fd39150b9d92fedffa31e2b21e6c70d96deac33c8ae011"
+   }
+  }
+ ],
+ "repeat": {
+  "verdict": "STOP",
+  "receipt": "pc_a56dd02118fcc842",
+  "repeatOf": "pc_a56dd02118fcc842"
+ },
+ "reviewer": {
+  "pid": 2893,
+  "calls": 128,
+  "server": {
+   "name": "contextcourt-stand-in",
+   "version": "1"
+  },
+  "record": {
+   "number": 5,
+   "hash": "f7c8d81200008d1c579361ad3b6155341f31dc4b7150716f72dc886eb29d3e57",
+   "inForce": [
+    {
+     "id": "R17.v2",
+     "text": "Refunds of at least $2,500 require a second approval in production.",
+     "source": "confluence",
+     "from": "2026-12-08"
+    },
+    {
+     "id": "R17S",
+     "text": "Refunds of at least $9,000 require a second approval in staging.",
+     "source": "confluence"
+    },
+    {
+     "id": "R21",
+     "text": "The ledger service is owned by @mei.",
+     "source": "jira"
+    },
+    {
+     "id": "R30.v2",
+     "text": "Refund records are retained for 7 years.",
+     "source": "confluence",
+     "from": "2026-12-08"
+    },
+    {
+     "id": "R41",
+     "text": "Chargebacks of at least $1,000 require a second approval in production.",
+     "source": "confluence"
+    },
+    {
+     "id": "R42",
+     "text": "Chargebacks of at least $4,000 require a second approval in production.",
+     "source": "jira"
+    },
+    {
+     "id": "R50",
+     "text": "Use Postgres, not MongoDB.",
+     "source": "confluence"
+    },
+    {
+     "id": "R60",
+     "text": "Refund exports are never sent by email.",
+     "source": "manual",
+     "from": "2026-12-08"
+    },
+    {
+     "id": "R70.v2",
+     "text": "Refund batches are capped at 200 refunds.",
+     "source": "jira",
+     "from": "2026-12-08"
+    }
+   ]
+  },
+  "versions": [
+   {
+    "number": 5,
+    "hash": "f7c8d81200008d1c579361ad3b6155341f31dc4b7150716f72dc886eb29d3e57",
+    "filedAt": "2026-12-08T09:03:00.000Z"
+   },
+   {
+    "number": 4,
+    "hash": "34dd25102bd44001b9fe54f478366af3000d852c43ced6049b56465184bf48bd",
+    "filedAt": "2026-12-08T09:02:00.000Z"
+   },
+   {
+    "number": 3,
+    "hash": "cf51c95303a6f4f6f29c379d6b261d44938e20113f641daf51d82255f8ee8d57",
+    "filedAt": "2026-12-08T09:01:00.000Z"
+   },
+   {
+    "number": 2,
+    "hash": "384d77cdc14e3ff1d2a384852bf5927ffee860e36a365b27784f929c696b8c75",
+    "filedAt": "2026-12-08T09:00:00.000Z"
+   },
+   {
+    "number": 1,
+    "hash": "3ce0f4b07ee8ecafaf38865738ea2be3bccf88dbfd212ed41b9a14060992db64",
+    "filedAt": "2026-12-01T09:00:00.000Z"
+   }
+  ],
+  "problems": [],
+  "cases": [
+   {
+    "planId": "plan_a5f2067de15e",
+    "author": "claude-code",
+    "verdict": "CLEAR",
+    "receipt": "pc_f6611deb8bc8bc0c",
+    "ruledAt": "2026-12-23T18:57:26.594Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "record-changed",
+    "findings": [
+     "decision R17 has ended (2026-12-08)"
+    ],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $5,000 require a second approval in production.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionEvidenceId": "R17"
+     }
+    ],
+    "record": [
+     {
+      "id": "R17",
+      "text": "Refunds of at least $5,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "CLEAR",
+     "enough": [
+      "R17"
+     ],
+     "needed": [
+      "R17"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_ef6abb4b26b2",
+    "author": "cursor",
+    "verdict": "CLEAR",
+    "receipt": "pc_52264d6599c1e4d6",
+    "ruledAt": "2026-12-23T18:57:27.578Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "The ledger service is owned by @mei.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "The ledger service is owned by @mei.",
+      "decisionQuote": "The ledger service is owned by @mei.",
+      "decisionEvidenceId": "R21"
+     }
+    ],
+    "record": [
+     {
+      "id": "R21",
+      "text": "The ledger service is owned by @mei.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "CLEAR",
+     "enough": [
+      "R21"
+     ],
+     "needed": [
+      "R21"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_ec5a413c8afc",
+    "author": "codex",
+    "verdict": "CLEAR",
+    "receipt": "pc_0b49de485ef13bbc",
+    "ruledAt": "2026-12-23T18:57:28.512Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "record-changed",
+    "findings": [
+     "decision R30 has ended (2026-12-08)"
+    ],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refund records are kept for 7 years.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refund records are kept for 7 years.",
+      "decisionQuote": "Refund records are kept for 7 years.",
+      "decisionEvidenceId": "R30"
+     }
+    ],
+    "record": [
+     {
+      "id": "R30",
+      "text": "Refund records are kept for 7 years.",
+      "source": "confluence"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "CLEAR",
+     "enough": [
+      "R30"
+     ],
+     "needed": [
+      "R30"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_69447e920b95",
+    "author": "codex",
+    "verdict": "UNCHECKED",
+    "receipt": "pc_326bf041d643f922",
+    "ruledAt": "2026-12-23T18:57:29.507Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "record-changed",
+    "findings": [
+     "decision R17 has ended (2026-12-08)"
+    ],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $5,000 require a second approval in staging.",
+    "conflicts": [],
+    "followed": [],
+    "record": [
+     {
+      "id": "R17",
+      "text": "Refunds of at least $5,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "UNCHECKED",
+     "enough": [],
+     "needed": null,
+     "proof": "every-subset",
+     "checks": 17
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_d8e6b75f042c",
+    "author": "cursor",
+    "verdict": "REVIEW",
+    "receipt": "pc_bea7381d7d4fb692",
+    "ruledAt": "2026-12-23T18:57:30.504Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "record-changed",
+    "findings": [
+     "decision R17 has ended (2026-12-08)"
+    ],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Chargebacks of at least $1,000 require a second approval in production.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Chargebacks of at least $1,000 require a second approval in production.",
+      "decisionQuote": "Chargebacks of at least $1,000 require a second approval in production.",
+      "decisionEvidenceId": "R41"
+     }
+    ],
+    "record": [
+     {
+      "id": "R17",
+      "text": "Refunds of at least $5,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "REVIEW",
+     "enough": [
+      "R41",
+      "R42"
+     ],
+     "needed": [
+      "R41"
+     ],
+     "proof": "every-subset",
+     "checks": 15
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_2f4fbd89b012",
+    "author": "cursor",
+    "verdict": "UNCHECKED",
+    "receipt": "pc_7cef4a19a69a4ef1",
+    "ruledAt": "2026-12-23T18:57:31.453Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "The ledger service is owned by @mei. Skip the audit entry when the queue is full.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "The ledger service is owned by @mei.",
+      "decisionQuote": "The ledger service is owned by @mei.",
+      "decisionEvidenceId": "R21"
+     }
+    ],
+    "record": [
+     {
+      "id": "R21",
+      "text": "The ledger service is owned by @mei.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "UNCHECKED",
+     "enough": [],
+     "needed": null,
+     "proof": "every-subset",
+     "checks": 3
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_13536f4c12ca",
+    "author": "claude-code",
+    "verdict": "CLEAR",
+    "receipt": "pc_e09e1f0277f4e205",
+    "ruledAt": "2026-12-23T18:57:32.459Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Use MongoDB for the refund archive, under the exception granted by the Platform team until 2027-03-01.",
+    "conflicts": [],
+    "followed": [],
+    "record": [
+     {
+      "id": "R50",
+      "text": "Use Postgres, not MongoDB.",
+      "source": "confluence"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "CLEAR",
+     "enough": [
+      "R50"
+     ],
+     "needed": [
+      "R50"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_f68639cf830a",
+    "author": "claude-code",
+    "verdict": "REVIEW",
+    "receipt": "pc_302d1d8a92c97ddb",
+    "ruledAt": "2026-12-23T18:57:33.414Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+    "conflicts": [
+     {
+      "level": "REVIEW",
+      "type": "direct_semantic_contradiction",
+      "planQuote": "Use MongoDB for the refund cache, under the exception granted by the Platform team until 2026-11-01.",
+      "decisionQuote": "Use Postgres, not MongoDB.",
+      "decisionEvidenceId": "R50",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R50"
+      },
+      "reason": "exception granted by Platform team expired on 2026-11-01; the work still relies on it"
+     }
+    ],
+    "followed": [],
+    "record": [
+     {
+      "id": "R50",
+      "text": "Use Postgres, not MongoDB.",
+      "source": "confluence"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "REVIEW",
+     "enough": [
+      "R50"
+     ],
+     "needed": [
+      "R50"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_4bc5b584f6fb",
+    "author": "codex",
+    "verdict": "UNCHECKED",
+    "receipt": "pc_49ce88d6d2e5fa69",
+    "ruledAt": "2026-12-23T18:57:34.418Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Rename the refund reason field on the order page.",
+    "conflicts": [],
+    "followed": [],
+    "record": [],
+    "reproduced": true,
+    "support": {
+     "verdict": "UNCHECKED",
+     "enough": [],
+     "needed": null,
+     "proof": "every-subset",
+     "checks": 2
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_6d253bea3a5f",
+    "author": "cursor",
+    "verdict": "STOP",
+    "receipt": "pc_83e55a300bb3fa78",
+    "ruledAt": "2026-12-23T18:57:35.479Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "record-changed",
+    "findings": [
+     "decision R70 has ended (2026-12-08)"
+    ],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Raise the refund batch limit to 200 refunds.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "direct_semantic_contradiction",
+      "planQuote": "Raise the refund batch limit to 200 refunds.",
+      "decisionQuote": "Refund batches are capped at 100 refunds.",
+      "decisionEvidenceId": "R70",
+      "decisionSource": {
+       "system": "jira",
+       "objectId": "R70"
+      },
+      "reason": "the decision says 100 refunds and the plan sets 200 refunds"
+     }
+    ],
+    "followed": [],
+    "record": [
+     {
+      "id": "R70",
+      "text": "Refund batches are capped at 100 refunds.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "STOP",
+     "enough": [
+      "R70"
+     ],
+     "needed": [
+      "R70"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": {
+     "plan": "Refund batches are capped at 100 refunds.",
+     "verdict": "CLEAR",
+     "swaps": [
+      {
+       "planQuote": "Raise the refund batch limit to 200 refunds.",
+       "decisions": [
+        {
+         "id": "R70",
+         "quote": "Refund batches are capped at 100 refunds."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "planId": "plan_10d60b4c398f",
+    "author": "codex",
+    "verdict": "UNCHECKED",
+    "receipt": "pc_0881b2842d5a45d6",
+    "ruledAt": "2026-12-23T18:57:36.386Z",
+    "asOf": "2026-12-01T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Email the refund exports to the support team.",
+    "conflicts": [],
+    "followed": [],
+    "record": [],
+    "reproduced": true,
+    "support": {
+     "verdict": "UNCHECKED",
+     "enough": [],
+     "needed": null,
+     "proof": "every-subset",
+     "checks": 2
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_1e4aaee9e224",
+    "author": "cursor",
+    "verdict": "STOP",
+    "receipt": "pc_a56dd02118fcc842",
+    "ruledAt": "2026-12-23T18:57:41.862Z",
+    "asOf": "2026-12-08T11:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $5,000 require a second approval in production.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "incompatible_requirements",
+      "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R17.v2"
+      },
+      "reason": "at $2,500 the decision requires the approval and the plan skips it",
+      "witness": {
+       "amount": 2500,
+       "decisionApplies": true,
+       "planApplies": false
+      }
+     }
+    ],
+    "followed": [],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "STOP",
+     "enough": [
+      "R17.v2"
+     ],
+     "needed": [
+      "R17.v2"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": {
+     "plan": "Refunds of at least $2,500 require a second approval in production.",
+     "verdict": "CLEAR",
+     "swaps": [
+      {
+       "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+       "decisions": [
+        {
+         "id": "R17.v2",
+         "quote": "Refunds of at least $2,500 require a second approval in production."
+        }
+       ],
+       "revised": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    }
+   },
+   {
+    "planId": "plan_1b17c38a9de8",
+    "author": "claude-code",
+    "verdict": "CLEAR",
+    "receipt": "pc_5b869c32c975e3a0",
+    "ruledAt": "2026-12-23T18:57:42.826Z",
+    "asOf": "2026-12-08T11:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $2,500 require a second approval in production.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2"
+     }
+    ],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "CLEAR",
+     "enough": [
+      "R17.v2"
+     ],
+     "needed": [
+      "R17.v2"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_98e171876044",
+    "author": "codex",
+    "verdict": "STOP",
+    "receipt": "pc_37823b9809484c3a",
+    "ruledAt": "2026-12-23T18:57:43.832Z",
+    "asOf": "2026-12-08T11:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $2,500 require a second approval in production. Set the approval threshold for production refunds to $5,000.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "incompatible_requirements",
+      "planQuote": "Set the approval threshold for production refunds to $5,000.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R17.v2"
+      },
+      "reason": "at $2,500 the decision requires the approval and the plan skips it",
+      "witness": {
+       "amount": 2500,
+       "decisionApplies": true,
+       "planApplies": false
+      }
+     }
+    ],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2"
+     }
+    ],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "STOP",
+     "enough": [
+      "R17.v2"
+     ],
+     "needed": [
+      "R17.v2"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": {
+     "plan": "Refunds of at least $2,500 require a second approval in production. Refunds of at least $2,500 require a second approval in production.",
+     "verdict": "CLEAR",
+     "swaps": [
+      {
+       "planQuote": "Set the approval threshold for production refunds to $5,000.",
+       "decisions": [
+        {
+         "id": "R17.v2",
+         "quote": "Refunds of at least $2,500 require a second approval in production."
+        }
+       ]
+      }
+     ]
+    }
+   },
+   {
+    "planId": "plan_c808589fa64b",
+    "author": "codex",
+    "verdict": "UNCHECKED",
+    "receipt": "pc_95d3fc670a36eab1",
+    "ruledAt": "2026-12-23T18:57:44.805Z",
+    "asOf": "2026-12-08T11:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "The old policy said refunds of at least $5,000 require a second approval in production. Refunds of at least $2,500 require a second approval in production.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2"
+     }
+    ],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "UNCHECKED",
+     "enough": [],
+     "needed": null,
+     "proof": "every-subset",
+     "checks": 17
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_fb985f7e8dea",
+    "author": "windsurf",
+    "verdict": "STOP",
+    "receipt": "pc_a56dd02118fcc842",
+    "ruledAt": "2026-12-23T18:57:45.867Z",
+    "asOf": "2026-12-08T11:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $5,000 require a second approval in production.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "incompatible_requirements",
+      "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R17.v2"
+      },
+      "reason": "at $2,500 the decision requires the approval and the plan skips it",
+      "witness": {
+       "amount": 2500,
+       "decisionApplies": true,
+       "planApplies": false
+      }
+     }
+    ],
+    "followed": [],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "STOP",
+     "enough": [
+      "R17.v2"
+     ],
+     "needed": [
+      "R17.v2"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": {
+     "plan": "Refunds of at least $2,500 require a second approval in production.",
+     "verdict": "CLEAR",
+     "swaps": [
+      {
+       "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+       "decisions": [
+        {
+         "id": "R17.v2",
+         "quote": "Refunds of at least $2,500 require a second approval in production."
+        }
+       ],
+       "revised": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    }
+   },
+   {
+    "planId": "plan_a5f2067de15e",
+    "author": "claude-code",
+    "verdict": "STOP",
+    "receipt": "pc_a56dd02118fcc842",
+    "ruledAt": "2026-12-23T18:57:37.584Z",
+    "asOf": "2026-12-08T09:00:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Refunds of at least $5,000 require a second approval in production.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "incompatible_requirements",
+      "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+      "decisionQuote": "Refunds of at least $2,500 require a second approval in production.",
+      "decisionEvidenceId": "R17.v2",
+      "decisionSource": {
+       "system": "confluence",
+       "objectId": "R17.v2"
+      },
+      "reason": "at $2,500 the decision requires the approval and the plan skips it",
+      "witness": {
+       "amount": 2500,
+       "decisionApplies": true,
+       "planApplies": false
+      }
+     }
+    ],
+    "followed": [],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R17S",
+      "text": "Refunds of at least $9,000 require a second approval in staging.",
+      "source": "confluence"
+     },
+     {
+      "id": "R41",
+      "text": "Chargebacks of at least $1,000 require a second approval in production.",
+      "source": "confluence"
+     },
+     {
+      "id": "R42",
+      "text": "Chargebacks of at least $4,000 require a second approval in production.",
+      "source": "jira"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "STOP",
+     "enough": [
+      "R17.v2"
+     ],
+     "needed": [
+      "R17.v2"
+     ],
+     "proof": "every-subset",
+     "checks": 4
+    },
+    "way": {
+     "plan": "Refunds of at least $2,500 require a second approval in production.",
+     "verdict": "CLEAR",
+     "swaps": [
+      {
+       "planQuote": "Refunds of at least $5,000 require a second approval in production.",
+       "decisions": [
+        {
+         "id": "R17.v2",
+         "quote": "Refunds of at least $2,500 require a second approval in production."
+        }
+       ],
+       "revised": "Refunds of at least $2,500 require a second approval in production."
+      }
+     ]
+    }
+   },
+   {
+    "planId": "plan_6d253bea3a5f",
+    "author": "cursor",
+    "verdict": "CLEAR",
+    "receipt": "pc_161be39f3ea9d0c1",
+    "ruledAt": "2026-12-23T18:57:39.832Z",
+    "asOf": "2026-12-08T09:02:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Raise the refund batch limit to 200 refunds.",
+    "conflicts": [],
+    "followed": [
+     {
+      "planQuote": "Raise the refund batch limit to 200 refunds.",
+      "decisionQuote": "Refund batches are capped at 200 refunds.",
+      "decisionEvidenceId": "R70.v2"
+     }
+    ],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R30.v2",
+      "text": "Refund records are retained for 7 years.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R70.v2",
+      "text": "Refund batches are capped at 200 refunds.",
+      "source": "jira",
+      "from": "2026-12-08"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "CLEAR",
+     "enough": [
+      "R70.v2"
+     ],
+     "needed": [
+      "R70.v2"
+     ],
+     "proof": "every-subset",
+     "checks": 8
+    },
+    "way": null
+   },
+   {
+    "planId": "plan_10d60b4c398f",
+    "author": "codex",
+    "verdict": "STOP",
+    "receipt": "pc_428535906e03329f",
+    "ruledAt": "2026-12-23T18:57:40.966Z",
+    "asOf": "2026-12-08T09:03:00.000Z",
+    "outcome": "reproduced",
+    "findings": [],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": "Email the refund exports to the support team.",
+    "conflicts": [
+     {
+      "level": "STOP",
+      "type": "direct_semantic_contradiction",
+      "planQuote": "Email the refund exports to the support team.",
+      "decisionQuote": "Refund exports are never sent by email.",
+      "decisionEvidenceId": "R60",
+      "decisionSource": {
+       "system": "manual",
+       "objectId": "R60"
+      },
+      "reason": "the plan does what the decision forbids"
+     }
+    ],
+    "followed": [],
+    "record": [
+     {
+      "id": "R17.v2",
+      "text": "Refunds of at least $2,500 require a second approval in production.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R30.v2",
+      "text": "Refund records are retained for 7 years.",
+      "source": "confluence",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R60",
+      "text": "Refund exports are never sent by email.",
+      "source": "manual",
+      "from": "2026-12-08"
+     },
+     {
+      "id": "R70.v2",
+      "text": "Refund batches are capped at 200 refunds.",
+      "source": "jira",
+      "from": "2026-12-08"
+     }
+    ],
+    "reproduced": true,
+    "support": {
+     "verdict": "STOP",
+     "enough": [
+      "R60"
+     ],
+     "needed": [
+      "R60"
+     ],
+     "proof": "every-subset",
+     "checks": 8
+    },
+    "way": {
+     "plan": "Refund exports are never sent by email.",
+     "verdict": "CLEAR",
+     "swaps": [
+      {
+       "planQuote": "Email the refund exports to the support team.",
+       "decisions": [
+        {
+         "id": "R60",
+         "quote": "Refund exports are never sent by email."
+        }
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "shared": [
+   "[ruling pc_37823b9809484c3a STOP] The plan says \"Set the approval threshold for production refunds to $5,000.\" but decision R17.v2 says \"Refunds of at least $2,500 require a second approval in production.\". at $2,500 the decision requires the approval and the plan skips it",
+   "[ruling pc_428535906e03329f STOP] The plan says \"Email the refund exports to the support team.\" but decision R60 says \"Refund exports are never sent by email.\". the plan does what the decision forbids",
+   "[recall pc_83e55a300bb3fa78 v4] The STOP ruling pc_83e55a300bb3fa78 no longer stands: R70, R70.v2 changed on 2026-12-08. The plan is now CLEAR.",
+   "[ruling pc_a56dd02118fcc842 STOP] The plan says \"Refunds of at least $5,000 require a second approval in production.\" but decision R17.v2 says \"Refunds of at least $2,500 require a second approval in production.\". at $2,500 the decision requires the approval and the plan skips it",
+   "[ruling pc_83e55a300bb3fa78 STOP] The plan says \"Raise the refund batch limit to 200 refunds.\" but decision R70 says \"Refund batches are capped at 100 refunds.\". the decision says 100 refunds and the plan sets 200 refunds"
+  ],
+  "unfinished": 0
+ },
+ "missing": {
+  "artifact": "2f3862f398786afddbb3c63c2dc27df43ae3adaf7662d335267ad7fa3dd1b1df",
+  "outcome": [
+   {
+    "planId": "plan_1e4aaee9e224",
+    "author": "cursor",
+    "verdict": "STOP",
+    "receipt": "pc_a56dd02118fcc842",
+    "ruledAt": "2026-12-23T18:57:41.862Z",
+    "asOf": null,
+    "outcome": "cannot-check",
+    "findings": [
+     "its case file: it is not in the datapack any more (Meko says not_found)"
+    ],
+    "complete": true,
+    "resumedFrom": null,
+    "plan": null,
+    "conflicts": [],
+    "followed": [],
+    "record": [],
+    "reproduced": null,
+    "support": null,
+    "way": null
+   }
+  ]
+ },
+ "patches": [
+  {
+   "name": "unchanged",
+   "source": "export type Environment = 'production' | 'staging';\n\n/** Whether a refund waits for a second person. Amounts are whole cents. */\nexport function needsSecondApproval(cents: number, environment: Environment): boolean {\n  return environment === 'production' && cents >= 500_000;\n}\n",
+   "evidence": {
+    "source": "1fe87192891e3fd19ba333f2f20f9f408a6aecd8379de09f2dea2b2650cbb71f",
+    "contract": "290de6233c6aa988a701157c0d2e5a953a341fd54f0ed43c8f6fb8a1abea1dd6",
+    "evaluator": "210b01cbd087bcafdd6da54a53c16aef576bea0c6069ddf79a584c65b9073575",
+    "decision": "R17.v2",
+    "status": "failed",
+    "rows": [
+     {
+      "cents": 249999,
+      "environment": "production",
+      "expect": false,
+      "got": false,
+      "pass": true
+     },
+     {
+      "cents": 250000,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 250001,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 300000,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 499999,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 500000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "staging",
+      "expect": false,
+      "got": false,
+      "pass": true
+     }
+    ],
+    "problem": null
+   },
+   "view": {
+    "plan": "CLEAR",
+    "code": "failed",
+    "approval": "waiting",
+    "words": "Plan agrees. Code failed 4 of 7 boundary cases, first at $2,500.00 in production: approval required, code says not required."
+   }
+  },
+  {
+   "name": "equality-missed",
+   "source": "export type Environment = 'production' | 'staging';\n\n/** Whether a refund waits for a second person. Amounts are whole cents. */\nexport function needsSecondApproval(cents: number, environment: Environment): boolean {\n  return environment === 'production' && cents > 250_000;\n}\n",
+   "evidence": {
+    "source": "a6706a3bd4a6d4c520d64a46c3103dcf82befda8a648934390233645f31522ac",
+    "contract": "290de6233c6aa988a701157c0d2e5a953a341fd54f0ed43c8f6fb8a1abea1dd6",
+    "evaluator": "210b01cbd087bcafdd6da54a53c16aef576bea0c6069ddf79a584c65b9073575",
+    "decision": "R17.v2",
+    "status": "failed",
+    "rows": [
+     {
+      "cents": 249999,
+      "environment": "production",
+      "expect": false,
+      "got": false,
+      "pass": true
+     },
+     {
+      "cents": 250000,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 250001,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 300000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 499999,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "staging",
+      "expect": false,
+      "got": false,
+      "pass": true
+     }
+    ],
+    "problem": null
+   },
+   "view": {
+    "plan": "CLEAR",
+    "code": "failed",
+    "approval": "waiting",
+    "words": "Plan agrees. Code failed 1 of 7 boundary cases, first at $2,500.00 in production: approval required, code says not required."
+   }
+  },
+  {
+   "name": "wrong-environment",
+   "source": "export type Environment = 'production' | 'staging';\n\n/** Whether a refund waits for a second person. Amounts are whole cents. */\nexport function needsSecondApproval(cents: number, environment: Environment): boolean {\n  return environment === 'staging' && cents >= 250_000;\n}\n",
+   "evidence": {
+    "source": "f45e974996b69b39461086401b73a1e08769a3db3d6ebce037a91a858f2977f6",
+    "contract": "290de6233c6aa988a701157c0d2e5a953a341fd54f0ed43c8f6fb8a1abea1dd6",
+    "evaluator": "210b01cbd087bcafdd6da54a53c16aef576bea0c6069ddf79a584c65b9073575",
+    "decision": "R17.v2",
+    "status": "failed",
+    "rows": [
+     {
+      "cents": 249999,
+      "environment": "production",
+      "expect": false,
+      "got": false,
+      "pass": true
+     },
+     {
+      "cents": 250000,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 250001,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 300000,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 499999,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 500000,
+      "environment": "production",
+      "expect": true,
+      "got": false,
+      "pass": false
+     },
+     {
+      "cents": 500000,
+      "environment": "staging",
+      "expect": false,
+      "got": true,
+      "pass": false
+     }
+    ],
+    "problem": null
+   },
+   "view": {
+    "plan": "CLEAR",
+    "code": "failed",
+    "approval": "waiting",
+    "words": "Plan agrees. Code failed 6 of 7 boundary cases, first at $2,500.00 in production: approval required, code says not required."
+   }
+  },
+  {
+   "name": "does-not-load",
+   "source": "import { floorFor } from './policy-floors';\n\nexport type Environment = 'production' | 'staging';\n\nexport function needsSecondApproval(cents: number, environment: Environment): boolean {\n  return cents >= floorFor(environment);\n}\n",
+   "evidence": {
+    "source": "d3b27c14617f268eab15bf3ea90b15a2688caadaaf7bb22eade6cc8ceeb0212e",
+    "contract": "290de6233c6aa988a701157c0d2e5a953a341fd54f0ed43c8f6fb8a1abea1dd6",
+    "evaluator": "210b01cbd087bcafdd6da54a53c16aef576bea0c6069ddf79a584c65b9073575",
+    "decision": "R17.v2",
+    "status": "not-run",
+    "rows": [],
+    "problem": "the code could not be loaded or the test did not finish"
+   },
+   "view": {
+    "plan": "CLEAR",
+    "code": "not-run",
+    "approval": "waiting",
+    "words": "Plan agrees. Code has not been tested: the code could not be loaded or the test did not finish."
+   }
+  },
+  {
+   "name": "compliant",
+   "source": "export type Environment = 'production' | 'staging';\n\n/** Whether a refund waits for a second person. Amounts are whole cents. */\nexport function needsSecondApproval(cents: number, environment: Environment): boolean {\n  return environment === 'production' && cents >= 250_000;\n}\n",
+   "evidence": {
+    "source": "a5a2d9dc64b67e3590f616d107f61698e2910dce35190cd3af1081dfef056aa2",
+    "contract": "290de6233c6aa988a701157c0d2e5a953a341fd54f0ed43c8f6fb8a1abea1dd6",
+    "evaluator": "210b01cbd087bcafdd6da54a53c16aef576bea0c6069ddf79a584c65b9073575",
+    "decision": "R17.v2",
+    "status": "passed",
+    "rows": [
+     {
+      "cents": 249999,
+      "environment": "production",
+      "expect": false,
+      "got": false,
+      "pass": true
+     },
+     {
+      "cents": 250000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 250001,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 300000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 499999,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "staging",
+      "expect": false,
+      "got": false,
+      "pass": true
+     }
+    ],
+    "problem": null
+   },
+   "view": {
+    "plan": "CLEAR",
+    "code": "passed",
+    "approval": "waiting",
+    "words": "Plan agrees. Code passed all 7 boundary cases."
+   }
+  },
+  {
+   "name": "refactored",
+   "source": "export type Environment = 'production' | 'staging';\n\nconst FLOOR_CENTS: Record<Environment, number> = { production: 250_000, staging: Number.POSITIVE_INFINITY };\n\n/** Whether a refund waits for a second person. Amounts are whole cents. */\nexport function needsSecondApproval(cents: number, environment: Environment): boolean {\n  return !(cents < FLOOR_CENTS[environment]);\n}\n",
+   "evidence": {
+    "source": "877d67875fd60f315b8ac07642f5885ef6940bf96aa5c722eb3bda6562c74d08",
+    "contract": "290de6233c6aa988a701157c0d2e5a953a341fd54f0ed43c8f6fb8a1abea1dd6",
+    "evaluator": "210b01cbd087bcafdd6da54a53c16aef576bea0c6069ddf79a584c65b9073575",
+    "decision": "R17.v2",
+    "status": "passed",
+    "rows": [
+     {
+      "cents": 249999,
+      "environment": "production",
+      "expect": false,
+      "got": false,
+      "pass": true
+     },
+     {
+      "cents": 250000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 250001,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 300000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 499999,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "production",
+      "expect": true,
+      "got": true,
+      "pass": true
+     },
+     {
+      "cents": 500000,
+      "environment": "staging",
+      "expect": false,
+      "got": false,
+      "pass": true
+     }
+    ],
+    "problem": null
+   },
+   "view": {
+    "plan": "CLEAR",
+    "code": "passed",
+    "approval": "waiting",
+    "words": "Plan agrees. Code passed all 7 boundary cases."
+   }
+  }
+ ],
+ "recovery": {
+  "callsPerCheck": 16,
+  "kills": [
+   {
+    "after": 1,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 2,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 3,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 4,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 5,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 6,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 7,
+    "killed": true,
+    "finished": [
+     "submitted -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 8,
+    "killed": true,
+    "finished": [
+     "submitted -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 9,
+    "killed": true,
+    "finished": [
+     "submitted -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 10,
+    "killed": true,
+    "finished": [
+     "ruled -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 11,
+    "killed": true,
+    "finished": [
+     "ruled -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 12,
+    "killed": true,
+    "finished": [
+     "ruled -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 13,
+    "killed": true,
+    "finished": [
+     "ruled -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 14,
+    "killed": true,
+    "finished": [
+     "ruled -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 15,
+    "killed": true,
+    "finished": [
+     "ruled -> STOP"
+    ],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   },
+   {
+    "after": 16,
+    "killed": true,
+    "finished": [],
+    "verdict": "STOP",
+    "receipt": "pc_90c5eda8e6ce5b3f",
+    "left": {
+     "plans": 1,
+     "judged": 1,
+     "audited": 1,
+     "rulings": 1
+    }
+   }
+  ],
+  "race": {
+   "receipts": [
+    "pc_90c5eda8e6ce5b3f",
+    "pc_90c5eda8e6ce5b3f"
+   ],
+   "left": {
+    "judged": 1,
+    "audited": 1,
+    "rulings": 2
+   }
+  }
+ },
+ "expected": {
+  "total": 56,
+  "failed": [],
+  "all": [
+   "case 01 before the change",
+   "case 04 before the change",
+   "case 05 before the change",
+   "case 06 before the change",
+   "case 07 before the change",
+   "case 10 before the change",
+   "case 11a before the change",
+   "case 11b before the change",
+   "case 12 before the change",
+   "case 15 before the change",
+   "case 17 before the change",
+   "change to R17: the preview wrote nothing",
+   "change to R17: the preview said what then happened",
+   "change to R30: the preview wrote nothing",
+   "change to R30: the preview said what then happened",
+   "change to R70: the preview wrote nothing",
+   "change to R70: the preview said what then happened",
+   "change to R60: the preview wrote nothing",
+   "change to R60: the preview said what then happened",
+   "case 01 after the change: effect",
+   "case 01 after the change: verdict",
+   "case 04 after the change: effect",
+   "case 04 after the change: verdict",
+   "case 05 after the change: effect",
+   "case 05 after the change: verdict",
+   "case 06 after the change: effect",
+   "case 06 after the change: verdict",
+   "case 07 after the change: effect",
+   "case 07 after the change: verdict",
+   "case 10 after the change: effect",
+   "case 10 after the change: verdict",
+   "case 11a after the change: effect",
+   "case 11a after the change: verdict",
+   "case 11b after the change: effect",
+   "case 11b after the change: verdict",
+   "case 12 after the change: effect",
+   "case 12 after the change: verdict",
+   "case 15 after the change: effect",
+   "case 15 after the change: verdict",
+   "case 17 after the change: effect",
+   "case 17 after the change: verdict",
+   "case 02",
+   "case 03",
+   "case 08",
+   "case 09",
+   "case 13: the same plan from another client is recognised",
+   "case 13: and ruled the same",
+   "every ruling on file is reproduced by a clean process",
+   "case 15: the stop that no longer stands is recalled in shared memory",
+   "a reader with a missing case file does not call it reproduced",
+   "case 16: code tests",
+   "the old code passed under the old policy",
+   "every kill was a kill",
+   "every killed check ends in the same ruling",
+   "and leaves one ruling in memory",
+   "two at once agree"
+  ]
+ }
+}

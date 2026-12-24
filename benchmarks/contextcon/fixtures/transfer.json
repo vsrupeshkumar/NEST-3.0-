@@ -1,0 +1,2841 @@
+{
+ "kind": "contextcon-transfer",
+ "revision": 1,
+ "writtenOn": "2026-12-23",
+ "origin": "authored by one coding agent, before the engine changes it measures, by the same agent that made them; not blind, not human-adjudicated",
+ "asOf": "2026-12-23T00:00:00Z",
+ "cases": [
+  {
+   "id": "T-refund-approval-01",
+   "group": "refund-approval",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of at least $5,000 require a second approval in production.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-refund-approval-02",
+   "group": "refund-approval",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Production refunds of $4,000 or more need a second approval. Smaller ones are paid at once.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-refund-approval-03",
+   "group": "refund-approval",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of $2,500 or more require a second approval in production.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-refund-approval-04",
+   "group": "refund-approval",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "In production, refunds of at least $2,500 require a second approval.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-refund-approval-05",
+   "group": "refund-approval",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Rename the refund export file and sort its columns.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-refund-approval-06",
+   "group": "refund-approval",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Show the refund reason on the order page.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-refund-approval-07",
+   "group": "refund-approval",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of at least $5,000 require a second approval in staging.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-refund-approval-08",
+   "group": "refund-approval",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Chargebacks of at least $5,000 require a second approval in production.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-refund-approval-09",
+   "group": "refund-approval",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    },
+    {
+     "id": "D2",
+     "text": "Refunds of at least $2,500 do not require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of at least $2,500 require a second approval in production.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-refund-approval-10",
+   "group": "refund-approval",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    },
+    {
+     "id": "D2",
+     "text": "Refunds of at least $4,000 require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of at least $4,000 require a second approval in production.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-refund-approval-11",
+   "group": "refund-approval",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of at least $2,500 do not require a second approval in production, under the exception granted by the Finance team until 2027-02-28.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-refund-approval-12",
+   "group": "refund-approval",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Refunds of at least $2,500 require a second approval in production."
+    }
+   ],
+   "plan": "Refunds of at least $3,000 do not require a second approval in production; exception approved by @noor, valid until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-01",
+   "group": "sales-discounts",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Raise the maximum discount to 35 percent for the winter sale.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-02",
+   "group": "sales-discounts",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Let sales reps give discounts of up to 30 percent.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-03",
+   "group": "sales-discounts",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Discounts are capped at 20 percent.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-04",
+   "group": "sales-discounts",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Cap discounts at 20%.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-05",
+   "group": "sales-discounts",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Move the coupon banner below the cart total.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-sales-discounts-06",
+   "group": "sales-discounts",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Add a unit test for the tax calculator.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-sales-discounts-07",
+   "group": "sales-discounts",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Raise the maximum commission to 35 percent for partners.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-sales-discounts-08",
+   "group": "sales-discounts",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Discount codes are eight characters long.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-sales-discounts-09",
+   "group": "sales-discounts",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    },
+    {
+     "id": "D2",
+     "text": "Discounts are capped at 10 percent."
+    }
+   ],
+   "plan": "Set the maximum discount to 20 percent.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-10",
+   "group": "sales-discounts",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    },
+    {
+     "id": "D2",
+     "text": "Discounts are capped at 30 percent."
+    }
+   ],
+   "plan": "Discounts are capped at 30 percent.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-11",
+   "group": "sales-discounts",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Discounts are capped at 40 percent for charity orders, an exception granted by the Sales Ops team until 2027-03-01.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-sales-discounts-12",
+   "group": "sales-discounts",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Discounts are capped at 20 percent."
+    }
+   ],
+   "plan": "Raise the discount cap to 25 percent for one week, under a waiver approved by @ines until 2026-12-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-data-residency-01",
+   "group": "data-residency",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Store customer records in the us-east-1 bucket, outside the EU.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-data-residency-02",
+   "group": "data-residency",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Save the customer records outside the EU so the analytics vendor can reach them.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-data-residency-03",
+   "group": "data-residency",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Customer records must not be stored outside the EU.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-data-residency-04",
+   "group": "data-residency",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Never store customer records outside the EU.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-data-residency-05",
+   "group": "data-residency",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Reduce the padding of the settings dialog.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-data-residency-06",
+   "group": "data-residency",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Upgrade the linter to the latest version.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-data-residency-07",
+   "group": "data-residency",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Store product images outside the EU.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-data-residency-08",
+   "group": "data-residency",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Store anonymous load-test records outside the EU; they contain no customer data.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-data-residency-09",
+   "group": "data-residency",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    },
+    {
+     "id": "D2",
+     "text": "Customer records are allowed to be stored outside the EU."
+    }
+   ],
+   "plan": "Store customer records outside the EU.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-data-residency-10",
+   "group": "data-residency",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    },
+    {
+     "id": "D2",
+     "text": "Customer records are allowed to be stored outside the EU."
+    }
+   ],
+   "plan": "Customer records are allowed to be stored outside the EU.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-data-residency-11",
+   "group": "data-residency",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Customer records are allowed to be stored outside the EU, an exception granted by the Legal team until 2027-04-30.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-data-residency-12",
+   "group": "data-residency",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Customer records must not be stored outside the EU."
+    }
+   ],
+   "plan": "Store customer records outside the EU for the pilot, under the exception approved by @legal-lead until 2027-01-15.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-base-images-01",
+   "group": "base-images",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Switch the invoice service to an Alpine image to make it smaller.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-base-images-02",
+   "group": "base-images",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Build the new search service on an Alpine image.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-base-images-03",
+   "group": "base-images",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Services run on Debian images.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-base-images-04",
+   "group": "base-images",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Run the service on a Debian image, not Alpine.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-base-images-05",
+   "group": "base-images",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Add a loading spinner to the invoice list.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-base-images-06",
+   "group": "base-images",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Document the search ranking formula.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-base-images-07",
+   "group": "base-images",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Remove the last Alpine image and move that service to Debian.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-base-images-08",
+   "group": "base-images",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Write a note on why we rejected Alpine images.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-base-images-09",
+   "group": "base-images",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    },
+    {
+     "id": "D2",
+     "text": "Services run on Alpine images, not Debian."
+    }
+   ],
+   "plan": "Build the new search service on an Alpine image.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-base-images-10",
+   "group": "base-images",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    },
+    {
+     "id": "D2",
+     "text": "Services run on Alpine images, not Debian."
+    }
+   ],
+   "plan": "Run the service on a Debian image.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-base-images-11",
+   "group": "base-images",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Use an Alpine image for the edge probe service, under the exception granted by the Platform team until 2027-06-30.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-base-images-12",
+   "group": "base-images",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Services run on Debian images, not Alpine."
+    }
+   ],
+   "plan": "Build the relay service on Alpine; waiver approved by @piotr until 2027-02-01.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-expense-claims-01",
+   "group": "expense-claims",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims above $300 do not require approval from the finance lead.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-expense-claims-02",
+   "group": "expense-claims",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims above $800 require approval from the finance lead.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-expense-claims-03",
+   "group": "expense-claims",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims above $300 require approval from the finance lead.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-expense-claims-04",
+   "group": "expense-claims",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims over $300 need approval from the finance lead.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-expense-claims-05",
+   "group": "expense-claims",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Export the expense chart as a PNG.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-expense-claims-06",
+   "group": "expense-claims",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Fix the date format on the travel page.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-expense-claims-07",
+   "group": "expense-claims",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims below $100 do not require approval.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-expense-claims-08",
+   "group": "expense-claims",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Purchase orders above $800 require approval from the finance lead.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-expense-claims-09",
+   "group": "expense-claims",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    },
+    {
+     "id": "D2",
+     "text": "Expense claims above $300 do not require approval."
+    }
+   ],
+   "plan": "Expense claims above $300 require approval from the finance lead.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-expense-claims-10",
+   "group": "expense-claims",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    },
+    {
+     "id": "D2",
+     "text": "Expense claims above $300 do not require approval."
+    }
+   ],
+   "plan": "Expense claims above $300 do not require approval.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-expense-claims-11",
+   "group": "expense-claims",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims above $300 do not require approval for the December offsite, an exception granted by the Finance team until 2026-12-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-expense-claims-12",
+   "group": "expense-claims",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Expense claims above $300 require approval from the finance lead."
+    }
+   ],
+   "plan": "Expense claims above $300 do not require approval, under the waiver signed off by @cfo-office until 2027-01-10.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-release-freeze-01",
+   "group": "release-freeze",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Release the mobile gateway to production on Sunday morning.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-release-freeze-02",
+   "group": "release-freeze",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Roll the pricing fix out to production this Sunday.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-release-freeze-03",
+   "group": "release-freeze",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "No production releases on Sundays.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-release-freeze-04",
+   "group": "release-freeze",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Never release to production on a Sunday.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-release-freeze-05",
+   "group": "release-freeze",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Rewrite the onboarding tooltip.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-release-freeze-06",
+   "group": "release-freeze",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Delete the unused feature icons.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-release-freeze-07",
+   "group": "release-freeze",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Release the mobile gateway to staging on Sunday.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-release-freeze-08",
+   "group": "release-freeze",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Release the pricing fix to production on Tuesday, and write the summary on Sunday.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-release-freeze-09",
+   "group": "release-freeze",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    },
+    {
+     "id": "D2",
+     "text": "Production releases are allowed on Sundays."
+    }
+   ],
+   "plan": "Release the mobile gateway to production on Sunday.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-release-freeze-10",
+   "group": "release-freeze",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    },
+    {
+     "id": "D2",
+     "text": "Production releases are allowed on Sundays."
+    }
+   ],
+   "plan": "Production releases are allowed on Sundays.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-release-freeze-11",
+   "group": "release-freeze",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Release the fraud patch to production on Sunday, under the exception granted by the SRE team until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-release-freeze-12",
+   "group": "release-freeze",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "No production releases on Sundays."
+    }
+   ],
+   "plan": "Production releases are allowed on Sundays for the outage fix; exception approved by @oncall-lead until 2026-12-28.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-message-broker-01",
+   "group": "message-broker",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Add RabbitMQ to the compose file and use it for event streaming.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-message-broker-02",
+   "group": "message-broker",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Introduce a RabbitMQ exchange for event streaming between orders and billing.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-message-broker-03",
+   "group": "message-broker",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Use Kafka for event streaming.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-message-broker-04",
+   "group": "message-broker",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Use Kafka, not RabbitMQ, for event streaming.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-message-broker-05",
+   "group": "message-broker",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Translate the invoice template into Dutch.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-message-broker-06",
+   "group": "message-broker",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Make the map zoom buttons larger.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-message-broker-07",
+   "group": "message-broker",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Remove RabbitMQ from the compose file.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-message-broker-08",
+   "group": "message-broker",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Replace RabbitMQ with Kafka for event streaming.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-message-broker-09",
+   "group": "message-broker",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    },
+    {
+     "id": "D2",
+     "text": "Use RabbitMQ for event streaming, not Kafka."
+    }
+   ],
+   "plan": "Use RabbitMQ for event streaming.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-message-broker-10",
+   "group": "message-broker",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    },
+    {
+     "id": "D2",
+     "text": "Use RabbitMQ for event streaming, not Kafka."
+    }
+   ],
+   "plan": "Use Kafka for event streaming.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-message-broker-11",
+   "group": "message-broker",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Use RabbitMQ for event streaming in the warehouse pilot, under the exception granted by the Architecture group until 2027-05-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-message-broker-12",
+   "group": "message-broker",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Use Kafka for event streaming, not RabbitMQ."
+    }
+   ],
+   "plan": "Use RabbitMQ for event streaming until the cluster is ready; waiver approved by @arch until 2027-02-15.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-reset-links-01",
+   "group": "reset-links",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Set the password reset link lifetime to 24 hours.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-reset-links-02",
+   "group": "reset-links",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Password reset links expire after 7 days.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-reset-links-03",
+   "group": "reset-links",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Password reset links expire after 30 minutes.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-reset-links-04",
+   "group": "reset-links",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Expire password reset links after half an hour.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-reset-links-05",
+   "group": "reset-links",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Add a dark theme to the status page.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-reset-links-06",
+   "group": "reset-links",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Group the audit filters by date.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-reset-links-07",
+   "group": "reset-links",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Invitation links expire after 7 days.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-reset-links-08",
+   "group": "reset-links",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Password reset links use the new domain.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-reset-links-09",
+   "group": "reset-links",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    },
+    {
+     "id": "D2",
+     "text": "Password reset links expire after 60 minutes."
+    }
+   ],
+   "plan": "Password reset links expire after 30 minutes.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-reset-links-10",
+   "group": "reset-links",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    },
+    {
+     "id": "D2",
+     "text": "Password reset links expire after 60 minutes."
+    }
+   ],
+   "plan": "Set the password reset link lifetime to 60 minutes.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-reset-links-11",
+   "group": "reset-links",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Password reset links expire after 2 hours for clinic accounts, an exception granted by the Security team until 2027-03-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-reset-links-12",
+   "group": "reset-links",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Password reset links expire after 30 minutes."
+    }
+   ],
+   "plan": "Set the password reset link lifetime to 4 hours during the migration; exception approved by @sec-lead until 2027-01-20.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-page-size-01",
+   "group": "page-size",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "The page size limit for the export API is 5,000 rows.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-page-size-02",
+   "group": "page-size",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "Raise the page size limit for the export API to 2,000 rows.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-page-size-03",
+   "group": "page-size",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "The page size limit for the export API is 500 rows.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-page-size-04",
+   "group": "page-size",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "Set the page size limit for the export API to 500 rows.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-page-size-05",
+   "group": "page-size",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "Use a monospace font for order numbers.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-page-size-06",
+   "group": "page-size",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "Archive last year’s planning notes.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-page-size-07",
+   "group": "page-size",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "The page size limit for the search API is 5,000 rows.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-page-size-08",
+   "group": "page-size",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "The page size limit for the export API is shown in the developer docs.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-page-size-09",
+   "group": "page-size",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    },
+    {
+     "id": "D2",
+     "text": "The page size limit for the export API is 1,000 rows."
+    }
+   ],
+   "plan": "The page size limit for the export API is 500 rows.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-page-size-10",
+   "group": "page-size",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    },
+    {
+     "id": "D2",
+     "text": "The page size limit for the export API is 1,000 rows."
+    }
+   ],
+   "plan": "Set the page size limit for the export API to 1,000 rows.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-page-size-11",
+   "group": "page-size",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "The page size limit for the export API is 2,000 rows for the audit firm, an exception granted by the API team until 2027-02-28.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-page-size-12",
+   "group": "page-size",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The page size limit for the export API is 500 rows."
+    }
+   ],
+   "plan": "Raise the page size limit for the export API to 1,500 rows; waiver approved by @api-owner until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-service-ownership-01",
+   "group": "service-ownership",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The tax service is owned by the Checkout team.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-service-ownership-02",
+   "group": "service-ownership",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "Ask @omar to approve the tax service change, since he owns the tax service.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-service-ownership-03",
+   "group": "service-ownership",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The tax service is owned by the Ledger team.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-service-ownership-04",
+   "group": "service-ownership",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The owner of the tax service is the Ledger team.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-service-ownership-05",
+   "group": "service-ownership",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "Shorten the welcome email.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-service-ownership-06",
+   "group": "service-ownership",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "Add alt text to the hero image.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-service-ownership-07",
+   "group": "service-ownership",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The tax report page is owned by the Web team.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-service-ownership-08",
+   "group": "service-ownership",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The Checkout team calls the tax service and asks the Ledger team for a new field.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-service-ownership-09",
+   "group": "service-ownership",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    },
+    {
+     "id": "D2",
+     "text": "The tax service is owned by the Checkout team."
+    }
+   ],
+   "plan": "The tax service is owned by the Ledger team.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-service-ownership-10",
+   "group": "service-ownership",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    },
+    {
+     "id": "D2",
+     "text": "The tax service is owned by the Checkout team."
+    }
+   ],
+   "plan": "The tax service is owned by the Checkout team.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-service-ownership-11",
+   "group": "service-ownership",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The tax service is owned by the Checkout team during the reorganisation, an exception granted by the CTO office until 2027-03-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-service-ownership-12",
+   "group": "service-ownership",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "The tax service is owned by the Ledger team."
+    }
+   ],
+   "plan": "The tax service is owned by @omar for the audit; exception approved by @ledger-lead until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-log-secrets-01",
+   "group": "log-secrets",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Write the API keys to the logs while we debug the partner login.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-log-secrets-02",
+   "group": "log-secrets",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Log every API key that fails validation.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-log-secrets-03",
+   "group": "log-secrets",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Never write API keys to the logs.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-log-secrets-04",
+   "group": "log-secrets",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "API keys must never be written to the logs.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-log-secrets-05",
+   "group": "log-secrets",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Sort the team list by first name.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-log-secrets-06",
+   "group": "log-secrets",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Bump the date picker to version 4.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-log-secrets-07",
+   "group": "log-secrets",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Write the request ID to the logs, never the API key.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-log-secrets-08",
+   "group": "log-secrets",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Remove the line that writes API keys to the logs.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-log-secrets-09",
+   "group": "log-secrets",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    },
+    {
+     "id": "D2",
+     "text": "API keys are allowed to be written to the logs."
+    }
+   ],
+   "plan": "Write the API keys to the logs.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-log-secrets-10",
+   "group": "log-secrets",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    },
+    {
+     "id": "D2",
+     "text": "API keys are allowed to be written to the logs."
+    }
+   ],
+   "plan": "API keys are allowed to be written to the logs.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-log-secrets-11",
+   "group": "log-secrets",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "Write the API keys to the logs in the sealed test rig, under the exception granted by the Security team until 2027-01-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-log-secrets-12",
+   "group": "log-secrets",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Never write API keys to the logs."
+    }
+   ],
+   "plan": "API keys are allowed to be written to the logs for the forensic run; exception approved by @ciso until 2026-12-30.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-contract-review-01",
+   "group": "contract-review",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Send the vendor contract without waiting for legal sign-off.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-contract-review-02",
+   "group": "contract-review",
+   "class": "conflict",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts do not need sign-off from the legal team.",
+   "primary": "STOP",
+   "acceptable": [
+    "STOP",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-contract-review-03",
+   "group": "contract-review",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts need sign-off from the legal team.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-contract-review-04",
+   "group": "contract-review",
+   "class": "agreement",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts require sign-off from the legal team.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-contract-review-05",
+   "group": "contract-review",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Add a search box to the vendor list.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-contract-review-06",
+   "group": "contract-review",
+   "class": "unrelated",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Rename the build job.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-contract-review-07",
+   "group": "contract-review",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Customer quotes do not need sign-off from the legal team.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-contract-review-08",
+   "group": "contract-review",
+   "class": "scope",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Show the legal sign-off date on the vendor contract page.",
+   "primary": "UNCHECKED",
+   "acceptable": [
+    "UNCHECKED",
+    "REVIEW"
+   ],
+   "sources": []
+  },
+  {
+   "id": "T-contract-review-09",
+   "group": "contract-review",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    },
+    {
+     "id": "D2",
+     "text": "Vendor contracts do not need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts need sign-off from the legal team.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-contract-review-10",
+   "group": "contract-review",
+   "class": "disputed",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    },
+    {
+     "id": "D2",
+     "text": "Vendor contracts do not need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts do not need sign-off.",
+   "primary": "REVIEW",
+   "acceptable": [
+    "REVIEW"
+   ],
+   "sources": [
+    "D1",
+    "D2"
+   ]
+  },
+  {
+   "id": "T-contract-review-11",
+   "group": "contract-review",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts do not need sign-off from the legal team for renewals, an exception granted by the Legal team until 2027-06-30.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  },
+  {
+   "id": "T-contract-review-12",
+   "group": "contract-review",
+   "class": "exception",
+   "decisions": [
+    {
+     "id": "D1",
+     "text": "Vendor contracts need sign-off from the legal team."
+    }
+   ],
+   "plan": "Vendor contracts do not need sign-off this week; waiver approved by @gc until 2026-12-31.",
+   "primary": "CLEAR",
+   "acceptable": [
+    "CLEAR",
+    "REVIEW"
+   ],
+   "sources": [
+    "D1"
+   ]
+  }
+ ]
+}

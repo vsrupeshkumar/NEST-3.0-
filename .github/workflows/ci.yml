@@ -37,6 +37,9 @@ jobs:
       - name: Tests with coverage thresholds
         run: npm run test:coverage
 
+      - name: Published figures match their evidence
+        run: npm run verify:contextcon
+
       - name: Dependency audit (high and above)
         run: npm audit --audit-level=high
 

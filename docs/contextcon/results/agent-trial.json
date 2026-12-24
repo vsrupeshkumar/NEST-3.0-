@@ -1,0 +1,82 @@
+{
+ "kind": "contextcon-agent-trial",
+ "ranAt": "2026-12-23T18:56:08.470Z",
+ "server": "stand-in server (not Meko)",
+ "claudeCodeInstalled": "2.1.357 (Claude Code)",
+ "levels": {
+  "L1": {
+   "ok": true,
+   "rows": [
+    {
+     "case": "STOP",
+     "want": "deny",
+     "got": "deny",
+     "exit": 0,
+     "ms": 6638,
+     "message": "ContextCourt: STOP (pc_935946838d6fa101)"
+    },
+    {
+     "case": "REVIEW",
+     "want": "ask",
+     "got": "ask",
+     "exit": 0,
+     "ms": 6373,
+     "message": "ContextCourt: REVIEW (pc_df5f593e27f7d800)"
+    },
+    {
+     "case": "CLEAR",
+     "want": "context",
+     "got": "context",
+     "exit": 0,
+     "ms": 6063,
+     "message": "ContextCourt: CLEAR (pc_c4086fdfea680eb9)"
+    },
+    {
+     "case": "UNCHECKED",
+     "want": "context",
+     "got": "context",
+     "exit": 0,
+     "ms": 6408,
+     "message": "ContextCourt: UNCHECKED (pc_49ce88d6d2e5fa69)"
+    },
+    {
+     "case": "empty input",
+     "want": "silent",
+     "got": "silent",
+     "exit": 0,
+     "ms": 6045,
+     "message": null
+    },
+    {
+     "case": "another tool",
+     "want": "silent",
+     "got": "silent",
+     "exit": 0,
+     "ms": 5863,
+     "message": null
+    },
+    {
+     "case": "server unreachable",
+     "want": "not-checked",
+     "got": "not-checked",
+     "exit": 0,
+     "ms": 5242,
+     "message": "ContextCourt: plan NOT CHECKED. fetch failed If the plan reached Meko, \"contextcourt resume\" finishes the check."
+    },
+    {
+     "case": "server never answers",
+     "want": "not-checked",
+     "got": "not-checked",
+     "exit": 0,
+     "ms": 25674,
+     "message": "ContextCourt: plan NOT CHECKED. Meko did not answer within 20 s. If the plan reached Meko, \"contextcourt resume\" finishes the check."
+    }
+   ],
+   "rulingsFoundByAnotherProcess": 4,
+   "auditExit": 0,
+   "mcpTools": 4
+  },
+  "L2": "not run: needs a signed-in Claude Code session, which costs money",
+  "L3": "not run"
+ }
+}
