@@ -32,7 +32,7 @@ export interface Finding {
 }
 
 export type AgentId =
-  | 'seriousness' | 'events' | 'outcome' | 'timeline' | 'dose' | 'action' | 'patient' | 'lab' | 'peers' | 'twin'; // prettier-ignore
+  | 'seriousness' | 'events' | 'outcome' | 'timeline' | 'dose' | 'action' | 'patient' | 'lab' | 'peers' | 'twin' | 'reader'; // prettier-ignore
 
 export interface Agent {
   id: AgentId;

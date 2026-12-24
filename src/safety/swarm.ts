@@ -5,6 +5,7 @@
 import model from './model/judge.json';
 import { AGENTS, specialists, type AgentId, type Finding } from './agents';
 import type { Doubt } from './read';
+import { READER, fieldOf, findingOf, weigh, type Signal } from './reader';
 import { standardChecks } from './standard';
 import { twinsOf } from './twins';
 import type { Kind, SafetyCase } from './types';
@@ -100,7 +101,10 @@ export function judge(f: Finding, standing: Finding[], m: JudgeModel = JUDGE): n
  * How sure the judge must be to stop a case. A missed reason for seriousness stops sooner than the rest: it decides
  * whether the case has to reach the authorities within days.
  */
-export const stops = (f: Pick<Ruled, 'kind' | 'quote' | 'chance'>, m: JudgeModel = JUDGE): boolean =>
+export const stops = (
+  f: Pick<Ruled, 'kind' | 'quote' | 'chance'>,
+  m: Pick<JudgeModel, 'stop' | 'review'> = JUDGE,
+): boolean =>
   f.kind !== 'duplicate' &&
   f.chance >= (f.kind === 'seriousness' && f.quote ? Math.max(m.review, m.stop - 0.15) : m.stop);
 
@@ -110,6 +114,8 @@ export function runSwarm(
   c: SafetyCase,
   others: readonly SafetyCase[] = [],
   m: JudgeModel = JUDGE,
+  /** What the language reader made of the case, when it has read it (reader.ts). */
+  reading: readonly Signal[] | null = null,
 ): SwarmResult {
   const seats = specialists(c);
   const { standing, dismissed } = challenge(seats.flatMap((s) => s.found));
@@ -124,6 +130,24 @@ export function runSwarm(
       ],
     }))
     .sort((a, b) => b.chance - a.chance);
+  const cuts = reading ? READER : m;
+  if (reading) {
+    const weighed = new Set<string>();
+    for (const f of findings) {
+      const s = reading.find((x) => x.field === fieldOf(f.field));
+      if (!s) continue;
+      const alone = weigh(s, null);
+      f.chance = weigh(s, f.chance >= m.review ? f.chance : null);
+      weighed.add(s.field);
+      if (alone >= READER.review) f.backed.push('reader');
+    }
+    for (const s of reading) {
+      const chance = weigh(s, null);
+      if (!weighed.has(s.field) && chance >= READER.review)
+        findings.push({ ...findingOf(c, s), chance, backed: [] });
+    }
+    findings.sort((a, b) => b.chance - a.chance);
+  }
   const twins = twinsOf(c, others);
   for (const t of twins)
     findings.push({
@@ -131,14 +155,14 @@ export function runSwarm(
       claim: `${t.other} looks like the same case: same ${t.same.join(', ')}${t.differs.length ? `; different ${t.differs.join(', ')}` : ''}.`,
       quote: null, at: null, doubts: [], strength: t.score, chance: t.score, backed: [],
     }); // prettier-ignore
-  const kept = findings.filter((f) => f.kind === 'duplicate' || f.chance >= m.review);
+  const kept = findings.filter((f) => f.kind === 'duplicate' || f.chance >= cuts.review);
   for (const f of findings)
     if (!kept.includes(f))
       dismissed.push({
         ...f,
         why: `The judge gives it a ${Math.round(f.chance * 100)}% chance of being a real error, too low to spend your time on.`,
       });
-  const verdict: Verdict = kept.some((f) => stops(f, m))
+  const verdict: Verdict = kept.some((f) => stops(f, cuts))
     ? 'STOP'
     : kept.length
       ? 'REVIEW'
@@ -162,6 +186,16 @@ export function runSwarm(
         asks: 'Has this case already come in from someone else?',
         count: twins.length,
       },
+      ...(reading
+        ? [
+            {
+              agent: 'reader' as const,
+              name: 'Language reader',
+              asks: 'Is each thing on the record true, according to the report?',
+              count: findings.filter((f) => f.agent === 'reader').length,
+            },
+          ]
+        : []),
     ],
     standard: standardChecks(c),
   };
@@ -169,6 +203,7 @@ export function runSwarm(
 export const AGENT_NAMES = Object.fromEntries([
   ...AGENTS.map((a) => [a.id, a.name]),
   ['twin', 'Duplicates'],
+  ['reader', 'Language reader'],
 ]) as Record<AgentId, string>;
 
 // ---------------------------------------------------------------- what a person can do with a finding

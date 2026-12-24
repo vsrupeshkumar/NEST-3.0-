@@ -1,6 +1,7 @@
 /** A whole file of cases: checked, put in the order a person should take them, and written out again with what was decided. */
 import type { SafetyCase } from './types';
-import { AGENT_NAMES, runSwarm, type Ruled, type SwarmResult, type Verdict } from './swarm';
+import type { Signal } from './reader';
+import { AGENT_NAMES, JUDGE, runSwarm, type Ruled, type SwarmResult, type Verdict } from './swarm';
 
 export interface Row {
   case: SafetyCase;
@@ -24,9 +25,13 @@ function dueOf(c: SafetyCase, r: SwarmResult): string | null {
   return Number.isNaN(from) ? null : new Date(from + REPORT_DAYS * 86_400_000).toISOString().slice(0, 10);
 }
 /** A case that cannot be read stays on the list, near the top, so it is never taken for a clear one. */
-export function checkOne(c: SafetyCase, file: readonly SafetyCase[]): Row {
+export function checkOne(
+  c: SafetyCase,
+  file: readonly SafetyCase[],
+  reading: readonly Signal[] | null = null,
+): Row {
   try {
-    const result = runSwarm(c, file);
+    const result = runSwarm(c, file, JUDGE, reading);
     return { case: c, result, due: dueOf(c, result) };
   } catch {
     return { case: c, result: null, due: null };
