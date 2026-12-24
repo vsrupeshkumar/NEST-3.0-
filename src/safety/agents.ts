@@ -97,13 +97,34 @@ function seriousness(c: SafetyCase, n: Narrative): Finding[] {
         )
           q.doubts.push('past');
       }
+    // "Hospitalised for a hip replacement": the stay is told with a reason, and the reason is not the reaction.
+    if (field === 'hospitalisation')
+      for (const q of cues) {
+        const s = sentenceAt(n, q.start);
+        const why =
+          /^\s*(?:to (?:the |our )?(?:\w+ ){0,3}(?:hospital|ward|unit|department|ICU) )?(?:for|with|following|due to|because of|after)\s+([^.;]{3,90})/i
+            .exec(n.text.slice(q.end, s.end))?.[1]
+            ?.split(/\s(?:who|and (?:who|was|had|developed|received))\s/)[0];
+        if (!why) continue;
+        const reasons = eventsIn(why);
+        const its =
+          reasons.some((e) => codedFor(c, e.id) >= 0) ||
+          c.reactions.some((r) => wordsOf(r.term).some((w) => why.toLowerCase().includes(w)));
+        const elsewhere =
+          /\b(?:accident|surgery|surgical|operation|rehabilitation|replacement|transplant\w*|fracture|childbirth|delivery|chemotherapy|COVID-19\S*|cancer|carcinoma|elective)\b/i.test(
+            why,
+          ) || c.drugs.some((d) => wordsOf(d.indication ?? '').some((w) => why.toLowerCase().includes(w)));
+        if (!its && elsewhere) q.doubts.push('other');
+      }
     if (!cues.length) continue;
     if (!c.criteria[field]) {
       const cue = best(cues)!;
       const strong =
         field === 'death' ||
         field === 'hospitalisation' ||
-        /life|died|arrest|intubat|permanent|unable|born/i.test(n.text.slice(cue.start, cue.end));
+        /life|lived|lost|surviv|regained|depend|died|arrest|intubat|permanent|unable|born/i.test(
+          n.text.slice(cue.start, cue.end),
+        );
       out.push({
         agent: 'seriousness', kind: 'seriousness', field: `criteria.${field}`,
         holds: c.serious ? 'Serious, but not for this reason' : 'Not serious',
@@ -126,12 +147,38 @@ function seriousness(c: SafetyCase, n: Narrative): Finding[] {
 
 const CAUSE_OF_DRUG =
   /\b(?:for|to treat|treat(?:ment|ed)? (?:of|for)|indicat\w+|because of|due to|diagnosed with|with (?:known )?|after an?)\s+(?:\S+\s+){0,3}$/i;
+/** A finding in the blood is part of the organ's own diagnosis, even when that diagnosis is not on the list. */
+const ORGANS: Array<[RegExp, RegExp]> = [
+  [
+    /renal|kidney|nephr|glomerul|haemolytic uraemic|microangiopath/i,
+    /^(?:Blood creatinine increased|Renal impairment|Acute kidney injury|Haematuria)$/,
+  ],
+  [/hepat|liver|cholesta|biliary/i, /^(?:Hepatic enzyme increased|Jaundice|Chromaturia|Hepatitis)$/],
+  [
+    /microangiopath|haemophagocytic|haemolytic|bone marrow|cytopenia|myelosuppress/i,
+    /^(?:Anaemia|Thrombocytopenia|Neutropenia|Pancytopenia|Petechiae)$/,
+  ],
+  [
+    /encephal|delirium|psycho|neurotox|serotonin|mening/i,
+    /^(?:Confusional state|Agitation|Coma|Somnolence|Hallucination|Psychotic disorder|Memory impairment|Headache)$/,
+  ],
+  [
+    /cardiomyopath|cardiotox|cardiac|myocard|kounis|coronary/i,
+    /^(?:Chest pain|Dyspnoea|Cardiac failure|Syncope|Palpitations|Hypotension|Thrombosis|Shock)$/,
+  ],
+  [/arrhythm|tachycard|fibrillat|extrasystol|ectop|QT/i, /^(?:Palpitations|Dizziness|Syncope|Presyncope)$/],
+  [
+    /thyr/i,
+    /^(?:Hyperthyroidism|Hypothyroidism|Palpitations|Tachycardia|Weight decreased|Diarrhoea|Tremor|Pyrexia)$/,
+  ],
+];
 /** Which coded reaction a narrative event belongs to, if any. */
 function codedFor(c: SafetyCase, id: string): number {
   return c.reactions.findIndex((r) => {
     const own = conceptOf(r.term);
     return (
       own === id ||
+      ORGANS.some(([coded, sign]) => coded.test(r.term) && sign.test(id)) ||
       (own !== undefined &&
         (conceptNamed(own)!.explains.has(id) || conceptNamed(id)?.explains.has(own) === true))
     );
@@ -169,6 +216,36 @@ function events(c: SafetyCase, n: Narrative): Finding[] {
     return !forDrug.has(e.id) && !CAUSE_OF_DRUG.test(s.text.slice(0, e.start - s.start));
   });
   const uncoded = loose.filter((e) => codedFor(c, e.id) < 0);
+  const suspects = c.drugs.filter((d) => d.role !== 'concomitant').flatMap((d) => drugSaid(n, d.name));
+  const firstNamed = Math.min(...suspects.map((d) => d.start), Infinity);
+  for (const e of uncoded) {
+    const s = sentenceAt(n, e.start);
+    const before = n.text.slice(s.start, e.start);
+    // "a syndrome with fever, rash and eosinophilia": the signs of what is coded, listed after its name.
+    if (
+      /\b(?:triad of|characteri[sz]ed by|manifest\w* (?:as|with|by)|defined by|consisting of|hallmarks? of)\b[^.;]*$/i.test(
+        before,
+      )
+    )
+      e.doubts.push('part');
+    // "Ileus due to colon cancer": the narrative names a cause, and it is no drug.
+    const cause = /^\s*,?\s*(?:due|secondary|attributed) to ([^.;,]{3,60})/i.exec(
+      n.text.slice(e.end, s.end),
+    )?.[1];
+    if (
+      cause &&
+      /cancer|carcinoma|tumou?r|lymphoma|infection|accident|trauma|Graves/i.test(cause) &&
+      !knownDrugsIn(cause).length
+    )
+      e.doubts.push('other');
+    // What someone came in with, told before the drug is named, may well be why they got it.
+    if (
+      e.start < firstNamed &&
+      /\b(?:present(?:ed|ing) (?:with|for)|history|diagnosed with|suffering from)\b[^.;]*$/i.test(before) &&
+      !e.doubts.length
+    )
+      e.doubts.push('unsure');
+  }
   const unsaid = c.reactions
     .map((r, i) => ({ r, i, id: conceptOf(r.term) }))
     .filter(({ r, id }) => {
@@ -250,6 +327,9 @@ function events(c: SafetyCase, n: Narrative): Finding[] {
       /\b(?:develop\w*|experienc\w*|notic\w*|began|started|came (?:on|up|out)|appear\w*|report\w*|complain\w*|had|suffer\w*|then|also|later|on|from|felt|found|show\w*|reveal\w*|confirm\w*|diagnos\w*)\b/i.test(
         s,
       );
+    // An article lists the complaints first and names the illness after; a coder codes the illness.
+    const article = /\b(?:we (?:report|present|describe)|case (?:report|of an?)|the authors)\b/i.test(n.text);
+    const named = c.reactions.some((r) => !SIGN.test(r.term));
     const vague =
       /^(?:Malaise|Haemorrhage|Infection|Fatigue|Hypersensitivity|Drug ineffective|Medication error|Anxiety|Hypertension|Asthenia|Depression)$/.test(
         e.id,
@@ -258,7 +338,7 @@ function events(c: SafetyCase, n: Narrative): Finding[] {
       agent: 'events', kind: 'missing-event', field: 'reactions', holds: list(c.reactions.map((r) => r.term)),
       claim: `${e.id} is told in the narrative and is not among the reactions.`,
       quote: quoteAt(n, e), at: e, doubts: e.doubts,
-      strength: (vague ? 0.3 : 0.55) - (obscure && SIGN.test(e.id) ? 0.25 : 0) + (active ? 0.2 : 0) + (/\balso\b|in addition|as well/i.test(s) ? 0.15 : 0),
+      strength: (vague ? 0.3 : 0.55) - (article && named && SIGN.test(e.id) ? 0.3 : 0) - (obscure && SIGN.test(e.id) ? 0.25 : 0) + (active ? 0.2 : 0) + (/\balso\b|in addition|as well/i.test(s) ? 0.15 : 0),
       fix: { field: 'reactions', value: { term: e.id, outcome: 'unknown' } },
     }); // prettier-ignore
   }
@@ -290,9 +370,7 @@ function outcome(c: SafetyCase, n: Narrative): Finding[] {
     )
     .filter((x) => x.o === 'not-recovered' || !x.doubts.includes('denied'))
     .map((x) => (x.o === 'not-recovered' ? { ...x, doubts: x.doubts.filter((d) => d !== 'denied') } : x))
-    .filter(
-      (x) => !x.doubts.includes('past') && !x.doubts.includes('relative') && !x.doubts.includes('planned'),
-    )
+    .filter((x) => !x.doubts.some((d) => ['past', 'relative', 'planned', 'general'].includes(d)))
     .sort((a, b) => a.start - b.start);
   const all = eventsSaid(n);
   const out: Finding[] = [];
@@ -640,8 +718,8 @@ function dose(c: SafetyCase, n: Narrative): Finding[] {
           return {
             x,
             text: n.text
-              .slice(Math.max(s.start, x.start - 12), Math.min(s.end, x.end + 60, next))
-              .replace(x.start - 12 > s.start ? /^\S*\s/ : '', ''),
+              .slice(Math.max(s.start, x.start - 14), Math.min(s.end, x.end + 60, next))
+              .replace(x.start - 14 > s.start ? /^\S*\s/ : '', ''),
           };
         });
       const told = spots
@@ -669,7 +747,7 @@ function dose(c: SafetyCase, n: Narrative): Finding[] {
     const before = s.text.slice(0, k.start - s.start);
     const cure =
       /\b(?:treated|managed|swap\w+|given|gave|receiv\w+|administered|prescribed|responded|relie\w+|settled|improved|started on|switched|changed|replaced|substitut\w+|instead|rescue|injection of|infusion of|stat)\b/i.test(
-        before.slice(-90),
+        before.slice(-170),
       );
     const early = datesSaid(n, c.received).some(
       (d) =>
@@ -681,16 +759,25 @@ function dose(c: SafetyCase, n: Narrative): Finding[] {
       /\b(?:had|been) prescribed\s+$/i.test(before) ||
       /\balso\s+$/i.test(before) ||
       (early && cure) ||
-      /\b(?:continued (?:her|his|the|on)|also (?:takes?|taking|on|uses?|had|been)|other (?:medic\w+|drugs?|tablets?)|con ?meds?|concomitant\w*|regular\w*|long-?term|still uses|takes|was (?:also )?(?:on|taking)|alongside|together with|usual|additionally|as well as|over the counter|maintenance|co-?medic\w+|been (?:on|taking))\b/i.test(
+      /\b(?:continued (?:her|his|the|on)|also (?:takes?|taking|on|uses?|had|been)|other (?:medic\w+|drugs?|tablets?)|con ?meds?|concomitant\w*|regular\w*|long-?term|still uses|takes|was (?:also )?(?:on|taking)|alongside|together with|usual|additionally|as well as|over the counter|maintenance|(?:home|current|usual|daily) (?:medications?|drugs?|medicines?)|co-?medic\w+|been (?:on|taking))\b/i.test(
         before,
       ) ||
       /\b(?:for years|since|as well|long-?term|daily for|also)\b/i.test(s.text.slice(k.end - s.start));
-    if (cure && !taking) continue;
+    const course = /\b(?:successfully|was|were) (?:\w+ )?(?:treated|managed)\b/i.test(before);
+    const told = eventsSaid(n).find((e) => codedFor(c, e.id) >= 0)?.start ?? Infinity;
+    /** Named with the suspect, before anything had gone wrong. */
+    const beside =
+      k.start < told &&
+      /\b(?:receiv\w+|underwent|undergoing|treat(?:ed|ment) with|therapy with|chemotherapy|regimen|combin\w+|plus|administered)\b/i.test(
+        before,
+      );
+    if (course && !beside && k.start > told) continue;
+    if (cure && !taking && !beside) continue;
     const words = n.text.slice(k.start, k.end);
     out.push({
       agent: 'dose', kind: 'drug', field: 'drugs', holds: list(c.drugs.map((d) => d.name)),
       claim: `${words} is told as being taken and is not in the list of drugs.`,
-      quote: quoteAt(n, k), at: k, doubts: doubtsAt(n, k), strength: taking ? 0.85 : 0.4,
+      quote: quoteAt(n, k), at: k, doubts: doubtsAt(n, k), strength: taking ? 0.85 : beside ? 0.65 : 0.4,
       fix: { field: 'drugs', value: { name: words, role: 'concomitant' } },
     }); // prettier-ignore
   }
@@ -702,7 +789,7 @@ function dose(c: SafetyCase, n: Narrative): Finding[] {
       said(
         n,
         new RegExp(
-          `\\b(?:(?:due|related|attributed|secondary) to|attribut\\w+ (?:\\w+ ){1,4}to|caused by|(?:was|as) the suspect(?:ed)?|suspect(?:s|ed)?(?: drug)?(?: was| is|:)?|blam\\w+|induced by)\\s+(?:the\\s+)?${name}|${name}(?:[- ]induced|\\s+(?:was|is)\\s+(?:the\\s+)?(?:suspected|to blame|the cause|the suspect|considered the))`,
+          `\\b(?:(?:due|related|attributed|secondary) to|attribut\\w+ (?:\\w+ ){1,4}to|caused by|(?:was|as) the suspect(?:ed)?|suspect(?:s|ed)?(?: drug)?(?: was| is|:)?|blam\\w+|induced by|(?:adverse (?:effects?|reactions?|events?)|toxicity|side effects?) (?:of|to|from)|(?:hypersensitivity|allergy|allergic|reaction) to(?: both)?(?: \\w+ and)?)\\s+(?:the\\s+)?${name}|${name}(?:\\s*\\([^)]{1,20}\\))?(?:[- ](?:induced|related|associated)|\\s+(?:was|is)\\s+(?:the\\s+)?(?:suspected|to blame|the cause|the suspect|considered the))`,
           'gi',
         ),
       ),
@@ -756,8 +843,7 @@ function action(c: SafetyCase, n: Narrative): Finding[] {
     .filter(
       (x) =>
         !(x.a !== 'not-changed' && x.doubts.includes('denied')) &&
-        !x.doubts.includes('past') &&
-        !x.doubts.includes('relative'),
+        !x.doubts.some((d) => d === 'past' || d === 'relative' || d === 'general'),
     )
     .sort((a, b) => a.start - b.start);
   c.drugs.forEach((d, i) => {
@@ -822,7 +908,7 @@ function patient(c: SafetyCase, n: Narrative): Finding[] {
       out.push({
         agent: 'patient', kind: 'patient', field: 'patient.age', holds: `${age} ${ageUnit}s`,
         claim: `The age is entered as ${age} ${ageUnit}s; the narrative says ${n.text.slice(a.start, a.end)}.`,
-        quote: quoteAt(n, a), at: a, doubts: a.doubts.filter((d) => d !== 'denied' && d !== 'planned'), strength: Math.abs(a.years - years) <= 1 ? 0.6 : 0.85,
+        quote: quoteAt(n, a), at: a, doubts: a.doubts.filter((d) => d !== 'denied' && d !== 'planned' && d !== 'general'), strength: Math.abs(a.years - years) <= 1 ? 0.6 : 0.85,
         ...(ageUnit === 'year' && Number.isInteger(a.years) ? { fix: { field: 'patient.age', value: a.years } } : {}),
       }); // prettier-ignore
     }
@@ -866,8 +952,9 @@ function lab(c: SafetyCase, n: Narrative): Finding[] {
     const key = labOf(t.name);
     const mine = told.filter((l) => l.lab === key);
     const known = (c.tests ?? []).filter((x) => labOf(x.name) === key);
+    // A degree of fever is under three in a hundred, and still a different fever.
     const near = (a: number, b: number): boolean =>
-      Math.abs(a - b) <= 0.03 * Math.max(Math.abs(a), Math.abs(b));
+      Math.abs(a - b) <= (key === 'temperature' ? 0.002 : 0.03) * Math.max(Math.abs(a), Math.abs(b));
     const scale = (u: string): number | null => PER[key]?.find(([re]) => re.test(u))?.[1] ?? null;
     const agree = (l: (typeof mine)[number], x: typeof t): boolean => {
       const [a, b] = [scale(l.unit), scale(x.unit)];

@@ -41,6 +41,9 @@ const EXCUSES: Record<Exclude<Doubt, 'unsure'>, string> = {
   relative: 'It is about a relative, not the patient.',
   asked: 'It is a question. The answer does not say yes.',
   planned: 'It was planned, advised or feared. It is not told as having happened.',
+  general: 'It is general knowledge about the drug or the illness, not something told of this patient.',
+  part: 'It is told as a sign of the reaction that is already coded.',
+  other: 'The narrative gives another reason for it, which is not the reaction.',
 };
 /** The place a finding points at, so two specialists can be seen to agree. */
 export const placeOf = (f: { field: string }): string =>
@@ -79,6 +82,10 @@ export function featuresOf(f: Finding, standing: Finding[]): Record<string, numb
     unsure: f.doubts.includes('unsure') ? 1 : 0,
     backed: standing.some((s) => s !== f && s.agent !== f.agent && placeOf(s) === place) ? 1 : 0,
     quoted: f.quote ? 1 : 0,
+    [`strength:${f.kind}`]: f.strength,
+    // Five "missing" events at once are more often one illness told by its signs than five slips.
+    crowd:
+      f.kind === 'missing-event' ? Math.min(4, standing.filter((s) => s.kind === f.kind).length - 1) / 4 : 0,
     [`kind:${f.kind}`]: 1,
     [`agent:${f.agent}`]: 1,
   };

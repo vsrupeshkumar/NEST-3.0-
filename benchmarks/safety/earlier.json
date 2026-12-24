@@ -1,0 +1,37 @@
+{
+  "version": "0.22.0",
+  "commit": "cbe2cd4",
+  "note": "The full swarm of 0.22.0, on the same frozen sets. firstRound is what 0.22.0 published.",
+  "fullSwarm": {
+    "published": {
+      "cases": 80,
+      "wrong": 40,
+      "caught": 29,
+      "falseAlarms": 27,
+      "issues": 46,
+      "issuesFound": 34,
+      "findings": 125,
+      "findingsRight": 47
+    },
+    "written": {
+      "cases": 60,
+      "wrong": 30,
+      "caught": 10,
+      "falseAlarms": 13,
+      "issues": 40,
+      "issuesFound": 11,
+      "findings": 28,
+      "findingsRight": 11
+    },
+    "firstRound": {
+      "cases": 60,
+      "wrong": 30,
+      "caught": 19,
+      "falseAlarms": 9,
+      "issues": 36,
+      "issuesFound": 21,
+      "findings": 39,
+      "findingsRight": 23
+    }
+  }
+}

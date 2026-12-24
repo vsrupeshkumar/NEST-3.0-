@@ -15,12 +15,14 @@ import {
   type Ruled,
   type SwarmResult,
 } from '../../safety/swarm';
+import { completed, unusable } from '../../safety/e2b';
 import { criterionWords } from '../../safety/agents';
 import type { Criterion, SafetyCase } from '../../safety/types';
 import measured from '../../../benchmarks/safety/results.json';
 import { Icon } from '../components/Icon';
 import { VerdictChip } from '../components/VerdictChip';
 import { prefersReducedMotion } from '../live/LiveField';
+import { Worklist } from './Worklist';
 
 const n = (x: number) => x.toLocaleString('en-US');
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -56,6 +58,7 @@ export function Safety({ caseId, onCase }: { caseId?: string | undefined; onCase
         <Pathway s={s} />
       </section>
       <Table s={s} />
+      <Worklist />
       <TryIt />
       <Measured />
     </div>
@@ -347,28 +350,7 @@ function readCase(narrative: string, fields: string): SafetyCase | string {
     return 'The fields are not valid JSON yet. Check for a missing comma or quote.';
   }
   if (!c || typeof c !== 'object') return 'The fields should be one case, in curly brackets.';
-  const { drugs, reactions } = c;
-  if (!Array.isArray(drugs) || !drugs.length || drugs.some((d) => typeof d?.name !== 'string' || !d.name))
-    return 'The case needs a list called drugs, and each drug needs a name.';
-  if (
-    !Array.isArray(reactions) ||
-    !reactions.length ||
-    reactions.some((r) => typeof r?.term !== 'string' || !r.term)
-  )
-    return 'The case needs a list called reactions, and each reaction needs a term.';
-  if (
-    c.tests !== undefined &&
-    (!Array.isArray(c.tests) ||
-      c.tests.some(
-        (t) => typeof t?.name !== 'string' || typeof t.value !== 'number' || typeof t.unit !== 'string',
-      ))
-  )
-    return 'Each test needs a name, a number called value, and a unit.';
-  const today = new Date().toISOString().slice(0, 10);
-  return {
-    ...c, id: String(c.id ?? 'Your case'), received: typeof c.received === 'string' ? c.received : today, patient: c.patient ?? {},
-    criteria: c.criteria ?? {}, serious: Boolean(c.serious), drugs, reactions, narrative,
-  }; // prettier-ignore
+  return unusable(c) ?? completed({ ...c, narrative }, 'Your case', new Date().toISOString().slice(0, 10));
 }
 
 function TryIt() {
@@ -421,14 +403,17 @@ function TryIt() {
 }
 
 function Measured() {
-  const { blind, real } = measured;
+  const { real } = measured;
+  const blind = measured.blind.published;
+  const written = measured.blind.written.fullSwarm;
   const full = blind.fullSwarm;
   return (
     <section className="card pr-measured">
       <h2>How often it is right</h2>
       <p>
-        {full.cases} made-up cases were written by AI writers that never saw this detector, then locked before
-        it was run on them. All of them pass the standard checks, and {full.wrong} hide an error.
+        AI coders that never saw this detector turned {full.cases} published case reports into safety cases,
+        and hid an error in {full.wrong}. The cases were locked before it was run on them. All of them pass
+        the standard checks.
       </p>
       <table className="study-table">
         <tbody>
@@ -466,8 +451,9 @@ function Measured() {
       </table>
       <p>
         {full.cases} cases are few: the true share found could be anywhere from {full.caughtBetween[0]}% to{' '}
-        {full.caughtBetween[1]}%. It has not been tried on real narratives, because those are not public. That
-        is why every finding goes to a person.
+        {full.caughtBetween[1]}%. On {written.cases} made-up cases in other styles it found only{' '}
+        {written.caught} of {written.wrong} and raised {written.falseAlarms} correct ones. That is why every
+        finding goes to a person.
       </p>
       <p className="pr-source">
         Peers learned from {n(real.learnedFrom)} reports in the FDA’s public FAERS files (2025 Q4) and were

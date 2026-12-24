@@ -13,7 +13,8 @@ export interface Sentence extends Span {
   text: string;
 }
 /** Why a phrase may not mean what it seems to. Each is one line of defence for the challenger. */
-export type Doubt = 'denied' | 'past' | 'relative' | 'planned' | 'asked' | 'unsure';
+export type Doubt =
+  'denied' | 'past' | 'relative' | 'planned' | 'asked' | 'general' | 'part' | 'other' | 'unsure';
 export interface Said extends Span {
   doubts: Doubt[];
 }
@@ -69,17 +70,29 @@ function reach(sentence: string, at: number, end: number): { before: string; aft
 }
 
 const DENIED_BEFORE =
-  /(?:\b(?:no|not|never|without|den(?:y|ies|ied)|nor|neither|cannot|rul(?:ed|ing) out|exclud(?:ed|ing)|negative for|free of|absence of|none of|nothing|nobody|instead of|rather than|avoid(?:ed)?)\b|n[’']t\b)(?!\s+(?:only|yet\s+(?:recovered|resolved)))(?:\s+[^\s\d]+){0,9}\s*$/i;
+  /(?:\b(?:no|not(?! be (?:saved|revived|resuscitated))|never|without|den(?:y|ies|ied)|nor|neither|cannot|rul(?:ed|ing) out|exclud(?:ed|ing)|negative for|free of|absence of|(?:elimination|exclusion) of|alternative (?:causes|diagnoses)|none of|nothing|nobody|instead of|rather than|avoid(?:ed)?)\b|n[’']t\b)(?!\s+(?:only|yet\s+(?:recovered|resolved)))(?:\s+[^\s\d]+){0,9}\s*$/i;
 const DENIED_AFTER =
   /^\W*(?:\w+\W+){0,4}?(?:(?:ruled|counted) out|excluded|never came|did not (?:happen|occur|develop)|den(?:ied|ies) (?:both|all|this|it|these|any)|(?:not|never)\s+(?:\w+\s+)?(?:required|needed|necessary|found|seen|present|reported|considered|confirmed|occur\w*|happen\w*)|(?:was|were|is|are)\s+(?:absent|negative|denied|unlikely))/i;
 const PAST =
-  /\b(?:history of|hx|pmh|past medical|medical history|previous(?:ly)?|years? (?:ago|earlier|before)|decades? ago|since childhood|as a child|in childhood|pre-?existing|long-?standing|known (?:case|to have)|background of|before (?:starting|he started|she started|the drug|treatment)|prior to (?:starting|treatment)|last year|back in|chronic|months before|(?:for|since) (?:\w+ ){0,2}(?:\w+ years|(?:his|her|my) (?:teens|twenties|thirties|forties|fifties|childhood))|had an? \w+ in (?:19|20)\d\d)\b/i;
+  /\b(?:history of|hx|pmh|past medical|medical history|previous(?:ly)?|years? (?:ago|earlier|before)|decades? ago|since childhood|as a child|in childhood|pre-?existing|long-?standing|known (?:case|to have)|background of|comorbid\w*|before (?:starting|he started|she started|the drug|treatment)|prior to (?:starting|treatment)|last year|back in|chronic|months before|(?:for|since) (?:\w+ ){0,2}(?:\w+ years|(?:his|her|my) (?:teens|twenties|thirties|forties|fifties|childhood))|had an? \w+ in (?:19|20)\d\d)\b/i;
 const PLANNED =
   /\b(?:planned|scheduled|booked|elective|pre-?arranged|routine|due (?:to|for)|advised to go|told to go|if\b|should|would|in case|may need|might need|warned|risk of|asked whether|asks? if|worried (?:about|that)|afraid|fear(?:s|ed)?|discuss(?:ed|ing)|consider(?:ed|ing)|suggest(?:ed|ing)|to prevent|prophylaxis|for prevention)\b/i;
 const PLANNED_AFTER =
   /^\W*(?:[^.;]{0,40}?\bfor (?:an? |the |his |her )?)?(?:planned|elective|pre-?arranged|pre-?booked|scheduled|routine)\b|^[^.;]{0,70}\b(?:had been|was|were|already) (?:booked|planned|scheduled|arranged)\b/i;
 const UNSURE =
   /\b(?:possibl[ey]|perhaps|suspected|may have|might have|probabl[ey]|unclear|thought to|query|\?)/i;
+
+/** Someone in particular: a sentence with one of these is about the case. */
+const SOMEONE =
+  /\b(?:he|she|his|hers?|him|himself|herself|my|me|I|(?:the|this|our|a|male|female) (?:patient|child|infant|boy|girl|man|woman|lady|gentleman|consumer|caller)|patient[’']s|\d+[- ]?(?:year|month|week|day)s?[- ]old|we (?:present|report|describe|encountered|treated)|(?:is|was) (?:presented|reported|described) here)\b/i;
+/** What is known of a drug or a disease, the way an article says it. */
+const KNOWLEDGE =
+  /\b(?:(?:is|are|remains?) (?:an? |the )?(?:\w+ly )?(?:\w+[- ])?(?:rare|uncommon|common|frequent|infrequent|known|well-\w+|recogni[sz]ed|serious|severe|potential(?:ly)?|life-threatening|condition|disorder|complication|disease|syndrome|used|associated|characteri[sz]ed|defined|treated|indicated|reported)|(?:can|may|could) (?:also |rarely |potentially |sometimes |occasionally |even )*(?:lead|progress|cause|be|result|occur|present|induce|develop|mimic|include|trigger|prevent|manifest|have)|widely|used (?:for|to|in)\b|includes|pathophysiology|(?:often|commonly|rarely|typically|usually|frequently|mainly|generally) \w+|(?:adverse|side|toxic) (?:drug )?(?:effects?|reactions?|events?) (?:of|include|includ\w+|such|profile|are|like|have|reported|associated)|side effect profile|safety concerns?|(?:patients|individuals|people|users|children|adults|women|men|cases) (?:with|who|receiving|taking|treated|undergoing|on|have|should|of|are|were reported)|incidence|prevalence|literature|clinicians?|physicians?|(?:early|timely|prompt) (?:detection|recognition|diagnosis|intervention|identification|discontinuation|management)|awareness|highlights?|underscores?|emphasi[sz]es?|further (?:research|studies)|pandemic|it (?:often )?presents|manifests? as|symptoms (?:include|manifest))\b/i;
+/** A sentence of general knowledge says nothing about this patient, however alarming it is. */
+export const isGeneral = (sentence: string): boolean => KNOWLEDGE.test(sentence) && !SOMEONE.test(sentence);
+/** The same inside a sentence that does speak of the patient: "a rare but potentially fatal complication". */
+const GENERAL_BEFORE =
+  /\b(?:potentially|(?:can|may|could) (?:be|cause|lead to|result in|become|prove)(?: \w+){0,3}|rare(?:ly)?(?:,)? (?:but|yet|and)(?: \w+){0,2}|(?:side|adverse) (?:effects|reactions|events) (?:include|such as|like)[^.;]*|known to cause[^.;]*|to (?:prevent|avoid)(?: \w+){0,3})\s*$/i;
 
 export interface Narrative {
   text: string;
@@ -107,9 +120,13 @@ export function doubtsAt(n: Narrative, span: Span): Doubt[] {
   const { before, after } = reach(s.text, span.start - s.start, Math.min(span.end, s.end) - s.start);
   const around = before + n.text.slice(span.start, span.end) + after;
   const doubts: Doubt[] = [];
-  const died = /have (?:died|killed)/i.test(n.text.slice(span.start, span.end));
+  // "Could not be saved" says no in order to say yes.
+  const died = /have (?:died|killed|lived|survived|made it|lost)|could not be|did not survive/i.test(
+    n.text.slice(span.start, span.end),
+  );
   const inside = /\b(?:not|never)\b|n[’']t\b/i.test(n.text.slice(span.start, span.end));
-  if (inside || (!died && DENIED_BEFORE.test(before)) || DENIED_AFTER.test(after)) doubts.push('denied');
+  if ((inside && !died) || (!died && DENIED_BEFORE.test(before)) || DENIED_AFTER.test(after))
+    doubts.push('denied');
   const old = [...around.matchAll(/\b(?:19|20)\d\d\b/g)].some(
     (m) => n.startYear !== undefined && Number(m[0]) < n.startYear - 1,
   );
@@ -133,6 +150,7 @@ export function doubtsAt(n: Narrative, span: Span): Doubt[] {
     !/^\W*(?:\w+:\s*)?(?:yes|yeah|yep|correct|that.s right)\b/i.test(n.text.slice(s.end))
   )
     doubts.push('asked');
+  if (isGeneral(s.text) || GENERAL_BEFORE.test(s.text.slice(0, span.start - s.start))) doubts.push('general');
   if (UNSURE.test(before)) doubts.push('unsure');
   return doubts;
 }
@@ -326,6 +344,8 @@ export function waitsSaid(n: Narrative): Wait[] {
 
 // ---------------------------------------------------------------- the patient
 
+const TENS = 'twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety';
+const ONES = 'one|two|three|four|five|six|seven|eight|nine';
 export interface AgeSaid extends Said {
   years: number;
   /** How far off still counts as the same: "in her seventies", "about". */
@@ -344,9 +364,20 @@ export function agesSaid(n: Narrative): AgeSaid[] {
     }
   };
   take(/\b(\d{1,3})[\s-]*(year|month|week|day)s?[\s-]*(?:-?old|of age)\b/gi, 1, 2);
+  for (const { match, ...s } of said(
+    n,
+    new RegExp(`\\b(${TENS})(?:[- ](${ONES}))?[\\s-]+years?[\\s-]+old\\b`, 'gi'),
+  ))
+    out.push({
+      ...s,
+      years:
+        (TENS.split('|').indexOf(match[1]!.toLowerCase()) + 2) * 10 +
+        (match[2] ? ONES.split('|').indexOf(match[2].toLowerCase()) + 1 : 0),
+      slack: 0,
+    });
   take(/\b(\d{1,3})\s*(?:y\/?o|yrs?|year)\b(?!\s*(?:ago|history|later|earlier|of\b))/gi, 1, null);
   take(
-    /\b(?:aged?|age:|is|of)\s+(\d{1,3})\b(?!\s*(?:mg|kg|ml|mcg|%|\/|\.\d|days?|weeks?|months?|hours?|tablets?|units?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|g\b|mm|cm|st\b|nd\b|rd\b|th\b))/gi,
+    /\b(?:aged?|age:|is|of)\s+(\d{1,3})\b(?!\s\d{3}\b)(?!\s*(?:mg|kg|ml|mcg|%|\/|\.\d|days?|weeks?|months?|hours?|tablets?|units?|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|g\b|mm|cm|st\b|nd\b|rd\b|th\b))/gi,
     1,
     null,
   );
@@ -370,7 +401,8 @@ export interface SexSaid extends Said {
   sure: number;
 }
 export function sexSaid(n: Narrative): SexSaid | null {
-  const F = /\b(?:woman|female|lady|girl|mrs|ms|mother-to-be|pregnant|postmenopausal)\b/gi;
+  const F =
+    /\b(?:woman|female|lady|girl|(?:mrs|ms)\.?(?=\s+[a-z]{2})|mother-to-be|pregnant|postmenopausal)\b/gi;
   const M = /\b(?:man|male|gentleman|gent|boy|mr)\b/gi;
   const strong = [
     ...said(n, F).map((s) => ({ ...s, sex: 'female' as const })),
@@ -437,6 +469,9 @@ const MG: Record<string, number> = {
 /** One scale for every way of writing a unit: weight in mg, or the unit itself when it is not a weight. */
 export function amount(value: number, unit: string): { value: number; scale: string } {
   const u = unit.trim().toLowerCase().replace(/s$/, '');
+  // By body size: "mg/m²" and "mg/kg" are scales of their own.
+  const by = /^(.+?)\s*\/\s*(kg|m2|m²)(?:\s*\/\s*(?:day|d))?$/.exec(u);
+  if (by && by[1]! in MG) return { value: value * MG[by[1]!]!, scale: `mg/${by[2] === 'kg' ? 'kg' : 'm2'}` };
   if (u in MG) return { value: value * MG[u]!, scale: 'mg' };
   if (/^(?:iu|unit|international unit|u|\{?iu\}?)$/.test(u)) return { value, scale: 'unit' };
   return { value, scale: u };
@@ -529,7 +564,7 @@ export interface DoseSaid extends Said {
 }
 export function dosesSaid(n: Narrative): DoseSaid[] {
   const re = new RegExp(
-    `(\\d[\\d,]*(?:\\.\\d+)?)\\s*-?\\s*${UNIT}\\b(\\s*\\/\\s*(?:day|d|24\\s?h)\\b|\\s+(?:per|a|each) day in)?(?!\\s*\\/\\s*(?:d?l|ml|kg|m2|m²|\\d|24))`,
+    `(\\d[\\d,]*(?:\\.\\d+)?)\\s*-?\\s*${UNIT}\\b(\\s*\\/\\s*(?:day|d|24\\s?h)\\b|\\s+(?:per|a|each) day in)?(?!\\s*\\/\\s*(?:d?l|ml|\\d|24))(\\s*\\/\\s*(?:kg|m2|m²|m\\^2)(?!\\w))?`,
     'gi',
   );
   return (
@@ -538,7 +573,7 @@ export function dosesSaid(n: Narrative): DoseSaid[] {
       // Eight thousand grams is a baby, not a dose.
       .filter((s) => !(/^g/i.test(s.match[2]!) && toNumber(s.match[1]!) > 100))
       .map((s) => {
-        const a = amount(toNumber(s.match[1]!), s.match[2]!);
+        const a = amount(toNumber(s.match[1]!), `${s.match[2]!}${(s.match[4] ?? '').replace(/\s|\^/g, '')}`);
         const own = sentenceAt(n, s.start);
         const next = [...n.text.slice(s.end, own.end).matchAll(new RegExp(re.source, 'gi'))][0]?.index;
         const after = n.text.slice(
@@ -569,9 +604,9 @@ export const CUES = {
   lifeThreatening:
     /\b(?:life[- ]?threatening|threat(?:ened)? (?:to )?(?:his|her|the patient[’']s)? ?life|nearly died|almost died|(?:could|would|might) (?:easily |well |probably )?have (?:died|killed)|cardiac arrest|cardio-?respiratory arrest|arrested|intubat\w+|mechanical(?:ly)? ventilat\w+|ventilator|resuscitat\w+|CPR|vasopressors?|noradrenaline|norepinephrine|defibrillat\w+|immediate risk of death|fight(?:ing)? for (?:his|her) life|anaphylactic shock|critical condition|critically ill|would have lost (?:him|her)|(?:might|may) not have (?:lived|survived|made it))\b/gi,
   death:
-    /(?<!nearly |almost |have |could |might )\b(?:died|passed away|deceased|death|dead|demise|succumbed|expired(?!\s+(?:product|batch|pack|tablet))|fatal(?:ly)?|did not survive|could not be (?:saved|revived)|post-?mortem|autopsy)\b/gi,
+    /(?<!nearly |almost |have |could |might )\b(?:died|passed away|deceased|(?<!cell )death(?![- ](?:rate|protein|receptor|ligand|toll))|dead|demise|succumbed|expired(?!\s+(?:product|batch|pack|tablet))|fatal(?:ly)?|did not survive|could not be (?:saved|revived)|post-?mortem|autopsy)\b/gi,
   disability:
-    /\b(?:permanent(?:ly)?\s+(?:\w+\s+)?(?:damag|disab|impair|loss|lost|deaf|blind|weak|unable|visual|hearing|paraly)\w*|disabl\w+|disabilit\w+|wheelchair|(?:unable|cannot|not able) to (?:work|walk|drive|dress|use (?:his|her)|return to work)|(?:can|could) no longer (?:walk|work|drive|dress|care|stand|write|live|look after)|incapacitat\w+|registered blind|(?:loss|damage|disability|impairment|weakness|paralysis)\s+(?:\S+\s+){0,5}?(?:is|was) (?:now )?permanent|(?:depend(?:s|ent|ed)|relies|reliant) on (?:\w+ )?(?:oxygen|a frame|a walker|carers?|a stick|others)|never regained (?!consciousness)|lost the use)\b/gi,
+    /\b(?:permanent(?:ly)?\s+(?:\w+\s+)?(?:damag|disab|impair|loss|lost|deaf|blind|weak|unable|visual|hearing|paraly)\w*|disabl\w+|disabilit\w+|wheelchair|(?:unable|cannot|not able) to (?:work|walk|drive|dress|use (?:his|her)|return to work)|(?:can|could) no longer (?:walk|work|drive|dress|care|stand|write|live|look after)|incapacitat\w+|registered blind|regained (?:the |his |her )?ability to (?:walk|speak|move)|(?:loss|damage|disability|impairment|weakness|paralysis)\s+(?:\S+\s+){0,5}?(?:is|was) (?:now )?permanent|(?:depend(?:s|ent|ed)|relies|reliant) on (?:\w+ )?(?:oxygen|a frame|a walker|carers?|a stick|others)|never regained (?!consciousness)|lost the use)\b/gi,
   congenital:
     /\b(?:congenital|birth defects?|malformations?|cleft (?:lip|palate)|born with|spina bifida|neural tube|atrial septal defect|limb reduction)\b/gi,
   otherImportant: /\b(?:medically (?:significant|important)|important medical event)\b/gi,
@@ -584,22 +619,22 @@ export const OUTCOME_CUES: Array<[Outcome, RegExp]> = [
   ],
   [
     'not-recovered',
-    /\b(?:(?:has|had|have|is|was|were|are|did|does)(?:\s+still)?\s*(?:not|n[’']t|never)\s+(?:yet\s+|been\s+|fully\s+)?(?:recover|resolv|gone|settl|clear|improv|subsid|abat|go away|gone|heal|better)\w*|not (?:yet )?(?:recovered|resolved|gone|improved)|unresolved|ongoing|on-going|persist(?:s|ed|ing|ent)?|continu(?:es|ing) to (?:have|suffer|be|itch|hurt|ache|feel)|not yet (?:to|back|at) (?:\w+ )?(?:baseline|normal)|still \w+ing (?:out|badly|as)|still (?:has|have|had|there|present|suffer\w*|feels?|gets?|having|bleeding|waking|itch\w*|hurts?|ach\w+|sore|puffy|ringing|cough\w*|dizzy|blurry|experienc\w*|with)|no (?:improvement|better|relief)|(?:that|it|this|which) has not changed|(?:is|are|was) (?:the )?same as before|remain(?:s|ed) in (?:\w+ )?pain|still (?:not|absent|lodged)|unchanged at|remains? (?:present|symptomatic|unwell|the same)|as bad as)\b/gi,
+    /\b(?:(?:has|had|have|is|was|were|are|did|does)(?:\s+still)?\s*(?:not|n[’']t|never)\s+(?:yet\s+|been\s+|fully\s+)?(?:recover|resolv|gone|settl|clear|improv|subsid|abat|go away|gone|heal|better)\w*|not (?:yet )?(?:recovered|resolved|gone|improved)|unresolved|ongoing|on-going|persist(?:s|ed|ing|ent)?|continu(?:es|ing) to (?:have|suffer|be|itch|hurt|ache|feel)|not yet (?:to|back|at) (?:\w+ )?(?:baseline|normal)|still \w+ing (?:out|badly|as)|still (?:has|have|had|there|present|suffer\w*|feels?|gets?|having|bleeding|waking|itch\w*|hurts?|ach\w+|sore|puffy|ringing|cough\w*|dizzy|blurry|experienc\w*|with)|no (?:\w+ ){0,2}improvement|no (?:better|relief)|(?:that|it|this|which) has not changed|(?:is|are|was) (?:the )?same as before|remain(?:s|ed) in (?:\w+ )?pain|still (?:not|absent|lodged)|unchanged at|remains? (?:present|symptomatic|unwell|the same)|as bad as)\b/gi,
   ],
   [
     'recovering',
-    /\b(?:(?:nearly|almost|mostly|largely) (?:gone|better|cleared|settled|resolved|healed|recovered)|less by|(?:is|are) less\b|partly (?:back|better|gone)|improv(?:ing|ed)|recovering|getting (?:better|easier|less)|resolving|slowly (?:better|getting|healing)|subsiding|easing|on the mend|healing|partially (?:recovered|resolved)|(?:a (?:bit|little)|much|somewhat|slightly) better|settling|fading)\b/gi,
+    /\b(?:(?:nearly|almost|mostly|largely) (?:gone|better|cleared|settled|resolved|healed|recovered)|less by|(?:is|are) less\b|partly (?:back|better|gone)|improv(?:ing|ed)|recovering|(?<!no |without |any )(?:(?:gradual|significant|marked|progressive|slow|steady|partial)\s+(?:and \w+ )?improvement)|getting (?:better|easier|less)|resolving|slowly (?:better|getting|healing)|subsiding|easing|on the mend|healing|partially (?:recovered|resolved)|(?:a (?:bit|little)|much|somewhat|slightly) better|settling|fading)\b/gi,
   ],
   [
     'recovered',
-    /\b(?:(?:has |had |have |was |were )?(?:fully |completely |now )?(?:recovered|resolved|cleared(?: up)?|subsided|disappeared|settled|abated|(?<!(?:taste|smell|appetite|hearing|sight|voice) )vanished|now none|now nothing|gone(?: away)?|stopped completely|healed)|completely normal|back to (?:normal|usual|baseline|(?:his|her) (?:usual|normal|old) self)|made a (?:full|complete) recovery|(?:complete|full) healing|(?:full|complete) (?:recovery|resolution)|no longer (?:has|had|have|present|troubled)|returned to (?:normal|baseline)|normali[sz]ed|symptom[- ]free|went away|all (?:gone|clear)|free of symptoms|resolution of|recovery (?:was|on)|without sequelae)\b/gi,
+    /\b(?:(?:has |had |have |was |were )?(?:fully |completely |now )?(?:recovered|resolved|cleared(?: up)?|subsided|disappeared|settled|abated|(?<!(?:taste|smell|appetite|hearing|sight|voice) )vanished|now none|now nothing|gone(?: away)?|stopped completely|healed)|completely normal|back to (?:normal|usual|baseline|(?:his|her) (?:usual|normal|old) self)|made a (?:full|complete) recovery|(?:complete|full) healing|(?:full|complete) (?:\w+ ){0,2}(?:recovery|resolution|remission)|recovered (?:fully|completely|well)|no longer (?:has|had|have|present|troubled)|returned to (?:normal|baseline)|normali[sz]ed|symptom[- ]free|went away|all (?:gone|clear)|free of symptoms|resolution of|recovery (?:was|on)|without sequelae)\b/gi,
   ],
 ];
 
 export const ACTION_CUES: Array<[Action, RegExp]> = [
   [
     'withdrawn',
-    /\b(?:discontinu\w+|withdrawn|withdrew|stop(?:ped|s)?(?: (?:taking|the|it|using))?|(?:haven[’']t|hasn[’']t|have not|has not) (?:touched|taken|used|had) (?:one|it|any|them|another|a single)|ceased|came off|taken off|no (?:further|more) (?:doses?|tablets?|injections?|infusions?)|halted|terminated|abandoned|not (?:be )?re-?started|gave up)\b/gi,
+    /\b(?:discontinu\w+|withdrawn|withdrew|stop(?:ped|s)?(?: (?:taking|the|it|using))?|(?:haven[’']t|hasn[’']t|have not|has not) (?:touched|taken|used|had) (?:one|it|any|them|another|a single)|ceased|came off|taken off|no (?:further|more) (?:doses?|tablets?|injections?|infusions?)|halted|terminated|termination of|cessation of|(?:after|following|upon|with|by|of|and) (?:the )?(?:withdrawal|drug withdrawal)(?! (?:symptoms|syndrome|effects|reaction))|abandoned|not (?:be )?re-?started|gave up)\b/gi,
   ],
   [
     'dose-reduced',
@@ -611,7 +646,7 @@ export const ACTION_CUES: Array<[Action, RegExp]> = [
   ],
   [
     'not-changed',
-    /\b(?:(?:was |were |has |is |has been |been |therapy |treatment )?continu(?:ed|es|ing)(?!\s+to\s+(?:have|suffer|be|deteriorate|worsen|feel|vomit))(?: unchanged| at the same| with| on| as before| the)?|carr(?:y|ies|ied|ying) on|not (?:to )?(?:be )?(?:stop|stopped|discontinued|withdrawn|interrupted)|still (?:taking|on (?:it|the)|takes|using)|unchanged|same dose|no change (?:in|to) (?:the )?(?:dose|drug|treatment|therapy)|remains? on|kept (?:on|the \w+ the same|taking)|maintained)\b/gi,
+    /(?<!symptoms |pain |fever |rash |decline |bleeding )\b(?:(?:was |were |has |is |has been |been |therapy |treatment )?continu(?:ed|es|ing)(?!\s+to\s+(?:have|suffer|be|deteriorate|worsen|feel|vomit))(?: unchanged| at the same| with| on| as before| the)?|carr(?:y|ies|ied|ying) on|not (?:to )?(?:be )?(?:stop|stopped|discontinued|withdrawn|interrupted)|still (?:taking|on (?:it|the)|takes|using)|unchanged|same dose|no change (?:in|to) (?:the )?(?:dose|drug|treatment|therapy)|remains? on|kept (?:on|the \w+ the same|taking)|maintained)\b/gi,
   ],
 ];
 
@@ -638,9 +673,14 @@ export const LABS: Array<[string, RegExp]> = [
   ['crp', /\b(?:CRP|c-reactive protein)\b/gi],
   ['tsh', /\bTSH\b/gi],
   ['egfr', /\beGFR\b/gi],
-  ['urea', /\b(?:urea|BUN)\b/gi],
+  ['urea', /\b(?:urea|BUN)\b(?!\/)/gi],
   ['lactate', /\blactate\b/gi],
   ['qtc', /\bQTc?\b(?: interval)?/gi],
+  ['ejection fraction', /\b(?:(?:left ventricular )?ejection fraction|LVEF|EF)\b/gi],
+  ['temperature', /\b(?:(?:body )?temperature|fever|pyrexia)\b/gi],
+  ['ammonia', /\bammonia\b/gi],
+  ['albumin', /\balbumin\b/gi],
+  ['eosinophils', /\beosinophils?(?: count)?\b/gi],
   ['hba1c', /\bHbA1c\b/gi],
   [
     'level',
@@ -676,7 +716,9 @@ export function labsSaid(n: Narrative): LabSaid[] {
       for (const m of after.slice(0, stop).matchAll(LAB_VALUE)) {
         const lead = after.slice(0, m.index);
         if (
-          /\b(?:normal|range|reference|ref|limits?|lab|than|day)\b[^,;)]*$|\([^)]*$/i.test(lead) ||
+          /\b(?:normali[sz]\w*|recover\w*|improv\w*|normal|range|reference|ref|limits?|lab|than|day)\b[^,;)]*$|\([^)]*$/i.test(
+            lead,
+          ) ||
           taken === 2
         )
           continue;

@@ -42,33 +42,45 @@ const say = (s: Score) => ({
   precisionPct: pct(s.findingsRight, s.findings),
 });
 
-const held = load(['heldout-c', 'heldout-d'].map((k) => `${DIR}/blind/${k}.json`));
-const blind = {
-  standardChecks: say(
-    score(held, (r) => standardChecks(r.case).map((e) => ({ kind: 'seriousness' as const, field: e.field }))),
-  ),
-  specialistsAlone: say(score(held, (r) => specialists(r.case).flatMap((s) => s.found))),
-  withChallenger: say(score(held, (r) => challenge(specialists(r.case).flatMap((s) => s.found)).standing)),
-  fullSwarm: say(score(held, (r) => runSwarm(r.case).findings)),
+/**
+ * The sets, each measured once on the code of the version it was made for. C and D belong to 0.22.0, whose own figures
+ * are kept in earlier.json; nothing was learned from them since, so they are shown again for this version.
+ */
+const SETS = {
+  published: ['heldout-real-3', 'heldout-real-4'],
+  written: ['heldout-j', 'heldout-k'],
+  firstRound: ['heldout-c', 'heldout-d'],
 };
-const kinds = [...new Set(held.flatMap((r) => r.issues.map((i) => i.kind)))].sort();
-const byKind = Object.fromEntries(
-  kinds.map((k) => {
-    const all = held.flatMap((r) => r.issues.filter((i) => i.kind === k).map((i) => ({ r, i })));
-    return [
-      k,
-      {
-        issues: all.length,
-        found: all.filter(({ r, i }) => runSwarm(r.case).findings.some((f) => hits(f, i))).length,
-      },
-    ];
-  }),
-);
-const verdicts = { STOP: [0, 0], REVIEW: [0, 0], CLEAR: [0, 0], UNCHECKED: [0, 0] } as Record<
-  string,
-  [number, number]
->;
-for (const r of held) verdicts[runSwarm(r.case).verdict]![r.issues.length ? 0 : 1]++;
+const measure = (names: string[]) => {
+  const held = load(names.map((k) => `${DIR}/blind/${k}.json`));
+  const kinds = [...new Set(held.flatMap((r) => r.issues.map((i) => i.kind)))].sort();
+  const verdicts: Record<string, [number, number]> = { STOP: [0, 0], REVIEW: [0, 0], CLEAR: [0, 0], UNCHECKED: [0, 0] }; // prettier-ignore
+  for (const r of held) verdicts[runSwarm(r.case).verdict]![r.issues.length ? 0 : 1]++;
+  return {
+    standardChecks: say(
+      score(held, (r) =>
+        standardChecks(r.case).map((e) => ({ kind: 'seriousness' as const, field: e.field })),
+      ),
+    ),
+    specialistsAlone: say(score(held, (r) => specialists(r.case).flatMap((s) => s.found))),
+    withChallenger: say(score(held, (r) => challenge(specialists(r.case).flatMap((s) => s.found)).standing)),
+    fullSwarm: say(score(held, (r) => runSwarm(r.case).findings)),
+    byKind: Object.fromEntries(
+      kinds.map((k) => {
+        const all = held.flatMap((r) => r.issues.filter((i) => i.kind === k).map((i) => ({ r, i })));
+        const found = all.filter(({ r, i }) => runSwarm(r.case).findings.some((f) => hits(f, i)));
+        return [k, { issues: all.length, found: found.length }];
+      }),
+    ),
+    /** Wrong cases, then clean ones. */
+    verdicts,
+  };
+};
+const blind = {
+  published: measure(SETS.published),
+  written: measure(SETS.written),
+  firstRound: measure(SETS.firstRound),
+};
 
 // ---------------------------------------------------------------- real reports
 
@@ -149,7 +161,7 @@ const real = {
   deathCodedButNotTicked: { withADeathTerm: died.length, notTicked: died.filter((r) => !r[1].includes('DE')).length },
 }; // prettier-ignore
 
-const results = { judge: JUDGE.trainedOn, blind, byKind, verdicts, real };
+const results = { judge: JUDGE.trainedOn, blind, real };
 const text = `${JSON.stringify(results, null, 2)}\n`;
 if (process.argv.includes('--check')) {
   if (readFileSync(`${DIR}/results.json`, 'utf8') !== text)

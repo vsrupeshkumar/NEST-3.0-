@@ -1,153 +1,443 @@
 {
   "judge": {
-    "cases": 260,
-    "findings": 200
+    "cases": 340,
+    "findings": 321
   },
   "blind": {
-    "standardChecks": {
-      "cases": 60,
-      "wrong": 30,
-      "caught": 0,
-      "falseAlarms": 0,
-      "issues": 36,
-      "issuesFound": 0,
-      "findings": 0,
-      "findingsRight": 0,
-      "caughtPct": 0,
-      "caughtBetween": [
-        0,
-        11.4
-      ],
-      "falseAlarmPct": 0,
-      "falseAlarmBetween": [
-        0,
-        11.4
-      ],
-      "precisionPct": 0
+    "published": {
+      "standardChecks": {
+        "cases": 80,
+        "wrong": 40,
+        "caught": 0,
+        "falseAlarms": 0,
+        "issues": 46,
+        "issuesFound": 0,
+        "findings": 0,
+        "findingsRight": 0,
+        "caughtPct": 0,
+        "caughtBetween": [
+          0,
+          8.8
+        ],
+        "falseAlarmPct": 0,
+        "falseAlarmBetween": [
+          0,
+          8.8
+        ],
+        "precisionPct": 0
+      },
+      "specialistsAlone": {
+        "cases": 80,
+        "wrong": 40,
+        "caught": 32,
+        "falseAlarms": 38,
+        "issues": 46,
+        "issuesFound": 37,
+        "findings": 215,
+        "findingsRight": 56,
+        "caughtPct": 80,
+        "caughtBetween": [
+          65.2,
+          89.5
+        ],
+        "falseAlarmPct": 95,
+        "falseAlarmBetween": [
+          83.5,
+          98.6
+        ],
+        "precisionPct": 26
+      },
+      "withChallenger": {
+        "cases": 80,
+        "wrong": 40,
+        "caught": 28,
+        "falseAlarms": 31,
+        "issues": 46,
+        "issuesFound": 32,
+        "findings": 144,
+        "findingsRight": 40,
+        "caughtPct": 70,
+        "caughtBetween": [
+          54.6,
+          81.9
+        ],
+        "falseAlarmPct": 77.5,
+        "falseAlarmBetween": [
+          62.5,
+          87.7
+        ],
+        "precisionPct": 27.8
+      },
+      "fullSwarm": {
+        "cases": 80,
+        "wrong": 40,
+        "caught": 23,
+        "falseAlarms": 20,
+        "issues": 46,
+        "issuesFound": 27,
+        "findings": 76,
+        "findingsRight": 30,
+        "caughtPct": 57.5,
+        "caughtBetween": [
+          42.2,
+          71.5
+        ],
+        "falseAlarmPct": 50,
+        "falseAlarmBetween": [
+          35.2,
+          64.8
+        ],
+        "precisionPct": 39.5
+      },
+      "byKind": {
+        "action": {
+          "issues": 4,
+          "found": 3
+        },
+        "coding": {
+          "issues": 6,
+          "found": 2
+        },
+        "dose": {
+          "issues": 4,
+          "found": 3
+        },
+        "drug": {
+          "issues": 5,
+          "found": 1
+        },
+        "lab": {
+          "issues": 4,
+          "found": 2
+        },
+        "missing-event": {
+          "issues": 6,
+          "found": 3
+        },
+        "outcome": {
+          "issues": 7,
+          "found": 4
+        },
+        "patient": {
+          "issues": 4,
+          "found": 4
+        },
+        "seriousness": {
+          "issues": 6,
+          "found": 5
+        }
+      },
+      "verdicts": {
+        "STOP": [
+          16,
+          6
+        ],
+        "REVIEW": [
+          8,
+          14
+        ],
+        "CLEAR": [
+          16,
+          20
+        ],
+        "UNCHECKED": [
+          0,
+          0
+        ]
+      }
     },
-    "specialistsAlone": {
-      "cases": 60,
-      "wrong": 30,
-      "caught": 21,
-      "falseAlarms": 22,
-      "issues": 36,
-      "issuesFound": 24,
-      "findings": 78,
-      "findingsRight": 27,
-      "caughtPct": 70,
-      "caughtBetween": [
-        52.1,
-        83.3
-      ],
-      "falseAlarmPct": 73.3,
-      "falseAlarmBetween": [
-        55.6,
-        85.8
-      ],
-      "precisionPct": 34.6
+    "written": {
+      "standardChecks": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 0,
+        "falseAlarms": 0,
+        "issues": 40,
+        "issuesFound": 0,
+        "findings": 0,
+        "findingsRight": 0,
+        "caughtPct": 0,
+        "caughtBetween": [
+          0,
+          11.4
+        ],
+        "falseAlarmPct": 0,
+        "falseAlarmBetween": [
+          0,
+          11.4
+        ],
+        "precisionPct": 0
+      },
+      "specialistsAlone": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 14,
+        "falseAlarms": 23,
+        "issues": 40,
+        "issuesFound": 15,
+        "findings": 75,
+        "findingsRight": 15,
+        "caughtPct": 46.7,
+        "caughtBetween": [
+          30.2,
+          63.9
+        ],
+        "falseAlarmPct": 76.7,
+        "falseAlarmBetween": [
+          59.1,
+          88.2
+        ],
+        "precisionPct": 20
+      },
+      "withChallenger": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 13,
+        "falseAlarms": 19,
+        "issues": 40,
+        "issuesFound": 14,
+        "findings": 50,
+        "findingsRight": 14,
+        "caughtPct": 43.3,
+        "caughtBetween": [
+          27.4,
+          60.8
+        ],
+        "falseAlarmPct": 63.3,
+        "falseAlarmBetween": [
+          45.5,
+          78.1
+        ],
+        "precisionPct": 28
+      },
+      "fullSwarm": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 11,
+        "falseAlarms": 12,
+        "issues": 40,
+        "issuesFound": 12,
+        "findings": 27,
+        "findingsRight": 12,
+        "caughtPct": 36.7,
+        "caughtBetween": [
+          21.9,
+          54.5
+        ],
+        "falseAlarmPct": 40,
+        "falseAlarmBetween": [
+          24.6,
+          57.7
+        ],
+        "precisionPct": 44.4
+      },
+      "byKind": {
+        "action": {
+          "issues": 4,
+          "found": 1
+        },
+        "coding": {
+          "issues": 4,
+          "found": 0
+        },
+        "dose": {
+          "issues": 4,
+          "found": 0
+        },
+        "drug": {
+          "issues": 4,
+          "found": 1
+        },
+        "lab": {
+          "issues": 4,
+          "found": 2
+        },
+        "missing-event": {
+          "issues": 4,
+          "found": 2
+        },
+        "outcome": {
+          "issues": 4,
+          "found": 0
+        },
+        "patient": {
+          "issues": 4,
+          "found": 1
+        },
+        "seriousness": {
+          "issues": 4,
+          "found": 2
+        },
+        "timeline": {
+          "issues": 4,
+          "found": 3
+        }
+      },
+      "verdicts": {
+        "STOP": [
+          4,
+          6
+        ],
+        "REVIEW": [
+          7,
+          6
+        ],
+        "CLEAR": [
+          19,
+          18
+        ],
+        "UNCHECKED": [
+          0,
+          0
+        ]
+      }
     },
-    "withChallenger": {
-      "cases": 60,
-      "wrong": 30,
-      "caught": 20,
-      "falseAlarms": 12,
-      "issues": 36,
-      "issuesFound": 23,
-      "findings": 48,
-      "findingsRight": 26,
-      "caughtPct": 66.7,
-      "caughtBetween": [
-        48.8,
-        80.8
-      ],
-      "falseAlarmPct": 40,
-      "falseAlarmBetween": [
-        24.6,
-        57.7
-      ],
-      "precisionPct": 54.2
-    },
-    "fullSwarm": {
-      "cases": 60,
-      "wrong": 30,
-      "caught": 19,
-      "falseAlarms": 9,
-      "issues": 36,
-      "issuesFound": 21,
-      "findings": 39,
-      "findingsRight": 23,
-      "caughtPct": 63.3,
-      "caughtBetween": [
-        45.5,
-        78.1
-      ],
-      "falseAlarmPct": 30,
-      "falseAlarmBetween": [
-        16.7,
-        47.9
-      ],
-      "precisionPct": 59
+    "firstRound": {
+      "standardChecks": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 0,
+        "falseAlarms": 0,
+        "issues": 36,
+        "issuesFound": 0,
+        "findings": 0,
+        "findingsRight": 0,
+        "caughtPct": 0,
+        "caughtBetween": [
+          0,
+          11.4
+        ],
+        "falseAlarmPct": 0,
+        "falseAlarmBetween": [
+          0,
+          11.4
+        ],
+        "precisionPct": 0
+      },
+      "specialistsAlone": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 21,
+        "falseAlarms": 22,
+        "issues": 36,
+        "issuesFound": 24,
+        "findings": 78,
+        "findingsRight": 27,
+        "caughtPct": 70,
+        "caughtBetween": [
+          52.1,
+          83.3
+        ],
+        "falseAlarmPct": 73.3,
+        "falseAlarmBetween": [
+          55.6,
+          85.8
+        ],
+        "precisionPct": 34.6
+      },
+      "withChallenger": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 20,
+        "falseAlarms": 12,
+        "issues": 36,
+        "issuesFound": 23,
+        "findings": 48,
+        "findingsRight": 26,
+        "caughtPct": 66.7,
+        "caughtBetween": [
+          48.8,
+          80.8
+        ],
+        "falseAlarmPct": 40,
+        "falseAlarmBetween": [
+          24.6,
+          57.7
+        ],
+        "precisionPct": 54.2
+      },
+      "fullSwarm": {
+        "cases": 60,
+        "wrong": 30,
+        "caught": 19,
+        "falseAlarms": 8,
+        "issues": 36,
+        "issuesFound": 22,
+        "findings": 38,
+        "findingsRight": 24,
+        "caughtPct": 63.3,
+        "caughtBetween": [
+          45.5,
+          78.1
+        ],
+        "falseAlarmPct": 26.7,
+        "falseAlarmBetween": [
+          14.2,
+          44.4
+        ],
+        "precisionPct": 63.2
+      },
+      "byKind": {
+        "action": {
+          "issues": 2,
+          "found": 1
+        },
+        "coding": {
+          "issues": 3,
+          "found": 2
+        },
+        "dose": {
+          "issues": 4,
+          "found": 2
+        },
+        "drug": {
+          "issues": 4,
+          "found": 1
+        },
+        "lab": {
+          "issues": 3,
+          "found": 2
+        },
+        "missing-event": {
+          "issues": 4,
+          "found": 2
+        },
+        "outcome": {
+          "issues": 4,
+          "found": 1
+        },
+        "patient": {
+          "issues": 4,
+          "found": 4
+        },
+        "seriousness": {
+          "issues": 4,
+          "found": 4
+        },
+        "timeline": {
+          "issues": 4,
+          "found": 3
+        }
+      },
+      "verdicts": {
+        "STOP": [
+          13,
+          4
+        ],
+        "REVIEW": [
+          10,
+          4
+        ],
+        "CLEAR": [
+          7,
+          22
+        ],
+        "UNCHECKED": [
+          0,
+          0
+        ]
+      }
     }
-  },
-  "byKind": {
-    "action": {
-      "issues": 2,
-      "found": 1
-    },
-    "coding": {
-      "issues": 3,
-      "found": 2
-    },
-    "dose": {
-      "issues": 4,
-      "found": 2
-    },
-    "drug": {
-      "issues": 4,
-      "found": 1
-    },
-    "lab": {
-      "issues": 3,
-      "found": 2
-    },
-    "missing-event": {
-      "issues": 4,
-      "found": 2
-    },
-    "outcome": {
-      "issues": 4,
-      "found": 1
-    },
-    "patient": {
-      "issues": 4,
-      "found": 4
-    },
-    "seriousness": {
-      "issues": 4,
-      "found": 3
-    },
-    "timeline": {
-      "issues": 4,
-      "found": 3
-    }
-  },
-  "verdicts": {
-    "STOP": [
-      14,
-      5
-    ],
-    "REVIEW": [
-      9,
-      4
-    ],
-    "CLEAR": [
-      7,
-      21
-    ],
-    "UNCHECKED": [
-      0,
-      0
-    ]
   },
   "real": {
     "source": "FDA FAERS quarterly files, public domain: learned from 2025 Q4, tested on 2026 Q2 reports whose case number was not in 2025 Q4",

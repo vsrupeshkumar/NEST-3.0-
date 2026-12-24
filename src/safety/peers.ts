@@ -73,13 +73,16 @@ const INN =
     ' ',
   );
 const DRUGS = new Set([...M.drugs, ...INN]);
+/** Endings that international names give to a family of drugs, so a drug too new for the list is still seen as one. */
+const STEM =
+  /^[a-z]{3,}(?:[lmntvz][iu]mab|tinib|ciclib|parib|rafenib|zomib|platin|taxel|rubicin|oxacin|cycline|conazole|prazole|vastatin|sartan|dipine|gliptin|gliflozin|glutide|azepam|triptan|navir|tegravir|ciclovir|oxetine|setron|parin|xaban|penem|limus|trexate|trexed)$/;
 /** Everyday words that are also in the drug list, and substances measured in blood. */
 export const isKnownDrug = (w: string): boolean => DRUGS.has(w.toLowerCase());
 export function knownDrugsIn(text: string): Array<{ name: string; start: number; end: number }> {
   const out: Array<{ name: string; start: number; end: number }> = [];
   for (const m of text.matchAll(/[A-Za-z][A-Za-z-]{4,}(?:\s+acid)?/g)) {
     const w = m[0].toLowerCase();
-    const name = DRUGS.has(w) ? w : DRUGS.has(w.split(/\s/)[0]!) ? w.split(/\s/)[0]! : null;
+    const name = DRUGS.has(w) || STEM.test(w) ? w : DRUGS.has(w.split(/\s/)[0]!) ? w.split(/\s/)[0]! : null;
     if (name && !conceptOf(name)) out.push({ name, start: m.index, end: m.index + name.length });
   }
   return out;

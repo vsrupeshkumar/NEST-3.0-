@@ -37,3 +37,23 @@ test('a case typed in is checked as it is typed', async ({ page }) => {
   await page.getByLabel('The fields').fill('{');
   await expect(out).toContainText('not valid JSON');
 });
+
+test('a whole file is checked, decided on and downloaded', async ({ page }) => {
+  await page.goto('/#/app/safety');
+  await page.getByRole('button', { name: 'Use the example file' }).click();
+  const work = page.locator('.sf-work');
+  await expect(work.locator('.sf-work-said')).toContainText('42 cases', { timeout: 15_000 });
+  const first = work.locator('.sf-line').first();
+  await expect(first).toContainText('Stop');
+  await first.click();
+  await work.getByRole('button', { name: 'Not an error' }).first().click();
+  await expect(work.locator('.sf-work-said')).toContainText(/1 of \d+ findings decided/);
+  const saved = page.waitForEvent('download');
+  await work.getByRole('button', { name: 'Download the list' }).click();
+  expect((await saved).suggestedFilename()).toBe('safety-worklist.csv');
+
+  await work
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'x.xml', mimeType: 'text/xml', buffer: Buffer.from('<a>') });
+  await expect(work).toContainText('It cannot read this file');
+});

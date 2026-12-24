@@ -48,6 +48,32 @@ describe('a case whose fields and narrative agree', () => {
     expect(r.verdict).toBe('CLEAR');
     expect(r.dismissed.some((d) => why.test(d.why))).toBe(true);
   });
+  it.each([
+    [
+      'says what a drug can do',
+      'Naproxen is widely used, and it can cause fatal bleeding and seizures.',
+      /general knowledge/,
+    ],
+    [
+      'names a protein after a death',
+      'He had once been given a programmed cell death protein 1 inhibitor.',
+      null,
+    ],
+    [
+      'gives another reason for the stay',
+      'She was hospitalized for a hip replacement.',
+      /another reason|planned/,
+    ],
+    ['gives a cause that is no drug', 'She developed ileus due to colon cancer.', /another reason/],
+  ])('stays clear when a sentence of a published report %s', (_what, words, why) => {
+    const r = runSwarm(plus(words));
+    expect(r.findings).toEqual([]);
+    expect(r.verdict).toBe('CLEAR');
+    if (why) expect(r.dismissed.some((d) => why.test(d.why))).toBe(true);
+  });
+  it('still hears of a death that is told with a "not"', () => {
+    expect(kinds(plus('On 20 June she could not be saved and passed away.'))).toContain('seriousness');
+  });
   it('is not called clear when there is no narrative to read', () => {
     expect(runSwarm(told('Rash.')).verdict).toBe('UNCHECKED');
   });
@@ -128,6 +154,20 @@ describe('the peers', () => {
   });
 });
 
+describe('the reading of numbers in published reports', () => {
+  it('knows an age in words', () => {
+    const n = readNarrative(told('A fifty-four-year-old man was seen.'));
+    expect(agesSaid(n).map((a) => a.years)).toEqual([54]);
+  });
+  it('keeps a dose by body size apart from a plain one', () => {
+    expect(amount(1, 'g/m2')).toEqual({ value: 1000, scale: 'mg/m2' });
+    expect(dosesSaid(readNarrative(told('Capecitabine 1,000 mg/m2 was given.')))[0]).toMatchObject({
+      value: 1000,
+      scale: 'mg/m2',
+    });
+  });
+});
+
 describe('what a person gets', () => {
   it.each(SAMPLES.map((s) => [s.id, s] as const))('sample %s passes the standard checks', (_id, s) => {
     expect(standardChecks(s.case)).toEqual([]);
@@ -161,7 +201,7 @@ describe('what a person gets', () => {
 
 it('the held-out cases are the ones that were frozen', () => {
   const frozen = JSON.parse(readFileSync('benchmarks/safety/frozen.json', 'utf8')) as Record<string, string>;
-  expect(Object.keys(frozen)).toHaveLength(2);
+  expect(Object.keys(frozen)).toHaveLength(6);
   for (const [path, hash] of Object.entries(frozen))
     expect(
       createHash('sha256')
@@ -170,10 +210,14 @@ it('the held-out cases are the ones that were frozen', () => {
     ).toBe(hash);
 });
 
-it('the published figure for the held-out cases is the one the swarm gets', () => {
+it.each([
+  ['published', ['real-3', 'real-4']],
+  ['written', ['j', 'k']],
+  ['firstRound', ['c', 'd']],
+] as const)('the published figures for the held-out set "%s" are the ones the swarm gets', (name, sets) => {
   const { blind } = JSON.parse(readFileSync('benchmarks/safety/results.json', 'utf8')) as {
-    blind: { fullSwarm: object };
+    blind: Record<string, { fullSwarm: object }>;
   };
-  const held = load(['c', 'd'].map((k) => `benchmarks/safety/blind/heldout-${k}.json`));
-  expect(blind.fullSwarm).toMatchObject(score(held, (r) => runSwarm(r.case).findings));
+  const held = load(sets.map((k) => `benchmarks/safety/blind/heldout-${k}.json`));
+  expect(blind[name]!.fullSwarm).toMatchObject(score(held, (r) => runSwarm(r.case).findings));
 });
