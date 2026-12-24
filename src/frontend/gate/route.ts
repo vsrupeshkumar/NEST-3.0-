@@ -10,7 +10,8 @@
  *
  * Routes live in the URL hash (`#/`, `#/sign-in?next=web`, `#/app/web`) so the
  * back button, reload and links work. Only stage and view names go in the
- * URL; never an issue key, a case id or anything a person typed.
+ * URL; never an issue key, a case id or anything a person typed. The one
+ * exception is the recorded incident, whose cases are fixed and public.
  *
  * The guard is the only place that decides whether the dashboard opens: every
  * route the app renders passes through `guard`.
@@ -21,10 +22,12 @@ export type Route =
   | { stage: 'landing' }
   | { stage: 'verify' }
   | { stage: 'sign-in'; next: string | null }
-  | { stage: 'app'; view: string };
+  | { stage: 'app'; view: string; item?: string };
 
 /** The Meko Court: "why did the agent do that?" answered first. */
 export const DEFAULT_VIEW = 'meko';
+
+const INCIDENT_CASE = /^\d{2}[a-z]?$/;
 
 /** Read a hash. Unknown or malformed hashes land on the landing page, unknown views on the default view. */
 export function parseHash(hash: string, views: readonly string[]): Route {
@@ -37,6 +40,8 @@ export function parseHash(hash: string, views: readonly string[]): Route {
     const next = new URLSearchParams(query).get('next');
     return { stage: 'sign-in', next: next && views.includes(next) ? next : null };
   }
+  if (parts[0] === 'app' && parts[1] === 'incident' && parts.length === 3 && views.includes('incident'))
+    return { stage: 'app', view: 'incident', ...(INCIDENT_CASE.test(parts[2]!) ? { item: parts[2]! } : {}) };
   if (parts[0] === 'app' && parts.length <= 2) {
     const view = parts[1];
     return { stage: 'app', view: view && views.includes(view) ? view : DEFAULT_VIEW };
@@ -45,14 +50,14 @@ export function parseHash(hash: string, views: readonly string[]): Route {
 }
 
 /** Read-only views anyone may open. Everything that acts as someone needs a seat. */
-const PUBLIC_VIEWS: readonly string[] = ['meko'];
+const PUBLIC_VIEWS: readonly string[] = ['incident', 'meko', 'study'];
 
 export function toHash(route: Route): string {
   if (route.stage === 'landing') return '#/';
   if (route.stage === 'verify') return '#/verify';
   if (route.stage === 'sign-in')
     return route.next ? `#/sign-in?next=${encodeURIComponent(route.next)}` : '#/sign-in';
-  return `#/app/${route.view}`;
+  return `#/app/${route.view}${route.item ? `/${route.item}` : ''}`;
 }
 
 /** No seat, no dashboard: except for the public views, an app route without a seat goes to sign-in and remembers where it was headed. */

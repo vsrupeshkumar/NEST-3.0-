@@ -113,6 +113,8 @@ export function Icon({
 /** Icon for a navigation id. */
 export const VIEW_ICON: Record<string, IconName> = {
   home: 'home',
+  incident: 'contradiction',
+  study: 'review',
   meko: 'meko',
   overview: 'courtroom',
   web: 'web',

@@ -7,6 +7,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 The newest section must match `package.json`; `tests/unit/release.test.ts` checks it, and
 `.github/workflows/release.yml` publishes a GitHub Release when a `vX.Y.Z` tag is pushed.
 
+## [0.18.0] - 2026-12-23
+
+### Added
+
+- **The incident page** (`#/app/incident`, no sign-in): one stale plan, one rule change, and what it did to fifteen
+  rulings, from a recorded run. Every case has its own link.
+- **Same ruling, new reason.** `preview` and `change` now also list past plans whose verdict holds but whose reason changed.
+- **Limits compared by amount.** A plan with a $5,000 approval limit is stopped by a $2,500 rule, with the amount at which
+  they part.
+- **Clauses in everyday wording**: more of what a plan uses, avoids, does and leaves out is read and compared.
+- A way through can change just the figure and keep the rest of the sentence.
+- **Code tested apart from the plan**, bound by hash to the file it ran on (`src/meko/patch.ts`).
+- A local server that speaks Meko's protocol (`scripts/meko-stand-in.ts`), so separate processes can share a record.
+- `npm run demo:judge`, `bench:contextcon`, `report:contextcon`, `verify:contextcon`, `trial:agent` and `report:readers`,
+  and [the evaluation](docs/contextcon/EVALUATION.md) they write.
+- The reader test as a page (`#/app/study`). Nobody has taken it yet.
+
+### Changed
+
+- Conflicts in natural wording stopped: 5 of 40 before, 22 of 40 now, still with no wrong STOP or CLEAR on that set.
+- "Keep session tokens in localStorage" against a rule that forbids it is now STOP; it was UNCHECKED.
+
 ## [0.17.0] - 2026-12-23
 
 ### Added
@@ -364,6 +386,7 @@ The newest section must match `package.json`; `tests/unit/release.test.ts` check
 - Jira and Teamwork Graph adapters, Rovo agent, MCP tools.
 - Digest-chained audit ledger; labelled benchmark; tests and CI.
 
+[0.18.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.17.0...v0.18.0
 [0.17.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/vsrupeshkumar/context-con/compare/v0.14.0...v0.15.0
