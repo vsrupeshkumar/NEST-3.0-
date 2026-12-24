@@ -7,8 +7,9 @@
  */
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { checkPr, readDiff, type PrFile, type PrHit } from '../core/prCheck';
-import { inReach, isRuleFile, rulesIn, type UnreadRule, type WrittenRule } from './ruleFile';
+import { readDiff } from '../core/prCheck';
+import { checkCommits, checkFiles, type ChangedFile, type CommitText, type Hit } from './check';
+import { inReach, isRuleFile, rulesIn, settledBy, type UnreadRule, type WrittenRule } from './ruleFile';
 
 const MARK = '\u0001';
 /** Said outright, because a person's own git settings may say otherwise, and a diff in another shape reads as empty. */
@@ -54,6 +55,8 @@ async function commit(dir: string, name: string): Promise<string> {
   }
 }
 
+export const rootOf = (dir: string): Promise<string> => git(dir, 'rev-parse', '--show-toplevel');
+
 export interface Rules {
   files: string[];
   read: WrittenRule[];
@@ -98,11 +101,11 @@ interface Landed {
   agent: string | null;
 }
 export interface Break extends Landed {
-  hits: PrHit[];
+  hits: Hit[];
 }
 export interface RuleHistory extends WrittenRule {
   since: { sha: string; at: string };
-  /** Changes since that the rule could be tried on. */
+  /** Changes since that the rule could be tried on; for a rule about commits, the commits. */
   tried: number;
   broken: Break[];
 }
@@ -144,16 +147,14 @@ async function* landed(
   head: string,
   limit: number,
   names: string[],
-): AsyncGenerator<Landed & { files: PrFile[] }> {
-  const what = names.length ? ['-p', '-U0', '-E', `-G${names.map(regex).join('|')}`] : ['--name-only'];
+): AsyncGenerator<Landed & { files: ChangedFile[] }> {
+  const what = names.length ? ['-p', '-U0', '-E', `-G${names.map(regex).join('|')}`] : ['--name-status'];
   const format = `--format=${MARK}%H%x09%cI%x09%an %ae %(trailers:key=Co-authored-by,valueonly,separator=%x20)%x09%s`;
   let now: Landed | null = null;
   let body: string[] = [];
   const done = () => ({
     ...now!,
-    files: names.length
-      ? readDiff(body.join('\n'))
-      : body.filter(Boolean).map((path) => ({ path: unquote(path), added: [] })),
+    files: names.length ? readDiff(body.join('\n')) : withStatus(body),
   });
   for await (const line of lines(dir, ['log', ...LANDED, `--max-count=${limit}`, format, ...what, head])) {
     if (!line.startsWith(MARK)) {
@@ -167,8 +168,55 @@ async function* landed(
   }
   if (now) yield done();
 }
+const withStatus = (body: string[]): ChangedFile[] =>
+  body.filter(Boolean).map((l) => {
+    const [status = '', ...path] = l.split('\t');
+    return {
+      path: unquote(path.join('\t')),
+      added: [],
+      status: status === 'A' || status === 'D' ? status : 'M',
+    };
+  });
 const unquote = (p: string) =>
   p.startsWith('"') && p.endsWith('"') ? p.slice(1, -1).replace(/\\(["\\])/g, '$1') : p;
+
+/** Every commit in a range but the merges, newest first, with its message. */
+async function commitsIn(dir: string, range: string, limit: number): Promise<Array<Landed & CommitText>> {
+  const all: Array<Landed & CommitText> = [];
+  let who = '';
+  let body: string[] = [];
+  const done = () => {
+    const c = all.at(-1);
+    if (!c) return;
+    c.body = body.join('\n');
+    const credits = body.filter((l) => /^\s*co-authored-by:/i.test(l)).join(' ');
+    Object.assign(c, whoMade(`${who} ${credits}`));
+    c.robot = whoMade(who).who !== 'person';
+  };
+  const format = `--format=${MARK}%H%x09%cI%x09%an %ae%x09%s%n%b`;
+  for await (const line of lines(dir, [
+    'log',
+    '--no-merges',
+    '--no-show-signature',
+    '--no-color',
+    `--max-count=${limit}`,
+    format,
+    range,
+    '--',
+  ])) {
+    if (!line.startsWith(MARK)) {
+      body.push(line);
+      continue;
+    }
+    done();
+    const [sha = '', at = '', signature = '', ...title] = line.slice(1).split('\t');
+    all.push({ sha, at, title: title.join(' '), body: '', robot: false, who: 'person', agent: null });
+    who = signature;
+    body = [];
+  }
+  done();
+  return all;
+}
 
 export async function scanRepo(dir: string, o: { limit?: number; at?: string } = {}): Promise<Scan> {
   const limit = o.limit ?? 5000;
@@ -198,23 +246,34 @@ export async function scanRepo(dir: string, o: { limit?: number; at?: string } =
       };
     }),
   );
-  const tryOn = (r: (typeof rules)[number], c: Landed & { files: PrFile[] }) => {
+  const tryOn = (r: (typeof rules)[number], c: Landed & { files: ChangedFile[] }) => {
     const mine = inReach(r, c.files);
     if (!mine.length) return;
-    const result = checkPr(r.rule, mine);
-    if (result.outcome === 'STOP') {
+    const result = checkFiles(r.rule, mine);
+    if (result) {
       const { sha, at, title, who, agent } = c;
       r.broken.push({ sha, at, title, who, agent, hits: result.hits });
     }
   };
-  const aboutFiles = rules.filter((r) => r.rule.kind !== 'no-new-use');
+  const aboutFiles = rules.filter((r) => settledBy(r.rule) === 'files' && r.rule.kind !== 'no-new-use');
   const aboutNames = rules.filter((r) => r.rule.kind === 'no-new-use');
   const pass = async (of: typeof rules, names: string[]) => {
     if (!of.length) return;
     for await (const c of landed(dir, head, limit, names))
       for (const r of of) if ((order.get(c.sha) ?? Infinity) < r.until) tryOn(r, c);
   };
+  const tryCommits = async (r: (typeof rules)[number]) => {
+    // A nested file speaks for its folder, and a commit is not in a folder.
+    const after =
+      r.folder || !r.until ? [] : await commitsIn(dir, r.since.sha ? `${r.since.sha}..${head}` : head, limit);
+    r.until = after.length;
+    for (const { sha, at, title, body, robot, who, agent } of after) {
+      const result = checkCommits(r.rule, [{ sha, title, body, robot }]);
+      if (result) r.broken.push({ sha, at, title, who, agent, hits: result.hits });
+    }
+  };
   await Promise.all([
+    ...rules.filter((r) => settledBy(r.rule) === 'commits').map(tryCommits),
     pass(aboutFiles, []),
     pass(
       aboutNames,
@@ -227,13 +286,19 @@ export async function scanRepo(dir: string, o: { limit?: number; at?: string } =
     unread,
     changes: order.size,
     partial,
-    rules: rules.map(({ until, ...r }) => ({ ...r, tried: until, broken: r.broken.reverse() })),
+    rules: rules.map(({ until, ...r }) => ({
+      ...r,
+      tried: settledBy(r.rule) === 'act' ? 0 : until,
+      broken: r.broken.reverse(),
+    })),
   };
 }
 
 export interface Guarded extends WrittenRule {
   why: string;
-  hits: PrHit[];
+  hits: Hit[];
+  /** What a person has to settle: who edited the file, or whether these commits land as they are. It does not fail the check. */
+  asking: boolean;
 }
 /**
  * A change held against the rules in force before it. The rules are read at
@@ -251,12 +316,27 @@ export async function guard(
   } catch {
     throw new Error('The two commits share no history here. Fetch more of it: fetch-depth: 0');
   }
-  const [rules, diff] = await Promise.all([rulesAt(dir, b), git(dir, 'diff', ...PLAIN, '-U0', from, h)]);
-  const files = readDiff(diff);
+  const [rules, diff, names, commits] = await Promise.all([
+    rulesAt(dir, b),
+    git(dir, 'diff', ...PLAIN, '-U0', from, h),
+    git(dir, 'diff', ...PLAIN, '--name-status', from, h),
+    commitsIn(dir, `${from}..${h}`, 5000),
+  ]);
+  const status = new Map(withStatus(names.split('\n')).map((f) => [f.path, f.status]));
+  const files = readDiff(diff).map((f): ChangedFile => {
+    const s = status.get(f.path);
+    return s ? { ...f, status: s } : f;
+  });
   const broken = rules.read.flatMap((r): Guarded[] => {
     const mine = inReach(r, files);
-    const result = mine.length ? checkPr(r.rule, mine) : null;
-    return result?.outcome === 'STOP' ? [{ ...r, why: result.why, hits: result.hits }] : [];
+    const by = settledBy(r.rule);
+    const result =
+      by === 'files' && mine.length
+        ? checkFiles(r.rule, mine)
+        : by === 'commits' && !r.folder
+          ? checkCommits(r.rule, commits)
+          : null;
+    return result ? [{ ...r, ...result, asking: r.asks || r.rule.kind === 'commit-format' }] : [];
   });
   return { ...rules, changed: files.length, broken };
 }

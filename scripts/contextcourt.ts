@@ -3,8 +3,10 @@
  *
  * On any git repository, with no account and no network:
  *
- *   scan [dir] [--all] [--json] [--limit n]    the rules in AGENTS.md and the like, and which past changes broke them
+ *   scan [dir] [--all] [--json] [--limit n] [--html file]    the rules in AGENTS.md and the like, and which past changes broke them
  *   guard [dir] --base <ref> [--markdown] [--github]    check this branch against the rules at the base; exit 2 on a break
+ *   init [dir]                  add the hook and the workflow to a repository; never writes over anything
+ *   hook                        Claude Code PreToolUse hook (event on stdin): stops an edit or a command that breaks a rule
  *
  * On a shared record. Needs MEKO_MCP_URL and MEKO_TOKEN; the datapack is MEKO_DATAPACK, or contextcourt-decisions.
  *
@@ -18,11 +20,13 @@
  *   preview add|amend <id> <text>, preview withdraw <id>    which rulings would flip
  *   change  add|amend <id> <text>, change  withdraw <id>    make the change and file the retrials
  *   recall                      try every past plan again on the record as it stands, and file what flipped
- *   hook                        Claude Code PreToolUse hook on ExitPlanMode (event on stdin)
+ *   hook                        the same hook on ExitPlanMode: checks the plan
  *   mcp                         MCP server on stdio
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename } from 'node:path';
 import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { z } from 'zod';
 import { mekoFromEnv } from '../src/meko/client';
@@ -35,8 +39,20 @@ import { checkPullRequest } from '../src/meko/pullRequest';
 import { resumeChecks, unfinished } from '../src/meko/resume';
 import { changeRecord } from '../src/meko/retrial';
 import { whyCase } from '../src/meko/why';
-import { guard, rulesAt, scanRepo } from '../src/scan/repo';
-import { RULE_ID, annotations, asDecisions, guardMarkdown, guardWords, scanWords } from '../src/scan/words';
+import { ACTS, actReply } from '../src/scan/act';
+import { init } from '../src/scan/init';
+import { REPORT_MARK, reportHtml } from '../src/scan/report';
+import { guard, rootOf, rulesAt, scanRepo } from '../src/scan/repo';
+import {
+  RULE_ID,
+  annotations,
+  asDecisions,
+  guardMarkdown,
+  guardWords,
+  isStopped,
+  many,
+  scanWords,
+} from '../src/scan/words';
 
 const say = (s: string) => process.stdout.write(`${s}\n`);
 const EXIT = { CLEAR: 0, STOP: 2, REVIEW: 3, UNCHECKED: 4 } as const;
@@ -77,15 +93,44 @@ async function onRepo(command: string, args: string[]): Promise<number> {
     say(o.markdown ? guardMarkdown(g) : guardWords(g));
     // On stderr, so the page the output goes to does not carry them.
     if (o.github) for (const line of annotations(g)) process.stderr.write(`${line}\n`);
-    return g.broken.length ? EXIT.STOP : EXIT.CLEAR;
+    return isStopped(g) ? EXIT.STOP : EXIT.CLEAR;
   }
-  const o = options(args, ['limit'], ['all', 'json', 'record']);
+  if (command === 'init') return start(options(args, [], []).dir);
+  const o = options(args, ['limit', 'html'], ['all', 'json', 'record']);
   const limit = o.limit === undefined ? undefined : Number(o.limit);
   if (limit !== undefined && !(Number.isInteger(limit) && limit > 0))
     throw new Error('--limit takes a whole number.');
   if (o.record) return recordRules(o.dir);
+  const page = o.html === undefined ? null : String(o.html);
+  if (page !== null && existsSync(page) && !readFileSync(page, 'utf8').startsWith(REPORT_MARK))
+    throw new Error(`${page} is there already and is not a report, so it was left alone.`);
   const s = await scanRepo(o.dir, limit ? { limit } : {});
+  if (page !== null) {
+    writeFileSync(page, reportHtml(s, basename(await rootOf(o.dir)) || 'This repository'));
+    process.stderr.write(`Report written to ${page}. It holds titles and paths from this repository.\n`);
+  }
   say(o.json ? JSON.stringify(s, null, 2) : scanWords(s, Boolean(o.all)));
+  return 0;
+}
+
+const DID = { made: 'Added  ', changed: 'Changed', kept: 'As it was' } as const;
+async function start(dir: string): Promise<number> {
+  const self = fileURLToPath(import.meta.url);
+  if (!self.endsWith('contextcourt.mjs'))
+    throw new Error('Run the built file: node cli/contextcourt.mjs init');
+  const root = await rootOf(dir);
+  for (const s of init(root, self)) say(`${DID[s.what]}  ${s.path}`);
+  let count = 0;
+  try {
+    count = (await rulesAt(root)).read.length;
+  } catch {
+    // No commit yet, so no rule in force.
+  }
+  say(
+    `\n${many(count, 'rule')} in force here. The hook reads them as committed, and tells Claude Code before it breaks one.\n` +
+      'The workflow only reports for now: set mode to block when you trust it.\n' +
+      'Nothing was committed. Look at the change, then commit it.',
+  );
   return 0;
 }
 
@@ -105,13 +150,38 @@ async function recordRules(dir: string): Promise<number> {
       : `Version ${r.number} filed: ${r.added.length} added, ${r.changed.length} changed, ${r.removed.length} taken off.`,
   );
   if (rules.length < read.length)
-    say(`${read.length - rules.length} left out: they are in a nested folder and speak only for it.`);
+    say(
+      `${read.length - rules.length} left out: each speaks for one folder only, or is a kind the check on the record cannot settle.`,
+    );
   return 0;
 }
 
 async function main(): Promise<number> {
   const [command, ...args] = process.argv.slice(2);
-  if (command === 'scan' || command === 'guard') return onRepo(command, args);
+  if (command === 'scan' || command === 'guard' || command === 'init') return onRepo(command, args);
+  let event: unknown;
+  if (command === 'hook') {
+    try {
+      event = JSON.parse(readFileSync(0, 'utf8'));
+    } catch {
+      return 0;
+    }
+    const tool = (event as { tool_name?: unknown } | null)?.tool_name;
+    if (typeof tool === 'string' && ACTS.split('|').includes(tool)) {
+      try {
+        const r = await actReply(event);
+        if (r) say(JSON.stringify(r));
+      } catch (e) {
+        // The hook must never break the session it runs in, and must not pass for a check it did not do.
+        say(
+          JSON.stringify({
+            systemMessage: `ContextCourt: this step was NOT CHECKED. ${(e as Error).message}`,
+          }),
+        );
+      }
+      return 0;
+    }
+  }
   const meko = mekoFromEnv();
   const datapack = process.env.MEKO_DATAPACK?.trim() || 'contextcourt-decisions';
   if (!meko) {
@@ -225,12 +295,6 @@ async function main(): Promise<number> {
       return 0;
     }
     case 'hook': {
-      let event: unknown;
-      try {
-        event = JSON.parse(readFileSync(0, 'utf8'));
-      } catch {
-        return 0;
-      }
       const r = await hookReply(o, event);
       // Leave at once: a call Meko never answered would keep the process past the hook's own limit.
       await new Promise<void>((done) =>
@@ -257,6 +321,7 @@ async function main(): Promise<number> {
         'On any git repository, with nothing to set up:\n' +
           '  contextcourt scan [dir]                 which of your written rules past changes broke\n' +
           '  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\n' +
+          '  contextcourt init [dir]                 hold Claude Code and pull requests to them from now on\n' +
           'On a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n',
       );
       return command === undefined || command === 'help' || command === '--help' ? 0 : 1;

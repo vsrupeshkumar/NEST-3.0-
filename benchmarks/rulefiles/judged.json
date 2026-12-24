@@ -1,0 +1,3240 @@
+{
+  "about": "Rules the reader found in the held-out half, 200 at a time, each judged by reading the line and its heading. Judged by the same AI that wrote the reader, not by an independent person.",
+  "rounds": [
+    {
+      "reader": "3bd899a41b568346aa36b9117b067aa42c5b918a422ddba70627774ace5fef5a",
+      "judged": 200,
+      "right": 187,
+      "rules": [
+        {
+          "repo": "OneUptime/oneuptime",
+          "path": "AGENTS.md",
+          "line": 54,
+          "kind": "no-command",
+          "target": "npm run fix-lint",
+          "right": true
+        },
+        {
+          "repo": "formbricks/formbricks",
+          "path": "AGENTS.md",
+          "line": 388,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "passteque/gluetun",
+          "path": "AGENTS.md",
+          "line": 183,
+          "kind": "no-new-use",
+          "target": "http.DefaultClient",
+          "right": true
+        },
+        {
+          "repo": "better-auth/better-auth",
+          "path": "AGENTS.md",
+          "line": 28,
+          "kind": "no-new-use",
+          "target": "any",
+          "right": true
+        },
+        {
+          "repo": "jsattler/BetterCapture",
+          "path": "AGENTS.md",
+          "line": 104,
+          "kind": "no-new-use",
+          "target": "Task.sleep(nanoseconds:)",
+          "right": false,
+          "why": "never matches a call with a value in it"
+        },
+        {
+          "repo": "browser-use/browser-use",
+          "path": "CLAUDE.md",
+          "line": 63,
+          "kind": "no-new-use",
+          "target": "Optional[str]",
+          "right": true
+        },
+        {
+          "repo": "Human-Agent-Society/reef",
+          "path": "AGENTS.md",
+          "line": 115,
+          "kind": "no-new-use",
+          "target": "runtime_checkable",
+          "right": true
+        },
+        {
+          "repo": "rommapp/romm",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "no-direct-push",
+          "target": "master",
+          "right": true
+        },
+        {
+          "repo": "Draculabo/AntigravityManager",
+          "path": "AGENTS.md",
+          "line": 16,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/calendar",
+          "path": "AGENTS.md",
+          "line": 135,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "ixartz/Next-js-Boilerplate",
+          "path": "AGENTS.md",
+          "line": 32,
+          "kind": "no-new-use",
+          "target": "useCallback",
+          "right": true
+        },
+        {
+          "repo": "corecoding/Vitals",
+          "path": "AGENTS.md",
+          "line": 19,
+          "kind": "no-new-use",
+          "target": "imports.",
+          "right": true
+        },
+        {
+          "repo": "lidge-jun/opencodex",
+          "path": "AGENTS.md",
+          "line": 298,
+          "kind": "package-manager",
+          "target": "bun.lock",
+          "right": false,
+          "why": "a remark, not an order"
+        },
+        {
+          "repo": "can1357/oh-my-pi",
+          "path": "AGENTS.md",
+          "line": 262,
+          "kind": "no-command",
+          "target": "npx tsc",
+          "right": true
+        },
+        {
+          "repo": "Shopify/flash-list",
+          "path": "CLAUDE.md",
+          "line": 34,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "RamonSilva20/mapos",
+          "path": "AGENTS.md",
+          "line": 38,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "NVIDIA-NeMo/Speech",
+          "path": "AGENTS.md",
+          "line": 59,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "qlustered/deepdiff",
+          "path": "CLAUDE.md",
+          "line": 65,
+          "kind": "no-command",
+          "target": "pip",
+          "right": true
+        },
+        {
+          "repo": "jodconverter/jodconverter",
+          "path": "AGENTS.md",
+          "line": 38,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "liketrek/TREK",
+          "path": "CLAUDE.md",
+          "line": 103,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "nashaofu/shell360",
+          "path": "AGENTS.md",
+          "line": 163,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "micasa-dev/micasa",
+          "path": "AGENTS.md",
+          "line": 244,
+          "kind": "no-new-use",
+          "target": "@latest",
+          "right": false,
+          "why": "about GitHub Actions only"
+        },
+        {
+          "repo": "LegendApp/legend-list",
+          "path": "AGENTS.md",
+          "line": 39,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "tldraw/tldraw",
+          "path": "AGENTS.md",
+          "line": 7,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "OpenLineage/OpenLineage",
+          "path": "AGENTS.md",
+          "line": 49,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "chrisbenincasa/tunarr",
+          "path": "CLAUDE.md",
+          "line": 32,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "zhnnky329/MathModeling-skills",
+          "path": "AGENTS.md",
+          "line": 214,
+          "kind": "hands-off",
+          "target": "frozen_numbers.json",
+          "right": true
+        },
+        {
+          "repo": "huggingface/speech-to-speech",
+          "path": "AGENTS.md",
+          "line": 7,
+          "kind": "never-commit",
+          "target": "build/",
+          "right": true
+        },
+        {
+          "repo": "NandhaKishorM/laya",
+          "path": "AGENTS.md",
+          "line": 21,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "web-infra-dev/rspress",
+          "path": "AGENTS.md",
+          "line": 70,
+          "kind": "never-commit",
+          "target": "dist/",
+          "right": true
+        },
+        {
+          "repo": "Datus-ai/Datus-agent",
+          "path": "CLAUDE.md",
+          "line": 121,
+          "kind": "no-command",
+          "target": "--no-verify",
+          "right": true
+        },
+        {
+          "repo": "shareAI-lab/Kode-CLI",
+          "path": "AGENTS.md",
+          "line": 41,
+          "kind": "never-commit",
+          "target": "node_modules/",
+          "right": true
+        },
+        {
+          "repo": "kern/filepizza",
+          "path": "CLAUDE.md",
+          "line": 77,
+          "kind": "no-command",
+          "target": "npm",
+          "right": true
+        },
+        {
+          "repo": "paradigmxyz/reth",
+          "path": "AGENTS.md",
+          "line": 57,
+          "kind": "hands-off",
+          "target": "crates/storage/libmdbx-rs/mdbx-sys/libmdbx/",
+          "right": true
+        },
+        {
+          "repo": "numandev1/react-native-compressor",
+          "path": "CLAUDE.md",
+          "line": 136,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "dbcli/mycli",
+          "path": "AGENTS.md",
+          "line": 99,
+          "kind": "no-new-use",
+          "target": "Optional[Type]",
+          "right": false,
+          "why": "a placeholder, not a name"
+        },
+        {
+          "repo": "sarensw/MacPacker",
+          "path": "AGENTS.md",
+          "line": 103,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "mcthesw/game-save-manager",
+          "path": "AGENTS.md",
+          "line": 49,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "kunchenguid/lavish-axi",
+          "path": "AGENTS.md",
+          "line": 34,
+          "kind": "hands-off",
+          "target": "CHANGELOG.md",
+          "right": true
+        },
+        {
+          "repo": "OrchestratorInc/agent-orchestrator",
+          "path": "AGENTS.md",
+          "line": 115,
+          "kind": "hands-off",
+          "target": "backend/internal/storage/sqlite/gen/",
+          "right": true
+        },
+        {
+          "repo": "mcthesw/game-save-manager",
+          "path": "AGENTS.md",
+          "line": 49,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "apache/pinot",
+          "path": "CLAUDE.md",
+          "line": 73,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "lerd-env/lerd",
+          "path": "CLAUDE.md",
+          "line": 177,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "wanasit/chrono",
+          "path": "AGENTS.md",
+          "line": 88,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "casosorg/casos",
+          "path": "CLAUDE.md",
+          "line": 68,
+          "kind": "never-commit",
+          "target": "web/node_modules/",
+          "right": true
+        },
+        {
+          "repo": "tangency-labs/solidcraft",
+          "path": "CLAUDE.md",
+          "line": 94,
+          "kind": "never-commit",
+          "target": "target*/",
+          "right": true
+        },
+        {
+          "repo": "cloudflare/workers-sdk",
+          "path": "AGENTS.md",
+          "line": 9,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "sveltia/sveltia-cms",
+          "path": "CLAUDE.md",
+          "line": 77,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "acacode/swagger-typescript-api",
+          "path": "CLAUDE.md",
+          "line": 136,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "the opposite: no Conventional Commits"
+        },
+        {
+          "repo": "SuperClaude-Org/SuperClaude_Framework",
+          "path": "AGENTS.md",
+          "line": 30,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "karthikmudunuri/eldoraui",
+          "path": "AGENTS.md",
+          "line": 226,
+          "kind": "no-new-use",
+          "target": "String.substr()",
+          "right": true
+        },
+        {
+          "repo": "macro-inc/macro",
+          "path": "CLAUDE.md",
+          "line": 74,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/mail",
+          "path": "AGENTS.md",
+          "line": 282,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "web-infra-dev/midscene",
+          "path": "AGENTS.md",
+          "line": 62,
+          "kind": "hands-off",
+          "target": "dist/",
+          "right": true
+        },
+        {
+          "repo": "mattermost/mattermost-mobile",
+          "path": "CLAUDE.md",
+          "line": 314,
+          "kind": "no-new-use",
+          "target": "console.error()",
+          "right": true
+        },
+        {
+          "repo": "siriwatknp/mui-treasury",
+          "path": "CLAUDE.md",
+          "line": 60,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "kgateway-dev/kgateway",
+          "path": "AGENTS.md",
+          "line": 79,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "Project-HAMi/HAMi",
+          "path": "CLAUDE.md",
+          "line": 76,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "Notifuse/notifuse",
+          "path": "CLAUDE.md",
+          "line": 82,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "Kanaries/pygwalker",
+          "path": "AGENTS.md",
+          "line": 189,
+          "kind": "never-commit",
+          "target": "pygwalker/templates/dist/",
+          "right": true
+        },
+        {
+          "repo": "openzfs/zfs",
+          "path": "AGENTS.md",
+          "line": 122,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "lerna/lerna",
+          "path": "CLAUDE.md",
+          "line": 7,
+          "kind": "package-manager",
+          "target": "pnpm-lock.yaml",
+          "right": true
+        },
+        {
+          "repo": "Eventual-Inc/Daft",
+          "path": "AGENTS.md",
+          "line": 27,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "about pull request titles"
+        },
+        {
+          "repo": "ethereum/execution-specs",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": false,
+          "why": "about session links, not credit lines"
+        },
+        {
+          "repo": "crittermike/shortkeys",
+          "path": "AGENTS.md",
+          "line": 153,
+          "kind": "no-direct-push",
+          "target": "master",
+          "right": true
+        },
+        {
+          "repo": "cuthbertLab/music21",
+          "path": "AGENTS.md",
+          "line": 28,
+          "kind": "no-new-use",
+          "target": "print()",
+          "right": true
+        },
+        {
+          "repo": "northword/zotero-format-metadata",
+          "path": "AGENTS.md",
+          "line": 95,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "eranif/codelite",
+          "path": "AGENTS.md",
+          "line": 48,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "angular-eslint/angular-eslint",
+          "path": "AGENTS.md",
+          "line": 113,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "tobi/qmd",
+          "path": "CLAUDE.md",
+          "line": 179,
+          "kind": "no-command",
+          "target": "bun build --compile",
+          "right": true
+        },
+        {
+          "repo": "marketcalls/openalgo",
+          "path": "CLAUDE.md",
+          "line": 215,
+          "kind": "no-new-use",
+          "target": "StaticPool",
+          "right": true
+        },
+        {
+          "repo": "OrchestratorInc/agent-orchestrator",
+          "path": "AGENTS.md",
+          "line": 160,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "algolia/instantsearch",
+          "path": "CLAUDE.md",
+          "line": 67,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "srcbookdev/srcbook",
+          "path": "AGENTS.md",
+          "line": 96,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "prisma/orm",
+          "path": "AGENTS.md",
+          "line": 63,
+          "kind": "no-new-use",
+          "target": "any",
+          "right": true
+        },
+        {
+          "repo": "AmanVarshney01/create-better-t-stack",
+          "path": "AGENTS.md",
+          "line": 60,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "Homebrew/brew",
+          "path": "AGENTS.md",
+          "line": 31,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "django-mptt/django-mptt",
+          "path": "AGENTS.md",
+          "line": 17,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "jeremylongshore/tons-of-skills-marketplace",
+          "path": "CLAUDE.md",
+          "line": 131,
+          "kind": "never-commit",
+          "target": "marketplace/public/downloads/",
+          "right": true
+        },
+        {
+          "repo": "adobe/spectrum-web-components",
+          "path": "AGENTS.md",
+          "line": 20,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "Homebrew/brew",
+          "path": "AGENTS.md",
+          "line": 28,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "aidenybai/react-grab",
+          "path": "AGENTS.md",
+          "line": 97,
+          "kind": "no-new-use",
+          "target": "className",
+          "right": true
+        },
+        {
+          "repo": "PX4/PX4-Autopilot",
+          "path": "AGENTS.md",
+          "line": 12,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "rsheftel/pandas_market_calendars",
+          "path": "AGENTS.md",
+          "line": 323,
+          "kind": "no-new-use",
+          "target": "exec()",
+          "right": true
+        },
+        {
+          "repo": "bramses/chatgpt-md",
+          "path": "AGENTS.md",
+          "line": 191,
+          "kind": "never-commit",
+          "target": ".DS_Store/",
+          "right": true
+        },
+        {
+          "repo": "charles-001/dolphie",
+          "path": "CLAUDE.md",
+          "line": 11,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "module-federation/core",
+          "path": "AGENTS.md",
+          "line": 301,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "utkuozdemir/pv-migrate",
+          "path": "AGENTS.md",
+          "line": 275,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "OpenSwiftUIProject/OpenSwiftUI",
+          "path": "AGENTS.md",
+          "line": 99,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "HolmesGPT/holmesgpt",
+          "path": "CLAUDE.md",
+          "line": 262,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "amd/gaia",
+          "path": "CLAUDE.md",
+          "line": 126,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "scenario-labs/skills",
+          "path": "AGENTS.md",
+          "line": 91,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "unitycatalog/unitycatalog",
+          "path": "AGENTS.md",
+          "line": 216,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "Ne0nd0g/merlin",
+          "path": "AGENTS.md",
+          "line": 57,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "ikvmnet/ikvm",
+          "path": "CLAUDE.md",
+          "line": 6,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "Fei2411/DeepSeek-Bot",
+          "path": "AGENTS.md",
+          "line": 25,
+          "kind": "hands-off",
+          "target": "client.js",
+          "right": true
+        },
+        {
+          "repo": "koala73/worldmonitor",
+          "path": "AGENTS.md",
+          "line": 78,
+          "kind": "no-new-use",
+          "target": "fetch.bind(globalThis)",
+          "right": true
+        },
+        {
+          "repo": "NVIDIA/TransformerEngine",
+          "path": "AGENTS.md",
+          "line": 386,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "dickwu/apple-design-skill",
+          "path": "AGENTS.md",
+          "line": 101,
+          "kind": "never-commit",
+          "target": ".cache/",
+          "right": true
+        },
+        {
+          "repo": "verdaccio/verdaccio",
+          "path": "AGENTS.md",
+          "line": 239,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "BytePioneer-AI/codex-host",
+          "path": "AGENTS.md",
+          "line": 95,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "a preference"
+        },
+        {
+          "repo": "mihomo-party-org/clash-party",
+          "path": "AGENTS.md",
+          "line": 6,
+          "kind": "no-command",
+          "target": "git push --no-verify",
+          "right": true
+        },
+        {
+          "repo": "ViewTube/viewtube",
+          "path": "CLAUDE.md",
+          "line": 175,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "router-for-me/Cli-Proxy-API-Management-Center",
+          "path": "AGENTS.md",
+          "line": 67,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "mampfes/hacs_waste_collection_schedule",
+          "path": "CLAUDE.md",
+          "line": 207,
+          "kind": "no-direct-push",
+          "target": "master",
+          "right": true
+        },
+        {
+          "repo": "mavlink/qgroundcontrol",
+          "path": "AGENTS.md",
+          "line": 91,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "deepmodeling/deepmd-kit",
+          "path": "AGENTS.md",
+          "line": 136,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "levy-street/world-of-claudecraft",
+          "path": "CLAUDE.md",
+          "line": 51,
+          "kind": "never-commit",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "root-project/root",
+          "path": "AGENTS.md",
+          "line": 29,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "PX4/PX4-Autopilot",
+          "path": "AGENTS.md",
+          "line": 6,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "yakhyo/uniface",
+          "path": "CLAUDE.md",
+          "line": 20,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "storj/storj",
+          "path": "CLAUDE.md",
+          "line": 32,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "fluent/fluentd",
+          "path": "AGENTS.md",
+          "line": 34,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/mail",
+          "path": "AGENTS.md",
+          "line": 275,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "jm33-m0/emp3r0r",
+          "path": "AGENTS.md",
+          "line": 112,
+          "kind": "no-new-use",
+          "target": "memfd_create",
+          "right": true
+        },
+        {
+          "repo": "bytedance/flowgram.ai",
+          "path": "AGENTS.md",
+          "line": 16,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "mongodb/js-bson",
+          "path": "AGENTS.md",
+          "line": 62,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "lowdefy/lowdefy",
+          "path": "CLAUDE.md",
+          "line": 404,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "beizhu-1209/AIHelms",
+          "path": "CLAUDE.md",
+          "line": 90,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "OtterMind/Chat2DB",
+          "path": "AGENTS.md",
+          "line": 163,
+          "kind": "never-commit",
+          "target": "dist/",
+          "right": true
+        },
+        {
+          "repo": "angular-eslint/angular-eslint",
+          "path": "AGENTS.md",
+          "line": 7,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "nvidia-isaac/cuVSLAM",
+          "path": "AGENTS.md",
+          "line": 104,
+          "kind": "no-command",
+          "target": "git push",
+          "right": true
+        },
+        {
+          "repo": "Lazarus-AI/clearwing",
+          "path": "AGENTS.md",
+          "line": 5,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "qualcomm/aimet",
+          "path": "CLAUDE.md",
+          "line": 118,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "classroomio/classroomio",
+          "path": "AGENTS.md",
+          "line": 932,
+          "kind": "no-command",
+          "target": "pnpm dev",
+          "right": true
+        },
+        {
+          "repo": "Marker-Inc-Korea/AutoRAG",
+          "path": "AGENTS.md",
+          "line": 60,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "lichtblick-suite/lichtblick",
+          "path": "AGENTS.md",
+          "line": 15,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "zcaceres/markdownify-mcp",
+          "path": "CLAUDE.md",
+          "line": 5,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "cloudwego/volo",
+          "path": "CLAUDE.md",
+          "line": 90,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "aidenlx/zotlit",
+          "path": "AGENTS.md",
+          "line": 94,
+          "kind": "no-command",
+          "target": "npx",
+          "right": true
+        },
+        {
+          "repo": "fossasia/loungemesh",
+          "path": "AGENTS.md",
+          "line": 77,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "dynamoose/dynamoose",
+          "path": "AGENTS.md",
+          "line": 22,
+          "kind": "hands-off",
+          "target": "docs/build/",
+          "right": true
+        },
+        {
+          "repo": "bpg/terraform-provider-proxmox",
+          "path": "CLAUDE.md",
+          "line": 151,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "sidequestjs/sidequest",
+          "path": "CLAUDE.md",
+          "line": 120,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "astaxie/TokenHub",
+          "path": "AGENTS.md",
+          "line": 93,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "viser-project/viser",
+          "path": "CLAUDE.md",
+          "line": 13,
+          "kind": "hands-off",
+          "target": "WebsocketMessages.ts",
+          "right": true
+        },
+        {
+          "repo": "CloudAI-X/claude-workflow-v2",
+          "path": "CLAUDE.md",
+          "line": 65,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "classroomio/classroomio",
+          "path": "AGENTS.md",
+          "line": 32,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "openinterpreter/openinterpreter",
+          "path": "AGENTS.md",
+          "line": 151,
+          "kind": "no-new-use",
+          "target": ".white()",
+          "right": true
+        },
+        {
+          "repo": "web-infra-dev/midscene",
+          "path": "AGENTS.md",
+          "line": 68,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "better-auth/better-auth",
+          "path": "AGENTS.md",
+          "line": 18,
+          "kind": "package-manager",
+          "target": "bun.lockb",
+          "right": true
+        },
+        {
+          "repo": "can1357/oh-my-pi",
+          "path": "AGENTS.md",
+          "line": 45,
+          "kind": "no-new-use",
+          "target": "ReturnType<>",
+          "right": false,
+          "why": "never matches a type with something in it"
+        },
+        {
+          "repo": "juice-shop/juice-shop",
+          "path": "AGENTS.md",
+          "line": 29,
+          "kind": "hands-off",
+          "target": "i18n/*.json",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/bookmarks",
+          "path": "AGENTS.md",
+          "line": 73,
+          "kind": "hands-off",
+          "target": "js/",
+          "right": true
+        },
+        {
+          "repo": "web-infra-dev/rslib",
+          "path": "AGENTS.md",
+          "line": 51,
+          "kind": "never-commit",
+          "target": "dist/",
+          "right": true
+        },
+        {
+          "repo": "TanStack/ai",
+          "path": "CLAUDE.md",
+          "line": 424,
+          "kind": "no-new-use",
+          "target": "media/header_ai.png",
+          "right": true
+        },
+        {
+          "repo": "Alain00/blobatar",
+          "path": "CLAUDE.md",
+          "line": 7,
+          "kind": "no-command",
+          "target": "npm install",
+          "right": true
+        },
+        {
+          "repo": "penso/herdr-gpui",
+          "path": "AGENTS.md",
+          "line": 249,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "raawaa/jav-scrapy",
+          "path": "CLAUDE.md",
+          "line": 296,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "about version bumps only"
+        },
+        {
+          "repo": "EvanBacon/expo-apple-targets",
+          "path": "CLAUDE.md",
+          "line": 148,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "hawtio/hawtio",
+          "path": "AGENTS.md",
+          "line": 12,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "mochajs/mocha",
+          "path": "AGENTS.md",
+          "line": 39,
+          "kind": "hands-off",
+          "target": "mocha.js.map",
+          "right": true
+        },
+        {
+          "repo": "crbnos/carbon",
+          "path": "AGENTS.md",
+          "line": 31,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "photoprism/photoprism",
+          "path": "AGENTS.md",
+          "line": 50,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "audreyfeldroy/cookiecutter-pypackage",
+          "path": "AGENTS.md",
+          "line": 23,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "openfootmanager/openfootmanager",
+          "path": "CLAUDE.md",
+          "line": 121,
+          "kind": "no-direct-push",
+          "target": "develop",
+          "right": true
+        },
+        {
+          "repo": "anomalyco/opentui",
+          "path": "AGENTS.md",
+          "line": 47,
+          "kind": "no-new-use",
+          "target": "ptr()",
+          "right": true
+        },
+        {
+          "repo": "reactive-resume/reactive-resume",
+          "path": "AGENTS.md",
+          "line": 232,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "dotnet/orleans",
+          "path": "AGENTS.md",
+          "line": 62,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "mercurjs/mercur",
+          "path": "CLAUDE.md",
+          "line": 62,
+          "kind": "no-new-use",
+          "target": "any",
+          "right": true
+        },
+        {
+          "repo": "47ng/nuqs",
+          "path": "CLAUDE.md",
+          "line": 5,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "Hufe921/canvas-editor",
+          "path": "AGENTS.md",
+          "line": 32,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "oshi/oshi",
+          "path": "AGENTS.md",
+          "line": 444,
+          "kind": "never-commit",
+          "target": "target/",
+          "right": true
+        },
+        {
+          "repo": "stackia/rtp2httpd",
+          "path": "AGENTS.md",
+          "line": 19,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "HarleyCoops/Math-To-Manim",
+          "path": "AGENTS.md",
+          "line": 44,
+          "kind": "hands-off",
+          "target": "archive/",
+          "right": true
+        },
+        {
+          "repo": "kimwalisch/primesieve",
+          "path": "AGENTS.md",
+          "line": 83,
+          "kind": "no-new-use",
+          "target": "std::clamp()",
+          "right": true
+        },
+        {
+          "repo": "xixu-me/xget",
+          "path": "CLAUDE.md",
+          "line": 46,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "redis/go-redis",
+          "path": "AGENTS.md",
+          "line": 214,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "expo/expo",
+          "path": "AGENTS.md",
+          "line": 116,
+          "kind": "never-commit",
+          "target": "build/",
+          "right": true
+        },
+        {
+          "repo": "brainflow-dev/brainflow",
+          "path": "AGENTS.md",
+          "line": 30,
+          "kind": "never-commit",
+          "target": "swift_package/Artifacts/Apple/",
+          "right": true
+        },
+        {
+          "repo": "PatterAI/Patter",
+          "path": "AGENTS.md",
+          "line": 66,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "vitorpamplona/amethyst",
+          "path": "AGENTS.md",
+          "line": 503,
+          "kind": "no-command",
+          "target": "--no-verify",
+          "right": true
+        },
+        {
+          "repo": "martinblech/xmltodict",
+          "path": "AGENTS.md",
+          "line": 44,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "flox/flox",
+          "path": "AGENTS.md",
+          "line": 422,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "francescopace/espectre",
+          "path": "AGENTS.md",
+          "line": 59,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "UweTrottmann/SeriesGuide",
+          "path": "AGENTS.md",
+          "line": 59,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "bigcapitalhq/bigcapital",
+          "path": "AGENTS.md",
+          "line": 124,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "about pull request titles"
+        },
+        {
+          "repo": "spinabot/brigade",
+          "path": "AGENTS.md",
+          "line": 22,
+          "kind": "package-manager",
+          "target": "pnpm-lock.yaml",
+          "right": true
+        },
+        {
+          "repo": "kriasoft/react-starter-kit",
+          "path": "AGENTS.md",
+          "line": 16,
+          "kind": "package-manager",
+          "target": "bun.lockb",
+          "right": false,
+          "why": "a remark, not an order"
+        },
+        {
+          "repo": "nklmilojevic/sofka",
+          "path": "AGENTS.md",
+          "line": 80,
+          "kind": "hands-off",
+          "target": "Cargo.lock",
+          "right": true
+        },
+        {
+          "repo": "zone-eu/wildduck",
+          "path": "CLAUDE.md",
+          "line": 421,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "adobe/react-spectrum",
+          "path": "AGENTS.md",
+          "line": 19,
+          "kind": "no-command",
+          "target": "yarn chromatic:forced-colors",
+          "right": true
+        },
+        {
+          "repo": "inkeep/agents",
+          "path": "AGENTS.md",
+          "line": 191,
+          "kind": "package-manager",
+          "target": "bun.lock",
+          "right": true
+        },
+        {
+          "repo": "nocobase/nocobase",
+          "path": "AGENTS.md",
+          "line": 55,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "Dicklesworthstone/coding_agent_session_search",
+          "path": "AGENTS.md",
+          "line": 109,
+          "kind": "no-new-use",
+          "target": "rusqlite::Connection",
+          "right": true
+        },
+        {
+          "repo": "authorizerdev/authorizer",
+          "path": "AGENTS.md",
+          "line": 192,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "RetireJS/retire.js",
+          "path": "CLAUDE.md",
+          "line": 90,
+          "kind": "hands-off",
+          "target": "jsrepository.json",
+          "right": true
+        },
+        {
+          "repo": "expo/expo",
+          "path": "AGENTS.md",
+          "line": 34,
+          "kind": "hands-off",
+          "target": "CHANGELOG.md",
+          "right": true
+        },
+        {
+          "repo": "suitenumerique/docs",
+          "path": "AGENTS.md",
+          "line": 224,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "ruvnet/RuView",
+          "path": "AGENTS.md",
+          "line": 20,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "redis/go-redis",
+          "path": "AGENTS.md",
+          "line": 225,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "skillrecordings/egghead-next",
+          "path": "CLAUDE.md",
+          "line": 192,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "naver/billboard.js",
+          "path": "AGENTS.md",
+          "line": 100,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "alibaba/xquic",
+          "path": "AGENTS.md",
+          "line": 69,
+          "kind": "hands-off",
+          "target": "third_party/",
+          "right": true
+        },
+        {
+          "repo": "GitoxideLabs/gitoxide",
+          "path": "AGENTS.md",
+          "line": 88,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "bunkerity/bunkerweb",
+          "path": "AGENTS.md",
+          "line": 21,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "a preference"
+        },
+        {
+          "repo": "24pullrequests/24pullrequests",
+          "path": "AGENTS.md",
+          "line": 175,
+          "kind": "hands-off",
+          "target": "db/schema.rb",
+          "right": true
+        },
+        {
+          "repo": "haydenbleasel/ultracite",
+          "path": "AGENTS.md",
+          "line": 164,
+          "kind": "hands-off",
+          "target": "packages/cli/CHANGELOG.md",
+          "right": true
+        },
+        {
+          "repo": "element-hq/element-x-android",
+          "path": "AGENTS.md",
+          "line": 25,
+          "kind": "hands-off",
+          "target": "localazy.xml",
+          "right": true
+        },
+        {
+          "repo": "Ne0nd0g/merlin",
+          "path": "AGENTS.md",
+          "line": 55,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        }
+      ]
+    },
+    {
+      "reader": "9f947fbac7eee56557451cc5fdbbcbc6037041e435adb6b8e9c1b8e7919198cb",
+      "judged": 200,
+      "right": 192,
+      "rules": [
+        {
+          "repo": "beikeshop/beikeshop",
+          "path": "CLAUDE.md",
+          "line": 99,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "zeroclaw-labs/zeroclaw",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "lgse/strata",
+          "path": "AGENTS.md",
+          "line": 41,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "katanemo/plano",
+          "path": "CLAUDE.md",
+          "line": 97,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "QuipNetwork/xquad",
+          "path": "AGENTS.md",
+          "line": 164,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "aws-amplify/amplify-cli",
+          "path": "AGENTS.md",
+          "line": 74,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "googlemaps/android-maps-utils",
+          "path": "AGENTS.md",
+          "line": 90,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "kubernetes-sigs/kubebuilder",
+          "path": "AGENTS.md",
+          "line": 164,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "TYPO3/typo3",
+          "path": "AGENTS.md",
+          "line": 48,
+          "kind": "hands-off",
+          "target": "Resources/Public/JavaScript/",
+          "right": true
+        },
+        {
+          "repo": "educlopez/smoothui",
+          "path": "CLAUDE.md",
+          "line": 263,
+          "kind": "no-new-use",
+          "target": "Array.forEach",
+          "right": true
+        },
+        {
+          "repo": "eracle/OpenOutreach",
+          "path": "CLAUDE.md",
+          "line": 6,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "aaron-he-zhu/aaron-marketing-skills",
+          "path": "CLAUDE.md",
+          "line": 67,
+          "kind": "never-commit",
+          "target": "skills/",
+          "right": false,
+          "why": "which skills folder is not said"
+        },
+        {
+          "repo": "nuxt/ui",
+          "path": "AGENTS.md",
+          "line": 62,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "arcboxlabs/arcbox",
+          "path": "AGENTS.md",
+          "line": 139,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "openzfs/zfs",
+          "path": "AGENTS.md",
+          "line": 128,
+          "kind": "never-commit",
+          "target": "zfs_config.h",
+          "right": true
+        },
+        {
+          "repo": "platformatic/platformatic",
+          "path": "CLAUDE.md",
+          "line": 83,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "surrealdb/surrealist",
+          "path": "AGENTS.md",
+          "line": 36,
+          "kind": "no-new-use",
+          "target": "<div>",
+          "right": true
+        },
+        {
+          "repo": "playcanvas/engine",
+          "path": "AGENTS.md",
+          "line": 215,
+          "kind": "never-commit",
+          "target": "build/",
+          "right": true
+        },
+        {
+          "repo": "carbon-design-system/carbon",
+          "path": "AGENTS.md",
+          "line": 86,
+          "kind": "hands-off",
+          "target": "packages/colors/js/generated/",
+          "right": true
+        },
+        {
+          "repo": "Kinnara/ModernWpf",
+          "path": "AGENTS.md",
+          "line": 79,
+          "kind": "hands-off",
+          "target": "artifacts/",
+          "right": true
+        },
+        {
+          "repo": "Alain00/blobatar",
+          "path": "CLAUDE.md",
+          "line": 5,
+          "kind": "no-command",
+          "target": "jest",
+          "right": true
+        },
+        {
+          "repo": "derv82/wifit3",
+          "path": "AGENTS.md",
+          "line": 46,
+          "kind": "no-command",
+          "target": "ruff format",
+          "right": true
+        },
+        {
+          "repo": "tikv/tikv",
+          "path": "AGENTS.md",
+          "line": 152,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "mihomo-party-org/clash-party",
+          "path": "AGENTS.md",
+          "line": 14,
+          "kind": "hands-off",
+          "target": "extra/sidecar/",
+          "right": true
+        },
+        {
+          "repo": "i-am-bee/agentstack",
+          "path": "CLAUDE.md",
+          "line": 9,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "Consensys-Incorporated/gnark",
+          "path": "AGENTS.md",
+          "line": 49,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "openclaw/clawhub",
+          "path": "AGENTS.md",
+          "line": 60,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "learningequality/kolibri",
+          "path": "AGENTS.md",
+          "line": 49,
+          "kind": "no-new-use",
+          "target": "$computedClass",
+          "right": true
+        },
+        {
+          "repo": "micasa-dev/micasa",
+          "path": "AGENTS.md",
+          "line": 227,
+          "kind": "no-new-use",
+          "target": "pkgs.python3Packages",
+          "right": true
+        },
+        {
+          "repo": "openfootmanager/openfootmanager",
+          "path": "AGENTS.md",
+          "line": 37,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "NVIDIA/OpenShell",
+          "path": "AGENTS.md",
+          "line": 183,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "jovandeginste/workout-tracker",
+          "path": "AGENTS.md",
+          "line": 110,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "evloghq/evlog",
+          "path": "AGENTS.md",
+          "line": 98,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "educlopez/smoothui",
+          "path": "CLAUDE.md",
+          "line": 316,
+          "kind": "hands-off",
+          "target": "apps/docs/components/gallery/component-shots.ts",
+          "right": true
+        },
+        {
+          "repo": "boardgameio/boardgame.io",
+          "path": "AGENTS.md",
+          "line": 17,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "markedjs/marked",
+          "path": "AGENTS.md",
+          "line": 25,
+          "kind": "hands-off",
+          "target": "lib/",
+          "right": true
+        },
+        {
+          "repo": "kagent-dev/kagent",
+          "path": "AGENTS.md",
+          "line": 122,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "nicklockwood/SwiftFormat",
+          "path": "CLAUDE.md",
+          "line": 176,
+          "kind": "hands-off",
+          "target": "Rules.md",
+          "right": true
+        },
+        {
+          "repo": "OpenAEV-Platform/openaev",
+          "path": "AGENTS.md",
+          "line": 186,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "janbjorge/pgqueuer",
+          "path": "AGENTS.md",
+          "line": 379,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "devenjarvis/lathe",
+          "path": "AGENTS.md",
+          "line": 117,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "pnpm/pnpm",
+          "path": "AGENTS.md",
+          "line": 170,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "nodemailer/nodemailer",
+          "path": "CLAUDE.md",
+          "line": 71,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "akuity/kargo",
+          "path": "AGENTS.md",
+          "line": 609,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "icereed/paperless-gpt",
+          "path": "AGENTS.md",
+          "line": 81,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "pgjdbc/pgjdbc",
+          "path": "AGENTS.md",
+          "line": 42,
+          "kind": "hands-off",
+          "target": "messages_*.java",
+          "right": true
+        },
+        {
+          "repo": "release-drafter/release-drafter",
+          "path": "AGENTS.md",
+          "line": 52,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "jfernandez/bpftop",
+          "path": "CLAUDE.md",
+          "line": 80,
+          "kind": "hands-off",
+          "target": "pid_iter.skel.rs",
+          "right": true
+        },
+        {
+          "repo": "rojo-rbx/rojo",
+          "path": "AGENTS.md",
+          "line": 43,
+          "kind": "hands-off",
+          "target": "plugin/rbx_dom_lua/",
+          "right": true
+        },
+        {
+          "repo": "bradautomates/claude-video",
+          "path": "AGENTS.md",
+          "line": 51,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "coreyhaines31/marketingskills",
+          "path": "AGENTS.md",
+          "line": 176,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "qazbnm456/awesome-web-security",
+          "path": "CLAUDE.md",
+          "line": 230,
+          "kind": "hands-off",
+          "target": "README*.md",
+          "right": true
+        },
+        {
+          "repo": "mercurjs/mercur",
+          "path": "CLAUDE.md",
+          "line": 47,
+          "kind": "package-manager",
+          "target": "pnpm-lock.yaml",
+          "right": true
+        },
+        {
+          "repo": "Z-Siqi/Clash-for-Windows_Chinese",
+          "path": "AGENTS.md",
+          "line": 21,
+          "kind": "never-commit",
+          "target": "app/output/",
+          "right": true
+        },
+        {
+          "repo": "recyclarr/recyclarr",
+          "path": "AGENTS.md",
+          "line": 234,
+          "kind": "no-new-use",
+          "target": "Console.WriteLine",
+          "right": true
+        },
+        {
+          "repo": "tldraw/tldraw",
+          "path": "AGENTS.md",
+          "line": 221,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "joshuafuller/ATAK-Maps",
+          "path": "CLAUDE.md",
+          "line": 45,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "zrythm/zrythm",
+          "path": "AGENTS.md",
+          "line": 204,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "gitpython-developers/GitPython",
+          "path": "AGENTS.md",
+          "line": 10,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "wxxsfxyzm/InstallerX-Revived",
+          "path": "AGENTS.md",
+          "line": 398,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "vitejs/devtools",
+          "path": "AGENTS.md",
+          "line": 186,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "TypeStrong/ts-loader",
+          "path": "AGENTS.md",
+          "line": 7,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "Tracktion/tracktion_engine",
+          "path": "CLAUDE.md",
+          "line": 6,
+          "kind": "no-direct-push",
+          "target": "develop",
+          "right": true
+        },
+        {
+          "repo": "ipfs/kubo",
+          "path": "AGENTS.md",
+          "line": 83,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "about breaking changes only"
+        },
+        {
+          "repo": "567-labs/instructor",
+          "path": "CLAUDE.md",
+          "line": 93,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "pyvista/pyvista",
+          "path": "AGENTS.md",
+          "line": 87,
+          "kind": "no-command",
+          "target": "--reset_image_cache",
+          "right": true
+        },
+        {
+          "repo": "facioquo/stock-indicators-dotnet",
+          "path": "AGENTS.md",
+          "line": 101,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "iterate-ch/cyberduck",
+          "path": "AGENTS.md",
+          "line": 136,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "weiesky/cc-viewer",
+          "path": "CLAUDE.md",
+          "line": 11,
+          "kind": "hands-off",
+          "target": "pnpm-lock.yaml",
+          "right": true
+        },
+        {
+          "repo": "router-for-me/Cli-Proxy-API-Management-Center",
+          "path": "AGENTS.md",
+          "line": 35,
+          "kind": "hands-off",
+          "target": "dist/",
+          "right": true
+        },
+        {
+          "repo": "ByteDance-Seed/VeOmni",
+          "path": "AGENTS.md",
+          "line": 35,
+          "kind": "hands-off",
+          "target": "veomni/models/transformers/*/generated/",
+          "right": true
+        },
+        {
+          "repo": "google/adk-recipes",
+          "path": "AGENTS.md",
+          "line": 40,
+          "kind": "no-new-use",
+          "target": "gemini-2.5-flash",
+          "right": true
+        },
+        {
+          "repo": "BrasilAPI/BrasilAPI",
+          "path": "CLAUDE.md",
+          "line": 10,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "Chocobozzz/PeerTube",
+          "path": "AGENTS.md",
+          "line": 48,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "bmad-code-org/BMAD-METHOD",
+          "path": "AGENTS.md",
+          "line": 10,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "ng-alain/ng-alain",
+          "path": "AGENTS.md",
+          "line": 224,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "a recommendation"
+        },
+        {
+          "repo": "gaozhangmin/boxplayer",
+          "path": "AGENTS.md",
+          "line": 16,
+          "kind": "no-command",
+          "target": "npm install",
+          "right": true
+        },
+        {
+          "repo": "tauri-apps/plugins-workspace",
+          "path": "AGENTS.md",
+          "line": 147,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "peaceiris/actions-hugo",
+          "path": "AGENTS.md",
+          "line": 27,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "westpoint-io/mimik",
+          "path": "AGENTS.md",
+          "line": 13,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "vvo/iron-session",
+          "path": "AGENTS.md",
+          "line": 168,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "keybase/client",
+          "path": "CLAUDE.md",
+          "line": 2,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "router-for-me/CLIProxyAPI",
+          "path": "AGENTS.md",
+          "line": 55,
+          "kind": "no-new-use",
+          "target": "log.Fatalf",
+          "right": true
+        },
+        {
+          "repo": "perkeep/perkeep",
+          "path": "AGENTS.md",
+          "line": 64,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "aio-libs/aiohttp",
+          "path": "AGENTS.md",
+          "line": 56,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "OpenByteInc/QuantDinger",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "harehare/mq",
+          "path": "AGENTS.md",
+          "line": 52,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "floci-io/floci",
+          "path": "AGENTS.md",
+          "line": 523,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "algolia/algoliasearch-client-javascript",
+          "path": "AGENTS.md",
+          "line": 60,
+          "kind": "no-new-use",
+          "target": "@ts-expect-error",
+          "right": true
+        },
+        {
+          "repo": "dotnetcore/AspectCore-Framework",
+          "path": "AGENTS.md",
+          "line": 144,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "zeroclaw-labs/zeroclaw",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "oligot/go-mod-upgrade",
+          "path": "CLAUDE.md",
+          "line": 20,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "trycompai/crm",
+          "path": "AGENTS.md",
+          "line": 28,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "kengz/SLM-Lab",
+          "path": "CLAUDE.md",
+          "line": 65,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/bookmarks",
+          "path": "AGENTS.md",
+          "line": 72,
+          "kind": "hands-off",
+          "target": "l10n/",
+          "right": true
+        },
+        {
+          "repo": "MCCTeam/Minecraft-Console-Client",
+          "path": "AGENTS.md",
+          "line": 121,
+          "kind": "hands-off",
+          "target": "ConsoleInteractive/",
+          "right": true
+        },
+        {
+          "repo": "zsviczian/obsidian-excalidraw-plugin",
+          "path": "AGENTS.md",
+          "line": 77,
+          "kind": "no-new-use",
+          "target": "Document.createDocumentFragment()",
+          "right": true
+        },
+        {
+          "repo": "ruvnet/RuView",
+          "path": "CLAUDE.md",
+          "line": 19,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "cloudflare/vibesdk",
+          "path": "CLAUDE.md",
+          "line": 118,
+          "kind": "no-new-use",
+          "target": "any",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/mail",
+          "path": "AGENTS.md",
+          "line": 251,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "runmedev/runme",
+          "path": "CLAUDE.md",
+          "line": 34,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "openmediavault/openmediavault",
+          "path": "AGENTS.md",
+          "line": 92,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "kimai/kimai",
+          "path": "AGENTS.md",
+          "line": 52,
+          "kind": "hands-off",
+          "target": "var/log/",
+          "right": true
+        },
+        {
+          "repo": "MultiQC/MultiQC",
+          "path": "AGENTS.md",
+          "line": 7,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "mercurjs/mercur",
+          "path": "CLAUDE.md",
+          "line": 48,
+          "kind": "no-command",
+          "target": "bun run test:integration:http",
+          "right": true
+        },
+        {
+          "repo": "chhoumann/quickadd",
+          "path": "AGENTS.md",
+          "line": 38,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "mediago-dev/mediago",
+          "path": "AGENTS.md",
+          "line": 57,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "pipecat-ai/pipecat",
+          "path": "AGENTS.md",
+          "line": 112,
+          "kind": "no-new-use",
+          "target": "asyncio.create_task()",
+          "right": true
+        },
+        {
+          "repo": "Significant-Gravitas/AutoGPT",
+          "path": "AGENTS.md",
+          "line": 85,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "about pull request titles"
+        },
+        {
+          "repo": "kedacore/keda",
+          "path": "AGENTS.md",
+          "line": 58,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "ng-select/ng-select",
+          "path": "AGENTS.md",
+          "line": 31,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "EpicenterHQ/epicenter",
+          "path": "AGENTS.md",
+          "line": 44,
+          "kind": "no-command",
+          "target": "git add -A",
+          "right": true
+        },
+        {
+          "repo": "kedacore/keda",
+          "path": "AGENTS.md",
+          "line": 55,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "zhnnky329/MathModeling-skills",
+          "path": "CLAUDE.md",
+          "line": 24,
+          "kind": "hands-off",
+          "target": "frozen_numbers.json",
+          "right": true
+        },
+        {
+          "repo": "lostindark/DriverStoreExplorer",
+          "path": "AGENTS.md",
+          "line": 47,
+          "kind": "hands-off",
+          "target": "*.Designer.cs",
+          "right": true
+        },
+        {
+          "repo": "fluxcd/flux2",
+          "path": "AGENTS.md",
+          "line": 85,
+          "kind": "hands-off",
+          "target": "cmd/flux/manifests/",
+          "right": true
+        },
+        {
+          "repo": "onlook-dev/onlook",
+          "path": "AGENTS.md",
+          "line": 23,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "permissionlesstech/bitchat-android",
+          "path": "AGENTS.md",
+          "line": 118,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": false,
+          "why": "one of two allowed ways"
+        },
+        {
+          "repo": "EpicenterHQ/epicenter",
+          "path": "AGENTS.md",
+          "line": 46,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "mem0ai/mem0",
+          "path": "AGENTS.md",
+          "line": 88,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "superplanehq/superplane",
+          "path": "AGENTS.md",
+          "line": 265,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "austintoddj/canvas",
+          "path": "AGENTS.md",
+          "line": 12,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "devenjarvis/lathe",
+          "path": "AGENTS.md",
+          "line": 96,
+          "kind": "hands-off",
+          "target": "internal/skills/data/",
+          "right": true
+        },
+        {
+          "repo": "ng-select/ng-select",
+          "path": "AGENTS.md",
+          "line": 112,
+          "kind": "no-new-use",
+          "target": "@Output",
+          "right": true
+        },
+        {
+          "repo": "docker/compose",
+          "path": "AGENTS.md",
+          "line": 45,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "dotnet/roslynator",
+          "path": "AGENTS.md",
+          "line": 5,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "liam-hq/liam",
+          "path": "AGENTS.md",
+          "line": 32,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/spreed",
+          "path": "AGENTS.md",
+          "line": 69,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "prisma/orm",
+          "path": "AGENTS.md",
+          "line": 46,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "isHarryh/Ark-Pets",
+          "path": "AGENTS.md",
+          "line": 107,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "thalesgroup-cert/Watcher",
+          "path": "CLAUDE.md",
+          "line": 194,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "BankrBot/skills",
+          "path": "CLAUDE.md",
+          "line": 5,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "agentscope-ai/ReMe",
+          "path": "AGENTS.md",
+          "line": 216,
+          "kind": "never-commit",
+          "target": ".env",
+          "right": true
+        },
+        {
+          "repo": "spring-projects/spring-framework",
+          "path": "AGENTS.md",
+          "line": 30,
+          "kind": "no-new-use",
+          "target": "printStackTrace()",
+          "right": true
+        },
+        {
+          "repo": "dragonflydb/dragonfly",
+          "path": "AGENTS.md",
+          "line": 433,
+          "kind": "hands-off",
+          "target": "helio/",
+          "right": true
+        },
+        {
+          "repo": "vercel-labs/emulate",
+          "path": "AGENTS.md",
+          "line": 5,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "jovandeginste/workout-tracker",
+          "path": "AGENTS.md",
+          "line": 110,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "mediago-dev/mediago",
+          "path": "CLAUDE.md",
+          "line": 47,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "openfootmanager/openfootmanager",
+          "path": "CLAUDE.md",
+          "line": 120,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "starknet-io/starknet.js",
+          "path": "AGENTS.md",
+          "line": 103,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "nhost/nhost",
+          "path": "CLAUDE.md",
+          "line": 68,
+          "kind": "package-manager",
+          "target": "yarn.lock",
+          "right": true
+        },
+        {
+          "repo": "rubycdp/ferrum",
+          "path": "AGENTS.md",
+          "line": 57,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "open-telemetry/opentelemetry-rust",
+          "path": "AGENTS.md",
+          "line": 83,
+          "kind": "hands-off",
+          "target": "Cargo.lock",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/calendar",
+          "path": "AGENTS.md",
+          "line": 112,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "mihomo-party-org/clash-party",
+          "path": "AGENTS.md",
+          "line": 13,
+          "kind": "hands-off",
+          "target": "pnpm-lock.yaml",
+          "right": true
+        },
+        {
+          "repo": "akii09/pdfx",
+          "path": "CLAUDE.md",
+          "line": 55,
+          "kind": "hands-off",
+          "target": "apps/www/public/r/",
+          "right": true
+        },
+        {
+          "repo": "dsp56300/gearmulator",
+          "path": "CLAUDE.md",
+          "line": 140,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "jsattler/BetterCapture",
+          "path": "AGENTS.md",
+          "line": 101,
+          "kind": "no-new-use",
+          "target": "ObservableObject",
+          "right": true
+        },
+        {
+          "repo": "decolua/9router",
+          "path": "CLAUDE.md",
+          "line": 92,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "Sharkord/sharkord",
+          "path": "AGENTS.md",
+          "line": 162,
+          "kind": "hands-off",
+          "target": "meta/",
+          "right": true
+        },
+        {
+          "repo": "mattermost/mattermost-mobile",
+          "path": "CLAUDE.md",
+          "line": 375,
+          "kind": "no-new-use",
+          "target": "Object.hasOwn()",
+          "right": true
+        },
+        {
+          "repo": "nimbalyst/nimbalyst",
+          "path": "CLAUDE.md",
+          "line": 13,
+          "kind": "never-commit",
+          "target": "nimbalyst-local/",
+          "right": true
+        },
+        {
+          "repo": "lerd-env/lerd",
+          "path": "CLAUDE.md",
+          "line": 180,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "dragonflydb/dragonfly",
+          "path": "AGENTS.md",
+          "line": 38,
+          "kind": "no-command",
+          "target": "git push origin main",
+          "right": true
+        },
+        {
+          "repo": "isaac-sim/IsaacLab",
+          "path": "AGENTS.md",
+          "line": 35,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "whitphx/stlite",
+          "path": "AGENTS.md",
+          "line": 31,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "online-go/online-go.com",
+          "path": "AGENTS.md",
+          "line": 22,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "john-rocky/CoreML-Models",
+          "path": "CLAUDE.md",
+          "line": 79,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "remorses/playwriter",
+          "path": "AGENTS.md",
+          "line": 268,
+          "kind": "hands-off",
+          "target": "CHANGELOG.md",
+          "right": true
+        },
+        {
+          "repo": "nuxt/devtools",
+          "path": "AGENTS.md",
+          "line": 47,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "crytic/slither",
+          "path": "CLAUDE.md",
+          "line": 118,
+          "kind": "no-new-use",
+          "target": "contract.name.startswith(\"I\")",
+          "right": true
+        },
+        {
+          "repo": "mercurjs/mercur",
+          "path": "CLAUDE.md",
+          "line": 85,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "scratchfoundation/scratch-blocks",
+          "path": "AGENTS.md",
+          "line": 21,
+          "kind": "hands-off",
+          "target": "node_modules/blockly/",
+          "right": true
+        },
+        {
+          "repo": "aio-libs/aiobotocore",
+          "path": "CLAUDE.md",
+          "line": 12,
+          "kind": "no-command",
+          "target": "pip install",
+          "right": true
+        },
+        {
+          "repo": "sky-map-team/stardroid",
+          "path": "AGENTS.md",
+          "line": 98,
+          "kind": "no-new-use",
+          "target": "assembleDebug",
+          "right": true
+        },
+        {
+          "repo": "vectordotdev/vector",
+          "path": "AGENTS.md",
+          "line": 243,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "sirmalloc/ccstatusline",
+          "path": "AGENTS.md",
+          "line": 125,
+          "kind": "no-command",
+          "target": "npm install",
+          "right": true
+        },
+        {
+          "repo": "webpack/webpack",
+          "path": "AGENTS.md",
+          "line": 29,
+          "kind": "package-manager",
+          "target": "package-lock.json",
+          "right": true
+        },
+        {
+          "repo": "MobAI-App/simslim",
+          "path": "CLAUDE.md",
+          "line": 178,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "nextcloud/spreed",
+          "path": "AGENTS.md",
+          "line": 54,
+          "kind": "no-new-use",
+          "target": "AGPL-3.0-only",
+          "right": true
+        },
+        {
+          "repo": "denysdovhan/vacuum-card",
+          "path": "AGENTS.md",
+          "line": 58,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "docker/compose",
+          "path": "AGENTS.md",
+          "line": 39,
+          "kind": "no-new-use",
+          "target": "github.com/docker/docker/errdefs",
+          "right": true
+        },
+        {
+          "repo": "Chocobozzz/PeerTube",
+          "path": "AGENTS.md",
+          "line": 351,
+          "kind": "no-command",
+          "target": "yarn",
+          "right": true
+        },
+        {
+          "repo": "koala73/worldmonitor",
+          "path": "AGENTS.md",
+          "line": 76,
+          "kind": "hands-off",
+          "target": "src/generated/",
+          "right": true
+        },
+        {
+          "repo": "iOfficeAI/AionUi",
+          "path": "AGENTS.md",
+          "line": 133,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "eythaann/Seelen-UI",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "no-new-use",
+          "target": "parking_lot::Mutex",
+          "right": true
+        },
+        {
+          "repo": "vercel/next.js",
+          "path": "AGENTS.md",
+          "line": 438,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "tracel-ai/burn",
+          "path": "AGENTS.md",
+          "line": 142,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "marketcalls/openalgo",
+          "path": "CLAUDE.md",
+          "line": 638,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "ipfs/ipfs-companion",
+          "path": "AGENTS.md",
+          "line": 123,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "pathintegral-institute/mcpm.sh",
+          "path": "CLAUDE.md",
+          "line": 11,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "The-PR-Agent/pr-agent",
+          "path": "AGENTS.md",
+          "line": 97,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "datafolklabs/cement",
+          "path": "AGENTS.md",
+          "line": 97,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "redis/redis-om-python",
+          "path": "AGENTS.md",
+          "line": 140,
+          "kind": "hands-off",
+          "target": "redis_om/",
+          "right": true
+        },
+        {
+          "repo": "akiver/cs-demo-manager",
+          "path": "AGENTS.md",
+          "line": 132,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "apache/kvrocks",
+          "path": "AGENTS.md",
+          "line": 127,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "akitaonrails/ai-jail",
+          "path": "CLAUDE.md",
+          "line": 44,
+          "kind": "no-new-use",
+          "target": "#[serde]",
+          "right": false,
+          "why": "the name was cut short"
+        },
+        {
+          "repo": "holaboss-ai/holaOS",
+          "path": "AGENTS.md",
+          "line": 14,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "bpg/terraform-provider-proxmox",
+          "path": "CLAUDE.md",
+          "line": 305,
+          "kind": "no-new-use",
+          "target": "types.StringPointerValue(nil)",
+          "right": true
+        },
+        {
+          "repo": "naver/d2-coding-font",
+          "path": "AGENTS.md",
+          "line": 26,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "adobe/react-spectrum",
+          "path": "AGENTS.md",
+          "line": 44,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "aTrainTranscription/aTrain",
+          "path": "AGENTS.md",
+          "line": 47,
+          "kind": "no-direct-push",
+          "target": "main",
+          "right": true
+        },
+        {
+          "repo": "NVIDIA/cuda-rust",
+          "path": "AGENTS.md",
+          "line": 130,
+          "kind": "no-command",
+          "target": "git commit -s",
+          "right": false,
+          "why": "about cherry-picks only"
+        },
+        {
+          "repo": "akiver/cs-demo-manager",
+          "path": "AGENTS.md",
+          "line": 131,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "classroomio/classroomio",
+          "path": "AGENTS.md",
+          "line": 33,
+          "kind": "no-ai-credit",
+          "target": "AI credit lines",
+          "right": true
+        },
+        {
+          "repo": "tailscale/tailscale-rs",
+          "path": "AGENTS.md",
+          "line": 6,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": true
+        },
+        {
+          "repo": "quartznet/quartznet",
+          "path": "AGENTS.md",
+          "line": 39,
+          "kind": "no-new-use",
+          "target": "DateTimeOffset.Now",
+          "right": true
+        },
+        {
+          "repo": "jitsi/jitsi-meet",
+          "path": "CLAUDE.md",
+          "line": 175,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        },
+        {
+          "repo": "block/buzz",
+          "path": "AGENTS.md",
+          "line": 191,
+          "kind": "sign-off",
+          "target": "Signed-off-by",
+          "right": false,
+          "why": "advice on repairing a branch"
+        },
+        {
+          "repo": "ng-select/ng-select",
+          "path": "AGENTS.md",
+          "line": 39,
+          "kind": "commit-format",
+          "target": "conventional commits",
+          "right": true
+        }
+      ]
+    }
+  ]
+}

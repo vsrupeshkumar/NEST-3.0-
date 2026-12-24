@@ -1,6 +1,6 @@
 {
   "name": "contextcourt-ai",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "description": "ContextCourt — a context court on Meko: agents decide, every ruling shows why, and replays from its trace.",
   "license": "MIT",

@@ -4,12 +4,21 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { readRule } from '../../src/core/prCheck';
 import { putOnRecord, readRecord } from '../../src/meko/clerk';
 import { openDatapack } from '../../src/meko/desk';
 import { InMemoryMeko } from '../../src/meko/inMemory';
 import { checkPullRequest } from '../../src/meko/pullRequest';
 import { guard, rulesAt, scanRepo, whoMade } from '../../src/scan/repo';
-import { annotations, asDecisions, guardMarkdown, guardWords, scanWords } from '../../src/scan/words';
+import { REPORT_MARK, reportHtml } from '../../src/scan/report';
+import {
+  annotations,
+  asDecisions,
+  guardMarkdown,
+  guardWords,
+  isStopped,
+  scanWords,
+} from '../../src/scan/words';
 
 let dir: string;
 const env = {
@@ -202,6 +211,98 @@ describe('guarding a branch', () => {
   });
 });
 
+describe('rules about commits, and rules a person has to settle', () => {
+  const COMMITS =
+    '- Use Conventional Commits.\n- No `Co-Authored-By: Claude` in commits.\n- All commits must be signed off (`git commit -s`).\n- Never commit `dist/`.\n- Use pnpm, not npm.\n- Never hand-edit `gen/`.\n';
+  const CREDIT = 'Co-Authored-By: Claude <noreply@anthropic.com>';
+  const by = (g: { broken: Array<{ rule: { kind: string }; asking: boolean }> }) =>
+    g.broken.map((b) => [b.rule.kind, b.asking]);
+
+  it('reads the messages in a branch, and what files were added or taken away', async () => {
+    commit('rules', { 'AGENTS.md': COMMITS, 'dist/old.js': '1', 'package-lock.json': '1' });
+    git('checkout', '-qb', 'work');
+    commit(
+      'fix: good\n\nCo-authored-by: Claude Monet <claude@example.invalid>\nSigned-off-by: Ann <a@example.invalid>',
+      {
+        'a.ts': '1',
+        'dist/old.js': null,
+        'package-lock.json': '2',
+      },
+    );
+    expect((await guard(dir, 'main')).broken).toEqual([]);
+    commit(`did things\n\n${CREDIT}`, { 'dist/new.js': '1', 'web/package-lock.json': '1', 'gen/a.ts': '1' });
+    const g = await guard(dir, 'main');
+    expect(by(g)).toEqual([
+      ['commit-format', true],
+      ['no-ai-credit', false],
+      ['sign-off', false],
+      ['never-commit', false],
+      ['package-manager', false],
+      ['hands-off', true],
+    ]);
+    expect(guardWords(g)).toContain('Was that a tool, or by hand?');
+    expect(guardMarkdown(g)).toContain('| To look at | Where |');
+    const notes = annotations(g);
+    expect(notes.filter((n) => n.startsWith('::warning '))).toHaveLength(2);
+    // A commit is not a file, so it is not marked as one.
+    expect(notes.find((n) => n.includes('Co-Authored-By'))).toMatch(/^::error title=ContextCourt::/);
+  });
+
+  it('does not fail a change that only needs a look', async () => {
+    commit('rules', { 'AGENTS.md': COMMITS });
+    git('checkout', '-qb', 'work');
+    commit('regenerate\n\nSigned-off-by: Ann <a@example.invalid>', { 'gen/a.ts': '1' });
+    const g = await guard(dir, 'main');
+    expect(isStopped(g)).toBe(false);
+    expect(guardWords(g)).toMatch(/^LOOK\./);
+  });
+
+  it('scans every commit since the rule, merged branches too, but not the merges', async () => {
+    commit('before', { 'a.ts': '0' });
+    commit('fix: rules', { 'AGENTS.md': '- Use Conventional Commits.\n- Never hand-edit `gen/`.' });
+    git('checkout', '-qb', 'work');
+    commit('sloppy', { 'gen/b.ts': '1' });
+    commit('feat(x)!: fine', { 'c.ts': '1' });
+    git('checkout', '-q', 'main');
+    commit('docs: meanwhile', { 'd.ts': '1' });
+    git('merge', '-q', '--no-ff', '-m', 'Merge work', 'work');
+    const s = await scanRepo(dir);
+    expect(s.rules[0]).toMatchObject({ tried: 3, broken: [{ title: 'sloppy' }] });
+    expect(scanWords(s)).toContain('1 change of the 2 since');
+    expect(scanWords(s)).toContain('History does not say if that was by hand');
+    expect(scanWords(s)).not.toContain('Broken by 1 change of');
+  });
+
+  it('does not claim to have checked in history what only the hook can see', async () => {
+    commit('rules', { 'AGENTS.md': 'Never run `git add .`.' });
+    commit('x', { 'a.ts': '1' });
+    const s = await scanRepo(dir);
+    expect(s.rules[0]).toMatchObject({ tried: 0, broken: [] });
+    expect(scanWords(s)).toContain('History cannot show this one');
+  });
+
+  it('files only rules the check on the record can settle, and says them so that it does', async () => {
+    commit('rules', { 'AGENTS.md': `${COMMITS}- Never edit \`a.lock\` or \`b.lock\`.` });
+    const { read } = await rulesAt(dir);
+    const filed = asDecisions(read);
+    expect(filed.map((d) => readRule(d.text))).toEqual([
+      { kind: 'hands-off', target: 'a.lock' },
+      { kind: 'hands-off', target: 'b.lock' },
+    ]);
+  });
+});
+
+describe('the report', () => {
+  it('is one closed file, in which text from the repository stays text', async () => {
+    commit('rule', { 'AGENTS.md': `${RULE}- Keep it <i>simple</i>, never clever.` });
+    commit('<script>alert(1)</script>', { 'yarn.lock': '2' }, 'Ann <ann@example.invalid>');
+    const html = reportHtml(await scanRepo(dir), '<b>x</b>');
+    expect(html.startsWith(REPORT_MARK)).toBe(true);
+    expect(html).toContain('broke 1 of the 1 written rules this can check');
+    expect(html).not.toMatch(/<script|<b>|<i>|https?:|src=|example\.invalid/);
+  });
+});
+
 describe('from a repository to the shared record', () => {
   it('files the rules beside other decisions, and the pull request check enforces them', async () => {
     commit('rule', { 'AGENTS.md': `${RULE}- Do not edit files under \`gen/\`.`, 'sub/AGENTS.md': RULE });
@@ -234,9 +335,13 @@ describe('the file npx and the Action run', () => {
     git('checkout', '-q', 'work');
     const g = run('guard', dir, '--base', 'main', '--markdown', '--github');
     expect(g.status).toBe(2);
-    expect(g.stdout).toContain('| Rule | Where |');
+    expect(g.stdout).toContain('| Rule broken | Where |');
     expect(g.stderr).toMatch(/^::error file=yarn\.lock/);
     expect(run('guard', dir).stderr).toContain('--base origin/main');
+    const page = join(dir, 'r.html');
+    expect(run('scan', dir, '--html', page).status).toBe(0);
+    expect(run('scan', dir, '--html', page).status).toBe(0);
+    expect(run('scan', dir, '--html', join(dir, 'AGENTS.md')).stderr).toContain('left alone');
     expect(run('scan', dir, '--nope').status).toBe(1);
     expect(run('scan', tmpdir()).status).toBe(1);
   });

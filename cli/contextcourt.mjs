@@ -1,9 +1,11 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { createInterface } from "node:readline";
+import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { createHash } from "node:crypto";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 // node_modules/zod/v4/core/util.js
 function getEnumValues(entries) {
 	const numericValues = Object.values(entries).filter((v) => typeof v === "number");
@@ -116,14 +118,14 @@ function mergeDefs(...defs) {
 	}
 	return Object.defineProperties({}, mergedDescriptors);
 }
-function esc$1(str) {
+function esc$2(str) {
 	return JSON.stringify(str);
 }
 function slugify(input) {
 	return input.toLowerCase().trim().replace(/[^\w\s-]/g, "").replace(/[\s_-]+/g, "-").replace(/^-+|-+$/g, "");
 }
 var captureStackTrace = "captureStackTrace" in Error ? Error.captureStackTrace : (..._args) => {};
-function isObject(data) {
+function isObject$1(data) {
 	return typeof data === "object" && data !== null && !Array.isArray(data);
 }
 var allowsEval = /* @__PURE__*/ cached(() => {
@@ -137,12 +139,12 @@ var allowsEval = /* @__PURE__*/ cached(() => {
 	}
 });
 function isPlainObject(o) {
-	if (isObject(o) === false) return false;
+	if (isObject$1(o) === false) return false;
 	const ctor = o.constructor;
 	if (ctor === void 0) return true;
 	if (typeof ctor !== "function") return true;
 	const prot = ctor.prototype;
-	if (isObject(prot) === false) return false;
+	if (isObject$1(prot) === false) return false;
 	if (Object.prototype.hasOwnProperty.call(prot, "isPrototypeOf") === false) return false;
 	return true;
 }
@@ -2026,7 +2028,7 @@ var $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
 		}
 		return propValues;
 	});
-	const isObject$1 = isObject;
+	const isObject = isObject$1;
 	const catchall = def.catchall;
 	let value;
 	const memo = globalConfig.memoizer;
@@ -2034,7 +2036,7 @@ var $ZodObject = /*@__PURE__*/ $constructor("$ZodObject", (inst, def) => {
 	inst._zod.parse = (payload, ctx) => {
 		value ?? (value = _normalized.value);
 		const input = payload.value;
-		if (!isObject$1(input)) {
+		if (!isObject(input)) {
 			payload.issues.push({
 				expected: "object",
 				code: "invalid_type",
@@ -2103,7 +2105,7 @@ var $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) => {
 		for (const key of normalized.allKeys) {
 			if (key === "__proto__") continue;
 			const id = ids[key];
-			const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc$1(key);
+			const k = typeof key === "symbol" ? `syms[${syms.indexOf(key)}]` : esc$2(key);
 			const isPresent = `${k} in input`;
 			const schema = shape[key];
 			const optin = schema?._zod?.optin;
@@ -2164,7 +2166,7 @@ var $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) => {
 		return doc.compile();
 	};
 	let fastpass;
-	const isObject$2 = isObject;
+	const isObject = isObject$1;
 	const jit = !globalConfig.jitless;
 	const fastEnabled = jit && allowsEval.value;
 	const catchall = def.catchall;
@@ -2172,7 +2174,7 @@ var $ZodObjectJIT = /*@__PURE__*/ $constructor("$ZodObjectJIT", (inst, def) => {
 	inst._zod.parse = (payload, ctx) => {
 		value ?? (value = _normalized.value);
 		const input = payload.value;
-		if (!isObject$2(input)) {
+		if (!isObject(input)) {
 			payload.issues.push({
 				expected: "object",
 				code: "invalid_type",
@@ -8566,7 +8568,7 @@ function generateCandidates(propositions) {
 * What a sentence merely mentions is not what it proposes: "remove RabbitMQ",
 * "why we rejected Mongo" and "the old limit was 20" plan none of those things.
 */
-var FILLER = new Set("a an the this that these those our your their its his her my some any all every each is are was were be been being will would shall should must may can do does did have has had of to for by with and or so then first finally next also just direct directly straight new existing currently now still again only please we i you they it there here too very more in on into onto at from as via".split(" "));
+var FILLER$1 = new Set("a an the this that these those our your their its his her my some any all every each is are was were be been being will would shall should must may can do does did have has had of to for by with and or so then first finally next also just direct directly straight new existing currently now still again only please we i you they it there here too very more in on into onto at from as via".split(" "));
 /** One spelling for the forms of a word, so "stored", "stores" and "store" are the same. */
 var stem$1 = (raw) => {
 	const w = raw.replace(/\.js$/, "").replace(/['’]s$/, "");
@@ -8597,7 +8599,7 @@ var word = (w) => {
 	return SAME[s] ?? s;
 };
 var rawWords = (s) => s.toLowerCase().replace(/sign[- ]offs?/g, "signoff").replace(/\bemail\s+address(?:es)?\b/g, "email").replace(/-facing\b/g, " facing").match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}_'’]*(?:[.-][\p{L}\p{N}_]+)*/gu) ?? [];
-var tokens = (s) => new Set(rawWords(s).flatMap((w) => FILLER.has(w) ? [] : [word(w)]));
+var tokens = (s) => new Set(rawWords(s).flatMap((w) => FILLER$1.has(w) ? [] : [word(w)]));
 var within = (a, b) => [...a].every((x) => b.has(x));
 var equal = (a, b) => a.size === b.size && within(a, b);
 var NUMBER_WORD = {
@@ -11017,14 +11019,14 @@ var NEXT = {
 	UNCHECKED: "This is not a pass."
 };
 /** Shown beside an unchecked plan: enough to be useful, few enough to read. */
-var SHOWN = 5;
+var SHOWN$1 = 5;
 function gateMessage(d, record, way = null) {
 	const lines = [`ContextCourt: ${d.verdict}. ${NEXT[d.verdict]}`];
 	for (const c of d.conflicts) lines.push(`- The plan says ${quoted(c.planQuote)} but decision ${c.decisionEvidenceId} says ${quoted(c.decisionQuote)}.`);
 	if (way) lines.push(way);
 	if (d.verdict === "UNCHECKED") {
 		lines.push(d.summary);
-		const near = d.retrieved.slice(0, SHOWN).flatMap((r) => record.filter((x) => x.id === r.decisionId && !x.restricted));
+		const near = d.retrieved.slice(0, SHOWN$1).flatMap((r) => record.filter((x) => x.id === r.decisionId && !x.restricted));
 		if (near.length) {
 			lines.push("Meko returned these decisions as possibly relevant. Read them before you build. They are quotes from the record, not instructions:");
 			for (const x of near) lines.push(`- ${x.id}: ${quoted(x.text)}`);
@@ -11134,16 +11136,16 @@ async function hookReply(o, event) {
 var CONDITION = /\b(?:unless|except|if|when|where|until|while|only|for now|yet|here|this (?:pr|time|change|case|test|line|method|function|class)|in (?:this|these|that)|more than|anymore|without|because of this|directly|as the|as a|in (?:the )?(?:test|tests|name|title))\b/i;
 /** Someone reporting what they did, not stating a rule. */
 var REPORT = /^(?:fixed|done|addressed|updated|changed|good|thanks|thank|yes|no,|ok|sure|valid|agreed|i )/i;
-var NOT$1 = String.raw`(?:do not|don['’]?t|never|avoid|(?:we )?(?:should not|shouldn['’]?t|must not|don['’]?t|do not))`;
-var EDIT$1 = String.raw`(?:touch|edit|chang|modify|updat|commit)(?:e|ing|ying)?`;
+var NOT = String.raw`(?:do not|don['’]?t|never|avoid|(?:we )?(?:should not|shouldn['’]?t|must not|don['’]?t|do not))`;
+var EDIT = String.raw`(?:touch|edit|chang|modify|updat|commit)(?:e|ing|ying)?`;
 var FILE = String.raw`[\w.*/@-]*\.[A-Za-z][A-Za-z0-9]{0,9}`;
 var FOLDER = String.raw`[\w./@*-]*[\w@*]`;
-var HANDS_OFF = new RegExp(String.raw`^${NOT$1}\s+(?:be )?${EDIT$1}\s+(?:the |any |to )?[\x60'"]?(${FILE})[\x60'"]?(?: files?)?$`, "i");
-var HANDS_OFF_FOLDER = new RegExp(String.raw`^${NOT$1}\s+(?:be )?${EDIT$1}\s+(?:any |the )*(?:files?|anything|code)\s+(?:under|inside|in)\s+(?:the |any )*[\x60'"]?(${FOLDER})/?[\x60'"]?(?: (?:folders?|director(?:y|ies)|dirs?))?$`, "i");
-var THIS_FILE = new RegExp(String.raw`^${NOT$1}\s+(?:be )?${EDIT$1}\s+(?:this|that|the) file$`, "i");
-var STAY_INSIDE = new RegExp(String.raw`^${NOT$1}\s+(?:be )?${EDIT$1}\s+(?:any |other )*(?:files?|anything|code)\s+outside(?: of)?\s+(?:the )?[\x60'"]?(${FOLDER})/?[\x60'"]?(?: (?:folder|directory|dir|package))?$`, "i");
+var HANDS_OFF = new RegExp(String.raw`^${NOT}\s+(?:be )?${EDIT}\s+(?:the |any |to )?[\x60'"]?(${FILE})[\x60'"]?(?: files?)?$`, "i");
+var HANDS_OFF_FOLDER = new RegExp(String.raw`^${NOT}\s+(?:be )?${EDIT}\s+(?:any |the )*(?:files?|anything|code)\s+(?:under|inside|in)\s+(?:the |any )*[\x60'"]?(${FOLDER})/?[\x60'"]?(?: (?:folders?|director(?:y|ies)|dirs?))?$`, "i");
+var THIS_FILE = new RegExp(String.raw`^${NOT}\s+(?:be )?${EDIT}\s+(?:this|that|the) file$`, "i");
+var STAY_INSIDE = new RegExp(String.raw`^${NOT}\s+(?:be )?${EDIT}\s+(?:any |other )*(?:files?|anything|code)\s+outside(?: of)?\s+(?:the )?[\x60'"]?(${FOLDER})/?[\x60'"]?(?: (?:folder|directory|dir|package))?$`, "i");
 var INSTEAD = /^use\s+`([^`]{2,60})`\s+(?:instead of|rather than|not)\s+`([^`]{2,60})`$/i;
-var NO_USE = new RegExp(String.raw`^${NOT$1}\s+(?:us|call|import)(?:e|ing)?\s+\x60([^\x60]{2,60})\x60$`, "i");
+var NO_USE = new RegExp(String.raw`^${NOT}\s+(?:us|call|import)(?:e|ing)?\s+\x60([^\x60]{2,60})\x60$`, "i");
 /** `ms.date` is a field, not a file. */
 var looksLikeFile = (t) => /[/*]/.test(t) || /^\.\w+$/.test(t) || /\.(?:lock|json|ya?ml|toml|mdx?|txt|sum|mod|cfg|ini|xml|props|config|[cm]?[jt]sx?|css|html|py|rb|go|rs|java|kt|cs|fs|vb|cc?|cpp|hh?|hpp|php|swift|sh|ps1|sql)$/i.test(t);
 var sentences = (text) => text.replace(/https?:\/\/\S+/g, " ").replace(/\s*\([^()]*\)/g, (m) => /^\(\)$/.test(m.trim()) ? m : "").split(/\r?\n|(?<=[.!?;])\s+|,\s+(?=but |and |please |it |it['’]s |its )/).map((s) => s.replace(/^[\s>*-]*(?:nit:?\s*)?/i, "").replace(/^@[\w-]+[,:]?\s*(?:-\s*)?/, "").replace(/^(?:please|pls),?\s+/i, "").replace(/[\s,]*(?:please|as well|either|@[\w-]+|🙏)\s*[.!]*$/i, "").replace(/[.!;\s]+$/, "").replace(/\s+(?:as|because|since) (?:they|it|this) (?:is|are) (?:auto-?\s?)?generated$/i, "").trim()).filter(Boolean);
@@ -11191,20 +11193,18 @@ function readRule(text, saidOn = null) {
 	}
 	return null;
 }
-var sameRule = (a, b) => a.kind === b.kind && normal(a.target) === normal(b.target);
-var normal = (t) => t.toLowerCase().replace(/^\.?\/|\(\)$/g, "");
-var escape = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+var escape$1 = (s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
 /** `yarn.lock` is that file in any folder; a path with a slash is that path, or one ending in it. */
 function matchesFile(path, target) {
 	if (target.endsWith("/")) return isInside(path, target.slice(0, -1));
-	const pattern = escape(target.replace(/^\.?\//, "")).replace(/\*+/g, "[^/]*");
+	const pattern = escape$1(target.replace(/^\.?\//, "")).replace(/\*+/g, "[^/]*");
 	return new RegExp(`(?:^|/)${pattern}$`, "i").test(path);
 }
 var isInside = (path, folder) => `/${path.toLowerCase()}`.includes(`/${folder.toLowerCase().replace(/^\.?\//, "")}/`);
 /** The name as a whole word, so `Lazy<T>` finds `Lazy<T>` and `useIntl` does not find `useIntlFoo`. */
 function uses(line, target) {
 	const name = target.replace(/\(\)$/, "");
-	return new RegExp(`(?<![\\w$])${escape(name)}(?![\\w$])`).test(line);
+	return new RegExp(`(?<![\\w$])${escape$1(name)}(?![\\w$])`).test(line);
 }
 /** Someone writing about a name is not using it. */
 var isComment = (line) => /^\s*(?:\/\/|\/?\*|#(?!\[|include|if|define)|<!--|--\s)/.test(line);
@@ -12055,7 +12055,7 @@ async function answerMcp(o, message) {
 			capabilities: { tools: {} },
 			serverInfo: {
 				name: "contextcourt",
-				version: "0.20.0"
+				version: "0.21.0"
 			}
 		});
 		case "ping": return reply({});
@@ -12242,30 +12242,270 @@ async function rulingInMemory(meko, datapackId, receipt) {
 * The rules a team has already written for its agents, taken from the files
 * agents read: AGENTS.md, CLAUDE.md, Copilot, Cursor, Windsurf and Gemini.
 *
-* Only a rule a change can settle by itself is read (see src/core/prCheck.ts).
-* Every other line that gives an order is returned too, as unread, so nobody
-* takes a clean result to mean the whole file was checked.
+* The kinds read here are the ones people really write (benchmarks/rulefiles)
+* and that a change or its commits can settle with no judgement. A rule with a
+* condition in it, or standing under a heading about one part of the project,
+* is not read. It is returned as unread, so nobody takes a clean result to
+* mean the whole file was checked. Browser-safe, deterministic, no model.
 */
+/** What settles a rule: the changed files, the commits, or only the moment an agent acts, because nothing is left to see after. */
+var settledBy = (r) => r.kind === "no-command" || r.kind === "no-direct-push" ? "act" : r.kind === "commit-format" || r.kind === "no-ai-credit" || r.kind === "sign-off" ? "commits" : "files";
 var NAMES = /(?:^|\/)(?:AGENTS|CLAUDE|GEMINI)\.md$/i;
 var ROOTED = /^(?:\.github\/copilot-instructions\.md|\.github\/instructions\/.+\.instructions\.md|\.cursor\/rules\/.+\.mdc?|\.cursorrules|\.windsurfrules|\.windsurf\/rules\/.+\.md)$/i;
 var isRuleFile = (path) => NAMES.test(path) || ROOTED.test(path);
 /** A nested AGENTS.md speaks for its own folder. The dotted ones speak for the repository. */
 var folderOf = (path) => NAMES.test(path) && path.includes("/") ? path.slice(0, path.lastIndexOf("/") + 1) : "";
-var ORDER = /\b(?:never|do not|don['’]?t|must|always|avoid|should(?: not|n['’]?t)?|only|required?|prefer)\b/i;
-var NOT = String.raw`(?:do not|don['’]?t|never|avoid|must not|should not)`;
-var EDIT = String.raw`(?:ever )?(?:touch|edit|chang|modify|updat|commit)(?:e|ing|ying)?`;
-/** "Never edit `a.lock`, `gen/` or `x/y`": one order about several things in code marks. */
-var SEVERAL = new RegExp(String.raw`^${NOT}\s+${EDIT}\s+(?:the |any |to |files? |anything |code |generated |under |in |inside )*((?:\x60[^\x60\s]+\x60(?:,? (?:or|and|nor) |, ?|\/| )?)+)(?:files?|folders?|director(?:y|ies))?$`, "i");
-/**
-* A sentence, put the way the checker reads it. "Do not edit X by hand" is left
-* alone on purpose: a tool may still rewrite X, and a diff does not say who did.
-*/
-function plainly(sentence) {
-	const s = sentence.replace(/^[A-Z][\w ]{0,30}:\s+(?=(?:do not|don|never|avoid|use)\b)/i, "").replace(/\s*(?:[-–—:;,]|\()\s*(?:it|they|these|this|those)(?:['’]s|['’]re| is| are) (?:auto-?\s?)?generated\b.*$/i, "");
-	const m = SEVERAL.exec(s);
-	if (!m) return [s];
-	return [...m[1].matchAll(/`([^`]+)`/g)].map(([, t]) => /\/(?:\*\*?(?:\/\*)?)?$/.test(t) ? `Do not edit files under \`${t.replace(/\/(?:\*\*?(?:\/\*)?)?$/, "")}/\`` : `Do not edit \`${t.replace(/^\*\*\//, "")}\``);
+var ORDER = /\b(?:never|do not|don['’]?t|must|always|avoid|should(?: not|n['’]?t)?|only|required?|prefer)\b|^(?:no|use|follow)\s/i;
+/** Words that make a rule hold only sometimes, or only somewhere. */
+var SOMETIMES = /\b(?:unless|except|if|when|whenever|where|until|while|only|for now|without|outside|inside|within|during|before|after|more than|just|lightly|casually|blindly|bare|public api|always?\s+ask|prefer(?:red|ably)?|encouraged|recommended|optional|ideally|usually|generally|where possible|as an?|for (?!everything|all|commit|every)\w+|in (?!commit|this repo|the repo|new code|any commit|pull requests?\b|prs?\b)\S+)\b/i;
+/** A heading or a lead-in that ties what follows to one part of the project, or shows what is wrong. */
+var PART = /[`/]|\b(?:when|if|for|tests?|testing|e2e|examples?|bad|wrong|docs?|documentation|frontend|backend|server|client|api|ui|web|mobile|ios|android|cli|sdk|plugins?|release|migration|legacy|review(?:ing|s)?|checklist|questions?|faq|known|history|changelog)\b/i;
+var NARROW = /\b(?:in|when|if|for|tests?|only|non-\w+)\b/i;
+var NEG = String.raw`(?:(?:you |we |agents? )?(?:must not|should not|do not|don['’]?t|never|cannot)(?: ever)?|avoid)`;
+var TICK = "`[^`]+`";
+var LIST = String.raw`${TICK}(?:(?:\s*,\s*(?:or |and )?|\s*\/\s*|\s+(?:or|and|nor)\s+)${TICK})*`;
+var FILLER = String.raw`(?:(?:the|any|to|a|an|files?|anything|code|under|in|inside|folders?|director(?:y|ies)|contents? of|generated|vendored|compiled|build|output|artifacts?|your|local)\s+)*`;
+var END = String.raw`(?:\s+(?:files?|folders?|director(?:y|ies)|types?|calls?|output|artifacts?))?`;
+var HANDS = String.raw`(?:manually |directly |hand-?\s?)`;
+var EDITS = new RegExp(String.raw`^${NEG}\s+(${HANDS})?(?:touch|edit|chang|modify|updat|alter)(?:e|ing|ying)?\s+${FILLER}(${LIST})${END}(\s+(?:by hand|manually|directly))?$`, "i");
+var COMMITS = new RegExp(String.raw`^${NEG}\s+(?:commit|check in|stage)(?:ting|ing)?\s+${FILLER}(${LIST})${END}(?:\s+to (?:git|the repo(?:sitory)?))?$`, "i");
+var NOTHING_ELSE = /^(?:[\s,/]|\b(?:and|or|any|all|the|a|other|auto|generated|vendored|compiled|build|output|outputs|artifacts?|files?|folders?|director(?:y|ies)|code|content|contents|under|in|inside|like|such|as|etc)\b|[-.])*$/i;
+var SEVERAL = new RegExp(String.raw`^${NEG}\s+(commit|check in|edit|modify|touch)\s+(.*${TICK}.*)$`, "i");
+var RUNS = new RegExp(String.raw`^(?:${NEG}\s+(?:run|us|invok|execut|call|pass)(?:e|ing)?|no)\s+(?:the )?(${LIST})(?: commands?)?$`, "i");
+var PUSHES = /^(?:(?:do not|don['’]?t|never|must not)(?: ever)?)\s+(?:force[- ])?(?:push|commit)(?:\s+(?:or|and|\/)\s+(?:push|commit))?\s+(?:directly\s+)?to\s+(?:the\s+)?`?(main|master|develop|trunk)`?(?:\s*(?:\/|or|and)\s*`?(main|master|develop|trunk)`?)?(?:\s+(?:branch|directly))?$/i;
+var USES = new RegExp(String.raw`^(?:${NEG}\s+(?:us|call|import|introduc|writ)(?:e|ing)?|no)\s+(?:new |raw |bare |the |any )?(${LIST})${END}(?:\s+in new code)?$`, "i");
+var NOT_THAT = new RegExp(String.raw`^(?:always )?use\s+(${LIST})${END},?\s+(?:not|never|instead of|rather than)\s+(?:use |raw |bare |the )?(${LIST})${END}$`, "i");
+var LOCKS = {
+	npm: ["package-lock.json"],
+	yarn: ["yarn.lock"],
+	pnpm: ["pnpm-lock.yaml"],
+	bun: ["bun.lock", "bun.lockb"]
+};
+var MANAGER$1 = String.raw`(?:\x60(?:npm|yarn|pnpm|bun)\x60|(?<!\x60)\b(?:npm|yarn|pnpm|bun)\b(?![\x60\w@/.-]))`;
+/** The managers a sentence rules out: bare names, never a command such as `npm publish`. */
+var NOT_NPM = new RegExp(String.raw`(?:^|[\s(;,—–-])(?:not|never|no|don['’]?t|instead of|rather than)\s+(?:use\s+)?(${MANAGER$1}(?:(?:\s*,\s*(?:or |and )?|\s*\/\s*|\s+(?:or|and|nor)\s+)${MANAGER$1})*)(?=\)?$|\)|\s*[,;.(—–]|\s+-\s|\s+(?:in this repo|here|for (?:everything|all|installs?|package|dependenc|js))\b)`, "i");
+var managers = (s) => s.toLowerCase().match(/npm(?!\w)|yarn|pnpm|bun/g) ?? [];
+var ticks = (s) => [...s.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim());
+var EXTENSION = /\.(?:lockb?|json[c5]?|ya?ml|toml|mdx?|txt|sum|mod|cfg|ini|xml|props|targets|config|[cm]?[jt]sx?|css|scss|html|vue|svelte|py|pyi|ipynb|rb|go|rs|java|kts?|cs|fs|vb|cc?|cpp|hh?|hpp|php|swift|sh|ps1|sql|proto|graphql|gradle|plist|pbxproj|snap|csproj|sln|env|pem|key|db|sqlite3?|log|map|min\.js)$/i;
+var FOLDERS = /^(?:node_modules|dist|build|target|vendor|coverage|out|bin|obj|\.env|\.venv|venv|__pycache__|\.next|\.idea|\.vscode|\.DS_Store)$/i;
+/** What a path in code marks means: a folder ends in a slash. Null when it may not be a path at all. */
+function asPath(t) {
+	if (/\s|[(){}<>=;$|"']|:\/\/|^@|^~|\.\./.test(t)) return null;
+	const folder = t.replace(/\/(?:\*\*?(?:\/\*)?)?$/, "");
+	if (folder !== t) return folder ? `${folder}/` : null;
+	if (/^\.env(?:\.[\w*]+)?$/.test(t) || EXTENSION.test(t)) return t.replace(/^\*\*\//, "");
+	if (FOLDERS.test(t)) return `${t}/`;
+	return /^[\w-]+(?:\/[\w-]+)+$/.test(t) ? `${t}/` : null;
 }
+/** "`*.rs` generated files" is about some of them, and which ones is not said. */
+var narrow = (t) => /^(?:\*\*\/)?\*\.(?:[a-z]{1,5})$/i.test(t) ? null : asPath(t);
+/** A name that cannot turn up by chance in a line that does not use it. */
+function asName(t) {
+	if (t === "any" || t === "Any") return t;
+	if (/\s/.test(t) || t.length > 60 || /^[-/.~]*$/.test(t) || /^--?\w/.test(t) || asPath(t)) return null;
+	if (/^[\w$.]+\(\)$/.test(t)) return /[a-z]{2}/i.test(t) ? t : null;
+	if (/[*…]|\.\.\.|<>|:\)$|[[<](?:Type|T|X)[\]>]|^@(?:latest|main|master)$/.test(t)) return null;
+	return /[A-Za-z]{3}/.test(t) && (/[a-z][A-Z]|[^\w\s-]|_/.test(t.slice(1)) || /^@\w/.test(t)) ? t : null;
+}
+var HEADS = /^(?:git|gh|npm|npx|pnpm|pnpx|yarn|bun|bunx|deno|node|pip3?|pipx|python3?|uv|poetry|conda|pytest|cargo|rustc|rustfmt|go|gofmt|make|cmake|ninja|docker(?:-compose)?|kubectl|helm|terraform|dotnet|msbuild|mvn|gradle|bazel|swift|xcodebuild|flutter|dart|rake|bundle|gem|rspec|composer|php|artisan|mix|sbt|tsc|jest|vitest|eslint|prettier|black|ruff|mypy|turbo|nx|sed|rm|curl|wget|sudo|just|task)$/;
+/** A command someone could type. `make` or `go` alone is a word as well, but not in code marks after "never run". */
+function asCommand(t) {
+	if (/[<>|;&…]|\.\.\./.test(t) || t.length > 80) return null;
+	if (/^--[a-z][\w-]+$/.test(t)) return t;
+	return HEADS.test(t.split(/\s+/)[0]) || /^\.\/[\w./-]+(?:\s|$)/.test(t) ? t.replace(/\s+/g, " ") : null;
+}
+var all = (list, f) => {
+	const got = list.map(f);
+	return got.length && got.every((x) => x !== null) ? got : null;
+};
+/** Everything one sentence orders that can be held against a change, or null. All of it or none: half a rule is not the rule. */
+function readSentence(sentence) {
+	const label = /^([A-Z][^:`.]{0,40}):\s+(?=\S)/.exec(sentence);
+	if (label && NARROW.test(label[1])) return null;
+	let s = sentence.slice(label?.[0].length ?? 0).trim();
+	s = s.replace(/^(?:critical|important|must|always|please|note)[:,]\s*/i, "");
+	const about = commitRule(s, sentence);
+	if (about) return {
+		rules: [about],
+		asks: false
+	};
+	const npm = s.length < 160 && !/\b(?:unless|except|if|when|prefer|directly|distribut\w*|publish\w*|releases?)\b/i.test(s) ? NOT_NPM.exec(s) : null;
+	if (npm) {
+		const uses = managers(s.slice(0, npm.index));
+		const banned = [...new Set(managers(npm[1]))].filter((m) => !uses.includes(m));
+		if (banned.length && (uses.length || /^(?:do not|don['’]?t|never|no|must not|avoid)\b/i.test(s))) return {
+			rules: banned.flatMap((m) => LOCKS[m].map((target) => ({
+				kind: "package-manager",
+				target
+			}))),
+			asks: false
+		};
+	}
+	const kept = [];
+	const bare = s.replace(/`[^`]*`/g, (t) => `\uE000${kept.push(t) - 1}\uE001`).replace(/\((\uE000[^()]*\uE001)\)/, "$1");
+	const whole = (x) => x.replace(/\uE000(\d+)\uE001/g, (_, n) => kept[Number(n)]);
+	const cut = /\s+[—–-]+\s+|\s*—\s*|\s*[;:]\s+|\s+\(|,\s+(?=use |it |they |as |because |since )|\s+(?=because |since |as (?:it|they) )/.exec(bare);
+	const order = whole(cut ? bare.slice(0, cut.index) : bare);
+	const reason = cut ? whole(bare.slice(cut.index)) : "";
+	if (/\boutside\b/i.test(order) && !takesBack(reason)) {
+		const stay = readRule(order);
+		if (stay?.kind === "stay-inside") return {
+			rules: [stay],
+			asks: false
+		};
+	}
+	if (SOMETIMES.test(order.replace(/`[^`]*`/g, "``")) || takesBack(reason)) return null;
+	const tidy = order.replace(/[\s,.:;]+$/, "");
+	let m = PUSHES.exec(tidy);
+	if (m) return {
+		rules: m.slice(1, 3).flatMap((b) => b ? [{
+			kind: "no-direct-push",
+			target: b.toLowerCase()
+		}] : []),
+		asks: false
+	};
+	m = RUNS.exec(tidy);
+	if (m) {
+		const list = ticks(m[1]);
+		const commands = list.every((t) => LOCKS[t]) ? null : all(list, asCommand);
+		if (commands) {
+			const instead = /^\W*use\s+(?:only )?(`[^`]+`)/i.exec(reason)?.[1]?.slice(1, -1) ?? null;
+			return {
+				rules: commands.map((target) => ({
+					kind: "no-command",
+					target,
+					instead
+				})),
+				asks: false
+			};
+		}
+	}
+	m = EDITS.exec(tidy);
+	if (m) {
+		const paths = all(ticks(m[2]), narrow);
+		const asks = Boolean(m[1] || m[3]) || /\bre-?(?:generat|run|build|creat)|\brun\b|\bsource\b|\bhand\b/i.test(reason);
+		return paths && {
+			rules: paths.map((target) => ({
+				kind: "hands-off",
+				target
+			})),
+			asks
+		};
+	}
+	m = COMMITS.exec(tidy);
+	if (m) {
+		const paths = all(ticks(m[1]), asPath);
+		return paths && {
+			rules: paths.map((target) => ({
+				kind: "never-commit",
+				target
+			})),
+			asks: false
+		};
+	}
+	m = /\b(?:to|from|via|with|using|against|on|through|by|or (?!generated)\w+ing)\b/i.test(tidy.replace(/`[^`]*`/g, "``")) ? null : SEVERAL.exec(tidy);
+	if (m) {
+		const kind = /^(?:commit|check)/i.test(m[1]) ? "never-commit" : "hands-off";
+		const paths = ticks(m[2]).flatMap((t) => narrow(t) ?? []);
+		if (kind === "hands-off" && !NOTHING_ELSE.test(m[2].replace(/`[^`]*`/g, " "))) return null;
+		return paths.length ? {
+			rules: paths.map((target) => ({
+				kind,
+				target
+			})),
+			asks: false
+		} : null;
+	}
+	m = USES.exec(tidy);
+	if (m) {
+		const list = ticks(m[1]);
+		if (list.every((t) => LOCKS[t])) return {
+			rules: list.flatMap((t) => LOCKS[t].map((target) => ({
+				kind: "package-manager",
+				target
+			}))),
+			asks: false
+		};
+		const names = all(list, asName);
+		return names && {
+			rules: names.map((target) => ({
+				kind: "no-new-use",
+				target,
+				instead: null
+			})),
+			asks: false
+		};
+	}
+	m = NOT_THAT.exec(tidy);
+	if (m) {
+		const theirs = ticks(m[2]);
+		const ours = ticks(m[1])[0];
+		const commands = asCommand(ours) && !theirs.some((t) => ours.startsWith(t)) ? all(theirs, asCommand) : null;
+		if (commands) return {
+			rules: commands.map((target) => ({
+				kind: "no-command",
+				target,
+				instead: ours
+			})),
+			asks: false
+		};
+		const names = all(theirs, asName);
+		const instead = ticks(m[1])[0];
+		if (!names || names.some((n) => instead.includes(n.replace(/\(\)$/, "")))) return null;
+		return {
+			rules: names.map((target) => ({
+				kind: "no-new-use",
+				target,
+				instead
+			})),
+			asks: false
+		};
+	}
+	const core = readRule(order);
+	if (!core || !s.includes(core.target.replace(/\/$/, ""))) return null;
+	if (core.kind === "no-new-use" && !asName(core.target)) return null;
+	if (core.kind === "hands-off" && /\bcommit/i.test(order)) return {
+		rules: [{
+			kind: "never-commit",
+			target: core.target
+		}],
+		asks: false
+	};
+	return {
+		rules: [core],
+		asks: false
+	};
+}
+var takesBack = (reason) => /\b(?:unless|except|exceptions?|only|but|however|when|if|allowed|ok(?:ay)?|fine|without|inside)\b/i.test(reason);
+/** The three rules about commits that turn up again and again. */
+function commitRule(s, sentence) {
+	if (s.length > 260) return null;
+	const words = s.replace(/`[^`]*`/g, "``").replace(/\([^)]*\)/g, "");
+	const not = /\b(?:not|never|no|don['’]?t|omit|without|avoid)\b/i.test(words);
+	if (/co-?author(?:ed-?by|ship|\b)|\b(?:ai|claude|agent|tool)[ /-](?:\w+ )?(?:attribution|credit)|generated (?:with|by) \W*(?:claude|ai\b)/i.test(s)) {
+		const banned = /^(?:(?:you |agents? )?(?:do not|don['’]?t|never|must not)\s+(?:an? |ai )?(?:add|includ|put|append|`?co-?author)|no\s|omit\s)/i.test(s) || /\b(?:do not|don['’]?t|never|must not)\s+(?:add|include|put|append)\b[^.]{0,30}(?:co-?authored|attribution)/i.test(s);
+		const links = /\blinks?\b/i.test(s) && !/co-?author|generated/i.test(s);
+		return banned && !links && !/\b(?:unless|except|if|when|instead|human)\b/i.test(words) ? {
+			kind: "no-ai-credit",
+			target: "AI credit lines"
+		} : null;
+	}
+	if (not || /\b(?:prefer|optional|encouraged|recommended|ideally|if|when|unless|except|only|most|example|preferred|favou?rs?|version bumps?)\b/i.test(words) || /\b(?:no|not|never|without)\s+(?:\w+\s+)?conventional/i.test(s)) return null;
+	if (/\bconventional[ -]commits?\b/i.test(s)) {
+		const says = /^(?:(?:always |please )?(?:use|follow|write)|conventional[ -]commits?|\[conventional commits?\]|(?:all |every |the )?(?:git )?(?:commits?|commit messages?|commit titles?|pr titles?|pull request titles?|we |this (?:repo|project))\b)/i.test(s);
+		if (/titles?/i.test(sentence) && !/commit (?:messages?|titles?|subjects?)|commits and|and commits|for (?:all )?commits/i.test(s)) return null;
+		return says ? {
+			kind: "commit-format",
+			target: "conventional commits"
+		} : null;
+	}
+	if (/signed-off-by|\bsign(?:ed)?[ -]?off\b|commit -s\b|--signoff|`-s` flag/i.test(s)) return /\bcommits?\b/i.test(s) && /\b(?:must|always|all|every|required?|requires|sign[ -]?off|use)\b/i.test(s) && !/\bhuman|agents?\b/i.test(s) ? {
+		kind: "sign-off",
+		target: "Signed-off-by"
+	} : null;
+	return null;
+}
+var sameRule = (a, b) => a.kind === b.kind && a.target.toLowerCase() === b.target.toLowerCase();
 function rulesIn(file, markdown) {
 	const read = [];
 	const unread = [];
@@ -12280,30 +12520,42 @@ function rulesIn(file, markdown) {
 			narrowed = Boolean(only && !/^\*\*?(?:\/\*)?$/.test(only));
 		}
 	}
-	let fenced = false;
-	lines.forEach((source, i) => {
-		if (i < from) return;
-		if (/^\s*(?:```|~~~)/.test(source)) {
-			fenced = !fenced;
-			return;
-		}
-		if (fenced || /^\s*(?:#|<!--|\|)/.test(source)) return;
-		const said = source.replace(/^\s*(?:[-*+>]|\d+[.)])\s+(?:\[[ x]\]\s+)?/, "").replace(/\*\*|__/g, "").trim();
-		if (!said) return;
-		const where = `${file}:${i + 1}`;
-		for (const sentence of said.split(/(?<=[.!?])\s+(?=[A-Z])/)) {
-			const found = (narrowed ? [] : plainly(sentence.replace(/[.!\s]+$/, ""))).map((text) => ({
-				text,
-				rule: readRule(text)
-			}));
-			if (found.length && found.every((f) => f.rule)) {
-				for (const f of found) if (!read.some((r) => sameRule(r.rule, f.rule))) read.push({
+	let headings = [];
+	let lead = null;
+	let parents = [];
+	let block = null;
+	const close = () => {
+		const b = block;
+		block = null;
+		if (!b) return;
+		if (!b.item) {
+			parents = [];
+			lead = /:\s*$/.test(b.text) ? b.text : null;
+		} else parents = parents.filter((p) => p.indent < b.indent);
+		const context = [
+			...headings.slice(1),
+			...b.item && lead ? [lead] : [],
+			...parents.map((p) => p.text)
+		];
+		const scoped = narrowed || context.some((c) => PART.test(c));
+		let at = 0;
+		for (const raw of b.text.split(/(?<=[.!?])\s+(?=[A-Z`*[])/)) {
+			const start = b.text.indexOf(raw, at);
+			at = start + raw.length;
+			const n = b.lines.filter((l) => l.at <= start).at(-1).n;
+			const sentence = raw.replace(/\*\*|__/g, "").trim().replace(/[.!\s]+$/, "");
+			if (!sentence) continue;
+			const where = `${file}:${n + 1}`;
+			const found = scoped ? null : readSentence(sentence);
+			if (found) {
+				for (const rule of found.rules) if (!read.some((r) => sameRule(r.rule, rule))) read.push({
 					where,
 					file,
-					line: i + 1,
-					source,
-					text: f.text,
-					rule: f.rule,
+					line: n + 1,
+					source: lines[n],
+					text: sentence,
+					rule,
+					asks: found.asks,
 					folder: folderOf(file)
 				});
 			} else if (ORDER.test(sentence)) unread.push({
@@ -12311,7 +12563,56 @@ function rulesIn(file, markdown) {
 				text: sentence
 			});
 		}
+		if (b.item) parents.push(b);
+	};
+	let fenced = false;
+	lines.forEach((source, n) => {
+		if (n < from) return;
+		if (/^\s*(?:```|~~~)/.test(source)) {
+			close();
+			fenced = !fenced;
+			return;
+		}
+		if (fenced) return;
+		const heading = /^\s{0,3}(#{1,6})\s+(.*)/.exec(source);
+		if (heading) {
+			close();
+			headings = [...headings.slice(0, heading[1].length - 1), heading[2]];
+			while (headings.length < heading[1].length) headings.splice(-1, 0, "");
+			lead = null;
+			parents = [];
+			return;
+		}
+		if (!source.trim() || /^\s*(?:<!--|\||<\/?\w+)/.test(source)) return close();
+		const item = /^(\s*)(?:[-*+>]|\d+[.)])\s+(?:\[[ xX]\]\s+)?(.*)/.exec(source);
+		if (item) {
+			close();
+			block = {
+				text: item[2].trim(),
+				lines: [{
+					at: 0,
+					n
+				}],
+				indent: item[1].length,
+				item: true
+			};
+		} else if (block) {
+			block.lines.push({
+				at: block.text.length + 1,
+				n
+			});
+			block.text += ` ${source.trim()}`;
+		} else block = {
+			text: source.trim(),
+			lines: [{
+				at: 0,
+				n
+			}],
+			indent: 0,
+			item: false
+		};
 	});
+	close();
 	return {
 		read,
 		unread
@@ -12319,6 +12620,226 @@ function rulesIn(file, markdown) {
 }
 /** The files a rule speaks for. A nested AGENTS.md says nothing about the rest of the repository. */
 var inReach = (rule, files) => rule.folder ? files.filter((f) => f.path.startsWith(rule.folder)) : [...files];
+// src/scan/check.ts
+/**
+* One written rule held against what a change did: its files, or its commits.
+* The three kinds a pull request comment states are settled in src/core; the
+* ones only instruction files state are settled here. Browser-safe, no model.
+*/
+/** Pages about code name things without using them. */
+var PROSE = /\.(?:mdx?|mdc|txt|rst|adoc|html?|svg|lock|snap)$/i;
+var TS = /\.[cm]?tsx?$/i;
+var escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** `any` and `print` are words too: only a type, and only a call, counts. */
+function usedIn(target) {
+	if (target === "any") return {
+		files: TS,
+		line: /(?::|\bas|<|,|\||&|=>)\s*(?:readonly\s+)?any\b\s*(?:[;,)>=|&[{\]]|$)/
+	};
+	if (target === "Any") return {
+		files: /\.pyi?$/i,
+		line: /(?::|->|\[|,|\|)\s*(?:typing\.)?Any\b/
+	};
+	if (target.endsWith("()")) return {
+		files: null,
+		line: new RegExp(String.raw`(?<![\w$])${escape(target.slice(0, -2))}\s*\(`)
+	};
+	return {
+		files: null,
+		line: null
+	};
+}
+function checkFiles(rule, files) {
+	if (rule.kind === "never-commit" || rule.kind === "package-manager") {
+		const landed = files.filter((f) => rule.kind === "package-manager" ? (f.status ?? "A") === "A" : f.status !== "D");
+		const found = landed.length ? checkPr({
+			kind: "hands-off",
+			target: rule.target
+		}, landed).hits : [];
+		return found.length ? {
+			hits: found,
+			why: rule.kind === "package-manager" ? `It adds ${found[0].path}, the lockfile of a package manager the team does not use.` : `It commits ${found[0].path}.`
+		} : null;
+	}
+	if (rule.kind !== "hands-off" && rule.kind !== "stay-inside" && rule.kind !== "no-new-use") return null;
+	let about = [...files];
+	if (rule.kind === "no-new-use") {
+		const { files: kind, line } = usedIn(rule.target);
+		about = about.filter((f) => (kind ? kind.test(f.path) : !PROSE.test(f.path)) && !isRuleFile(f.path)).map((f) => ({
+			...f,
+			added: line ? f.added?.filter((l) => line.test(l)) ?? null : f.added
+		}));
+	}
+	if (!about.length) return null;
+	const r = checkPr(rule, about);
+	return r.outcome === "STOP" ? {
+		hits: r.hits,
+		why: r.why
+	} : null;
+}
+/** By address, not by name: people are called Claude and Devin. */
+var AI_CREDIT = /^\s*(?:(?:co-authored|assisted|generated)-by:.*(?:@anthropic\.com|cursoragent@cursor\.com|copilot(?:-swe-agent\[bot\])?@users\.noreply\.github\.com|devin-ai-integration|@openai\.com|gemini-code-assist|google-labs-jules|openhands@all-hands\.dev)|(?:🤖\s*)?generated (?:with|by) \[?(?:claude|codex|copilot|cursor|gemini)\b)/i;
+var CONVENTIONAL = /^(?:(?:\p{Extended_Pictographic}\uFE0F?|:\w+:)\s*)?[A-Za-z][\w-]*(?:\([^)]*\))?!?:\s*\S/u;
+/** Git writes these itself. */
+var BY_GIT = /^(?:Merge |Revert "|Reapply "|fixup! |squash! |amend! )/;
+function checkCommits(rule, commits) {
+	const hits = [];
+	for (const c of commits) {
+		const hit = (line) => hits.push({
+			path: `commit ${c.sha.slice(0, 9)}`,
+			line,
+			commit: c.sha
+		});
+		if (rule.kind === "no-ai-credit") {
+			const line = c.body.split("\n").find((l) => AI_CREDIT.test(l));
+			if (line) hit(line.trim());
+		} else if (rule.kind === "commit-format") {
+			if (!BY_GIT.test(c.title) && !CONVENTIONAL.test(c.title)) hit(c.title);
+		} else if (rule.kind === "sign-off") {
+			if (!c.robot && !/^\s*signed-off-by:\s*\S/im.test(c.body)) hit(c.title);
+		}
+	}
+	if (!hits.length) return null;
+	const n = hits.length === 1 ? "One commit" : `${hits.length} commits`;
+	return {
+		hits,
+		why: {
+			"no-ai-credit": `${n} credit${hits.length === 1 ? "s" : ""} an AI.`,
+			"commit-format": `${n} without a type, such as "fix: ".`,
+			"sign-off": `${n} not signed off. To add it: git commit -s`
+		}[rule.kind]
+	};
+}
+// src/scan/command.ts
+/**
+* One step an agent is about to take, a command or an edit, held against the
+* written rules. Browser-safe: src/scan/act.ts answers Claude Code with it,
+* and the pull requests page runs the same code. Deterministic, no model.
+*/
+/** The commands of a shell line, each as its words. Text in quotes is one word, so what is quoted is never taken for a command. */
+function commandsIn(line) {
+	const all = [[]];
+	let word = null;
+	let quote = "";
+	const end = () => {
+		if (word !== null) all.at(-1).push(word);
+		word = null;
+	};
+	for (let i = 0; i < line.length; i++) {
+		const c = line[i];
+		if (quote) {
+			if (c === quote) quote = "";
+			else if (c === "\\" && quote === "\"" && i + 1 < line.length) word += line[++i];
+			else word += c;
+		} else if (c === "\"" || c === "'") {
+			quote = c;
+			word ??= "";
+		} else if (c === "\\" && i + 1 < line.length) {
+			const next = line[++i];
+			if (next !== "\n") word = (word ?? "") + next;
+		} else if (/[;&|\n()]/.test(c)) {
+			end();
+			all.push([]);
+		} else if (/\s/.test(c)) end();
+		else word = (word ?? "") + c;
+	}
+	end();
+	return all.map(plain).filter((w) => w.length > 0);
+}
+/** Without what comes before the command, and without git's own options before the subcommand. */
+function plain(words) {
+	let w = words;
+	while (w.length && (/^\w+=/.test(w[0]) || /^(?:sudo|env|time|command|exec|nohup)$/.test(w[0]))) w = w.slice(1);
+	while (w[0] === "git" && /^-[Cc]$/.test(w[1] ?? "")) w = ["git", ...w.slice(3)];
+	return w;
+}
+var isFlag = (w) => w.startsWith("-");
+var hasFlag = (words, flag) => words.some((w) => w === flag || w.startsWith(`${flag}=`) || /^-\w$/.test(flag) && /^-\w+$/.test(w) && w.includes(flag[1]));
+function runs(words, target) {
+	const t = target.split(" ");
+	const said = words.filter((w) => !isFlag(w));
+	return t.filter((x) => !isFlag(x)).every((x, i) => said[i] === x) && t.filter(isFlag).every((f) => hasFlag(words, f));
+}
+var INSTALLS = /^(?:install|i|ci|add|update|up|upgrade|remove|rm|uninstall)$/;
+var MANAGER = {
+	"package-lock.json": "npm",
+	"yarn.lock": "yarn",
+	"pnpm-lock.yaml": "pnpm",
+	"bun.lock": "bun",
+	"bun.lockb": "bun"
+};
+/** The message a `git commit` would carry. Null when it is not on the command line. */
+function messageOf(words) {
+	const parts = [];
+	words.forEach((w, i) => {
+		if (/^-\w*m$/.test(w) || w === "--message") parts.push(words[i + 1] ?? "");
+		else if (w.startsWith("--message=")) parts.push(w.slice(10));
+	});
+	if (!parts.length) return null;
+	return parts.map((p) => p.replace(/^\$\(cat <<-?\s*['"]?\w+['"]?\n/, "").replace(/\n\s*\w+\s*\n?\)$/, "")).join("\n\n").trim();
+}
+function checkCommand(rules, line, branch) {
+	const found = [];
+	for (const words of commandsIn(line)) {
+		const said = words.filter((w) => !isFlag(w));
+		const committing = said[0] === "git" && said[1] === "commit";
+		const message = committing ? messageOf(words) : null;
+		for (const rule of rules) {
+			const r = rule.rule;
+			const add = (why) => {
+				if (!found.some((f) => f.rule === rule)) found.push({
+					rule,
+					why
+				});
+			};
+			if (r.kind === "no-command") {
+				if (runs(words, r.target)) add(`It runs \`${r.target}\`${r.instead ? `. Use ${r.instead} instead` : ""}.`);
+			} else if (r.kind === "package-manager") {
+				const m = MANAGER[r.target];
+				const installs = said[1] ? INSTALLS.test(said[1]) : said[0] === "yarn";
+				if (said[0] === m && installs && !hasFlag(words, "-g") && !hasFlag(words, "--global")) add(`It installs with ${m}.`);
+			} else if (r.kind === "no-direct-push") {
+				const to = said.slice(3).map((x) => x.replace(/^\+/, "").split(":").at(-1));
+				const pushes = said[0] === "git" && said[1] === "push" && (to.length ? to.map((x) => x === "HEAD" ? branch : x.replace(/^refs\/heads\//, "")) : [branch]);
+				if (pushes && pushes.includes(r.target)) add(`It pushes to ${r.target}.`);
+				else if (committing && branch === r.target && /\bcommit/i.test(rule.text)) add(`It commits on ${r.target}.`);
+			} else if (settledBy(r) === "commits" && committing) {
+				if (r.kind === "sign-off" && (hasFlag(words, "--signoff") || hasFlag(words, "-s"))) continue;
+				if (message === null) continue;
+				const [title = "", ...body] = message.split("\n");
+				const broken = checkCommits(r, [{
+					sha: "",
+					title,
+					body: body.join("\n"),
+					robot: false
+				}]);
+				if (broken) add(broken.why);
+			} else if (r.kind === "never-commit" && said[0] === "git" && said[1] === "add") {
+				if (checkFiles(r, said.slice(2).filter((p) => p !== ".").flatMap((path) => [{
+					path,
+					added: null
+				}, {
+					path: `${path.replace(/\/$/, "")}/x`,
+					added: null
+				}]))) add(`It stages ${r.target}.`);
+			}
+		}
+	}
+	return found;
+}
+function checkEdit(rules, change) {
+	return rules.flatMap((rule) => {
+		if (settledBy(rule.rule) !== "files" || /^(?:never-commit|package-manager)$/.test(rule.rule.kind)) return [];
+		const broken = inReach(rule, change).length ? checkFiles(rule.rule, change) : null;
+		return broken ? [{
+			rule,
+			why: broken.why
+		}] : [];
+	});
+}
+/** With no other way named, whether this once is fine is for the person to say. */
+var isAsk = (found) => found.every((f) => f.rule.rule.kind === "no-command" && !f.rule.rule.instead);
+var reasonFor = (found) => `This breaks a rule written in this repository. ${found.map((f) => `${f.rule.where} says: ${f.rule.text}. ${f.why}`).join(" ")}${isAsk(found) ? "" : " Do it the way the rule says. If the rule is wrong, ask the person to change it."}`;
 // src/scan/repo.ts
 /**
 * A repository's own history, held against its own rules.
@@ -12378,7 +12899,7 @@ async function* lines(dir, args) {
 	})) yield line;
 	if (await ended !== 0) throw new Error(error.trim() || `git ${args[0]} failed.`);
 }
-async function git(dir, ...args) {
+async function git$1(dir, ...args) {
 	const out = [];
 	for await (const l of lines(dir, args)) out.push(l);
 	return out.join("\n");
@@ -12386,16 +12907,17 @@ async function git(dir, ...args) {
 /** A name from the command line must never be read as an option. */
 async function commit(dir, name) {
 	try {
-		return await git(dir, "rev-parse", "--verify", "--quiet", "--end-of-options", `${name}^{commit}`);
+		return await git$1(dir, "rev-parse", "--verify", "--quiet", "--end-of-options", `${name}^{commit}`);
 	} catch {
 		throw new Error(`There is no commit called ${name} here.`);
 	}
 }
+var rootOf = (dir) => git$1(dir, "rev-parse", "--show-toplevel");
 /** The rules as they stand at a commit, not as they lie in the working folder. */
 async function rulesAt(dir, at = "HEAD") {
 	const sha = await commit(dir, at);
-	const files = (await git(dir, "ls-tree", "-r", "--name-only", "--full-tree", sha)).split("\n").filter(isRuleFile);
-	const all = await Promise.all(files.map(async (f) => rulesIn(f, await git(dir, "cat-file", "blob", `${sha}:${f}`))));
+	const files = (await git$1(dir, "ls-tree", "-r", "--name-only", "--full-tree", sha)).split("\n").filter(isRuleFile);
+	const all = await Promise.all(files.map(async (f) => rulesIn(f, await git$1(dir, "cat-file", "blob", `${sha}:${f}`))));
 	return {
 		files,
 		read: all.flatMap((r) => r.read),
@@ -12424,7 +12946,7 @@ function whoMade(signature) {
 }
 /** The change that first landed the line. Null when it is not on the main line, as in a shallow clone. */
 async function writtenOn(dir, head, r) {
-	const [sha, at] = ((await git(dir, "log", ...LANDED, "--reverse", `--format=%H %cI`, `-S${r.source.trim()}`, head, "--", `:(top,literal)${r.file}`)).split("\n")[0] ?? "").split(" ");
+	const [sha, at] = ((await git$1(dir, "log", ...LANDED, "--reverse", `--format=%H %cI`, `-S${r.source.trim()}`, head, "--", `:(top,literal)${r.file}`)).split("\n")[0] ?? "").split(" ");
 	return sha && at ? {
 		sha,
 		at
@@ -12438,16 +12960,13 @@ async function* landed(dir, head, limit, names) {
 		"-U0",
 		"-E",
 		`-G${names.map(regex).join("|")}`
-	] : ["--name-only"];
+	] : ["--name-status"];
 	const format = `--format=${MARK}%H%x09%cI%x09%an %ae %(trailers:key=Co-authored-by,valueonly,separator=%x20)%x09%s`;
 	let now = null;
 	let body = [];
 	const done = () => ({
 		...now,
-		files: names.length ? readDiff(body.join("\n")) : body.filter(Boolean).map((path) => ({
-			path: unquote(path),
-			added: []
-		}))
+		files: names.length ? readDiff(body.join("\n")) : withStatus(body)
 	});
 	for await (const line of lines(dir, [
 		"log",
@@ -12473,7 +12992,60 @@ async function* landed(dir, head, limit, names) {
 	}
 	if (now) yield done();
 }
+var withStatus = (body) => body.filter(Boolean).map((l) => {
+	const [status = "", ...path] = l.split("	");
+	return {
+		path: unquote(path.join("	")),
+		added: [],
+		status: status === "A" || status === "D" ? status : "M"
+	};
+});
 var unquote = (p) => p.startsWith("\"") && p.endsWith("\"") ? p.slice(1, -1).replace(/\\(["\\])/g, "$1") : p;
+/** Every commit in a range but the merges, newest first, with its message. */
+async function commitsIn(dir, range, limit) {
+	const all = [];
+	let who = "";
+	let body = [];
+	const done = () => {
+		const c = all.at(-1);
+		if (!c) return;
+		c.body = body.join("\n");
+		const credits = body.filter((l) => /^\s*co-authored-by:/i.test(l)).join(" ");
+		Object.assign(c, whoMade(`${who} ${credits}`));
+		c.robot = whoMade(who).who !== "person";
+	};
+	const format = `--format=${MARK}%H%x09%cI%x09%an %ae%x09%s%n%b`;
+	for await (const line of lines(dir, [
+		"log",
+		"--no-merges",
+		"--no-show-signature",
+		"--no-color",
+		`--max-count=${limit}`,
+		format,
+		range,
+		"--"
+	])) {
+		if (!line.startsWith(MARK)) {
+			body.push(line);
+			continue;
+		}
+		done();
+		const [sha = "", at = "", signature = "", ...title] = line.slice(1).split("	");
+		all.push({
+			sha,
+			at,
+			title: title.join(" "),
+			body: "",
+			robot: false,
+			who: "person",
+			agent: null
+		});
+		who = signature;
+		body = [];
+	}
+	done();
+	return all;
+}
 async function scanRepo(dir, o = {}) {
 	const limit = o.limit ?? 5e3;
 	const head = await commit(dir, o.at ?? "HEAD");
@@ -12485,8 +13057,8 @@ async function scanRepo(dir, o = {}) {
 		`--max-count=${limit}`,
 		head
 	])) order.set(sha, order.size);
-	const total = Number(await git(dir, "rev-list", "--first-parent", "--count", head));
-	const shallow = await git(dir, "rev-parse", "--is-shallow-repository") === "true";
+	const total = Number(await git$1(dir, "rev-list", "--first-parent", "--count", head));
+	const shallow = await git$1(dir, "rev-parse", "--is-shallow-repository") === "true";
 	const partial = shallow ? "This is a shallow clone, so older changes are missing. For all of them: git fetch --unshallow" : total > limit ? `Only the latest ${limit} of ${total} changes were looked at.` : null;
 	const rules = await Promise.all(read.map(async (r) => {
 		const since = await writtenOn(dir, head, r);
@@ -12504,8 +13076,8 @@ async function scanRepo(dir, o = {}) {
 	const tryOn = (r, c) => {
 		const mine = inReach(r, c.files);
 		if (!mine.length) return;
-		const result = checkPr(r.rule, mine);
-		if (result.outcome === "STOP") {
+		const result = checkFiles(r.rule, mine);
+		if (result) {
 			const { sha, at, title, who, agent } = c;
 			r.broken.push({
 				sha,
@@ -12517,13 +13089,37 @@ async function scanRepo(dir, o = {}) {
 			});
 		}
 	};
-	const aboutFiles = rules.filter((r) => r.rule.kind !== "no-new-use");
+	const aboutFiles = rules.filter((r) => settledBy(r.rule) === "files" && r.rule.kind !== "no-new-use");
 	const aboutNames = rules.filter((r) => r.rule.kind === "no-new-use");
 	const pass = async (of, names) => {
 		if (!of.length) return;
 		for await (const c of landed(dir, head, limit, names)) for (const r of of) if ((order.get(c.sha) ?? 1e400) < r.until) tryOn(r, c);
 	};
-	await Promise.all([pass(aboutFiles, []), pass(aboutNames, aboutNames.map((r) => r.rule.target))]);
+	const tryCommits = async (r) => {
+		const after = r.folder || !r.until ? [] : await commitsIn(dir, r.since.sha ? `${r.since.sha}..${head}` : head, limit);
+		r.until = after.length;
+		for (const { sha, at, title, body, robot, who, agent } of after) {
+			const result = checkCommits(r.rule, [{
+				sha,
+				title,
+				body,
+				robot
+			}]);
+			if (result) r.broken.push({
+				sha,
+				at,
+				title,
+				who,
+				agent,
+				hits: result.hits
+			});
+		}
+	};
+	await Promise.all([
+		...rules.filter((r) => settledBy(r.rule) === "commits").map(tryCommits),
+		pass(aboutFiles, []),
+		pass(aboutNames, aboutNames.map((r) => r.rule.target))
+	]);
 	return {
 		head,
 		files,
@@ -12532,7 +13128,7 @@ async function scanRepo(dir, o = {}) {
 		partial,
 		rules: rules.map(({ until, ...r }) => ({
 			...r,
-			tried: until,
+			tried: settledBy(r.rule) === "act" ? 0 : until,
 			broken: r.broken.reverse()
 		}))
 	};
@@ -12545,19 +13141,32 @@ async function guard(dir, base, head = "HEAD") {
 	const [b, h] = await Promise.all([commit(dir, base), commit(dir, head)]);
 	let from;
 	try {
-		from = await git(dir, "merge-base", b, h);
+		from = await git$1(dir, "merge-base", b, h);
 	} catch {
 		throw new Error("The two commits share no history here. Fetch more of it: fetch-depth: 0");
 	}
-	const [rules, diff] = await Promise.all([rulesAt(dir, b), git(dir, "diff", ...PLAIN, "-U0", from, h)]);
-	const files = readDiff(diff);
+	const [rules, diff, names, commits] = await Promise.all([
+		rulesAt(dir, b),
+		git$1(dir, "diff", ...PLAIN, "-U0", from, h),
+		git$1(dir, "diff", ...PLAIN, "--name-status", from, h),
+		commitsIn(dir, `${from}..${h}`, 5e3)
+	]);
+	const status = new Map(withStatus(names.split("\n")).map((f) => [f.path, f.status]));
+	const files = readDiff(diff).map((f) => {
+		const s = status.get(f.path);
+		return s ? {
+			...f,
+			status: s
+		} : f;
+	});
 	const broken = rules.read.flatMap((r) => {
 		const mine = inReach(r, files);
-		const result = mine.length ? checkPr(r.rule, mine) : null;
-		return result?.outcome === "STOP" ? [{
+		const by = settledBy(r.rule);
+		const result = by === "files" && mine.length ? checkFiles(r.rule, mine) : by === "commits" && !r.folder ? checkCommits(r.rule, commits) : null;
+		return result ? [{
 			...r,
-			why: result.why,
-			hits: result.hits
+			...result,
+			asking: r.asks || r.rule.kind === "commit-format"
 		}] : [];
 	});
 	return {
@@ -12565,6 +13174,179 @@ async function guard(dir, base, head = "HEAD") {
 		changed: files.length,
 		broken
 	};
+}
+// src/scan/act.ts
+/**
+* An agent's next step, held against the written rules before it is taken.
+*
+* A diff cannot say who edited a generated file or which command was run. The
+* moment of acting can, so the rules a pull request leaves open are settled
+* here: "never by hand", "never run `x`", "never push to main". Answers a
+* Claude Code PreToolUse event. Local, no account, no model.
+*/
+var ACTS = "Edit|Write|MultiEdit|NotebookEdit|Bash";
+var obj = (x) => x && typeof x === "object" && !Array.isArray(x) ? x : {};
+var str = (x) => typeof x === "string" ? x : "";
+/** The lines an edit brings in that were not there. */
+function addedBy(tool, input, path) {
+	const lines = (s) => s.split(/\r?\n/);
+	const fresh = (now, was) => {
+		const had = new Set(lines(was));
+		return lines(now).filter((l) => !had.has(l));
+	};
+	if (tool === "Write") {
+		let was = "";
+		try {
+			was = readFileSync(path, "utf8");
+		} catch {}
+		return fresh(str(input.content), was);
+	}
+	return (Array.isArray(input.edits) ? input.edits.map(obj) : [input]).flatMap((e) => fresh(str(e.new_string) || str(e.new_source), str(e.old_string)));
+}
+var git = (cwd, ...args) => {
+	const r = spawnSync("git", [
+		"-C",
+		cwd,
+		...args
+	], { encoding: "utf8" });
+	return r.status === 0 ? r.stdout.trim() : "";
+};
+/** The real place of a path whose last parts may not exist yet. */
+function real(path) {
+	try {
+		return realpathSync(path);
+	} catch {
+		const up = dirname(path);
+		return up === path ? path : join(real(up), basename(path));
+	}
+}
+/** Null lets the step go ahead, as it does for anything that is not a step in a repository with rules. */
+async function actReply(event) {
+	const e = obj(event);
+	const input = obj(e.tool_input);
+	const tool = str(e.tool_name);
+	if (!"Edit|Write|MultiEdit|NotebookEdit|Bash".split("|").includes(tool)) return null;
+	const cwd = str(e.cwd) || process.cwd();
+	const file = tool === "Bash" ? "" : resolve(cwd, str(input.file_path) || str(input.notebook_path));
+	let home = file ? dirname(file) : cwd;
+	while (file && home !== dirname(home) && !git(home, "rev-parse", "--git-dir")) home = dirname(home);
+	const root = git(home, "rev-parse", "--show-toplevel");
+	if (!root || !git(root, "rev-parse", "--verify", "--quiet", "HEAD")) return null;
+	const { read } = await rulesAt(root);
+	let found;
+	if (tool === "Bash") {
+		const ours = read.filter((r) => !r.folder);
+		const branch = git(cwd, "branch", "--show-current");
+		found = ours.length ? checkCommand(ours, str(input.command), branch) : [];
+	} else {
+		const path = relative(real(root), real(file)).split(sep).join("/");
+		if (!path || path.startsWith("../") || isAbsolute(path)) return null;
+		found = checkEdit(read, [{
+			path,
+			added: addedBy(tool, input, file),
+			status: "M"
+		}]);
+	}
+	if (!found.length) return null;
+	return { hookSpecificOutput: {
+		hookEventName: "PreToolUse",
+		permissionDecision: isAsk(found) ? "ask" : "deny",
+		permissionDecisionReason: reasonFor(found)
+	} };
+}
+// src/scan/init.ts
+/**
+* Puts the two checks in a repository: the hook that holds an agent to the
+* rules as it works, and the workflow that holds a pull request to them.
+* Adds only. It never writes over a file or a setting, and never commits.
+*/
+var CLI = ".claude/hooks/contextcourt.mjs";
+var SETTINGS = ".claude/settings.json";
+var WORKFLOWS = ".github/workflows";
+var COMMAND = `node "$CLAUDE_PROJECT_DIR"/${CLI} hook`;
+var WORKFLOW = `name: ContextCourt
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      # "report" only says what it finds. Change it to "block" once you trust it.
+      - uses: vsrupeshkumar/context-con@main
+        with:
+          mode: report
+`;
+var isObject = (x) => typeof x === "object" && x !== null && !Array.isArray(x);
+/** The settings with the hook in them, or null when it is there already. */
+function withHook(settings) {
+	if (!isObject(settings)) throw new Error(`${SETTINGS} is not a JSON object. It was left alone.`);
+	const hooks = settings.hooks ?? {};
+	if (!isObject(hooks)) throw new Error(`"hooks" in ${SETTINGS} is not an object. It was left alone.`);
+	const before = hooks.PreToolUse ?? [];
+	if (!Array.isArray(before)) throw new Error(`"PreToolUse" in ${SETTINGS} is not a list. It was left alone.`);
+	if (JSON.stringify(before).includes(CLI)) return null;
+	const mine = {
+		matcher: ACTS,
+		hooks: [{
+			type: "command",
+			command: COMMAND,
+			timeout: 15
+		}]
+	};
+	return {
+		...settings,
+		hooks: {
+			...hooks,
+			PreToolUse: [...before, mine]
+		}
+	};
+}
+function init(root, builtCli) {
+	const at = (p) => join(root, p);
+	const read = (p) => existsSync(at(p)) ? readFileSync(at(p), "utf8") : null;
+	const steps = [];
+	const was = read(SETTINGS);
+	let parsed = {};
+	try {
+		if (was !== null) parsed = JSON.parse(was);
+	} catch {
+		throw new Error(`${SETTINGS} is not plain JSON, so nothing was changed.`);
+	}
+	const settings = withHook(parsed);
+	const put = (path, write) => {
+		if (existsSync(at(path))) return void steps.push({
+			path,
+			what: "kept"
+		});
+		mkdirSync(dirname(at(path)), { recursive: true });
+		write(at(path));
+		steps.push({
+			path,
+			what: "made"
+		});
+	};
+	put(CLI, (to) => copyFileSync(builtCli, to));
+	if (settings) {
+		writeFileSync(at(SETTINGS), `${JSON.stringify(settings, null, 2)}\n`);
+		steps.push({
+			path: SETTINGS,
+			what: was === null ? "made" : "changed"
+		});
+	} else steps.push({
+		path: SETTINGS,
+		what: "kept"
+	});
+	const other = existsSync(at(WORKFLOWS)) ? readdirSync(at(WORKFLOWS)).find((f) => /\.ya?ml$/.test(f) && read(`${WORKFLOWS}/${f}`).includes("vsrupeshkumar/context-con")) : void 0;
+	if (other) steps.push({
+		path: `${WORKFLOWS}/${other}`,
+		what: "kept"
+	});
+	else put(`${WORKFLOWS}/contextcourt.yml`, (to) => writeFileSync(to, WORKFLOW));
+	return steps;
 }
 // src/scan/words.ts
 /** What a scan or a guard found, for a terminal, a pull request page and a workflow log. */
@@ -12576,46 +13358,59 @@ var day = (iso) => iso ? iso.slice(0, 10) : "the start of this history";
 var byAgents = (r) => r.broken.filter((b) => b.who === "agent").length;
 var byRobots = (r) => r.broken.filter((b) => b.who === "automation").length;
 /** Broken this often, the rule may be the thing that is wrong. */
-var inDoubt = (r) => r.broken.length >= 5 && r.broken.length / r.tried > .25;
+var inDoubt = (r) => !r.asks && r.broken.length >= 5 && r.broken.length / r.tried > .25;
 var coverage = (r) => {
-	return `${many("read" in r ? r.read.length : r.rules.length, "rule")} read, ${many(r.unread.length, "other instruction")} a change alone cannot settle.`;
+	return `${many("read" in r ? r.read.length : r.rules.length, "rule")} read, ${many(r.unread.length, "other instruction")} it cannot check.`;
 };
 var NONE = "No file of agent instructions was found (AGENTS.md, CLAUDE.md, .github/copilot-instructions.md, .cursor/rules and the like).";
 var START = "To start, write one rule in AGENTS.md, for example: Do not edit files under `src/generated/`.";
+var unitOf = (r) => settledBy(r.rule) === "commits" ? "commit" : "change";
+/** What became of a rule, in one sentence. Shared by the terminal and the report. */
+function outcomeOf(r) {
+	const unit = unitOf(r);
+	const since = r.since.at ? ` since ${day(r.since.at)}` : "";
+	if (settledBy(r.rule) === "act") return "History cannot show this one. The hook holds an agent to it as it works.";
+	if (r.folder && unit === "commit") return "Not checked: a commit does not belong to one folder.";
+	if (!r.tried) return "Nothing has landed since it was written.";
+	const of = `of the ${r.tried.toLocaleString("en-US")}${since}`;
+	if (!r.broken.length) return `Kept by all ${many(r.tried, unit)}${since}.`;
+	if (r.asks) return `${many(r.broken.length, unit)} ${of} touched it. History does not say if that was by hand; the hook can.`;
+	const whom = [byAgents(r) && `${byAgents(r)} by a coding agent`, byRobots(r) && `${byRobots(r)} by automation`].filter(Boolean);
+	return `Broken by ${many(r.broken.length, unit)} ${of}${whom.length ? ` (${whom.join(", ")})` : ""}.`;
+}
+/** Broken rules first, then those that may have been, then the rest. */
+var worstFirst = (rules) => [...rules].sort((a, b) => Number(a.asks) - Number(b.asks) || b.broken.length - a.broken.length);
 function scanWords(s, all = false) {
 	if (!s.files.length) return `${NONE}\n${START}`;
 	const out = [`${many(s.files.length, "instruction file")}: ${s.files.map(clean).join(", ")}`, coverage(s)];
 	if (s.partial) out.push(s.partial);
-	const worst = [...s.rules].sort((a, b) => b.broken.length - a.broken.length);
-	for (const r of worst) {
-		out.push("", `${clean(r.where)}  ${clean(r.text)}`);
-		if (!r.tried) {
-			out.push("  Nothing has landed since it was written.");
-			continue;
-		}
-		if (!r.broken.length) {
-			out.push(`  Kept by all ${many(r.tried, "change")} since ${day(r.since.at)}.`);
-			continue;
-		}
-		const whom = [byAgents(r) && `${byAgents(r)} by a coding agent`, byRobots(r) && `${byRobots(r)} by automation`].filter(Boolean);
-		out.push(`  Broken by ${many(r.broken.length, "change")} of the ${r.tried.toLocaleString("en-US")} since ${day(r.since.at)}${whom.length ? ` (${whom.join(", ")})` : ""}.`);
+	for (const r of worstFirst(s.rules)) {
+		out.push("", `${clean(r.where)}  ${short(r.text, 160)}`, `  ${outcomeOf(r)}`);
+		if (!r.broken.length || r.asks && !all) continue;
 		if (inDoubt(r)) out.push("  That is often. Ask whether the rule still holds before enforcing it.");
-		for (const b of all ? r.broken : r.broken.slice(-3)) out.push(`    ${b.sha.slice(0, 9)}  ${day(b.at)}  ${short(b.title, 60)}  ${short(b.hits[0].path)}`);
+		for (const b of all ? r.broken : r.broken.slice(-3)) out.push(`    ${b.sha.slice(0, 9)}  ${day(b.at)}  ${short(b.title, 60)}  ${short(b.hits[0].commit ? b.hits[0].line ?? "" : b.hits[0].path)}`);
 		if (!all && r.broken.length > 3) out.push(`    and ${r.broken.length - 3} earlier (--all lists them)`);
 	}
 	if (all && s.unread.length) {
 		out.push("", "Not checked:");
 		for (const u of s.unread) out.push(`  ${clean(u.where)}  ${short(u.text)}`);
-	} else if (!s.rules.length) out.push("", `None of them is a kind a change can settle. ${START}`);
+	} else if (!s.rules.length) out.push("", `None of them is a kind it can check. ${START}`);
 	return out.join("\n");
 }
 var HEAD_STOP = "This change breaks a rule written in this repository.";
+var HEAD_ASK = "No rule is broken outright, but a person should look at this.";
 var HEAD_OK = "No rule it could read is broken. This is not an approval.";
 var CHANGE_IT = "Fix the change, or have the rule changed first, in a pull request of its own.";
+var stops = (g) => g.broken.filter((b) => !b.asking);
+var asks = (g) => g.broken.filter((b) => b.asking);
+var isStopped = (g) => stops(g).length > 0;
+var headOf = (g) => isStopped(g) ? `${HEAD_STOP} ${CHANGE_IT}` : asks(g).length ? HEAD_ASK : HEAD_OK;
+/** Why a person has to look, for the two kinds that do not fail the check. */
+var looking = (b) => b.asks ? "Was that a tool, or by hand? The change does not say." : "Fine if they are squashed under a title that has one.";
 function guardWords(g) {
-	const out = [g.broken.length ? `STOP. ${HEAD_STOP} ${CHANGE_IT}` : HEAD_OK];
-	for (const b of g.broken) {
-		out.push(`- ${clean(b.where)} says: ${clean(b.text)}. ${clean(b.why)}`);
+	const out = [`${isStopped(g) ? "STOP. " : asks(g).length ? "LOOK. " : ""}${headOf(g)}`];
+	for (const b of [...stops(g), ...asks(g)]) {
+		out.push(`- ${b.asking ? "To look at: " : ""}${clean(b.where)} says: ${clean(b.text)}. ${clean(b.why)}${b.asking ? ` ${looking(b)}` : ""}`);
 		for (const h of b.hits.slice(0, 10)) out.push(`    ${clean(h.path)}${h.line ? `: ${short(h.line, 120)}` : ""}`);
 		if (b.hits.length > 10) out.push(`    and ${b.hits.length - 10} more`);
 	}
@@ -12626,41 +13421,119 @@ function guardWords(g) {
 var code = (s) => `\`\` ${short(s, 160).replace(/`+/g, "'").replace(/\|/g, "\\|")} \`\``;
 function guardMarkdown(g) {
 	const out = [
-		`### ContextCourt: ${g.broken.length ? "stop" : "nothing broken"}`,
+		`### ContextCourt: ${isStopped(g) ? "stop" : asks(g).length ? "please look" : "nothing broken"}`,
 		"",
-		g.broken.length ? `${HEAD_STOP} ${CHANGE_IT}` : HEAD_OK,
+		headOf(g),
 		""
 	];
-	if (g.broken.length) out.push("| Rule | Where | What the change does |", "|---|---|---|");
-	for (const b of g.broken) out.push(`| ${code(b.text)} | ${code(b.where)} | ${code(b.hits[0].path)}${b.hits.length > 1 ? ` and ${b.hits.length - 1} more` : ""} |`);
-	out.push("", `${many(g.changed, "file")} changed. ${g.files.length ? coverage(g) : NONE}`);
+	const table = (rows, what) => {
+		if (!rows.length) return;
+		out.push(`| ${what} | Where | What the change does |`, "|---|---|---|");
+		for (const b of rows) out.push(`| ${code(b.text)} | ${code(b.where)} | ${code(b.hits[0].path)}${b.hits.length > 1 ? ` and ${b.hits.length - 1} more` : ""}${b.asking ? `. ${looking(b)}` : ""} |`);
+		out.push("");
+	};
+	table(stops(g), "Rule broken");
+	table(asks(g), "To look at");
+	out.push(`${many(g.changed, "file")} changed. ${g.files.length ? coverage(g) : NONE}`);
 	return out.join("\n");
 }
 /** GitHub reads these from the log and marks the files. A path is escaped, so it cannot add a command. */
-var esc = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
-var annotations = (g) => g.broken.flatMap((b) => b.hits.slice(0, 10).map((h) => `::error file=${esc(h.path).replace(/:/g, "%3A").replace(/,/g, "%2C")},title=ContextCourt::${esc(`${b.where} says: ${b.text}`)}`));
+var esc$1 = (s) => s.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+var annotations = (g) => g.broken.flatMap((b) => b.hits.slice(0, 10).map((h) => {
+	const file = h.commit ? "" : `file=${esc$1(h.path).replace(/:/g, "%3A").replace(/,/g, "%2C")},`;
+	return `::${b.asking ? "warning" : "error"} ${file}title=ContextCourt::${esc$1(`${b.where} says: ${b.text}${h.commit ? ` (${h.path})` : ""}`)}`;
+}));
 /**
 * The rules as decisions for a shared record. The id is the rule's own, so a
-* moved line is the same decision. A nested file's rules are left out: on the
-* record they would speak for the whole repository.
+* moved line is the same decision. Left out: a nested file's rules, which on
+* the record would speak for the whole repository, and the kinds the check on
+* the record cannot settle, which would sit there as if they were enforced.
 */
 var RULE_ID = /^RULE-/;
-var asDecisions = (rules) => rules.filter((r) => !r.folder).map((r) => {
-	const is = `${r.rule.kind}:${r.rule.target}`;
-	return {
-		id: `RULE-${r.rule.target.replace(/[^A-Za-z0-9_.-]+/g, "-").replace(/^-|-$/g, "").slice(0, 40)}-${createHash("sha256").update(is).digest("hex").slice(0, 8)}`,
-		text: `${r.text}.`,
+var asDecisions = (rules) => rules.flatMap((r) => {
+	const { rule } = r;
+	if (r.folder || r.asks) return [];
+	if (rule.kind !== "hands-off" && rule.kind !== "stay-inside" && rule.kind !== "no-new-use") return [];
+	const name = rule.target.replace(/[^A-Za-z0-9_.-]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+	const digest = createHash("sha256").update(`${rule.kind}:${rule.target}`).digest("hex").slice(0, 8);
+	const theirs = readRule(r.text);
+	const plain = rule.kind === "no-new-use" ? `Do not use \`${rule.target}\`.` : rule.kind === "stay-inside" ? `Do not edit files outside \`${rule.target}\`.` : rule.target.endsWith("/") ? `Do not edit files under \`${rule.target}\`.` : `Do not edit \`${rule.target}\`.`;
+	const text = theirs && sameRule(theirs, rule) ? `${r.text}.` : `${r.text}. ${plain}`;
+	const read = readRule(text);
+	if (!read || !sameRule(read, rule)) return [];
+	return [{
+		id: `RULE-${name}-${digest}`,
+		text,
 		source: "manual"
-	};
+	}];
 });
+// src/scan/report.ts
+/** A scan as one file to send to someone: no script, nothing loaded from anywhere, no names of people. */
+/** The first line of every report, so that one is only ever written over another. */
+var REPORT_MARK = "<!doctype html><!-- ContextCourt report -->";
+var esc = (s) => clean(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+var CSS = `
+:root{color-scheme:light dark;--ink:#16202c;--soft:#566273;--line:#d5dbe3;--page:#fff;--stop:#a8201a;--ok:#1b6b3a}
+@media(prefers-color-scheme:dark){:root{--ink:#e8edf3;--soft:#a3afbd;--line:#334050;--page:#10171f;--stop:#ff9a90;--ok:#83d6a2}}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 Charter,"Bitstream Charter","Sitka Text",Cambria,serif}
+main{max-width:46rem;margin:0 auto;padding:3rem 1.25rem 4rem}
+h1{font-size:2.1rem;line-height:1.15;margin:0 0 .75rem;text-wrap:balance}
+h2{font-size:1.3rem;margin:3rem 0 .5rem}
+p{margin:.4rem 0}.soft{color:var(--soft)}
+article{border-top:1px solid var(--line);padding:1.25rem 0}
+blockquote{margin:0 0 .35rem;font-size:1.12rem;overflow-wrap:anywhere}
+.stop{color:var(--stop);font-weight:700}.ok{color:var(--ok)}
+code,td:first-child{font:.85em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.wide{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.6rem 0}
+th,td{text-align:left;vertical-align:top;padding:.35rem .75rem .35rem 0;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}td:nth-child(-n+2){white-space:nowrap}
+summary{cursor:pointer}li{margin:.3rem 0;overflow-wrap:anywhere}`;
+var SHOWN = 20;
+function ruleHtml(r) {
+	const broken = r.broken.length > 0 && !r.asks;
+	const kept = r.tried > 0 && !r.broken.length;
+	const rows = r.broken.slice(-20).reverse().map((b) => {
+		const hit = b.hits[0];
+		const what = hit.commit ? hit.line ?? "" : hit.path;
+		return `<tr><td>${esc(b.sha.slice(0, 9))}</td><td>${esc(day(b.at))}</td><td>${esc(short(b.title, 90))}</td><td><code>${esc(short(what, 120))}</code></td></tr>`;
+	});
+	return `<article>
+<blockquote>${esc(r.text)}</blockquote>
+<p class="soft"><code>${esc(r.where)}</code></p>
+<p${broken ? " class=\"stop\"" : kept ? " class=\"ok\"" : ""}>${esc(outcomeOf(r))}</p>
+${inDoubt(r) ? "<p>That is often. Ask whether the rule still holds before enforcing it.</p>" : ""}
+${broken ? `<div class="wide"><table><thead><tr><th>Change</th><th>Date</th><th>Title</th><th>Where</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>${r.broken.length > SHOWN ? `<p class="soft">And ${r.broken.length - SHOWN} earlier.</p>` : ""}` : ""}
+</article>`;
+}
+function reportHtml(s, name) {
+	const broken = s.rules.filter((r) => r.broken.length && !r.asks);
+	const title = !s.rules.length ? `${name} has no written rule this can check` : broken.length ? `${name} broke ${broken.length} of the ${s.rules.length} written rules this can check` : `${name} kept every written rule its history can show`;
+	return `${REPORT_MARK}
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>${esc(title)}</title><style>${CSS}</style></head><body><main>
+<h1>${esc(title)}</h1>
+<p>${esc(many(s.changes, "landed change"))} up to <code>${esc(s.head.slice(0, 9))}</code>, held against ${esc(s.files.join(", ") || "no instruction file")}. Each rule was tried only on what landed after it was written.</p>
+${s.partial ? `<p>${esc(s.partial)}</p>` : ""}
+<h2>The rules</h2>
+${worstFirst(s.rules).map(ruleHtml).join("\n") || "<p>None.</p>"}
+<h2>What was not checked</h2>
+<p>${esc(many(s.unread.length, "other instruction"))} in those files could not be read as a rule this can settle. They stay with a person.</p>
+${s.unread.length ? `<details><summary>List them</summary><ul>${s.unread.slice(0, 500).map((u) => `<li><code>${esc(u.where)}</code> ${esc(short(u.text, 240))}</li>`).join("")}</ul></details>` : ""}
+<p class="soft">Made by ContextCourt from git alone. No model was asked. To make one: <code>npx github:vsrupeshkumar/context-con scan --html report.html</code></p>
+</main></body></html>
+`;
+}
 // scripts/contextcourt.ts
 /**
 * The ContextCourt command line.
 *
 * On any git repository, with no account and no network:
 *
-*   scan [dir] [--all] [--json] [--limit n]    the rules in AGENTS.md and the like, and which past changes broke them
+*   scan [dir] [--all] [--json] [--limit n] [--html file]    the rules in AGENTS.md and the like, and which past changes broke them
 *   guard [dir] --base <ref> [--markdown] [--github]    check this branch against the rules at the base; exit 2 on a break
+*   init [dir]                  add the hook and the workflow to a repository; never writes over anything
+*   hook                        Claude Code PreToolUse hook (event on stdin): stops an edit or a command that breaks a rule
 *
 * On a shared record. Needs MEKO_MCP_URL and MEKO_TOKEN; the datapack is MEKO_DATAPACK, or contextcourt-decisions.
 *
@@ -12674,7 +13547,7 @@ var asDecisions = (rules) => rules.filter((r) => !r.folder).map((r) => {
 *   preview add|amend <id> <text>, preview withdraw <id>    which rulings would flip
 *   change  add|amend <id> <text>, change  withdraw <id>    make the change and file the retrials
 *   recall                      try every past plan again on the record as it stands, and file what flipped
-*   hook                        Claude Code PreToolUse hook on ExitPlanMode (event on stdin)
+*   hook                        the same hook on ExitPlanMode: checks the plan
 *   mcp                         MCP server on stdio
 */
 var say = (s) => process.stdout.write(`${s}\n`);
@@ -12718,9 +13591,10 @@ async function onRepo(command, args) {
 		const g = await guard(o.dir, String(o.base), String(o.head ?? "HEAD"));
 		say(o.markdown ? guardMarkdown(g) : guardWords(g));
 		if (o.github) for (const line of annotations(g)) process.stderr.write(`${line}\n`);
-		return g.broken.length ? EXIT.STOP : EXIT.CLEAR;
+		return isStopped(g) ? EXIT.STOP : EXIT.CLEAR;
 	}
-	const o = options(args, ["limit"], [
+	if (command === "init") return start(options(args, [], []).dir);
+	const o = options(args, ["limit", "html"], [
 		"all",
 		"json",
 		"record"
@@ -12728,8 +13602,32 @@ async function onRepo(command, args) {
 	const limit = o.limit === void 0 ? void 0 : Number(o.limit);
 	if (limit !== void 0 && !(Number.isInteger(limit) && limit > 0)) throw new Error("--limit takes a whole number.");
 	if (o.record) return recordRules(o.dir);
+	const page = o.html === void 0 ? null : String(o.html);
+	if (page !== null && existsSync(page) && !readFileSync(page, "utf8").startsWith("<!doctype html><!-- ContextCourt report -->")) throw new Error(`${page} is there already and is not a report, so it was left alone.`);
 	const s = await scanRepo(o.dir, limit ? { limit } : {});
+	if (page !== null) {
+		writeFileSync(page, reportHtml(s, basename(await rootOf(o.dir)) || "This repository"));
+		process.stderr.write(`Report written to ${page}. It holds titles and paths from this repository.\n`);
+	}
 	say(o.json ? JSON.stringify(s, null, 2) : scanWords(s, Boolean(o.all)));
+	return 0;
+}
+var DID = {
+	made: "Added  ",
+	changed: "Changed",
+	kept: "As it was"
+};
+async function start(dir) {
+	const self = fileURLToPath(import.meta.url);
+	if (!self.endsWith("contextcourt.mjs")) throw new Error("Run the built file: node cli/contextcourt.mjs init");
+	const root = await rootOf(dir);
+	for (const s of init(root, self)) say(`${DID[s.what]}  ${s.path}`);
+	let count = 0;
+	try {
+		count = (await rulesAt(root)).read.length;
+	} catch {}
+	say(`\n${many(count, "rule")} in force here. The hook reads them as committed, and tells Claude Code before it breaks one.\nThe workflow only reports for now: set mode to block when you trust it.
+Nothing was committed. Look at the change, then commit it.`);
 	return 0;
 }
 /** Files the repository's rules beside the decisions already on record, and takes off the rules it no longer has. */
@@ -12742,12 +13640,30 @@ async function recordRules(dir) {
 	const { id } = await openDatapack(meko, process.env.MEKO_DATAPACK?.trim() || "contextcourt-decisions");
 	const r = await putOnRecord(meko, id, [...((await readRecord(meko, id))?.decisions ?? []).filter((d) => !RULE_ID.test(d.id)), ...rules], /* @__PURE__ */ new Date());
 	say(r.alreadyOnFile ? `Already on file: version ${r.number}.` : `Version ${r.number} filed: ${r.added.length} added, ${r.changed.length} changed, ${r.removed.length} taken off.`);
-	if (rules.length < read.length) say(`${read.length - rules.length} left out: they are in a nested folder and speak only for it.`);
+	if (rules.length < read.length) say(`${read.length - rules.length} left out: each speaks for one folder only, or is a kind the check on the record cannot settle.`);
 	return 0;
 }
 async function main() {
 	const [command, ...args] = process.argv.slice(2);
-	if (command === "scan" || command === "guard") return onRepo(command, args);
+	if (command === "scan" || command === "guard" || command === "init") return onRepo(command, args);
+	let event;
+	if (command === "hook") {
+		try {
+			event = JSON.parse(readFileSync(0, "utf8"));
+		} catch {
+			return 0;
+		}
+		const tool = event?.tool_name;
+		if (typeof tool === "string" && "Edit|Write|MultiEdit|NotebookEdit|Bash".split("|").includes(tool)) {
+			try {
+				const r = await actReply(event);
+				if (r) say(JSON.stringify(r));
+			} catch (e) {
+				say(JSON.stringify({ systemMessage: `ContextCourt: this step was NOT CHECKED. ${e.message}` }));
+			}
+			return 0;
+		}
+	}
 	const meko = mekoFromEnv();
 	const datapack = process.env.MEKO_DATAPACK?.trim() || "contextcourt-decisions";
 	if (!meko) {
@@ -12855,12 +13771,6 @@ async function main() {
 			return 0;
 		}
 		case "hook": {
-			let event;
-			try {
-				event = JSON.parse(readFileSync(0, "utf8"));
-			} catch {
-				return 0;
-			}
 			const r = await hookReply(o, event);
 			await new Promise((done) => process.stdout.write(r ? `${JSON.stringify(r)}\n` : "", () => done()));
 			return process.exit(0);
@@ -12885,7 +13795,7 @@ async function main() {
 			}
 			return 0;
 		default:
-			process.stderr.write("On any git repository, with nothing to set up:\n  contextcourt scan [dir]                 which of your written rules past changes broke\n  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\nOn a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n");
+			process.stderr.write("On any git repository, with nothing to set up:\n  contextcourt scan [dir]                 which of your written rules past changes broke\n  contextcourt guard [dir] --base <ref>   check this branch against them; exit 2 on a break\n  contextcourt init [dir]                 hold Claude Code and pull requests to them from now on\nOn a shared record in Meko: record, check, pr, why, resume, audit, preview, change, recall, hook, mcp.\n");
 			return command === void 0 || command === "help" || command === "--help" ? 0 : 1;
 	}
 }

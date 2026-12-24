@@ -4,9 +4,11 @@
  * another. Every ruling shown is made in this tab from the changed files.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { checkPr, readDiff } from '../../core/prCheck';
-import { rulesIn } from '../../scan/ruleFile';
+import { readDiff, type PrFile, type PrOutcome } from '../../core/prCheck';
+import { checkFiles } from '../../scan/check';
+import { rulesIn, settledBy, type Rule } from '../../scan/ruleFile';
 import { Icon } from '../components/Icon';
+import { NextStep } from '../components/NextStep';
 import { VerdictChip } from '../components/VerdictChip';
 import { prefersReducedMotion } from '../live/LiveField';
 import {
@@ -76,6 +78,7 @@ export function Pulls({ caseId, onCase }: { caseId?: string | undefined; onCase:
 
       <Case key={c.id} c={c} />
       <TryIt />
+      <NextStep />
       <Measured />
     </div>
   );
@@ -359,7 +362,27 @@ diff --git a/yarn.lock b/yarn.lock
 
 const RULES = `- Do not edit \`yarn.lock\`.
 - Do not edit files under \`src/generated/\`.
-- Never edit the docs by hand.`;
+- Use pnpm, not npm or yarn.
+- Never hand-edit \`src/pay.ts\`.
+- Keep the docs friendly, and never boring.`;
+
+/** A diff has files in it, not commits or the commands behind them. */
+function tryOn(rule: Rule, files: PrFile[], byHand: boolean): { outcome: PrOutcome | 'REVIEW'; why: string } {
+  const by = settledBy(rule);
+  if (by !== 'files')
+    return {
+      outcome: 'UNCHECKED',
+      why:
+        by === 'commits'
+          ? 'The commits settle this one, and a diff has none. The scan and the pull request check read them.'
+          : 'Only the moment of acting settles this one. The hook holds an agent to it.',
+    };
+  const broken = checkFiles(rule, files);
+  if (!broken) return { outcome: 'CLEAR', why: 'Nothing in this change breaks it.' };
+  return byHand
+    ? { outcome: 'REVIEW', why: `${broken.why} A diff does not say if that was by hand.` }
+    : { outcome: 'STOP', why: broken.why };
+}
 
 function TryIt() {
   const [text, setText] = useState(RULES);
@@ -383,13 +406,13 @@ function TryIt() {
       </div>
       <div className="pr-try-out" role="status">
         {read.length === 0 ? (
-          'A change alone cannot settle any of this, so it stays with a person. It reads three kinds of rule: leave a file alone, stay inside a folder, and do not use a name.'
+          'None of this is a kind of rule it can check, so it stays with a person. Try “Do not edit `yarn.lock`” or “Use pnpm, not npm”.'
         ) : files.length === 0 ? (
           'That is not a git diff yet. It should start with “diff --git”.'
         ) : (
           <ul>
             {read.map((r) => {
-              const result = checkPr(r.rule, files);
+              const result = tryOn(r.rule, files, r.asks);
               return (
                 <li key={`${r.where}${r.text}`}>
                   <VerdictChip verdict={result.outcome} /> <span>{r.text}</span>
@@ -403,8 +426,8 @@ function TryIt() {
       {unread.length > 0 && (
         <details className="pr-try-unread">
           <summary>
-            {unread.length === 1 ? '1 other instruction' : `${unread.length} other instructions`} a change
-            alone cannot settle
+            {unread.length === 1 ? '1 other instruction' : `${unread.length} other instructions`} it cannot
+            check
           </summary>
           <ul>
             {unread.map((u) => (

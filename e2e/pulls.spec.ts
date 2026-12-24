@@ -46,7 +46,7 @@ test('each problem has a link, and every pull request can be reached by keyboard
 
 test('a visitor can check a change of their own', async ({ page }) => {
   await page.goto('/#/app/pulls');
-  const out = page.locator('.pr-try-out');
+  const out = page.getByRole('region', { name: 'Try your own' }).getByRole('status');
   await expect(out).toContainText('Stop');
   await page.getByRole('textbox', { name: 'The rules' }).fill("Don't touch package-lock.json.");
   await expect(out).toContainText('Clear');
@@ -61,7 +61,19 @@ test('a visitor can check a change of their own', async ({ page }) => {
   await expect(out.getByRole('listitem').first()).toContainText('Stop');
   await expect(out.getByRole('listitem').last()).toContainText('Clear');
   await page.getByText('1 other instruction').click();
-  await expect(page.getByText('Always write good tests.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Always write good tests\.?$/)).toBeVisible();
+});
+
+test('a step an agent is about to take is held to the written rules', async ({ page }) => {
+  await page.goto('/#/app/pulls');
+  const card = page.getByRole('region', { name: 'Stop it before it happens' });
+  const steps = card.getByRole('listitem');
+  await expect(steps).toHaveCount(5);
+  await expect(steps.first()).toContainText('Line 1: Use pnpm, not npm or yarn. It installs with npm.');
+  await expect(steps.last()).toContainText('Clear');
+  await card.getByRole('textbox', { name: 'next steps' }).fill('cd web && git push origin HEAD:main');
+  await expect(steps).toHaveCount(1);
+  await expect(steps).toContainText('It pushes to main.');
 });
 
 test('with reduced motion the button takes one step at a time', async ({ page }) => {

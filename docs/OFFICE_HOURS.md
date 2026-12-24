@@ -29,7 +29,7 @@ npx github:vsrupeshkumar/context-con scan
 
 It answers something they cannot easily see today: **which of our written rules do changes break, and when?** A rule that is always kept needs nothing.
 A rule that is broken now and then is worth enforcing. A rule that is broken constantly is probably wrong. If the answer is
-interesting, the Action enforces the same rules on the next pull request, with no second copy of them.
+interesting, `init` holds the next change to the same rules, with no second copy of them: Claude Code as it works, and everyone's pull requests after.
 
 ## Why this and not an AI reviewer?
 
@@ -38,7 +38,7 @@ interesting, the Action enforces the same rules on the next pull request, with n
 | Same change, same answer | Always                          | Not promised                     |
 | Cost of a check          | None: no model is asked         | Paid per seat or per review      |
 | Where the code goes      | Nowhere: it runs in your own CI | To a service, unless self-hosted |
-| What it can check        | **Three kinds of rule only**    | Almost anything you can write    |
+| What it can check        | **Ten kinds of rule only**      | Almost anything you can write    |
 
 The last row is the price of the other three. It sits beside a reviewer; it does not replace one.
 
@@ -50,17 +50,20 @@ and a trail an auditor can replay. That part exists already, on Meko (`scan --re
 
 ## What could kill it?
 
-1. **Too few rules can be read.** In our study only 94 of 79,454 review comments stated one. Instruction files should do better,
-   since they are written as orders, but we have not measured a sample of them. The scan prints how many it could not read.
+1. **Too few rules can be read.** We have now [counted](../benchmarks/rulefiles/README.md), on 2,956 real repositories it was not tuned on. It reads
+   about **one order in a hundred**. Our own bar said that under one in ten the idea is too narrow, so it failed that bar. On the other side, about one
+   repository in five has at least one rule it can hold, up from one in twenty-five before we widened it. So this is a tool for a few hard
+   rules, not for a whole instruction file, and should be sold as that.
 2. **GitHub or the agents build it in.** Likely, for one repository. A record shared across tools is harder for any one of them to own.
 3. **Stops that are wrong.** A rule can be out of date. So the scan comes first, the Action has a report-only mode, and a person decides.
 
 ## The next two weeks
 
-| Do                                                                          | It worked if                                               |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Ask ten maintainers with an AGENTS.md to run the scan and send what it said | Five run it, and three learn something they did not know   |
-| Ask those three to turn the Action on in `report` mode                      | Two still have it on after a week                          |
-| Count what share of their written rules it could read                       | Over one in five. Under one in ten, the idea is too narrow |
+| Do                                                                          | It worked if                                                       |
+| --------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Ask ten maintainers with an AGENTS.md to run the scan and send what it said | Five run it, and three learn something they did not know           |
+| Ask those three to turn the Action on in `report` mode                      | Two still have it on after a week                                  |
+| Count what share of their written rules it could read                       | Over one in five. Under one in ten, the idea is too narrow         |
+| **Done on public files instead:** about one in a hundred                    | **It did not.** See [the count](../benchmarks/rulefiles/README.md) |
 
 These bars are ours, set before asking anyone. If the first row fails, stop building and find out why.
